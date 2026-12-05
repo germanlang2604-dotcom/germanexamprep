@@ -264,9 +264,9 @@ async function step(name, fn) {
     await page.waitForTimeout(400);
     await button(page, 'Log in').click();
     await waitUrl(page, '/app/');
-    await seeText(page, '2 exams');
     await seeText(page, 'Free preview: Exam 1: Lesen, Hören');
-    await seeText(page, '3 modules need web access');
+    await page.getByRole('button', { name: 'Exam 1 Hören: Not started', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Exam 2 Lesen: Locked', exact: true }).waitFor();
     await shot(page, '09b-panel-catalog');
     await button(page, 'Sign out').click();
     await waitUrl(page, '/app/login');
