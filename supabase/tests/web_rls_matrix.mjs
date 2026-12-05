@@ -46,7 +46,7 @@ const users = {
   sub_b2_public:    { confirmed: true,  tester: false, access: ['b2'], subs: 1 },
   sub_all:          { confirmed: true,  tester: true,  access: ['b2', 'c1'], subs: 1 },
   trialing:         { confirmed: true,  tester: true,  access: ['b2'], subs: 1 },
-  expired:          { confirmed: true,  tester: true,  access: [], subs: 1 },
+  expired:          { confirmed: true,  tester: true,  access: [], subs: 1, scored: 1 },
   past_due_grace:   { confirmed: true,  tester: true,  access: ['b2'], subs: 1 },
   past_due_over:    { confirmed: true,  tester: true,  access: [], subs: 1 },
   cancel_scheduled: { confirmed: true,  tester: true,  access: ['b2'], subs: 1 },
@@ -55,6 +55,8 @@ const users = {
   manual_expired:   { confirmed: true,  tester: true,  access: [] },
   manual_c1:        { confirmed: true,  tester: true,  access: ['c1'] },
   goethe_all:       { confirmed: true,  tester: false, access: ['b2', 'c1'], subs: 1 },
+  active_in_leeway: { confirmed: true,  tester: true,  access: ['b2'], subs: 1 },
+  active_stale:     { confirmed: true,  tester: true,  access: [], subs: 1 },
 };
 // Fixture modules (exam 91+): level, key, free, published.
 const modules = [
@@ -75,6 +77,7 @@ function expected(u, launched) {
     modules: visible.sort(), catalog: catalog.sort(),
     solutions: DENIED, grants: DENIED, webhooks: DENIED, has_access_direct: DENIED,
     subs_others: 0, subs_own: u.subs || 0, usage_others: 0, attempts_others: 0,
+    own_scored_attempts: u.scored || 0, edit_scored_attempt: 0,
     attempt_free: gate ? 'ok' : DENIED,
     insert_with_score: DENIED,
     attempt_locked: gate && u.access.includes('b2') ? 'ok' : DENIED,

@@ -201,7 +201,11 @@ as $$
        where s.user_id = p_user_id
          and public.web_product_covers(s.product, p_provider, p_level)
          and (
-               s.status in ('active', 'trialing')                                   -- (a)
+               -- (a) Paddle keeps current_period_end up to date through the
+               -- webhook; if updates stop arriving, access still ends 3 days
+               -- after the last known period end (null counts as ended).
+               (s.status in ('active', 'trialing')
+                and s.current_period_end + interval '3 days' > now())
             or (s.status = 'past_due' and s.grace_until > now())                    -- (b)
             or (s.status <> 'paused' and s.scheduled_cancel_at is not null
                 and s.current_period_end > now())                                   -- (c)
@@ -321,17 +325,20 @@ create policy web_subscriptions_read_own on public.web_subscriptions
   for select to authenticated
   using (user_id = (select auth.uid()));
 
--- 5. attempts: clients may create an attempt (module + answers/texts) and
--- edit answers/texts while it is in progress. Column privileges keep
+-- 5. attempts: clients may read their own attempts (always), create an
+-- attempt (module + answers/texts) and edit answers/texts while it is in
+-- progress; creating and editing need access to the module. Column privileges keep
 -- started_at, status, scores, criteria, feedback, transcript and
 -- submitted_at server-only.
 grant select on table public.web_attempts to authenticated;
 grant insert (module_id, answers, texts) on table public.web_attempts to authenticated;
 grant update (answers, texts) on table public.web_attempts to authenticated;
 
+-- Own attempts and results stay visible after access ends; module content
+-- itself stays locked (web_exam_modules policy).
 create policy web_attempts_read_own on public.web_attempts
   for select to authenticated
-  using (user_id = (select auth.uid()) and public.web_can_use_module(module_id));
+  using (user_id = (select auth.uid()));
 create policy web_attempts_insert_own on public.web_attempts
   for insert to authenticated
   with check (user_id = (select auth.uid()) and public.web_can_use_module(module_id));

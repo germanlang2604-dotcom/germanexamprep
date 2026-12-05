@@ -25,7 +25,9 @@ declare
     {"k":"manual_b2",         "n":13, "confirmed":true,  "tester":true},
     {"k":"manual_expired",    "n":14, "confirmed":true,  "tester":true},
     {"k":"manual_c1",         "n":15, "confirmed":true,  "tester":true},
-    {"k":"goethe_all",        "n":16, "confirmed":true,  "tester":false}
+    {"k":"goethe_all",        "n":16, "confirmed":true,  "tester":false},
+    {"k":"active_in_leeway",  "n":17, "confirmed":true,  "tester":true},
+    {"k":"active_stale",      "n":18, "confirmed":true,  "tester":true}
   ]';
   u jsonb;
   uid uuid;
@@ -86,6 +88,8 @@ begin
     ('ffffffff-0000-4000-8000-000000000011', 'rls_sub_11', 'goethe_b2', 'canceled', now() + interval '3 days',  now() + interval '3 days', null, null),
     ('ffffffff-0000-4000-8000-000000000012', 'rls_sub_12', 'goethe_b2', 'paused',   now() + interval '3 days',  null, null, null),
     ('ffffffff-0000-4000-8000-000000000016', 'rls_sub_16', 'goethe_all','active',   now() + interval '20 days', null, null, null),
+    ('ffffffff-0000-4000-8000-000000000017', 'rls_sub_17', 'goethe_b2', 'active',   now() - interval '1 day',   null, null, null),
+    ('ffffffff-0000-4000-8000-000000000018', 'rls_sub_18', 'goethe_b2', 'active',   now() - interval '4 days',  null, null, null),
     (other_uid,                              'rls_sub_ff', 'all',       'active',   now() + interval '20 days', null, null, null);
 
   -- Grants by email, before/without a user id (the trigger fills it in).
@@ -100,6 +104,9 @@ begin
     ('ffffffff-0000-4000-8000-000000000002', current_date, 1),
     (other_uid, current_date, 5);
   insert into public.web_attempts (user_id, module_id, answers) values (other_uid, m_free, '{"x":1}');
+  -- A scored attempt from when the 'expired' user still had access.
+  insert into public.web_attempts (user_id, module_id, answers, status, score, submitted_at)
+  values ('ffffffff-0000-4000-8000-000000000008', m_locked, '{"q":"old"}', 'scored', 42, now() - interval '30 days');
 
   -- ------------------------------------------------------------ anonymous
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
@@ -155,6 +162,11 @@ begin
         obs := obs || jsonb_build_object('usage_others', n);
         select count(*) into n from public.web_attempts where user_id <> uid;
         obs := obs || jsonb_build_object('attempts_others', n);
+        select count(*) into n from public.web_attempts where user_id = uid and score is not null;
+        obs := obs || jsonb_build_object('own_scored_attempts', n);
+        update public.web_attempts set answers = '{"q":"changed"}' where user_id = uid and status = 'scored';
+        get diagnostics n = row_count;
+        obs := obs || jsonb_build_object('edit_scored_attempt', n);
 
         -- Start an attempt on a free module.
         att := null;
