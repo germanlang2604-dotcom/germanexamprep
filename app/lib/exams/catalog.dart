@@ -1,3 +1,5 @@
+import '../routes.dart';
+
 // Exam levels and modules as the panel shows them. Which modules exist and
 // whether they are free or locked comes from the database (`web_catalog()`);
 // this file only names and orders them.
@@ -11,6 +13,10 @@ class CatalogEntry {
     required this.module,
     required this.isFree,
     required this.locked,
+    this.moduleId,
+    this.attemptId,
+    this.attemptStatus,
+    this.lastScore,
   });
 
   factory CatalogEntry.fromJson(Map<String, dynamic> j) => CatalogEntry(
@@ -20,6 +26,14 @@ class CatalogEntry {
     module: j['module'] as String,
     isFree: j['is_free'] == true,
     locked: j['locked'] == true,
+    moduleId: j['module_id'] as String?,
+    attemptId: j['attempt_id'] as String?,
+    attemptStatus: j['attempt_status'] as String?,
+    lastScore: switch (j['last_score']) {
+      final num n => n,
+      final String s => num.tryParse(s),
+      _ => null,
+    },
   );
 
   final String provider;
@@ -28,8 +42,19 @@ class CatalogEntry {
   final String module;
   final bool isFree;
   final bool locked;
+  final String? moduleId;
+
+  /// Latest attempt of the user on this module, if any.
+  final String? attemptId;
+  final String? attemptStatus;
+
+  /// Score of the latest scored attempt (kept while a new one runs).
+  final num? lastScore;
 
   String get levelId => '$provider-$level';
+  ExamRef get ref => ExamRef(provider, level, examNumber, module);
+  bool get inProgress => attemptStatus == 'in_progress';
+  bool get done => lastScore != null;
 }
 
 /// A level card in the panel and the catalog rows that belong to it.
@@ -50,10 +75,27 @@ class LevelSummary {
   int get examCount => entries.map((e) => e.examNumber).toSet().length;
   int get lockedCount => entries.where((e) => e.locked).length;
   List<CatalogEntry> get free => entries.where((e) => e.isFree).toList();
+
+  /// Exam numbers to show: the planned ones plus any that have content.
+  List<int> get examNumbers {
+    final planned = plannedExams[id] ?? 0;
+    final nums = {for (var n = 1; n <= planned; n++) n, ...entries.map((e) => e.examNumber)};
+    return nums.toList()..sort();
+  }
+
+  /// The catalog row for one module, or null when it has no content yet.
+  CatalogEntry? entry(int exam, String module) {
+    for (final e in entries) {
+      if (e.examNumber == exam && e.module == module) return e;
+    }
+    return null;
+  }
 }
 
-/// Levels shown even before they have content, in this order.
+/// Levels shown even before they have content, in this order, with the
+/// number of exams planned for each.
 const announcedLevels = [('goethe', 'b2')];
+const plannedExams = {'goethe-b2': 5};
 
 const moduleOrder = ['lesen', 'hoeren', 'schreiben', 'sprechen'];
 

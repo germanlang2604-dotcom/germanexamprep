@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../exams/catalog.dart';
+import '../exams/exam_repository.dart';
 import '../web/browser.dart';
 import 'auth_errors.dart';
 
@@ -26,6 +27,9 @@ class AuthController extends ChangeNotifier {
   }
 
   final SupabaseClient _client;
+
+  /// Exam data (modules, attempts, submit) for the signed-in user.
+  late final ExamRepository exams = ExamRepository(_client);
   late final StreamSubscription<AuthState> _sub;
 
   /// Error from a failed email link, shown once on the page it lands on.

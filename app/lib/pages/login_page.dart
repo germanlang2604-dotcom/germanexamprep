@@ -58,7 +58,9 @@ class _LoginPageState extends State<LoginPage> {
         password: _password.text,
         captchaToken: captchaToken,
       );
-      if (mounted) context.go(Routes.home);
+      if (mounted) {
+        context.go(safeFrom(GoRouterState.of(context).uri.queryParameters['from']) ?? Routes.home);
+      }
     } catch (e) {
       if (!mounted) return;
       if (isEmailNotConfirmed(e)) {

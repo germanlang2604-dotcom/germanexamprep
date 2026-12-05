@@ -1,11 +1,16 @@
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'pages/confirm_page.dart';
+import 'pages/exam_intro_page.dart';
+import 'pages/exam_page.dart';
 import 'pages/home_page.dart';
 import 'pages/login_page.dart';
 import 'pages/not_found_page.dart';
+import 'pages/pricing_page.dart';
 import 'pages/reset_request_page.dart';
 import 'pages/reset_update_page.dart';
+import 'pages/result_page.dart';
 import 'pages/signup_page.dart';
 import 'pages/verify_page.dart';
 import 'routes.dart';
@@ -20,6 +25,7 @@ GoRouter buildRouter(AuthController auth) => GoRouter(
         signedIn: auth.isSignedIn,
         emailConfirmed: auth.isEmailConfirmed,
         inPasswordRecovery: auth.inPasswordRecovery,
+        fullLocation: state.uri.toString(),
       ),
       errorBuilder: (context, state) => const NotFoundPage(),
       routes: [
@@ -32,6 +38,25 @@ GoRouter buildRouter(AuthController auth) => GoRouter(
           path: Routes.resetUpdate,
           builder: (c, s) => const ResetUpdatePage(),
         ),
+        GoRoute(path: Routes.pricing, builder: (c, s) => const PricingPage()),
+        // Separate routes (not nested): a nested intro would also build the
+        // exam page underneath it.
+        GoRoute(
+          path: '/exam/:provider/:level/:n/:module',
+          builder: (c, s) => _exam(s, (r) => ExamPage(key: ValueKey('exam-$r'), ref: r)),
+        ),
+        GoRoute(
+          path: '/exam/:provider/:level/:n/:module/intro',
+          builder: (c, s) => _exam(s, (r) => ExamIntroPage(ref: r)),
+        ),
+        GoRoute(
+          path: '/exam/:provider/:level/:n/:module/result',
+          builder: (c, s) => _exam(s, (r) => ResultPage(
+                key: ValueKey('result-${s.uri.queryParameters['attempt']}'),
+                ref: r,
+                attemptId: s.uri.queryParameters['attempt'],
+              )),
+        ),
         GoRoute(
           path: Routes.confirm,
           builder: (c, s) => ConfirmPage(
@@ -41,3 +66,14 @@ GoRouter buildRouter(AuthController auth) => GoRouter(
         ),
       ],
     );
+
+/// Builds an exam page from the path, or "not found" for a malformed one.
+Widget _exam(GoRouterState s, Widget Function(ExamRef) page) {
+  final p = s.pathParameters;
+  final n = int.tryParse(p['n'] ?? '');
+  final ok = RegExp(r'^[a-z]+$').hasMatch(p['provider'] ?? '') &&
+      RegExp(r'^[abc][12]$').hasMatch(p['level'] ?? '') &&
+      n != null && n >= 1 && n <= 99 &&
+      const ['lesen', 'hoeren', 'schreiben', 'sprechen'].contains(p['module']);
+  return ok ? page(ExamRef(p['provider']!, p['level']!, n, p['module']!)) : const NotFoundPage();
+}

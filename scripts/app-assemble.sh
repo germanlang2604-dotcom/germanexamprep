@@ -21,13 +21,18 @@ cp -R "$src" "$out"
 find "$out" -name '*.symbols' -delete
 
 n=0
-while IFS= read -r route; do
-  route="${route%%#*}"; route="${route//[[:space:]]/}"
-  if [ -z "$route" ] || [ "$route" = "/" ]; then continue; fi
-  dir="$out$route"
-  test ! -e "$dir/index.html" || { echo "refusing to overwrite $dir/index.html" >&2; exit 1; }
-  mkdir -p "$dir"
-  cp "$out/index.html" "$dir/index.html"
-  n=$((n + 1))
+while IFS= read -r line; do
+  line="${line%%#*}"; line="${line//[[:space:]]/}"
+  if [ -z "$line" ] || [ "$line" = "/" ]; then continue; fi
+  # Only path characters and brace patterns; then let bash expand the braces.
+  [[ "$line" =~ ^[a-z0-9/{},._-]+$ ]] || { echo "bad route line: $line" >&2; exit 1; }
+  eval "expanded=( $line )"
+  for route in "${expanded[@]}"; do
+    dir="$out$route"
+    test ! -e "$dir/index.html" || { echo "refusing to overwrite $dir/index.html" >&2; exit 1; }
+    mkdir -p "$dir"
+    cp "$out/index.html" "$dir/index.html"
+    n=$((n + 1))
+  done
 done < "$routes"
 echo "app-assemble: $(find "$out" -type f | wc -l) files, $(du -sh "$out" | cut -f1), index.html copied to $n route folders"

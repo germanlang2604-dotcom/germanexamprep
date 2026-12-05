@@ -2,3 +2,8 @@ node_modules/
 dist/
 .astro/
 .DS_Store
+
+# Exam sources and generated content/solutions: never commit (public repo).
+content-src/
+content-out/
+supabase/.temp/

@@ -1,0 +1,16 @@
+# Browser tests (Playwright)
+
+Run against a built site (`npm run build` + `scripts/app-assemble.sh`), served
+on http://localhost:8080 by the scripts themselves.
+
+| Script | Backend | Needs |
+| --- | --- | --- |
+| `auth.e2e.cjs` | stubbed Supabase + Turnstile | app built with `SUPABASE_URL=https://stub.supabase.test` and Turnstile test key `1x00000000000000000000AA` |
+| `lesen.e2e.cjs` | stubbed Supabase, web-submit scoring from `supabase/functions/web-submit/scoring.js` | same build; `content-out/` from `scripts/content/convert.mjs` (local only, never committed) |
+| `lesen.live.mjs` | the live project | app built with the live URL and publishable key; Management API access (network proxy); creates a throw-away tester and removes it |
+
+```sh
+node app/e2e/auth.e2e.cjs dist /tmp/shots
+node app/e2e/lesen.e2e.cjs dist /tmp/shots "$PWD"
+NODE_USE_ENV_PROXY=1 node app/e2e/lesen.live.mjs <dist built for live> /tmp/shots
+```

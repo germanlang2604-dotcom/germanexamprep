@@ -55,6 +55,10 @@ cd .. && npm run build && scripts/app-assemble.sh app/build/web dist
 
 Data model (phase 2, `supabase/migrations/20261205130000_web_data_model.sql`): `web_exam_modules` (content without answers, readable only through RLS), `web_solutions` (service role only), `web_subscriptions`, `web_manual_grants`, `web_attempts` (clients write only answers/texts while in progress), `web_usage`, `web_webhook_events`; access through `web_has_access()` and the panel list through `web_catalog()`. `supabase/tests/web_rls_matrix.mjs` checks the access rules for 16 kinds of user; `npm run test:live` runs the same matrix on the live project inside a transaction that is rolled back.
 
+Exams (phase 3): routes `/app/exam/<provider>/<level>/<n>/<module>` with `/intro` and `/result`. Answers are saved to `web_attempts` as the user works; the timer runs from the attempt's server start time; `supabase/functions/web-submit` scores on the server (answers never reach the browser before submitting). Deploy it with the Supabase CLI: `supabase functions deploy web-submit --use-api --no-verify-jwt` (it checks the user's token itself).
+
+Exam content: sources with answers live in `content-src/` and generated files in `content-out/`; both are gitignored and must never be committed (the `Check` workflow fails if they are). `node scripts/content/convert.mjs content-src/<file>.json` converts and checks a source; `SUPABASE_PROJECT_REF=<ref> node scripts/content/upload.mjs content-src/<file>.json` uploads it (upsert) and reads it back. Free previews are set in `scripts/content/modules.mjs`.
+
 The `web_` database objects are applied with `supabase/apply-migrations.sh` (Supabase Management API) and tested without Supabase by `cd supabase/tests && npm ci && npm test`. Before launch only addresses in `web_testers` get into the panel; launch is `update public.web_config set value = 'true'::jsonb where key = 'launched';`.
 
 ## Deploy
