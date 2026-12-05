@@ -24,17 +24,16 @@ async function runMatrix() {
       `https://api.supabase.com/v1/projects/${ref}/database/query`,
       '-H', `Authorization: Bearer ${token}`, '-H', 'Content-Type: application/json',
       '--data-binary', '@-'], { input: JSON.stringify({ query: sql, read_only: false }) }).toString();
-    message = out;
+    // The API answers {"message": "... MATRIX_RESULT {...}\nCONTEXT: ..."}.
+    try { message = JSON.parse(out).message; } catch { message = out; }
   } else {
     const db = await createDb();
     await migrate(db);
     try { await db.exec(sql); } catch (e) { message = e.message; }
   }
-  const m = /MATRIX_RESULT (\{.*\})/s.exec(message || '');
-  if (!m) throw new Error('no MATRIX_RESULT in: ' + String(message).slice(0, 800));
-  // The live API wraps the message in JSON; undo the escaping.
-  const raw = live ? JSON.parse('"' + m[1].replace(/\n.*$/s, '').replace(/"\s*}\s*$/, '') + '"') : m[1];
-  return JSON.parse(live ? raw : raw);
+  const line = String(message || '').split('\n').find((l) => l.includes('MATRIX_RESULT '));
+  if (!line) throw new Error('no MATRIX_RESULT in: ' + String(message).slice(0, 800));
+  return JSON.parse(line.slice(line.indexOf('MATRIX_RESULT ') + 'MATRIX_RESULT '.length));
 }
 
 // ------------------------------------------------------------ the rules
