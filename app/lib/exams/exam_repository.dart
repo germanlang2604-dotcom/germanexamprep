@@ -17,6 +17,7 @@ class AttemptRecord {
         submittedAt = j['submitted_at'] == null ? null : DateTime.parse(j['submitted_at'] as String),
         answers = Map<String, dynamic>.from((j['answers'] as Map?) ?? const {}),
         progress = Map<String, dynamic>.from((j['progress'] as Map?) ?? const {}),
+        texts = j['texts'] == null ? null : Map<String, dynamic>.from(j['texts'] as Map),
         score = _num(j['score']),
         rawScore = _num(j['raw_score']),
         criteria = j['criteria'] == null ? null : Map<String, dynamic>.from(j['criteria'] as Map),
@@ -31,6 +32,9 @@ class AttemptRecord {
 
   /// Hören: {"teil": n}, the Teil reached (a reload starts it again).
   final Map<String, dynamic> progress;
+
+  /// Schreiben: {"1": "...", "2": "..."}.
+  final Map<String, dynamic>? texts;
   final num? score;
   final num? rawScore;
   final Map<String, dynamic>? criteria;
@@ -39,15 +43,23 @@ class AttemptRecord {
   bool get inProgress => status == 'in_progress';
   bool get scored => status == 'scored';
 
+  /// Submitted, the AI evaluation is running (or failed: [evaluationError]).
+  bool get evaluating => status == 'submitted';
+  String? get evaluationError => criteria?['evaluationError'] as String?;
+
   static num? _num(Object? v) => v is num ? v : (v is String ? num.tryParse(v) : null);
 }
 
 /// Thrown when web-submit refuses (status + error code from the function).
 class SubmitException implements Exception {
-  SubmitException(this.status, this.code);
+  SubmitException(this.status, this.code, {this.limit});
   final int status;
   final String code;
+
+  /// Daily limit, when [code] is 'quota_exceeded'.
+  final int? limit;
   bool get alreadySubmitted => code == 'already_submitted';
+  bool get quotaExceeded => code == 'quota_exceeded';
   @override
   String toString() => 'SubmitException($status, $code)';
 }
@@ -57,7 +69,7 @@ class ExamRepository {
   final SupabaseClient _db;
 
   static const _attemptColumns =
-      'id, module_id, status, started_at, submitted_at, answers, progress, score, raw_score, criteria, feedback';
+      'id, module_id, status, started_at, submitted_at, answers, progress, texts, score, raw_score, criteria, feedback';
 
   Future<ModuleRecord?> loadModule(String provider, String level, int exam, String module) async {
     final row = await _db
@@ -115,6 +127,43 @@ class ExamRepository {
         .limit(1)
         .maybeSingle();
     return row == null ? null : AttemptRecord.fromJson(row);
+  }
+
+  /// The newest submitted or scored attempt of a module.
+  Future<AttemptRecord?> latestFinished(String moduleId) async {
+    final row = await _db
+        .from('web_attempts')
+        .select(_attemptColumns)
+        .eq('module_id', moduleId)
+        .inFilter('status', ['submitted', 'scored'])
+        .order('submitted_at', ascending: false)
+        .limit(1)
+        .maybeSingle();
+    return row == null ? null : AttemptRecord.fromJson(row);
+  }
+
+  Future<void> saveTexts(String attemptId, Map<String, String> texts) =>
+      _db.from('web_attempts').update({'texts': texts}).eq('id', attemptId);
+
+  /// Schreiben: hands in the texts; the evaluation follows on the server.
+  /// Throws [SubmitException] ('quota_exceeded' with the daily limit, …).
+  Future<AttemptRecord> submitSchreiben(String attemptId, Map<String, String> texts, {bool retry = false}) async {
+    try {
+      final res = await _db.functions.invoke('web-submit',
+          body: {'attempt_id': attemptId, if (!retry) 'texts': texts, if (retry) 'retry': true});
+      final data = Map<String, dynamic>.from(res.data as Map);
+      return AttemptRecord.fromJson(Map<String, dynamic>.from(data['attempt'] as Map));
+    } on FunctionException catch (e) {
+      final details = e.details;
+      final code = details is Map ? '${details['error']}' : '$details';
+      throw SubmitException(e.status, code, limit: details is Map ? (details['limit'] as num?)?.toInt() : null);
+    }
+  }
+
+  /// Today's use and limits ({evaluations: {used, limit}, speaking_sessions: …}).
+  Future<Map<String, dynamic>> myUsage() async {
+    final v = await _db.rpc<dynamic>('web_my_usage');
+    return Map<String, dynamic>.from(v as Map);
   }
 
   Future<void> saveAnswers(String attemptId, Map<String, String> answers) =>

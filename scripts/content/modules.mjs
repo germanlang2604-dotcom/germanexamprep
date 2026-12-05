@@ -2,6 +2,7 @@
 import crypto from 'crypto';
 import { convertLesen, validateLesen, answerKey } from './lesen.mjs';
 import { convertHoeren, validateHoeren, hoerenAnswerKey } from './hoeren.mjs';
+import { convertSchreiben, validateSchreiben, schreibenKey } from './schreiben.mjs';
 
 // Free previews: is_free is the only source of truth in the database; this
 // table is where it is set when content is uploaded.
@@ -10,6 +11,7 @@ const FREE = { 'goethe-b2-1-lesen': true, 'goethe-b2-1-hoeren': true };
 const CONVERTERS = {
   lesen: { convert: convertLesen, validate: validateLesen, key: answerKey },
   hoeren: { convert: convertHoeren, validate: validateHoeren, key: hoerenAnswerKey },
+  schreiben: { convert: convertSchreiben, validate: validateSchreiben, key: schreibenKey },
 };
 
 /**
@@ -39,5 +41,5 @@ export function convertModule(src, name = '', { provider = 'goethe', level = 'b2
   const errors = c.validate(src, { content, solutions });
   const bytes = Buffer.byteLength(JSON.stringify(content));
   return { meta, content, solutions, errors,
-    summary: `${Object.keys(solutions.answers).length} items, content ${Math.round(bytes / 1024)} KB, free=${meta.is_free}` };
+    summary: `${solutions.answers ? Object.keys(solutions.answers).length + ' items' : c.key(solutions)}, content ${Math.round(bytes / 1024)} KB, free=${meta.is_free}` };
 }

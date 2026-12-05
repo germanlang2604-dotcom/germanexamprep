@@ -60,6 +60,19 @@ class _CountdownState extends State<_Countdown> {
         return;
       }
       if (s is! ModuleReady) return;
+      // Schreiben: a new attempt only while today's evaluations are not used up.
+      if (s.schreiben != null && s.inProgress == null) {
+        final usage = await AppScope.read(context).exams.myUsage();
+        final e = Map<String, dynamic>.from(usage['evaluations'] as Map);
+        if ((e['used'] as num) >= (e['limit'] as num)) {
+          if (mounted) {
+            setState(() => _error = 'Heute sind keine weiteren Schreiben-Bewertungen möglich '
+                '(${e['limit']} pro Tag). Bitte versuchen Sie es morgen wieder.');
+          }
+          return;
+        }
+      }
+      if (!mounted) return;
       _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
         if (_counter > 1) {
           setState(() => _counter -= 1);

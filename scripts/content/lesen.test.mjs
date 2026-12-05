@@ -99,7 +99,7 @@ test('module table: exam 1 lesen is free, others not; unknown modules refused', 
   const mediaPath = newMediaFolder('goethe', 'b2');
   assert.equal(convertModule(s1, '', { mediaPath }).meta.is_free, true);
   assert.equal(convertModule(source(), '', { mediaPath }).meta.is_free, false);
-  assert.match(convertModule({ ...source(), module: 'schreiben' }, '', { mediaPath }).errors[0], /no converter/);
+  assert.match(convertModule({ ...source(), module: 'unknown' }, '', { mediaPath }).errors[0], /no converter/);
 });
 
 test('media folder: random, URL-safe, 32+ characters, no exam number', () => {
