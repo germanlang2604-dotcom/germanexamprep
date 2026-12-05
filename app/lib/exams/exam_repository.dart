@@ -1,5 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../config.dart';
+
 /// A module the user may open (RLS decides; locked modules come back null).
 class ModuleRecord {
   const ModuleRecord({required this.id, required this.isFree, required this.content});
@@ -21,7 +23,8 @@ class AttemptRecord {
         score = _num(j['score']),
         rawScore = _num(j['raw_score']),
         criteria = j['criteria'] == null ? null : Map<String, dynamic>.from(j['criteria'] as Map),
-        feedback = j['feedback'] == null ? null : Map<String, dynamic>.from(j['feedback'] as Map);
+        feedback = j['feedback'] == null ? null : Map<String, dynamic>.from(j['feedback'] as Map),
+        transcript = j['transcript'] == null ? null : Map<String, dynamic>.from(j['transcript'] as Map);
 
   final String id;
   final String? moduleId;
@@ -39,6 +42,9 @@ class AttemptRecord {
   final num? rawScore;
   final Map<String, dynamic>? criteria;
   final Map<String, dynamic>? feedback;
+
+  /// Sprechen: topic, start and the turns (written by the Edge Functions).
+  final Map<String, dynamic>? transcript;
 
   bool get inProgress => status == 'in_progress';
   bool get scored => status == 'scored';
@@ -69,7 +75,7 @@ class ExamRepository {
   final SupabaseClient _db;
 
   static const _attemptColumns =
-      'id, module_id, status, started_at, submitted_at, answers, progress, texts, score, raw_score, criteria, feedback';
+      'id, module_id, status, started_at, submitted_at, answers, progress, texts, score, raw_score, criteria, feedback, transcript';
 
   Future<ModuleRecord?> loadModule(String provider, String level, int exam, String module) async {
     final row = await _db
@@ -153,6 +159,28 @@ class ExamRepository {
           body: {'attempt_id': attemptId, if (!retry) 'texts': texts, if (retry) 'retry': true});
       final data = Map<String, dynamic>.from(res.data as Map);
       return AttemptRecord.fromJson(Map<String, dynamic>.from(data['attempt'] as Map));
+    } on FunctionException catch (e) {
+      final details = e.details;
+      final code = details is Map ? '${details['error']}' : '$details';
+      throw SubmitException(e.status, code, limit: details is Map ? (details['limit'] as num?)?.toInt() : null);
+    }
+  }
+
+  // ---------------------------------------------------------------- Sprechen
+
+  /// Base URL of the Edge Functions and the headers of the signed-in user
+  /// (for requests the browser makes itself: recordings, audio).
+  String get functionsBase => '${AppConfig.supabaseUrl}/functions/v1';
+  Map<String, String> get authHeaders => {
+        'Authorization': 'Bearer ${_db.auth.currentSession?.accessToken ?? ''}',
+        'apikey': AppConfig.supabaseKey,
+      };
+
+  /// Calls an Edge Function with JSON; throws [SubmitException] on an error.
+  Future<Map<String, dynamic>> invoke(String fn, Map<String, dynamic> body) async {
+    try {
+      final res = await _db.functions.invoke(fn, body: body);
+      return Map<String, dynamic>.from((res.data as Map?) ?? const {});
     } on FunctionException catch (e) {
       final details = e.details;
       final code = details is Map ? '${details['error']}' : '$details';

@@ -40,14 +40,16 @@ export const AI_STAGES = STAGES.filter((s) => s.who !== 'A').map((s) => s.id);
 export const MAX_AUDIO_SEC = 240;
 
 /**
- * The Prüferin's fixed line said right before a stage (for the transcript
- * the graders read; the app plays the same lines).
+ * What is said right before a stage (fixed Prüferin lines by key; '#...'
+ * are the pre-voiced partner intro, partner presentation and Teil 2
+ * question). The app plays them in this order; the graders read them.
  */
 export const LINE_BEFORE = {
   intro_a: ['begruessung', 'vorstellung_partner', 'aufwaermen'],
-  t1_vortrag: ['teil1_start'],
-  t1_a_frage: ['danke_vortrag', 'partner_vortrag', '#partner_vortrag', 'frage_an_partner'],
-  t2_a1: ['danke_teil1', 'teil2_start', '#teil2_frage', 'was_meinen_sie'],
+  t1_vortrag: ['#partner_intro', 'teil1_start'],
+  t1_p_frage: ['danke_vortrag'],
+  t1_a_frage: ['partner_vortrag', '#partner_vortrag', 'frage_an_partner'],
+  t2_a1: ['danke_teil1', 'teil2_start', '#teil2_frage'],
   t2_schluss_a: ['zum_schluss'],
 };
 
@@ -85,15 +87,16 @@ export function transcriptLines(transcript, content, { upTo = null, withMeta = f
   for (const s of STAGES) {
     if (upTo && s.id === upTo) break;
     for (const key of LINE_BEFORE[s.id] ?? []) {
-      if (!turns[s.id] && s.who === 'A') continue;
-      if (key === '#partner_vortrag') {
+      if (!turns[s.id]) continue;
+      if (key === '#partner_intro') {
+        if (content?.parts?.[0]?.partner?.intro) lines.push(`[P] ${content.parts[0].partner.intro}`);
+      } else if (key === '#partner_vortrag') {
         lines.push(`[P] ${partnerVortrag ?? '(hält den vorbereiteten Vortrag zum Thema „' + (content?.parts?.[0]?.partner?.topic?.title ?? '') + '“)'}`);
       } else if (key === '#teil2_frage') {
-        lines.push(`[PR] ${content?.parts?.[1]?.question ?? ''}`);
+        lines.push(`[PR] ${content?.parts?.[1]?.question ?? ''} Was meinen Sie?`);
       } else if (pl[key]) {
         lines.push(`[PR] ${pl[key].text}`);
       }
-      if (key === 'vorstellung_partner' && content?.parts?.[0]?.partner?.intro) lines.push(`[P] ${content.parts[0].partner.intro}`);
     }
     const t = turns[s.id];
     if (!t) continue;

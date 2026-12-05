@@ -72,6 +72,18 @@ class _CountdownState extends State<_Countdown> {
           return;
         }
       }
+      // Sprechen: a new attempt only while today's speaking sessions are not used up.
+      if (s.sprechen != null && s.inProgress == null && mounted) {
+        final usage = await AppScope.read(context).exams.myUsage();
+        final e = Map<String, dynamic>.from(usage['speaking_sessions'] as Map);
+        if ((e['used'] as num) >= (e['limit'] as num)) {
+          if (mounted) {
+            setState(() => _error = 'Heute sind keine weiteren Sprechen-Prüfungen möglich '
+                '(${e['limit']} pro Tag). Bitte versuchen Sie es morgen wieder.');
+          }
+          return;
+        }
+      }
       if (!mounted) return;
       _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
         if (_counter > 1) {

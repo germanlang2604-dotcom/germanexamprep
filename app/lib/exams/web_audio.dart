@@ -35,6 +35,27 @@ Future<AudioTrack?> loadWebAudio(String url) async {
   }
 }
 
+/// Audio from a POST request (web-tts): null when the server has none for
+/// it (404); throws on other errors (the caller shows the text instead).
+Future<AudioTrack?> loadPostedAudio(String url, Map<String, String> headers, String jsonBody) async {
+  final h = web.Headers();
+  headers.forEach((k, v) => h.append(k, v));
+  h.append('Content-Type', 'application/json');
+  final res = await web.window
+      .fetch(url.toJS, web.RequestInit(method: 'POST', headers: h, body: jsonBody.toJS))
+      .toDart;
+  if (res.status == 404) return null;
+  if (!res.ok) throw StateError('HTTP ${res.status}');
+  final blob = await res.blob().toDart;
+  final objectUrl = web.URL.createObjectURL(blob);
+  final probe = await _probe(objectUrl);
+  if (probe == null) {
+    web.URL.revokeObjectURL(objectUrl);
+    throw StateError('not playable');
+  }
+  return _WebTrack(objectUrl, probe, revoke: true);
+}
+
 /// Loads [src] into a hidden element until it can play through; returns its
 /// duration, or null when it cannot be played.
 Future<Duration?> _probe(String src) async {

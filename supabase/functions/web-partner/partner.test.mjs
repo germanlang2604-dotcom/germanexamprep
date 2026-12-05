@@ -124,10 +124,10 @@ test('transcript lines: fixed Prüferin lines, [A] meta, order; fluency signals'
   t = putTurn(t, 't1_vortrag', { text: 'Also ähm ich spreche äh über Mobilität.', sec: 120, words: 7, pauses: 2 });
   t = putTurn(t, 't1_p_frage', { text: 'Warum?' });
   const lines = transcriptLines(t, content, { withMeta: true });
-  assert.deepEqual(lines.slice(0, 8), [
-    '[PR] Guten Tag.', '[PR] Neben Ihnen sitzt Lena.', '[P] Hallo, ich heiße Lena.', '[PR] Wie sind Sie hergekommen?',
-    '[A] (0:10, 6 Wörter) Ich bin mit dem Bus gekommen.', '[PR] Bitte beginnen Sie mit Ihrem Vortrag.',
-    '[A] (2:00, 7 Wörter) Also ähm ich spreche äh über Mobilität.', '[P] Warum?',
+  assert.deepEqual(lines, [
+    '[PR] Guten Tag.', '[PR] Neben Ihnen sitzt Lena.', '[PR] Wie sind Sie hergekommen?',
+    '[A] (0:10, 6 Wörter) Ich bin mit dem Bus gekommen.', '[P] Hallo, ich heiße Lena.', '[PR] Bitte beginnen Sie mit Ihrem Vortrag.',
+    '[A] (2:00, 7 Wörter) Also ähm ich spreche äh über Mobilität.', '[PR] Vielen Dank.', '[P] Warum?',
   ]);
   assert.deepEqual(orderedTurns(t).map((x) => x.stage), ['intro_a', 't1_vortrag', 't1_p_frage']);
   const f = fluency(t, 1);

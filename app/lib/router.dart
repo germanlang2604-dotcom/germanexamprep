@@ -6,6 +6,7 @@ import 'pages/countdown_page.dart';
 import 'pages/exam_list_page.dart';
 import 'pages/hoeren_page.dart';
 import 'pages/schreiben_page.dart';
+import 'pages/sprechen_page.dart';
 import 'pages/lesen_page.dart';
 import 'pages/levels_page.dart';
 import 'pages/home_page.dart';
@@ -57,6 +58,7 @@ GoRouter buildRouter(AuthController auth) => GoRouter(
               (r) => switch (r.module) {
                     'hoeren' => HoerenPage(key: ValueKey('exam-$r'), ref: r),
                     'schreiben' => SchreibenPage(key: ValueKey('exam-$r'), ref: r),
+                    'sprechen' => SprechenPage(key: ValueKey('exam-$r'), ref: r),
                     _ => LesenPage(key: ValueKey('exam-$r'), ref: r),
                   }),
         ),
