@@ -2,6 +2,11 @@
   "name": "web-supabase-tests",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node web_launch_gate.test.mjs" },
-  "devDependencies": { "@electric-sql/pglite": "^0.6.1" }
+  "scripts": {
+    "test": "node web_launch_gate.test.mjs && node web_data_model.test.mjs && node web_rls_matrix.mjs",
+    "test:live": "node web_rls_matrix.mjs --live"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1"
+  }
 }

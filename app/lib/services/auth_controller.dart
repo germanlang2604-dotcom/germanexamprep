@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../exams/catalog.dart';
 import '../web/browser.dart';
 import 'auth_errors.dart';
 
@@ -83,6 +84,15 @@ class AuthController extends ChangeNotifier {
       access = AccessStatus.error;
     }
     notifyListeners();
+  }
+
+  /// Published modules the user can see, with free/locked flags
+  /// (`web_catalog()`); never their content.
+  Future<List<CatalogEntry>> loadCatalog() async {
+    final rows = await _client.rpc<List<dynamic>>('web_catalog');
+    return [
+      for (final r in rows) CatalogEntry.fromJson(Map<String, dynamic>.from(r as Map)),
+    ];
   }
 
   Future<SignUpOutcome> signUp({

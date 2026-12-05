@@ -1,22 +1,12 @@
 // Runs the web app migrations against PGlite (Postgres in WASM) with a minimal
 // stand-in for Supabase (roles, auth.users, auth.uid()). No Supabase needed.
 //   cd supabase/tests && npm ci && npm test
-import { PGlite } from '@electric-sql/pglite';
 import fs from 'fs';
-const db = new PGlite();
-const root = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
+import { createDb, root } from './supabase_stub.mjs';
+const db = await createDb();
 const q = (s, p) => db.query(s, p);
-// Minimal stand-in for Supabase: roles, auth.users, auth.uid() from a setting.
 await db.exec(`
-  create role anon nologin; create role authenticated nologin; create role service_role nologin;
-  create schema auth;
-  create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz);
-  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-  grant usage on schema auth, public to anon, authenticated, service_role;
-  grant execute on function auth.uid() to anon, authenticated, service_role;
-  -- Supabase grants new public tables to the API roles by default:
-  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-  insert into auth.users values
+  insert into auth.users (id, email, email_confirmed_at) values
     ('00000000-0000-0000-0000-000000000001','Tester@Example.com', now()),
     ('00000000-0000-0000-0000-000000000002','reader@example.com', now()),
     ('00000000-0000-0000-0000-000000000003','tester2@example.com', null);

@@ -53,6 +53,8 @@ cd .. && npm run build && scripts/app-assemble.sh app/build/web dist
 
 `scripts/compare-site.sh` builds `main` and the working tree and lists every file outside `/app/` that differs; the `Check` workflow runs it on each pull request.
 
+Data model (phase 2, `supabase/migrations/20261205130000_web_data_model.sql`): `web_exam_modules` (content without answers, readable only through RLS), `web_solutions` (service role only), `web_subscriptions`, `web_manual_grants`, `web_attempts` (clients write only answers/texts while in progress), `web_usage`, `web_webhook_events`; access through `web_has_access()` and the panel list through `web_catalog()`. `supabase/tests/web_rls_matrix.mjs` checks the access rules for 16 kinds of user; `npm run test:live` runs the same matrix on the live project inside a transaction that is rolled back.
+
 The `web_` database objects are applied with `supabase/apply-migrations.sh` (Supabase Management API) and tested without Supabase by `cd supabase/tests && npm ci && npm test`. Before launch only addresses in `web_testers` get into the panel; launch is `update public.web_config set value = 'true'::jsonb where key = 'launched';`.
 
 ## Deploy
