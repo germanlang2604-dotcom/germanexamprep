@@ -1,4 +1,4 @@
-import { LANGS, type Lang, type PageRef, pathFor } from '../data/site';
+import { LANGS, LEGAL_LANGS, type Lang, type PageRef, pathFor } from '../data/site';
 import type { Dict } from './types';
 import { en } from './en';
 import { de } from './de';
@@ -18,6 +18,11 @@ export function dict(lang: Lang): Dict {
   return d;
 }
 
+/** Languages a page exists in: every language, except legal pages (English and German). */
+export function pageLangs(page: PageRef): Lang[] {
+  return page.kind === 'legal' ? ACTIVE_LANGS.filter((l) => (LEGAL_LANGS as readonly Lang[]).includes(l)) : ACTIVE_LANGS;
+}
+
 export function alternates(page: PageRef): Partial<Record<Lang, string>> {
-  return Object.fromEntries(ACTIVE_LANGS.map((l) => [l, pathFor(l, page)]));
+  return Object.fromEntries(pageLangs(page).map((l) => [l, pathFor(l, page)]));
 }

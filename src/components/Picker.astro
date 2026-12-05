@@ -4,6 +4,7 @@
 import { FAMILIES, EXAMS, type Family } from '../data/exams';
 import type { ExamId, Lang } from '../data/site';
 import { dict } from '../i18n';
+import { soonLevels } from '../lib/render';
 
 interface Props { lang: Lang; current: ExamId; compact?: boolean }
 const { lang, current } = Astro.props;
@@ -19,9 +20,9 @@ const fams = Object.keys(FAMILIES) as Family[];
   </div>
   <div class="p-row" role="group" aria-label={d.picker.level}>
     {FAMILIES[cur.family].levels.map((id) => (
-      <button type="button" class="p-lvl" data-lvl={EXAMS[id].level} aria-pressed={id === current ? 'true' : 'false'}>{EXAMS[id].level}</button>
+      <button type="button" class="p-lvl" data-lvl={EXAMS[id].level} aria-pressed={id === current ? 'true' : 'false'}>{EXAMS[id].level}{EXAMS[id].web && <small class="p-web">{d.picker.web}</small>}</button>
     ))}
-    {cur.family !== 'dtz' && ['B2', 'C1'].map((l) => (
+    {soonLevels(cur.family).map((l) => (
       <button type="button" class="p-lvl" disabled aria-label={`${l}, ${d.picker.soon}`}>{l} <small>{d.picker.soon}</small></button>
     ))}
   </div>

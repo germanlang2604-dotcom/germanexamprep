@@ -124,7 +124,7 @@ export const de: Dict = {
     },
     sprechenLead: 'Die meisten Apps lassen die mündliche Prüfung weg. Hier übernimmt ein KI-Partner die Rolle des zweiten Prüflings.',
   },
-  picker: { exam: 'Prüfung', level: 'Niveau', soon: 'bald' },
+  picker: { exam: 'Prüfung', level: 'Niveau', soon: 'bald', web: "Web" },
   formats: {
     eyebrow: 'Prüfung wählen',
     h2: 'Drei Prüfungsformate. Ein Simulator.',
@@ -151,6 +151,8 @@ export const de: Dict = {
     month: 'Monatsabo Premium', monthPer: 'pro Monat · jederzeit kündbar', monthList: ['Alle Prüfungen freigeschaltet', 'Sprechen 3× pro Tag', 'Verlängert sich monatlich'], monthBtn: 'Monat freischalten',
     best: 'BESTER WERT',
     fine: 'Die Preise variieren je nach Region und werden in der App in Ihrer Währung angezeigt.',
+    webNote: "Goethe B2 läuft im Browser und hat eigene Web-Tarife: 25 $ pro Woche oder 40 $ pro Monat.",
+    webLink: "Web-Preise",
   },
   final: { h2a: 'In die Prüfung gehen, als wäre es', h2em: 'nicht das erste Mal.', p: 'Laden Sie die App und machen Sie noch heute Ihre erste komplette Übungsprüfung. Prüfung 1 ist kostenlos, ohne Konto.' },
   footer: {
@@ -159,6 +161,11 @@ export const de: Dict = {
     disclaimer: 'German Exam Simulator ist ein unabhängiges Vorbereitungstool. Es steht in keiner Verbindung zu telc gGmbH, g.a.s.t. e.V. oder dem Goethe-Institut und wird von diesen weder genehmigt noch unterstützt.',
     languages: 'Sprachen',
     exams: 'Prüfungsratgeber',
+    legal: "Rechtliches",
+    pricing: "Web-Preise",
+    terms: "AGB",
+    refund: "Erstattung",
+    impressum: "Impressum",
   },
 
   exam: {
@@ -196,6 +203,19 @@ export const de: Dict = {
       q: e.id === 'dtz' ? 'Wie kann ich mich zu Hause auf den DTZ vorbereiten?' : `Wie kann ich mich zu Hause auf ${e.short} vorbereiten?`,
       a: `German Exam Simulator enthält komplette ${e.short}-Übungsprüfungen mit denselben Teilen und Zeiten wie die echte Prüfung, einschließlich Sprechen mit KI-Partner, und bewertet sie wie das Zertifikat. Prüfung 1 ist kostenlos und ohne Konto nutzbar.`,
     }),
+    web: {
+      badge: "Web-Prüfung · im Browser",
+      start: "Kostenlos starten",
+      startNote: "Kostenloses Konto. Exam 1 Lesen und Hören sind gratis. Keine App nötig.",
+      ctaTitle: (e) => `Die komplette ${e.short}-Probeprüfung im Browser`,
+      ctaText: "Vier Module mit den offiziellen Zeiten. Lesen und Hören werden sofort ausgewertet; Schreiben und Sprechen bewertet eine KI nach den offiziellen Kriterien, und in Sprechen sprechen Sie mit einer KI-Partnerin und einer KI-Prüferin.",
+      priceTitle: "Web-Tarife",
+      week: "Woche", month: "Monat", perWeek: "pro Woche", perMonth: "pro Monat",
+      includes: ["Alle Web-Prüfungen: jetzt Goethe B2, später Goethe C1, telc B2 und telc C1", "KI-Bewertung von Schreiben und Sprechen", "Jederzeit kündbar"],
+      free: "Kostenlos mit Konto: Exam 1 Lesen und Hören.",
+      details: "Preise, Verlängerung und Kündigung",
+      faq: (e) => ({ q: `Kann ich ${e.short} online üben?`, a: `Ja. ${e.short} läuft im Browser unter germanexamprep.org/app/, eine App brauchen Sie nicht. Mit einem kostenlosen Konto können Sie Exam 1 Lesen und Hören machen. Ein Web-Abo (25 $ pro Woche oder 40 $ pro Monat, jederzeit kündbar) schaltet alle Probeprüfungen frei, auch Schreiben und Sprechen mit KI-Bewertung.` }),
+    },
   },
 
   exams: {
@@ -473,6 +493,59 @@ export const de: Dict = {
       faq: [
         { q: 'Kann ich die Goethe-B1-Module einzeln ablegen?', a: 'Ja. Die Prüfung ist modular: Sie können alle vier Module an einem Tag oder einzeln ablegen, und jedes bestandene Modul wird für sich bescheinigt.' },
         { q: 'Brauche ich für die Einbürgerung alle vier Module?', a: 'Ja. Für Einbürgerung und Niederlassungserlaubnis erwarten die Behörden B1 in allen vier Fertigkeiten, Sie brauchen also jedes Modul bestanden.' },
+      ],
+    },
+    'goethe-b2': {
+      title: "Goethe B2 Prüfung: Aufbau, Bewertung & Online-Probetest",
+      description: "Goethe-Zertifikat B2 erklärt: vier Module, jedes ab 60 von 100 Punkten bestanden. Lesen 65 Min., Hören 40, Schreiben 75, Sprechen 15. Online üben.",
+      h1: "Goethe B2 Prüfung: Aufbau, Bewertung und Online-Training",
+      lede: "Das Goethe-Zertifikat B2 zeigt, dass Sie anspruchsvollen Texten und Diskussionen folgen, Ihren Standpunkt schriftlich begründen und in einer Diskussion bestehen können. Üben Sie jedes Modul im Browser, in Sprechen mit einer KI-Partnerin.",
+      purpose: "B2 verlangen viele Hochschulen, Arbeitgeber und Berufsverbände, zum Beispiel in der Pflege und in anderen reglementierten Berufen, und oft dort, wo Deutsch Arbeitssprache ist. Das Goethe-Zertifikat B2 ist modular: Sie können die vier Module zusammen oder einzeln ablegen.",
+      modules: {
+        lesen: {
+          summary: "Fünf Teile mit 30 Aufgaben: Meinungen, Presseartikel, Leserkommentare und Regeln.",
+          teile: [
+            "Vier kurze Texte mit Meinungen, zum Beispiel Forumsbeiträge: neun Aussagen den Personen zuordnen.",
+            "Ein Presseartikel mit sechs Lücken: die fehlenden Sätze aus acht Sätzen einsetzen.",
+            "Ein Artikel mit sechs Fragen (a, b oder c).",
+            "Leserkommentare: sechs Aussagen den Kommentaren zuordnen.",
+            "Regeln oder Richtlinien, zum Beispiel am Arbeitsplatz: drei Überschriften den Abschnitten zuordnen.",
+          ],
+        },
+        hoeren: {
+          summary: "Vier Teile mit 30 Aufgaben: Alltagstexte, ein Radiointerview, eine Diskussion und ein Vortrag.",
+          teile: [
+            "Fünf kurze Texte aus dem Alltag und dem Radio mit je zwei Aufgaben. Sie hören sie einmal.",
+            "Ein Radiointerview mit sechs Fragen (a, b oder c). Sie hören es zweimal.",
+            "Eine Diskussion mit mehreren Personen: Wer sagt was? Sechs Aufgaben. Sie hören sie einmal.",
+            "Ein Vortrag mit acht Fragen (a, b oder c). Sie hören ihn zweimal.",
+          ],
+        },
+        schreiben: {
+          summary: "Ein Forumsbeitrag und eine formelle Nachricht in 75 Minuten.",
+          teile: [
+            "Ein Forumsbeitrag zu einem gesellschaftlichen Thema: Ihre Meinung zu vier Punkten begründen, etwa 150 Wörter.",
+            "Eine formelle Nachricht im beruflichen Kontext, zum Beispiel an die Vorgesetzte, etwa 100 Wörter.",
+          ],
+        },
+        sprechen: {
+          summary: "Eine Paarprüfung nach 15 Minuten Vorbereitung. In der Web-Prüfung sind Partnerin und Prüferin KI-Stimmen.",
+          teile: [
+            "Ein Vortrag von etwa vier Minuten zu einem von zwei Themen, danach Fragen. Sie hören den Vortrag Ihrer Partnerin und stellen eine Frage dazu.",
+            "Eine Diskussion mit Ihrer Partnerin: Argumente austauschen und am Ende den eigenen Standpunkt zusammenfassen.",
+          ],
+        },
+      },
+      scoring: "Jedes Modul wird einzeln mit 100 Punkten bewertet und ist ab 60 Punkten bestanden. Sie können die Module einzeln ablegen und bestehen. In Sprechen zählt Teil 1 44 Punkte (Vortrag 32, Fragen 12), die Diskussion 40 und die Aussprache 16.",
+      tips: [
+        { t: "In Lesen zügig bleiben", d: "65 Minuten für 30 Aufgaben und lange Texte sind knapp. Bleiben Sie nicht an den Lücken in Teil 2 hängen, sondern kommen Sie am Ende darauf zurück." },
+        { t: "In Hören vorauslesen", d: "Teil 1 und Teil 3 hören Sie nur einmal. Nutzen Sie die Lesezeit und markieren Sie, wonach jede Aufgabe fragt." },
+        { t: "In Schreiben alle Punkte behandeln", d: "Teil 1 verlangt Ihre Meinung zu vier Punkten in etwa 150 Wörtern. Teil 2 ist formell: Anrede, Sie-Form, ein klares Anliegen und ein Gruß." },
+        { t: "Den Vortrag gliedern", d: "In Sprechen Teil 1 sprechen Sie etwa vier Minuten: Einleitung, Hauptteil mit Beispielen und ein kurzer Schluss. In der Diskussion reagieren Sie auf die Argumente Ihrer Partnerin und fassen am Ende Ihren Standpunkt zusammen." },
+      ],
+      faq: [
+        { q: "Kann ich die Module des Goethe B2 einzeln ablegen?", a: "Ja. Die Prüfung ist modular: Sie können alle vier Module an einem Tag oder einzeln ablegen, und jedes bestandene Modul wird einzeln bescheinigt." },
+        { q: "Wer verlangt ein B2-Zertifikat?", a: "Viele Hochschulen, Arbeitgeber und Berufsverbände, zum Beispiel in der Pflege und in anderen anerkennungspflichtigen Berufen. Fragen Sie bei der Stelle nach, welche Zertifikate und Module sie anerkennt." },
       ],
     },
   },

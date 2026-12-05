@@ -123,7 +123,7 @@ export const tr: Dict = {
     },
     sprechenLead: 'Çoğu uygulama sözlü sınavı atlar. Burada diğer adayın yerini yapay zekâ partner alır.',
   },
-  picker: { exam: 'Sınav', level: 'Seviye', soon: 'yakında' },
+  picker: { exam: 'Sınav', level: 'Seviye', soon: 'yakında', web: "Web" },
   formats: {
     eyebrow: 'Formatınızı seçin',
     h2: 'Üç sınav formatı. Tek simülatör.',
@@ -150,6 +150,8 @@ export const tr: Dict = {
     month: 'Aylık Premium', monthPer: 'aylık · istediğiniz zaman iptal', monthList: ['Tüm sınavlar açık', 'Günde 3 kez Sprechen', 'Her ay otomatik yenilenir'], monthBtn: 'Aylığı seç',
     best: 'EN AVANTAJLI',
     fine: 'Fiyatlar bölgeye göre değişir ve uygulamada yerel para biriminizle gösterilir.',
+    webNote: "Goethe B2 tarayıcıda çalışır ve kendi web planları vardır: haftalık 25 $ veya aylık 40 $.",
+    webLink: "Web fiyatları",
   },
   final: { h2a: 'Sınava daha önce', h2em: 'girmiş gibi girin.', p: 'Uygulamayı indirin ve ilk tam deneme sınavınızı bugün yapın. Sınav 1 ücretsiz, hesap gerekmez.' },
   footer: {
@@ -158,6 +160,11 @@ export const tr: Dict = {
     disclaimer: 'German Exam Simulator bağımsız bir hazırlık aracıdır; telc gGmbH, g.a.s.t. e.V. veya Goethe-Institut ile bağlantılı değildir ve bu kurumlar tarafından onaylanmamış ya da desteklenmemektedir.',
     languages: 'Diller',
     exams: 'Sınav rehberleri',
+    legal: "Yasal",
+    pricing: "Web fiyatları",
+    terms: "Şartlar (EN)",
+    refund: "İade (EN)",
+    impressum: "Künye (EN)",
   },
 
   exam: {
@@ -195,6 +202,19 @@ export const tr: Dict = {
       q: `${e.short} sınavına evde nasıl hazırlanabilirim?`,
       a: `German Exam Simulator’da gerçek sınavla aynı bölümlere ve sürelere sahip tam ${e.short} deneme sınavları var; yapay zekâ partnerle Sprechen de dahil. Sonuçlar sertifikadaki gibi puanlanır. Sınav 1 ücretsizdir ve hesap gerektirmez.`,
     }),
+    web: {
+      badge: "Web sınavı · tarayıcıda",
+      start: "Ücretsiz başla",
+      startNote: "Ücretsiz hesap. Exam 1 Lesen ve Hören ücretsiz. Uygulama gerekmez.",
+      ctaTitle: (e) => `Tam ${e.short} deneme sınavı tarayıcınızda`,
+      ctaText: "Resmî sürelerle dört modül. Lesen ve Hören hemen puanlanır; Schreiben ve Sprechen resmî kriterlere göre yapay zekâ ile değerlendirilir, Sprechen’de yapay zekâ partner ve sınav görevlisiyle konuşursunuz.",
+      priceTitle: "Web planları",
+      week: "Hafta", month: "Ay", perWeek: "haftalık", perMonth: "aylık",
+      includes: ["Tüm web sınavları: şimdi Goethe B2, eklendikçe Goethe C1, telc B2 ve telc C1", "Schreiben ve Sprechen için yapay zekâ değerlendirmesi", "İstediğiniz zaman iptal"],
+      free: "Hesapla ücretsiz: Exam 1 Lesen ve Hören.",
+      details: "Fiyatlar, yenileme ve iptal",
+      faq: (e) => ({ q: `${e.short} için online çalışabilir miyim?`, a: `Evet. ${e.short} tarayıcıda germanexamprep.org/app/ adresinde çalışır, uygulama gerekmez. Ücretsiz bir hesapla Exam 1 Lesen ve Hören’i çözebilirsiniz. Web aboneliği (haftalık 25 $ veya aylık 40 $, istediğiniz zaman iptal) yapay zekâ değerlendirmeli Schreiben ve Sprechen dahil tüm deneme sınavlarını açar.` }),
+    },
   },
 
   exams: {
@@ -472,6 +492,59 @@ export const tr: Dict = {
       faq: [
         { q: 'Goethe B1 modüllerine ayrı ayrı girebilir miyim?', a: 'Evet. Sınav modülerdir: dört modüle aynı gün ya da tek tek girebilirsiniz; geçtiğiniz her modül ayrıca belgelenir.' },
         { q: 'Vatandaşlık için dört modülün hepsi gerekli mi?', a: 'Evet. Vatandaşlık ve süresiz oturum izni için makamlar dört becerinin hepsinde B1 bekler; yani her modülü geçmiş olmanız gerekir.' },
+      ],
+    },
+    'goethe-b2': {
+      title: "Goethe B2 Sınavı: Yapı, Puanlama ve Online Deneme",
+      description: "Goethe-Zertifikat B2: dört modül, her biri 100 üzerinden 60 puanla geçilir. Lesen 65 dk, Hören 40, Schreiben 75, Sprechen 15. Online çalışın.",
+      h1: "Goethe B2 sınavı: yapı, puanlama ve online çalışma",
+      lede: "Goethe-Zertifikat B2, karmaşık metinleri ve tartışmaları takip edebildiğinizi, görüşünüzü yazılı olarak savunabildiğinizi ve bir tartışmada kendinizi ifade edebildiğinizi gösterir. Her modülü tarayıcıda çalışın; Sprechen’de yapay zekâ partneriyle.",
+      purpose: "B2’yi birçok üniversite, işveren ve meslek kuruluşu ister; örneğin hemşirelik ve diğer denklik gerektiren meslekler ile Almancanın iş dili olduğu işler için. Goethe B2 moduler bir sınavdır: dört modülü birlikte veya tek tek alabilirsiniz.",
+      modules: {
+        lesen: {
+          summary: "30 görevli beş bölüm: görüşler, basın makaleleri, okur yorumları ve kurallar.",
+          teile: [
+            "Görüş bildiren dört kısa metin, örneğin forum yazıları: dokuz ifadeyi yazarlarla eşleştirin.",
+            "Altı boşluklu bir basın makalesi: eksik cümleleri sekiz cümle arasından yerleştirin.",
+            "Altı soruluk bir makale (a, b veya c).",
+            "Okur yorumları: altı ifadeyi yorumlarla eşleştirin.",
+            "Kurallar veya yönergeler, örneğin iş yerinde: üç başlığı bölümlerle eşleştirin.",
+          ],
+        },
+        hoeren: {
+          summary: "30 görevli dört bölüm: günlük metinler, bir radyo röportajı, bir tartışma ve bir konuşma.",
+          teile: [
+            "Günlük hayattan ve radyodan beş kısa metin, her biri iki görevli. Bir kez dinletilir.",
+            "Altı soruluk bir radyo röportajı (a, b veya c). İki kez dinletilir.",
+            "Birkaç kişinin katıldığı bir tartışma: kim ne diyor? Altı görev. Bir kez dinletilir.",
+            "Sekiz soruluk bir konuşma veya sunum (a, b veya c). İki kez dinletilir.",
+          ],
+        },
+        schreiben: {
+          summary: "75 dakikada bir forum yazısı ve resmî bir mesaj.",
+          teile: [
+            "Toplumsal bir konuda forum yazısı: dört noktada görüşünüzü gerekçelendirin, yaklaşık 150 kelime.",
+            "İş bağlamında resmî bir mesaj, örneğin bir yöneticiye, yaklaşık 100 kelime.",
+          ],
+        },
+        sprechen: {
+          summary: "15 dakika hazırlıktan sonra ikili sınav. Web sınavında partner ve sınav görevlisi yapay zekâ sesleridir.",
+          teile: [
+            "İki konudan biri hakkında yaklaşık dört dakikalık bir sunum, ardından sorular. Partnerinizin sunumunu dinleyip bir soru sorarsınız.",
+            "Partnerinizle bir soruyu tartışın, argüman alışverişi yapın ve sonunda görüşünüzü özetleyin.",
+          ],
+        },
+      },
+      scoring: "Her modül ayrı ayrı 100 üzerinden puanlanır ve 60 puanla geçilir. Modülleri ayrı ayrı alıp geçebilirsiniz. Sprechen’de Teil 1 44 puan (sunum 32, sorular 12), tartışma 40 ve telaffuz 16 puandır.",
+      tips: [
+        { t: "Lesen’de hızlı ilerleyin", d: "30 görev ve uzun metinler için 65 dakika dardır. Teil 2’deki boşluklarda takılmayın, sona bırakın." },
+        { t: "Hören’de önceden okuyun", d: "Teil 1 ve Teil 3 yalnızca bir kez dinletilir. Okuma süresinde her görevin ne sorduğunu işaretleyin." },
+        { t: "Schreiben’de her noktayı işleyin", d: "Teil 1, yaklaşık 150 kelimede dört noktada görüşünüzü ister. Teil 2 resmîdir: hitap, Sie, açık bir talep ve kapanış." },
+        { t: "Sunumunuzu yapılandırın", d: "Sprechen Teil 1’de yaklaşık dört dakika konuşursunuz: giriş, örnekli ana bölüm ve kısa bir sonuç. Tartışmada partnerinizin argümanlarına cevap verin ve sonunda görüşünüzü özetleyin." },
+      ],
+      faq: [
+        { q: "Goethe B2 modüllerini ayrı ayrı alabilir miyim?", a: "Evet. Sınav moduler: dört modülü aynı gün veya tek tek alabilirsiniz, geçtiğiniz her modül ayrı belgelenir." },
+        { q: "B2 sertifikasını kimler ister?", a: "Birçok üniversite, işveren ve meslek kuruluşu; örneğin hemşirelik ve denklik gerektiren diğer meslekler. Hangi sertifika ve modülleri kabul ettiğini ilgili kuruma sorun." },
       ],
     },
   },
