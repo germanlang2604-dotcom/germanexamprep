@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Replaced by `flutter build web --base-href /app/`. -->
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Not for search engines until launch (robots.txt also disallows /app/). -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#E7E0D2">
+  <title>Goethe-Zertifikat B2 · germanexamprep.org</title>
+  <meta name="description" content="Goethe-Zertifikat B2 exam simulator.">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <!-- Cloudflare Turnstile, rendered by lib/widgets/turnstile.dart. -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <style>
+    html, body { margin: 0; height: 100%; background: #E7E0D2; }
+    #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+            font: 500 14px/1 Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif; color: #85775F;
+            letter-spacing: .2em; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div id="boot" aria-live="polite">Loading…</div>
+  <noscript>This app needs JavaScript.</noscript>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

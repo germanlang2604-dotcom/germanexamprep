@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<body style="margin:0;padding:0;background:#E7E0D2;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#E7E0D2;padding:32px 12px;">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#F6F3ED;border:1px solid #DDD3C2;border-radius:18px;">
+        <tr><td style="padding:32px 32px 8px;font:800 19px/1 Georgia,'Noto Serif',serif;color:#1E1810;">germanexamprep<span style="color:#B3302A;">.org</span></td></tr>
+        <tr><td style="padding:16px 32px 0;font:800 26px/1.2 Georgia,'Noto Serif',serif;color:#1E1810;">Confirm your email</td></tr>
+        <tr><td style="padding:14px 32px 0;font:400 16px/1.6 Roboto,Arial,sans-serif;color:#5A4E3E;">Welcome! Confirm <strong style="color:#1E1810;">{{ .Email }}</strong> to activate your Goethe-Zertifikat B2 simulator account.</td></tr>
+        <tr><td style="padding:26px 32px 8px;">
+          <a href="https://germanexamprep.org/app/auth/confirm/?token_hash={{ .TokenHash }}&amp;type=email" style="display:inline-block;background:#1E1810;color:#EFEAE0;text-decoration:none;font:700 15px/1 Roboto,Arial,sans-serif;padding:15px 26px;border-radius:99px;">Confirm my email</a>
+        </td></tr>
+        <tr><td style="padding:18px 32px 32px;font:400 13px/1.6 Roboto,Arial,sans-serif;color:#85775F;">If you didn't create an account, you can ignore this email.<br><br>If the button doesn't work, copy this link into your browser:<br><span style="word-break:break-all;color:#5A4E3E;">https://germanexamprep.org/app/auth/confirm/?token_hash={{ .TokenHash }}&amp;type=email</span></td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

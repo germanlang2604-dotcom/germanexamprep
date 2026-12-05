@@ -25,6 +25,41 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+
+      # Goethe B2 web app (Flutter), served at /app/. Its public build
+      # settings come from repository secrets so they stay out of the code.
+      - name: Check app settings
+        env:
+          SUPABASE_URL: ${{ secrets.B2_SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.B2_SUPABASE_PUBLISHABLE_KEY }}
+          TURNSTILE_SITE_KEY: ${{ secrets.B2_TURNSTILE_SITE_KEY }}
+        run: |
+          missing=""
+          [ -n "$SUPABASE_URL" ] || missing="$missing B2_SUPABASE_URL"
+          [ -n "$SUPABASE_PUBLISHABLE_KEY" ] || missing="$missing B2_SUPABASE_PUBLISHABLE_KEY"
+          [ -n "$TURNSTILE_SITE_KEY" ] || missing="$missing B2_TURNSTILE_SITE_KEY"
+          if [ -n "$missing" ]; then echo "::error::Missing repository secrets:$missing"; exit 1; fi
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+      - name: Build app
+        working-directory: app
+        env:
+          SUPABASE_URL: ${{ secrets.B2_SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.B2_SUPABASE_PUBLISHABLE_KEY }}
+          TURNSTILE_SITE_KEY: ${{ secrets.B2_TURNSTILE_SITE_KEY }}
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter build web --release --base-href /app/ \
+            --no-web-resources-cdn --web-content-hash --no-wasm-dry-run \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+            --dart-define=TURNSTILE_SITE_KEY="$TURNSTILE_SITE_KEY"
+      - name: Add app to site
+        run: scripts/app-assemble.sh app/build/web dist
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
