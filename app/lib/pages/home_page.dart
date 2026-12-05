@@ -73,8 +73,24 @@ class _Account extends StatelessWidget {
   }
 }
 
-class _Panel extends StatelessWidget {
+class _Panel extends StatefulWidget {
   const _Panel();
+
+  @override
+  State<_Panel> createState() => _PanelState();
+}
+
+class _PanelState extends State<_Panel> {
+  late Future<List<CatalogEntry>> _catalog;
+
+  @override
+  void initState() {
+    super.initState();
+    _catalog = AppScope.read(context).loadCatalog();
+  }
+
+  void _reload() =>
+      setState(() => _catalog = AppScope.read(context).loadCatalog());
 
   @override
   Widget build(BuildContext context) {
@@ -98,10 +114,32 @@ class _Panel extends StatelessWidget {
               style: bodyText.copyWith(fontSize: 17),
             ),
           const SizedBox(height: 40),
-          Wrap(
-            spacing: 20,
-            runSpacing: 20,
-            children: [for (final level in examLevels) _LevelCard(level)],
+          FutureBuilder<List<CatalogEntry>>(
+            future: _catalog,
+            builder: (context, snap) {
+              if (snap.connectionState != ConnectionState.done) {
+                return const Padding(
+                  padding: EdgeInsets.only(top: 24),
+                  child: CircularProgressIndicator(color: C.amber),
+                );
+              }
+              if (snap.hasError) {
+                return FormBanner(
+                  "We couldn't load your exams. Check your connection and try again.",
+                  action: TextButton(
+                    onPressed: _reload,
+                    child: const Text('Try again'),
+                  ),
+                );
+              }
+              return Wrap(
+                spacing: 20,
+                runSpacing: 20,
+                children: [
+                  for (final level in summarize(snap.data!)) _LevelCard(level),
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -112,11 +150,13 @@ class _Panel extends StatelessWidget {
 /// One exam level (e.g. Goethe-Zertifikat B2). Opens its exams from phase 3.
 class _LevelCard extends StatelessWidget {
   const _LevelCard(this.level);
-  final ExamLevel level;
+  final LevelSummary level;
 
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.sizeOf(context).width;
+    const note = TextStyle(fontSize: 14, color: C.muted, height: 1.5);
+    final free = level.free;
     return Container(
       width: w < 600 ? double.infinity : 360,
       decoration: BoxDecoration(
@@ -144,14 +184,37 @@ class _LevelCard extends StatelessWidget {
                 Text(level.title, style: headline(26)),
                 const SizedBox(height: 12),
                 Text(
-                  level.modules.join(' · '),
+                  moduleOrder.map(moduleName).join(' · '),
                   style: bodyText.copyWith(fontSize: 15),
                 ),
                 const SizedBox(height: 18),
-                const Text(
-                  'Exams arrive here soon.',
-                  style: TextStyle(fontSize: 14, color: C.muted),
-                ),
+                if (!level.hasExams)
+                  const Text('Exams arrive here soon.', style: note)
+                else ...[
+                  Text(
+                    level.examCount == 1
+                        ? '1 exam'
+                        : '${level.examCount} exams',
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: C.ink,
+                    ),
+                  ),
+                  if (free.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text('Free preview: ${freePreviewLine(free)}', style: note),
+                  ],
+                  if (level.lockedCount > 0) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      level.lockedCount == 1
+                          ? '1 module needs web access'
+                          : '${level.lockedCount} modules need web access',
+                      style: note,
+                    ),
+                  ],
+                ],
               ],
             ),
           ),
