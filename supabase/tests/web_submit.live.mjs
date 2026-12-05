@@ -5,7 +5,7 @@
 // never printed. Creates throw-away users (…@example.com, no email is sent),
 // a temporary locked module (exam 99), and removes all of it at the end,
 // also when a check fails. No answer key is stored here: the right answers
-// are read from the feedback of a first, empty submission.
+// are read from web_solutions over the Management API (never printed).
 import assert from 'node:assert/strict';
 
 const ref = process.env.SUPABASE_PROJECT_REF;
@@ -74,7 +74,13 @@ try {
 
   const [mod] = await sql(`select id from public.web_exam_modules where provider='goethe' and level='b2' and exam_number=1 and module='lesen'`);
   assert.ok(mod, 'Exam 1 Lesen is uploaded');
-  let key = null;
+  const [sol] = await sql(`select solutions->'answers' as a from public.web_solutions where module_id='${mod.id}'`);
+  const key = sol.a;
+  assert.equal(Object.keys(key).length, 30, 'answer key has 30 items');
+  const leaks = (x) => {
+    const s = JSON.stringify(x);
+    return /"(evidence|solutions|items|isCorrect)"|"correct":"/.test(s);
+  };
 
   await check('tester reads the free module; content has no answers', async () => {
     const r = await call('GET', `/rest/v1/web_exam_modules?select=content&id=eq.${mod.id}`, { token: A.token });
@@ -89,14 +95,19 @@ try {
     }
   });
 
-  await check('nothing answered → 0, nicht bestanden; feedback carries the solutions', async () => {
+  await check('nothing answered → 0, nicht bestanden; no right answers or evidence returned or stored', async () => {
     const a = await startAttempt(A.token, mod.id); assert.equal(a.status, 201, JSON.stringify(a.json));
     const r = await submit(A.token, a.json.id, {});
     assert.equal(r.status, 200, JSON.stringify(r.json));
     assert.equal(r.json.attempt.score, 0); assert.equal(r.json.attempt.criteria.passed, false);
-    key = Object.fromEntries(r.json.attempt.feedback.items.map((i) => [i.id, i.correct]));
-    assert.equal(Object.keys(key).length, 30);
-    assert.ok(r.json.attempt.feedback.items.every((i) => i.evidence));
+    assert.deepEqual(Object.keys(r.json).sort(), ['attempt', 'overdue']);
+    assert.deepEqual(Object.keys(r.json.attempt).sort(), ['criteria', 'id', 'raw_score', 'score', 'started_at', 'status', 'submitted_at']);
+    assert.deepEqual(Object.keys(r.json.attempt.criteria).sort(), ['maxRaw', 'overdue', 'parts', 'passMark', 'passed', 'predicate', 'raw']);
+    assert.ok(!leaks(r.json), 'response: ' + JSON.stringify(r.json).slice(0, 200));
+    // What the user can read back from the attempt row.
+    const row = await call('GET', `/rest/v1/web_attempts?select=*&id=eq.${a.json.id}`, { token: A.token });
+    assert.equal(row.status, 200); assert.equal(row.json[0].feedback, null);
+    assert.ok(!leaks(row.json), 'row: ' + JSON.stringify(row.json).slice(0, 200));
   });
 
   await check('a scored attempt cannot be submitted again (409)', async () => {

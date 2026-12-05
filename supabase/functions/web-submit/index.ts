@@ -7,8 +7,9 @@
 // - Time: if the attempt is past started_at + duration + 2 min, the answers
 //   sent with the request are ignored and the saved answers are scored.
 // - Answers come from web_solutions, which only the service role can read.
-// Returns the score, per-Teil counts and, per item, the user's answer, the
-// right answer and the evidence sentence.
+// Returns the score, Prädikat, passed and the right answers per Teil. The
+// right answers and the evidence are never returned or stored on the
+// attempt (as in the real exam).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { cleanAnswers, isOverdue, scoreLesen } from './scoring.js';
 
@@ -99,13 +100,13 @@ Deno.serve(async (req) => {
       raw_score: result.raw,
       score: result.score,
       criteria: { ...result.criteria, overdue },
-      feedback: result.feedback,
+      feedback: null,
       status: 'scored',
       submitted_at: new Date().toISOString(),
     })
     .eq('id', attempt.id)
     .eq('status', 'in_progress')
-    .select('id, status, score, raw_score, criteria, feedback, started_at, submitted_at')
+    .select('id, status, score, raw_score, criteria, started_at, submitted_at')
     .maybeSingle();
   // Lost a race with another submit of the same attempt.
   if (!saved) return reply(409, { error: 'already_submitted' }, cors);

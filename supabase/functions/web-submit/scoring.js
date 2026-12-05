@@ -33,23 +33,24 @@ export function cleanAnswers(answers, itemIds) {
 }
 
 /**
- * Scores a Lesen attempt.
- * @param {{answers: object, solutions: {answers: object, evidence: object, teilOf: object}}} p
+ * Scores a Lesen attempt. The result holds the score and the number of
+ * right answers per Teil only: never the right answers or the evidence
+ * (as in the real exam, the result shows no solutions).
+ * @param {{answers: object, solutions: {answers: object, teilOf: object}}} p
  */
 export function scoreLesen({ answers, solutions }) {
   const ids = Object.keys(solutions.answers).sort((a, b) => Number(a) - Number(b));
   const given = cleanAnswers(answers, ids);
   const parts = new Map();
-  const items = ids.map((id) => {
+  let raw = 0;
+  for (const id of ids) {
     const teil = Number(solutions.teilOf?.[id] ?? 0);
-    const correct = solutions.answers[id];
-    const ok = given[id] === correct;
+    const ok = given[id] === solutions.answers[id];
     const p = parts.get(teil) ?? { teil, correct: 0, total: 0 };
-    p.total += 1; if (ok) p.correct += 1;
+    p.total += 1;
+    if (ok) { p.correct += 1; raw += 1; }
     parts.set(teil, p);
-    return { id, teil, given: given[id] ?? null, correct, isCorrect: ok, evidence: solutions.evidence?.[id] ?? null };
-  });
-  const raw = items.filter((i) => i.isCorrect).length;
+  }
   const max = ids.length;
   const score = max === 30 ? LESEN_TABLE[raw] : Math.round((raw / max) * 100);
   return {
@@ -61,6 +62,5 @@ export function scoreLesen({ answers, solutions }) {
       raw, maxRaw: max, passMark: PASS_MARK,
       passed: score >= PASS_MARK, predicate: predicate(score),
     },
-    feedback: { items },
   };
 }

@@ -117,3 +117,17 @@ class AccessError extends StatelessWidget {
         ),
       );
 }
+
+/// For the mobile-style pages (own full-screen layout): shows [child] to
+/// users past the launch gate, the site's gate screens to everyone else.
+class MobileGate extends StatelessWidget {
+  const MobileGate({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = AppScope.of(context);
+    if (auth.access == AccessStatus.allowed) return child;
+    return const GatedShell(child: SizedBox.shrink());
+  }
+}

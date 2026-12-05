@@ -11,7 +11,7 @@ const [DIST, SHOTS] = process.argv.slice(2);
 const REF = 'gudvvmtvguukmyodagnq';
 const API = `https://${REF}.supabase.co`;
 const MGMT = `https://api.supabase.com/v1/projects/${REF}`;
-const auth = { Authorization: 'Bearer injected-by-proxy' };
+const auth = { Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN || 'injected-by-proxy'}` };
 const BASE = 'http://localhost:8080';
 const tag = Math.random().toString(36).slice(2, 8);
 
@@ -49,19 +49,19 @@ try {
   const btn = (name) => page.getByRole('button', { name, exact: true });
   const see = (t) => page.getByText(t, { exact: false }).first().waitFor({ timeout: 15000 });
 
-  await step('live panel: Exam 1 Lesen free, not started; others coming soon', async () => {
-    await open('/app/');
-    await btn('Exam 1 Lesen: Not started').waitFor({ timeout: 20000 });
-    await btn('Exam 2 Lesen: Coming soon').waitFor().catch(async () => { await page.getByText('Exam 2 Lesen: Coming soon').first().waitFor(); });
-    await page.screenshot({ path: `${SHOTS}/live-01-panel.png` });
+  await step('live list: Exam 1 free preview; others coming soon', async () => {
+    await open('/app/goethe/b2');
+    await btn('Exam 1: Free Preview').waitFor({ timeout: 20000 });
+    await see('Exam 2: Coming Soon');
+    await page.screenshot({ path: `${SHOTS}/live-01-list.png` });
   });
 
-  await step('live: intro → start → answers saved on the server', async () => {
-    await btn('Exam 1 Lesen: Not started').click();
+  await step('live: countdown → Lesen → answers saved on the server', async () => {
+    await btn('Exam 1: Free Preview').click();
     await page.waitForURL(BASE + '/app/exam/goethe/b2/1/lesen/intro');
     await sem();
-    await btn('Start').click();
-    await page.waitForURL(BASE + '/app/exam/goethe/b2/1/lesen');
+    await see('Modul Lesen · 5 Teile · 65 Minuten');
+    await page.waitForURL(BASE + '/app/exam/goethe/b2/1/lesen', { timeout: 20000 });
     await sem();
     await btn('Aufgabe 1: c').click();
     await btn('Aufgabe 2: a').click();
@@ -73,28 +73,31 @@ try {
   await step('live: reload keeps answers and the server-based timer', async () => {
     await page.reload(); await page.waitForSelector('flutter-view', { state: 'attached' }); await sem();
     await btn('Teil 1, 2 of 9 answered').waitFor({ timeout: 20000 });
-    const t = (await page.getByText(/Time left \d\d:\d\d/).first().textContent()).trim();
-    const [m] = t.replace('Time left ', '').split(':').map(Number);
+    const t = (await page.getByText(/Restzeit \d\d:\d\d/).first().textContent()).trim();
+    const [m] = t.replace('Restzeit ', '').split(':').map(Number);
     assert.ok(m >= 63 && m <= 64, t);
   });
 
-  await step('live: Teil 2 gap and submit → result from web-submit', async () => {
-    await btn('Teil 2, 0 of 6 answered').click(); await sem();
+  await step('live: Teil 2 gap, MODUL BEENDEN → result from web-submit, no solutions', async () => {
+    await btn('FERTIG / NÄCHSTER TEIL').click(); await sem();
     await btn('Lücke 10: no answer').click(); await page.waitForTimeout(400);
     await page.getByRole('menuitem', { name: 'c', exact: true }).click(); await page.waitForTimeout(400);
-    await btn('Submit').click();
-    await see('You answered 3 of 30 questions.');
-    await page.getByRole('button', { name: 'Submit', exact: true }).last().click();
+    for (let i = 0; i < 3; i++) { await btn('FERTIG / NÄCHSTER TEIL').click(); await page.waitForTimeout(400); }
+    await sem();
+    await btn('MODUL BEENDEN / KEINE RÜCKKEHR').click();
     await page.waitForURL(/result\?attempt=/, { timeout: 30000 }); await sem();
-    await page.getByText('Score 10 of 100', { exact: true }).first().waitFor({ timeout: 20000 });
-    await see('Nicht bestanden');
-    await see('Teil 1: 2/9');
+    const card = page.getByRole('progressbar', { name: /^Lesen 10 von 100, nicht bestanden/ }).first();
+    await card.waitFor({ timeout: 20000 });
+    assert.match(await card.ariaSnapshot(), /Teil 1[\s\S]*2 \/ 9[\s\S]*Teil 2[\s\S]*1 \/ 6/);
+    for (const t of ['Ihre Antwort', 'Richtig:', 'Lösungen']) assert.equal(await page.getByText(t, { exact: false }).count(), 0, t);
+    const [row] = await sql(`select feedback from public.web_attempts where user_id = '${userId}' and status = 'scored'`);
+    assert.equal(row.feedback, null, 'no solutions stored on the attempt');
     await page.screenshot({ path: `${SHOTS}/live-02-result.png` });
   });
 
-  await step('live: panel shows Done with the score', async () => {
-    await open('/app/');
-    await btn('Exam 1 Lesen: Done · 10/100').waitFor({ timeout: 20000 });
+  await step('live: exam list shows the score', async () => {
+    await open('/app/goethe/b2');
+    await btn('Exam 1: Free Preview, Lesen 10').waitFor({ timeout: 20000 });
   });
 } finally {
   await browser.close();

@@ -10,8 +10,14 @@ class Routes {
   static const resetUpdate = '/reset/update';
   static const confirm = '/auth/confirm';
   static const pricing = '/pricing';
+  static const telc = '/telc';
+  static const goethe = '/goethe';
 
   static const all = [home, signup, login, verify, reset, resetUpdate, confirm, pricing];
+
+  /// Exam list or coming-soon page of a level: /goethe/b2, /telc/c1.
+  static String level(String provider, String level) => '/$provider/$level';
+  static final levelPattern = RegExp(r'^/(telc|goethe)(/(b2|c1))?$');
 
   /// /exam/goethe/b2/1/lesen[/intro|/result]
   static String exam(ExamRef r) => '/exam/${r.provider}/${r.level}/${r.exam}/${r.module}';
@@ -22,7 +28,7 @@ class Routes {
   static final examPattern = RegExp(r'^/exam/([a-z]+)/([abc][12])/(\d{1,2})/([a-z]+)(/intro|/result)?$');
 
   static bool needsSession(String location) =>
-      location == home || location == pricing || location.startsWith('/exam/');
+      location == home || location == pricing || location.startsWith('/exam/') || levelPattern.hasMatch(location);
 }
 
 /// Identifies one module: provider + level + exam number + module.

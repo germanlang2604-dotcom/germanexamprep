@@ -28,14 +28,25 @@ void main() {
     expect(statics, Routes.all.toSet());
   });
 
+  final exams = expanded.where((r) => r.startsWith('/exam/')).toList();
+  final levels = expanded.where((r) => !r.startsWith('/exam/')).toList();
+
   test('exam patterns expand to 5 exams x 4 modules x 3 pages, all valid', () {
-    expect(expanded.length, 60);
-    expect(expanded.toSet().length, 60);
-    for (final r in expanded) {
+    expect(exams.length, 60);
+    expect(exams.toSet().length, 60);
+    for (final r in exams) {
       expect(Routes.examPattern.hasMatch(r), isTrue, reason: r);
     }
     expect(expanded, contains('/exam/goethe/b2/1/lesen'));
     expect(expanded, contains('/exam/goethe/b2/5/sprechen/result'));
+  });
+
+  test('level patterns expand to the format and level pages', () {
+    expect(levels.toSet(), {'/telc', '/goethe', '/telc/b2', '/telc/c1', '/goethe/b2', '/goethe/c1'});
+    for (final r in levels) {
+      expect(Routes.levelPattern.hasMatch(r), isTrue, reason: r);
+    }
+    expect(Routes.level('goethe', 'b2'), '/goethe/b2');
   });
 
   test('route builders match the patterns', () {
@@ -51,6 +62,8 @@ void main() {
 
   group('authRedirect', () {
     test('panel needs a session', () => expect(go('/'), '/login'));
+    test('level pages need a session and come back after login',
+        () => expect(go('/goethe/b2'), '/login?from=%2Fgoethe%2Fb2'));
     test('unverified account never reaches the panel', () => expect(go('/', signedIn: true), '/verify'));
     test('verified account reaches the panel', () => expect(go('/', signedIn: true, confirmed: true), isNull));
     test('reset link session goes to the new-password form',
