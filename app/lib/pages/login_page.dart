@@ -82,7 +82,7 @@ class _LoginPageState extends State<LoginPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Align(alignment: Alignment.centerLeft, child: Eyebrow('Goethe-Zertifikat B2')),
+                const Align(alignment: Alignment.centerLeft, child: Eyebrow('Exam simulator')),
                 const SizedBox(height: 16),
                 const CardHeader(title: 'Log in'),
                 if (_error != null) ...[

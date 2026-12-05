@@ -93,11 +93,11 @@ class _SignupPageState extends State<SignupPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Align(alignment: Alignment.centerLeft, child: Eyebrow('Goethe-Zertifikat B2')),
+                const Align(alignment: Alignment.centerLeft, child: Eyebrow('Exam simulator')),
                 const SizedBox(height: 16),
                 const CardHeader(
                   title: 'Create your account',
-                  subtitle: 'Practise the full B2 exam: Lesen, Hören, Schreiben and Sprechen.',
+                  subtitle: 'Practise complete German exams online: reading, listening, writing and speaking.',
                 ),
                 if (_error != null) ...[
                   FormBanner(

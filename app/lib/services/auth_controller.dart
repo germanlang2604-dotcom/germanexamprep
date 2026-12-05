@@ -6,7 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../web/browser.dart';
 import 'auth_errors.dart';
 
-/// Whether the signed-in user may use the B2 panel.
+/// Whether the signed-in user may use the panel (the app's launch gate).
 enum AccessStatus { unknown, loading, allowed, comingSoon, error }
 
 enum SignUpOutcome { verifyEmail, signedIn }
@@ -70,13 +70,13 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Asks the database whether this user may enter (`b2_my_access`).
+  /// Asks the database whether this user may enter (`web_my_access`).
   /// Anything other than an explicit "allowed" keeps the panel closed.
   Future<void> refreshAccess() async {
     access = AccessStatus.loading;
     notifyListeners();
     try {
-      final res = await _client.rpc<dynamic>('b2_my_access');
+      final res = await _client.rpc<dynamic>('web_my_access');
       final allowed = res is Map && res['allowed'] == true;
       access = allowed ? AccessStatus.allowed : AccessStatus.comingSoon;
     } catch (_) {

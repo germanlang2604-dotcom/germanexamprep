@@ -1,5 +1,5 @@
 name: gep_app
-description: "Goethe-Zertifikat B2 exam simulator, served at germanexamprep.org/app/."
+description: "German exam simulator (web), served at germanexamprep.org/app/."
 publish_to: 'none'
 version: 0.1.0+1
 

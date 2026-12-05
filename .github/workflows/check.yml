@@ -61,7 +61,7 @@ jobs:
           scripts/app-assemble.sh app/build/web dist
 
   database:
-    name: B2 migrations (PGlite)
+    name: Web app migrations (PGlite)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

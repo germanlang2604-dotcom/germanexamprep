@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../exams/catalog.dart';
 import '../router.dart';
 import '../services/auth_controller.dart';
 import '../theme.dart';
@@ -8,8 +9,8 @@ import '../widgets/app_scope.dart';
 import '../widgets/form_bits.dart';
 import '../widgets/shell.dart';
 
-/// The panel at /app/. Before launch only testers get past the gate;
-/// everyone else sees "Coming soon".
+/// The panel at /app/: one card per exam level. Before launch only testers
+/// get past the gate; everyone else sees "Coming soon".
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
@@ -21,9 +22,9 @@ class HomePage extends StatelessWidget {
       AccessStatus.comingSoon => const _ComingSoon(),
       AccessStatus.error => _AccessError(onRetry: auth.refreshAccess),
       AccessStatus.unknown || AccessStatus.loading => const Padding(
-          padding: EdgeInsets.only(top: 80),
-          child: Center(child: CircularProgressIndicator(color: C.amber)),
-        ),
+        padding: EdgeInsets.only(top: 80),
+        child: Center(child: CircularProgressIndicator(color: C.amber)),
+      ),
     };
     return Shell(actions: const _Account(), child: body);
   }
@@ -40,7 +41,10 @@ class _Account extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (wide && auth.email != null) ...[
-          Text(auth.email!, style: const TextStyle(fontSize: 14, color: C.ink2)),
+          Text(
+            auth.email!,
+            style: const TextStyle(fontSize: 14, color: C.ink2),
+          ),
           const SizedBox(width: 16),
         ],
         SizedBox(
@@ -55,7 +59,11 @@ class _Account extends StatelessWidget {
               side: const BorderSide(color: C.ink, width: 1.5),
               shape: const StadiumBorder(),
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              textStyle: const TextStyle(fontFamily: sans, fontWeight: FontWeight.w700, fontSize: 14),
+              textStyle: const TextStyle(
+                fontFamily: sans,
+                fontWeight: FontWeight.w700,
+                fontSize: 14,
+              ),
             ),
             child: const Text('Sign out'),
           ),
@@ -72,36 +80,91 @@ class _Panel extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = AppScope.of(context);
     final w = MediaQuery.sizeOf(context).width;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Eyebrow('Exam simulator'),
-        const SizedBox(height: 18),
-        Semantics(
-          header: true,
-          child: Text('Goethe-Zertifikat B2', style: headline(w < 600 ? 38 : 56)),
-        ),
-        const SizedBox(height: 14),
-        if (auth.email != null)
-          Text('Signed in as ${auth.email}', style: bodyText.copyWith(fontSize: 17)),
-        const SizedBox(height: 40),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(28),
-          decoration: BoxDecoration(
-            color: C.sheet.withValues(alpha: .7),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: C.line),
+    return SizedBox(
+      width: double.infinity,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Eyebrow('Exam simulator'),
+          const SizedBox(height: 18),
+          Semantics(
+            header: true,
+            child: Text('Your exams', style: headline(w < 600 ? 38 : 56)),
           ),
-          child: const Text(
-            'Your exams will appear here.',
-            style: TextStyle(fontSize: 16, color: C.muted),
+          const SizedBox(height: 14),
+          if (auth.email != null)
+            Text(
+              'Signed in as ${auth.email}',
+              style: bodyText.copyWith(fontSize: 17),
+            ),
+          const SizedBox(height: 40),
+          Wrap(
+            spacing: 20,
+            runSpacing: 20,
+            children: [for (final level in examLevels) _LevelCard(level)],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
+
+/// One exam level (e.g. Goethe-Zertifikat B2). Opens its exams from phase 3.
+class _LevelCard extends StatelessWidget {
+  const _LevelCard(this.level);
+  final ExamLevel level;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = MediaQuery.sizeOf(context).width;
+    return Container(
+      width: w < 600 ? double.infinity : 360,
+      decoration: BoxDecoration(
+        color: C.sheet,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: C.line),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            height: 8,
+            decoration: BoxDecoration(
+              gradient: _providerGradient(level.provider),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(level.provider.toUpperCase(), style: eyebrowText),
+                const SizedBox(height: 10),
+                Text(level.title, style: headline(26)),
+                const SizedBox(height: 12),
+                Text(
+                  level.modules.join(' · '),
+                  style: bodyText.copyWith(fontSize: 15),
+                ),
+                const SizedBox(height: 18),
+                const Text(
+                  'Exams arrive here soon.',
+                  style: TextStyle(fontSize: 14, color: C.muted),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Gradient _providerGradient(String provider) => switch (provider) {
+  'goethe' => C.goetheGradient,
+  _ => const LinearGradient(colors: [C.ink2, C.ink]),
+};
 
 class _ComingSoon extends StatelessWidget {
   const _ComingSoon();
@@ -114,22 +177,15 @@ class _ComingSoon extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              gradient: C.goetheGradient,
-              borderRadius: BorderRadius.circular(99),
-            ),
-            child: const Text(
-              'GOETHE-ZERTIFIKAT B2',
-              style: TextStyle(color: C.paper2, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.6),
-            ),
-          ),
+          const Eyebrow('Exam simulator'),
           const SizedBox(height: 22),
-          Semantics(header: true, child: Text('Coming soon', style: headline(40))),
+          Semantics(
+            header: true,
+            child: Text('Coming soon', style: headline(40)),
+          ),
           const SizedBox(height: 14),
           Text(
-            "We're putting the finishing touches on the B2 exam simulator. "
+            "We're putting the finishing touches on the exam simulator. "
             "Your account is ready${auth.email != null ? ' (${auth.email})' : ''}: "
             "as soon as it opens, you can start here.",
             style: bodyText,
@@ -146,15 +202,15 @@ class _AccessError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CenteredCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const CardHeader(
-              title: "Couldn't load your account",
-              subtitle: 'Check your connection and try again.',
-            ),
-            PillButton(label: 'Try again', onPressed: onRetry),
-          ],
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const CardHeader(
+          title: "Couldn't load your account",
+          subtitle: 'Check your connection and try again.',
         ),
-      );
+        PillButton(label: 'Try again', onPressed: onRetry),
+      ],
+    ),
+  );
 }

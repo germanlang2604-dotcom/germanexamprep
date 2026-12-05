@@ -44,26 +44,26 @@ Future<void> main() async {
     Supabase.instance.client,
     initialLinkError: linkError,
   );
-  runApp(B2App(auth: auth));
+  runApp(WebApp(auth: auth));
   removeBootMessage();
 }
 
-class B2App extends StatefulWidget {
-  const B2App({super.key, required this.auth});
+class WebApp extends StatefulWidget {
+  const WebApp({super.key, required this.auth});
   final AuthController auth;
 
   @override
-  State<B2App> createState() => _B2AppState();
+  State<WebApp> createState() => _WebAppState();
 }
 
-class _B2AppState extends State<B2App> {
+class _WebAppState extends State<WebApp> {
   late final router = buildRouter(widget.auth);
 
   @override
   Widget build(BuildContext context) => AppScope(
         auth: widget.auth,
         child: MaterialApp.router(
-          title: 'Goethe-Zertifikat B2 · germanexamprep.org',
+          title: 'Exam Simulator · germanexamprep.org',
           debugShowCheckedModeBanner: false,
           theme: buildTheme(),
           routerConfig: router,

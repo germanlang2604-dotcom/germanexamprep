@@ -1,11 +1,11 @@
 {
-  "name": "Goethe-Zertifikat B2 · germanexamprep.org",
-  "short_name": "B2 Simulator",
+  "name": "Exam Simulator · germanexamprep.org",
+  "short_name": "Exam Simulator",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#E7E0D2",
   "theme_color": "#E7E0D2",
-  "description": "Goethe-Zertifikat B2 exam simulator.",
+  "description": "German exam simulator.",
   "orientation": "any",
   "prefer_related_applications": false,
   "icons": [
