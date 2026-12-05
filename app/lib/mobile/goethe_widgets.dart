@@ -292,32 +292,36 @@ class GoetheRFTile extends StatelessWidget {
   final String? value; // 'r' | 'f' | null
   final ValueChanged<String> onChanged;
 
-  const GoetheRFTile({super.key, required this.value, required this.onChanged});
+  /// Web: prefix of each button's accessible name ("Aufgabe 1").
+  final String? semanticsPrefix;
+
+  const GoetheRFTile({super.key, required this.value, required this.onChanged, this.semanticsPrefix});
+
+  Widget _button(String label, String v, Color color) {
+    final b = _GoethePairButton(label: label, isSelected: value == v, color: color, onTap: () => onChanged(v));
+    if (semanticsPrefix == null) return b;
+    return Semantics(
+      button: true,
+      selected: value == v,
+      label: '$semanticsPrefix: $label',
+      excludeSemantics: true,
+      onTap: () => onChanged(v),
+      child: b,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        _GoethePairButton(
-          label: 'richtig',
-          isSelected: value == 'r',
-          color: GoetheColors.green,
-          onTap: () => onChanged('r'),
-        ),
+        _button('richtig', 'r', GoetheColors.green),
         const SizedBox(width: 12),
-        _GoethePairButton(
-          label: 'falsch',
-          isSelected: value == 'f',
-          color: GoetheColors.red,
-          onTap: () => onChanged('f'),
-        ),
+        _button('falsch', 'f', GoetheColors.red),
       ],
     );
   }
 }
 
-/// ja / nein seçimi — Lesen Teil 4.
-/// DİKKAT: r/f kısaltması KULLANILMAZ, tam string ('ja' / 'nein') kaydedilir.
 class GoetheJaNeinTile extends StatelessWidget {
   final String? value; // 'ja' | 'nein' | null
   final ValueChanged<String> onChanged;

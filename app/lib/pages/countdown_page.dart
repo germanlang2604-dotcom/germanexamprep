@@ -11,6 +11,7 @@ import '../exams/catalog.dart';
 import '../exams/module_loader.dart';
 import '../mobile/app_dialogs.dart';
 import '../mobile/goethe_widgets.dart';
+import 'hoeren_page.dart';
 import '../mobile/layout.dart';
 import '../router.dart';
 import '../theme.dart' show serif;
@@ -75,7 +76,9 @@ class _CountdownState extends State<_Countdown> {
   Future<void> _begin(ModuleReady s) async {
     try {
       if (s.inProgress == null) await AppScope.read(context).exams.start(s.module.id);
-      if (mounted) context.go(Routes.exam(widget.ref));
+      if (!mounted) return;
+      if (widget.ref.module == 'hoeren') HoerenPage.launchedFromCountdown = widget.ref;
+      context.go(Routes.exam(widget.ref));
     } catch (_) {
       if (mounted) setState(() => _error = 'Prüfung konnte nicht gestartet werden. Bitte Internetverbindung prüfen.');
     }
@@ -93,7 +96,7 @@ class _CountdownState extends State<_Countdown> {
     final name = moduleName(widget.ref.module);
     final String line;
     if (s is ModuleReady) {
-      line = 'Modul $name · ${s.content.parts.length} Teile · ${s.content.durationMinutes} Minuten';
+      line = s.summary;
     } else if (s is ModuleUnavailable) {
       line = 'Dieses Modul ist bald verfügbar.';
     } else {

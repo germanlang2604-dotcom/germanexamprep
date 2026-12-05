@@ -41,6 +41,10 @@ class AuthController extends ChangeNotifier {
 
   AccessStatus access = AccessStatus.unknown;
 
+  /// On the pre-launch tester list (web_testers). Testers may skip Hören
+  /// recordings that are not uploaded yet.
+  bool isTester = false;
+
   /// True while the user arrived from a password reset link.
   bool inPasswordRecovery = false;
 
@@ -83,6 +87,7 @@ class AuthController extends ChangeNotifier {
     try {
       final res = await _client.rpc<dynamic>('web_my_access');
       final allowed = res is Map && res['allowed'] == true;
+      isTester = res is Map && res['tester'] == true;
       access = allowed ? AccessStatus.allowed : AccessStatus.comingSoon;
     } catch (_) {
       access = AccessStatus.error;

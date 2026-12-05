@@ -1,18 +1,42 @@
 // Picks the converter for a source file and returns the database row.
-import { convertLesen, validateLesen } from './lesen.mjs';
+import crypto from 'crypto';
+import { convertLesen, validateLesen, answerKey } from './lesen.mjs';
+import { convertHoeren, validateHoeren, hoerenAnswerKey } from './hoeren.mjs';
 
 // Free previews: is_free is the only source of truth in the database; this
 // table is where it is set when content is uploaded.
 const FREE = { 'goethe-b2-1-lesen': true, 'goethe-b2-1-hoeren': true };
 
-export function convertModule(src, name = '', { provider = 'goethe', level = 'b2', published = true } = {}) {
-  if (src.module !== 'lesen') return { errors: [`${name}: module "${src.module}" has no converter yet`] };
+const CONVERTERS = {
+  lesen: { convert: convertLesen, validate: validateLesen, key: answerKey },
+  hoeren: { convert: convertHoeren, validate: validateHoeren, key: hoerenAnswerKey },
+};
+
+/**
+ * Media folder of one exam: "<provider>/<level>/<random>/". The random part
+ * (32 URL-safe characters) keeps file URLs unguessable and does not show the
+ * exam number. All modules of an exam share it; it is stored only in the
+ * modules' content (never in the repository).
+ */
+export const newMediaFolder = (provider, level) =>
+  `${provider}/${level}/${crypto.randomBytes(24).toString('base64url')}/`;
+export const isMediaFolder = (p, provider, level) =>
+  typeof p === 'string' && new RegExp(`^${provider}/${level}/[A-Za-z0-9_-]{32,}/$`).test(p);
+export const commonFolder = (provider, level) => `${provider}/${level}/common/`;
+
+export function answerKeyOf(module, solutions) {
+  return CONVERTERS[module]?.key(solutions) ?? '';
+}
+
+export function convertModule(src, name = '', { provider = 'goethe', level = 'b2', published = true, mediaPath } = {}) {
+  const c = CONVERTERS[src.module];
+  if (!c) return { errors: [`${name}: module "${src.module}" has no converter yet`] };
   if (!Number.isInteger(src.exam) || src.exam < 1 || src.exam > 99) return { errors: [`${name}: exam must be 1–99`] };
+  if (!isMediaFolder(mediaPath, provider, level)) return { errors: [`${name}: media folder must be ${provider}/${level}/<32+ random URL-safe chars>/`] };
   const meta = { provider, level, exam_number: src.exam, module: src.module,
     is_free: FREE[`${provider}-${level}-${src.exam}-${src.module}`] === true, published };
-  const mediaPath = `${provider}/${level}/exam${src.exam}/`;
-  const { content, solutions } = convertLesen(src, { provider, level, mediaPath });
-  const errors = validateLesen(src, { content, solutions });
+  const { content, solutions } = c.convert(src, { provider, level, mediaPath, commonPath: commonFolder(provider, level) });
+  const errors = c.validate(src, { content, solutions });
   const bytes = Buffer.byteLength(JSON.stringify(content));
   return { meta, content, solutions, errors,
     summary: `${Object.keys(solutions.answers).length} items, content ${Math.round(bytes / 1024)} KB, free=${meta.is_free}` };

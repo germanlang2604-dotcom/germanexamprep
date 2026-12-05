@@ -21,6 +21,21 @@ export function isOverdue(startedAt, durationMinutes, now = new Date(), graceMin
   return now.getTime() > end;
 }
 
+/**
+ * Hören: answers of finished Teile (before the attempt's current Teil) are
+ * taken from the saved attempt, never from the request.
+ */
+export function keepFinishedTeile(answers, saved, itemTeil, teil) {
+  const out = { ...answers };
+  for (const [id, t] of Object.entries(itemTeil ?? {})) {
+    if (Number(t) < teil) {
+      if (saved[id] === undefined) delete out[id];
+      else out[id] = saved[id];
+    }
+  }
+  return out;
+}
+
 /** Keeps only known item ids with a short string value. */
 export function cleanAnswers(answers, itemIds) {
   const out = {};
@@ -33,7 +48,7 @@ export function cleanAnswers(answers, itemIds) {
 }
 
 /**
- * Scores a Lesen attempt. The result holds the score and the number of
+ * Scores a Lesen or Hören attempt (30 items, the same conversion table). The result holds the score and the number of
  * right answers per Teil only: never the right answers or the evidence
  * (as in the real exam, the result shows no solutions).
  * @param {{answers: object, solutions: {answers: object, teilOf: object}}} p

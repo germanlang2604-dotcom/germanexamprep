@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'pages/confirm_page.dart';
 import 'pages/countdown_page.dart';
 import 'pages/exam_list_page.dart';
+import 'pages/hoeren_page.dart';
 import 'pages/lesen_page.dart';
 import 'pages/levels_page.dart';
 import 'pages/home_page.dart';
@@ -50,7 +51,11 @@ GoRouter buildRouter(AuthController auth) => GoRouter(
         // exam page underneath it.
         GoRoute(
           path: '/exam/:provider/:level/:n/:module',
-          builder: (c, s) => _exam(s, (r) => LesenPage(key: ValueKey('exam-$r'), ref: r)),
+          builder: (c, s) => _exam(
+              s,
+              (r) => r.module == 'hoeren'
+                  ? HoerenPage(key: ValueKey('exam-$r'), ref: r)
+                  : LesenPage(key: ValueKey('exam-$r'), ref: r)),
         ),
         GoRoute(
           path: '/exam/:provider/:level/:n/:module/intro',

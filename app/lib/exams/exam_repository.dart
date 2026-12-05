@@ -16,6 +16,7 @@ class AttemptRecord {
         startedAt = DateTime.parse(j['started_at'] as String),
         submittedAt = j['submitted_at'] == null ? null : DateTime.parse(j['submitted_at'] as String),
         answers = Map<String, dynamic>.from((j['answers'] as Map?) ?? const {}),
+        progress = Map<String, dynamic>.from((j['progress'] as Map?) ?? const {}),
         score = _num(j['score']),
         rawScore = _num(j['raw_score']),
         criteria = j['criteria'] == null ? null : Map<String, dynamic>.from(j['criteria'] as Map),
@@ -27,6 +28,9 @@ class AttemptRecord {
   final DateTime startedAt;
   final DateTime? submittedAt;
   final Map<String, dynamic> answers;
+
+  /// Hören: {"teil": n}, the Teil reached (a reload starts it again).
+  final Map<String, dynamic> progress;
   final num? score;
   final num? rawScore;
   final Map<String, dynamic>? criteria;
@@ -53,7 +57,7 @@ class ExamRepository {
   final SupabaseClient _db;
 
   static const _attemptColumns =
-      'id, module_id, status, started_at, submitted_at, answers, score, raw_score, criteria, feedback';
+      'id, module_id, status, started_at, submitted_at, answers, progress, score, raw_score, criteria, feedback';
 
   Future<ModuleRecord?> loadModule(String provider, String level, int exam, String module) async {
     final row = await _db
@@ -115,6 +119,11 @@ class ExamRepository {
 
   Future<void> saveAnswers(String attemptId, Map<String, String> answers) =>
       _db.from('web_attempts').update({'answers': answers}).eq('id', attemptId);
+
+  /// Hören: answers and the Teil reached, in one update (the database keeps
+  /// finished Teile unchanged and the Teil moving forward only).
+  Future<void> saveHoeren(String attemptId, Map<String, String> answers, int teil) =>
+      _db.from('web_attempts').update({'answers': answers, 'progress': {'teil': teil}}).eq('id', attemptId);
 
   Future<AttemptRecord> submit(String attemptId, Map<String, String> answers) async {
     try {

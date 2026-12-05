@@ -6,12 +6,17 @@
 // - The caller must pass the launch gate and have access to the module.
 // - Time: if the attempt is past started_at + duration + 2 min, the answers
 //   sent with the request are ignored and the saved answers are scored.
+//   Lesen: 65 minutes. Hören has no module timer; its content sets a cap of
+//   60 minutes (about 40 minutes of audio, reading and pauses, plus room for
+//   restarting one Teil after a reload).
+// - Hören: answers of finished Teile (before progress.teil) come from the
+//   saved attempt, not from the request (the database keeps them fixed too).
 // - Answers come from web_solutions, which only the service role can read.
 // Returns the score, Prädikat, passed and the right answers per Teil. The
 // right answers and the evidence are never returned or stored on the
 // attempt (as in the real exam).
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { cleanAnswers, isOverdue, scoreLesen } from './scoring.js';
+import { cleanAnswers, isOverdue, keepFinishedTeile, scoreLesen } from './scoring.js';
 
 const ALLOWED_ORIGINS = ['https://germanexamprep.org'];
 const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
@@ -60,7 +65,7 @@ Deno.serve(async (req) => {
 
   const { data: attempt } = await admin
     .from('web_attempts')
-    .select('id, user_id, module_id, started_at, status, answers')
+    .select('id, user_id, module_id, started_at, status, answers, progress')
     .eq('id', body.attempt_id)
     .maybeSingle();
   // Someone else's attempt looks the same as a missing one.
@@ -79,7 +84,7 @@ Deno.serve(async (req) => {
   if (!mod || !mod.published || gate?.allowed !== true || !(mod.is_free || hasAccess === true)) {
     return reply(403, { error: 'no_access' }, cors);
   }
-  if (mod.module !== 'lesen') return reply(400, { error: 'module_not_supported_yet' }, cors);
+  if (mod.module !== 'lesen' && mod.module !== 'hoeren') return reply(400, { error: 'module_not_supported_yet' }, cors);
 
   const { data: sol } = await admin.from('web_solutions').select('solutions').eq('module_id', mod.id).single();
   if (!sol) return reply(500, { error: 'solutions_missing' }, cors);
@@ -88,9 +93,11 @@ Deno.serve(async (req) => {
   const duration = Number(mod.content?.durationMinutes ?? 65);
   const overdue = isOverdue(attempt.started_at, duration);
   const ids = Object.keys(solutions.answers);
-  const answers = overdue || body.answers == null
-    ? cleanAnswers(attempt.answers, ids)
-    : cleanAnswers(body.answers, ids);
+  const savedAnswers = cleanAnswers(attempt.answers, ids);
+  let answers = overdue || body.answers == null ? savedAnswers : cleanAnswers(body.answers, ids);
+  if (mod.module === 'hoeren') {
+    answers = keepFinishedTeile(answers, savedAnswers, mod.content?.itemTeil, Number(attempt.progress?.teil ?? 1));
+  }
 
   const result = scoreLesen({ answers, solutions });
   const { data: saved } = await admin

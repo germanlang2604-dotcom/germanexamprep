@@ -95,6 +95,11 @@ jobs:
         run: |
           node --test scripts/content/*.test.mjs
           node --test supabase/functions/web-submit/scoring.test.mjs
+      - name: Edge Functions parse (a syntax error stops the function from starting)
+        run: |
+          for f in supabase/functions/*/index.ts; do
+            npx -y esbuild@0.24.0 "$f" --format=esm --loader:.ts=ts > /dev/null
+          done
       - name: No exam content or answers in the repository
         run: |
           test -z "$(git ls-files content-src content-out)"

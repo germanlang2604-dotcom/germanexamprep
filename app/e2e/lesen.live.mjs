@@ -78,14 +78,16 @@ try {
     assert.ok(m >= 63 && m <= 64, t);
   });
 
-  await step('live: Teil 2 gap, MODUL BEENDEN → result from web-submit, no solutions', async () => {
+  await step('live: Teil 2 gap, MODUL BEENDEN → Hören countdown; Lesen result from web-submit, no solutions', async () => {
     await btn('FERTIG / NÄCHSTER TEIL').click(); await sem();
     await btn('Lücke 10: no answer').click(); await page.waitForTimeout(400);
     await page.getByRole('menuitem', { name: 'c', exact: true }).click(); await page.waitForTimeout(400);
     for (let i = 0; i < 3; i++) { await btn('FERTIG / NÄCHSTER TEIL').click(); await page.waitForTimeout(400); }
     await sem();
     await btn('MODUL BEENDEN / KEINE RÜCKKEHR').click();
-    await page.waitForURL(/result\?attempt=/, { timeout: 30000 }); await sem();
+    // As in the mobile app the next module follows: Hören's countdown.
+    await page.waitForURL(BASE + '/app/exam/goethe/b2/1/hoeren/intro', { timeout: 30000 });
+    await open('/app/exam/goethe/b2/1/lesen/result');
     const card = page.getByRole('progressbar', { name: /^Lesen 10 von 100, nicht bestanden/ }).first();
     await card.waitFor({ timeout: 20000 });
     assert.match(await card.ariaSnapshot(), /Teil 1[\s\S]*2 \/ 9[\s\S]*Teil 2[\s\S]*1 \/ 6/);
@@ -98,6 +100,22 @@ try {
   await step('live: exam list shows the score', async () => {
     await open('/app/goethe/b2');
     await btn('Exam 1: Free Preview, Lesen 10').waitFor({ timeout: 20000 });
+  });
+  await step('live Hören: countdown → (recordings not uploaded) tester skip → Teil 1 reading time; answer and Teil saved', async () => {
+    await open('/app/exam/goethe/b2/1/hoeren/intro');
+    await see('Modul Hören · 4 Teile · ca. 40 Minuten');
+    await page.waitForURL(BASE + '/app/exam/goethe/b2/1/hoeren', { timeout: 20000 });
+    await sem();
+    await page.getByText(/^Audio not available yet$/).first().waitFor({ timeout: 30000 });
+    const skip = btn('Skip audio (testers only)');
+    await skip.waitFor(); await skip.click({ force: true });
+    await page.getByText(/^Text 1 · Lesezeit: 0:1\d$/).first().waitFor({ timeout: 20000 });
+    const a = btn('Aufgabe 1: richtig'); await a.waitFor(); await a.click({ force: true });
+    await page.waitForTimeout(3000);
+    const [row] = await sql(`select a.answers, a.progress from public.web_attempts a join public.web_exam_modules m on m.id = a.module_id
+      where a.user_id = '${userId}' and m.module = 'hoeren' and a.status = 'in_progress'`);
+    assert.deepEqual(row.answers, { 1: 'r' }); assert.deepEqual(row.progress, { teil: 1 });
+    await page.screenshot({ path: `${SHOTS}/live-03-hoeren.png` });
   });
 } finally {
   await browser.close();
