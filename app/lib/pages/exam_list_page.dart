@@ -3,13 +3,15 @@
 // bottom. Web changes: exams, locks and progress come from web_catalog();
 // RevenueCat paywall → web access sheet; no cache/speaking-limit chips; a
 // card opens the next module's countdown (or the result when all available
-// modules are done); width capped on large screens.
+// modules are done). Desktop (≥ 900 px): wider and taller cards with larger
+// type, the same colours and footer.
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../exams/catalog.dart';
 import '../mobile/app_dialogs.dart';
 import '../mobile/goethe_widgets.dart';
+import '../mobile/layout.dart';
 import '../mobile/premium_footer.dart';
 import '../router.dart';
 import '../theme.dart' show serif;
@@ -137,6 +139,7 @@ class _ExamListState extends State<_ExamList> with SingleTickerProviderStateMixi
   @override
   Widget build(BuildContext context) {
     final title = '${widget.provider == 'goethe' ? 'Goethe' : 'telc'} ${widget.level.toUpperCase()} Exams';
+    final wide = isDesktop(context);
     return Scaffold(
       body: Stack(
         children: [
@@ -144,7 +147,7 @@ class _ExamListState extends State<_ExamList> with SingleTickerProviderStateMixi
           SafeArea(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 600),
+                constraints: BoxConstraints(maxWidth: wide ? 1000 : 600),
                 child: FutureBuilder<List<CatalogEntry>>(
                   future: _catalog,
                   builder: (context, snap) {
@@ -155,9 +158,9 @@ class _ExamListState extends State<_ExamList> with SingleTickerProviderStateMixi
                       children: [
                         Padding(
                           padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-                          child: _slide(_anims[0], _TopBar(title: title, back: () => context.go(widget.provider == 'goethe' ? Routes.goethe : Routes.telc))),
+                          child: _slide(_anims[0], _TopBar(title: title, large: wide, back: () => context.go(widget.provider == 'goethe' ? Routes.goethe : Routes.telc))),
                         ),
-                        const SizedBox(height: 36),
+                        SizedBox(height: wide ? 44 : 36),
                         Expanded(
                           child: snap.connectionState != ConnectionState.done
                               ? const Center(child: CircularProgressIndicator(color: Color(0xFFA86712)))
@@ -178,7 +181,7 @@ class _ExamListState extends State<_ExamList> with SingleTickerProviderStateMixi
                                           for (int i = 0; i < cards.length; i++) ...[
                                             _slide(
                                               _anims[(i + 1).clamp(0, _anims.length - 1)],
-                                              _GoetheExamCard(card: cards[i], colors: _goetheColors, onTap: () => _open(cards[i])),
+                                              _GoetheExamCard(card: cards[i], colors: _goetheColors, large: wide, onTap: () => _open(cards[i])),
                                             ),
                                             if (i < cards.length - 1) const SizedBox(height: 18),
                                           ],
@@ -206,7 +209,8 @@ class _ExamListState extends State<_ExamList> with SingleTickerProviderStateMixi
 }
 
 class _GoetheExamCard extends StatefulWidget {
-  const _GoetheExamCard({required this.card, required this.colors, required this.onTap});
+  const _GoetheExamCard({required this.card, required this.colors, required this.onTap, this.large = false});
+  final bool large;
   final ExamCardState card;
   final List<Color> colors;
   final VoidCallback onTap;
@@ -254,7 +258,7 @@ class _GoetheExamCardState extends State<_GoetheExamCard> with SingleTickerProvi
             },
             onTapCancel: () => _press.reverse(),
             child: Container(
-              height: 86,
+              height: widget.large ? 104 : 86,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
@@ -270,18 +274,18 @@ class _GoetheExamCardState extends State<_GoetheExamCard> with SingleTickerProvi
                   ),
                 ],
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: EdgeInsets.symmetric(horizontal: widget.large ? 32 : 20),
               child: Row(
                 children: [
                   Text(
                     'Exam ${card.exam}',
-                    style: const TextStyle(
-                        fontFamily: serif, fontSize: 24, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -0.5),
+                    style: TextStyle(
+                        fontFamily: serif, fontSize: widget.large ? 34 : 24, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -0.5),
                   ),
                   Container(
                     width: 1.5,
-                    height: 32,
-                    margin: const EdgeInsets.symmetric(horizontal: 16),
+                    height: widget.large ? 48 : 32,
+                    margin: EdgeInsets.symmetric(horizontal: widget.large ? 24 : 16),
                     decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.38), borderRadius: BorderRadius.circular(2)),
                   ),
@@ -291,9 +295,9 @@ class _GoetheExamCardState extends State<_GoetheExamCard> with SingleTickerProvi
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          fontSize: 12,
+                          fontSize: widget.large ? 16 : 12,
                           fontWeight: FontWeight.w600,
-                          height: 1.25,
+                          height: 1.35,
                           color: Colors.white.withValues(alpha: 0.85),
                           letterSpacing: 1.0),
                     ),
@@ -301,15 +305,15 @@ class _GoetheExamCardState extends State<_GoetheExamCard> with SingleTickerProvi
                   const SizedBox(width: 8),
                   if (!card.comingSoon)
                     Container(
-                      width: 38,
-                      height: 38,
+                      width: widget.large ? 54 : 38,
+                      height: widget.large ? 54 : 38,
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.22),
                         shape: BoxShape.circle,
                         border: Border.all(color: Colors.white.withValues(alpha: 0.35), width: 1.5),
                       ),
                       child: Center(
-                        child: Icon(card.locked ? Icons.lock_rounded : Icons.play_arrow_rounded, color: Colors.white, size: 20),
+                        child: Icon(card.locked ? Icons.lock_rounded : Icons.play_arrow_rounded, color: Colors.white, size: widget.large ? 28 : 20),
                       ),
                     ),
                 ],
@@ -323,8 +327,9 @@ class _GoetheExamCardState extends State<_GoetheExamCard> with SingleTickerProvi
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.title, required this.back});
+  const _TopBar({required this.title, required this.back, this.large = false});
   final String title;
+  final bool large;
   final VoidCallback back;
 
   @override
@@ -351,8 +356,12 @@ class _TopBar extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                  fontFamily: serif, fontSize: 28, fontWeight: FontWeight.w800, color: Color(0xFF1A1610), letterSpacing: -0.5),
+              style: TextStyle(
+                  fontFamily: serif,
+                  fontSize: large ? 40 : 28,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF1A1610),
+                  letterSpacing: -0.5),
             ),
           ),
         ],
@@ -391,13 +400,14 @@ class ComingSoonLevelPage extends StatelessWidget {
             SafeArea(
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 600),
+                  constraints: BoxConstraints(maxWidth: isDesktop(context) ? 1000 : 600),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
                         padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
                         child: _TopBar(
+                            large: isDesktop(context),
                             title: '$name ${level.toUpperCase()} Exams',
                             back: () => context.go(provider == 'goethe' ? Routes.goethe : Routes.telc)),
                       ),

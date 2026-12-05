@@ -94,7 +94,7 @@ async function supabase(route) {
     if (a.status !== 'in_progress') return json(route, 409, { error: 'already_submitted' });
     const overdue = scoring.isOverdue(a.started_at, 65);
     const r = scoring.scoreLesen({ answers: overdue ? a.answers : body.answers, solutions });
-    Object.assign(a, { answers: r.answers, raw_score: r.raw, score: r.score, criteria: { ...r.criteria, overdue }, feedback: r.feedback,
+    Object.assign(a, { answers: r.answers, raw_score: r.raw, score: r.score, criteria: { ...r.criteria, overdue }, feedback: null,
       status: 'scored', submitted_at: new Date().toISOString() });
     return json(route, 200, { attempt: pub(a), overdue });
   }
@@ -147,9 +147,9 @@ async function next(page, times = 1) {
   for (let i = 0; i < times; i++) { await btn(page, 'FERTIG / NÄCHSTER TEIL').click(); await page.waitForTimeout(400); }
   await semantics(page);
 }
+// MODUL BEENDEN submits at once (no dialog, as in the mobile app).
 async function finish(page) {
   await btn(page, 'MODUL BEENDEN / KEINE RÜCKKEHR').click();
-  await page.waitForTimeout(400);
 }
 async function startFromCountdown(page) {
   await open(page, '/app/exam/goethe/b2/1/lesen/intro');
@@ -158,12 +158,13 @@ async function startFromCountdown(page) {
   await semantics(page);
 }
 async function submitTo(page, score) {
-  await btn(page, 'Beenden').click();
   await page.waitForURL(/\/app\/exam\/goethe\/b2\/1\/lesen\/result\?attempt=/, { timeout: 15000 });
   await semantics(page);
   await scoreCard(page, score).waitFor();
 }
-const nameOf = (l) => l.evaluate((e) => e.getAttribute('aria-label') || e.textContent);
+const nameOf = (l) => l.ariaSnapshot();
+// A used option stays in the menu but cannot be chosen.
+const isChoosable = (l) => l.evaluate((e) => e.hasAttribute('flt-tappable'));
 const scoreCard = (page, score) => page.getByRole('progressbar', { name: new RegExp(`^Lesen ${score} von 100,`) }).first();
 
 const results = [];
@@ -277,7 +278,7 @@ async function step(name, fn) {
     await page.waitForTimeout(400);
     const used = page.getByRole('menuitem', { name: 'c, used in 10', exact: true });
     await used.waitFor();
-    assert.equal(await used.isDisabled(), true, 'used sentence is disabled');
+    assert.equal(await isChoosable(used), false, 'used sentence cannot be chosen');
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
     await choose(page, 'Lücke 11: no answer', 'a');
@@ -309,7 +310,7 @@ async function step(name, fn) {
     await choose(page, 'Aufgabe 22: no answer', 'd');
     await btn(page, 'Aufgabe 23: no answer').click();
     await page.waitForTimeout(400);
-    assert.equal(await page.getByRole('menuitem', { name: 'd, used in 22', exact: true }).isDisabled(), true);
+    assert.equal(await isChoosable(page.getByRole('menuitem', { name: 'd, used in 22', exact: true })), false);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
     await shot(page, 'p3b-08-teil4');
@@ -320,7 +321,7 @@ async function step(name, fn) {
     await choose(page, '§ 28: no answer', 'c');
     await btn(page, '§ 29: no answer').click();
     await page.waitForTimeout(400);
-    assert.equal(await page.getByRole('menuitem', { name: 'c, used in 28', exact: true }).isDisabled(), true);
+    assert.equal(await isChoosable(page.getByRole('menuitem', { name: 'c, used in 28', exact: true })), false);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
     await btn(page, 'MODUL BEENDEN / KEINE RÜCKKEHR').waitFor();
@@ -344,10 +345,10 @@ async function step(name, fn) {
   await step('Textmarker: a selection becomes a highlight (kept per attempt)', async () => {
     await page.getByRole('switch', { name: 'Textmarker' }).click();
     await page.waitForTimeout(400);
-    // Drag across the first line of the first forum post.
-    await page.mouse.move(330, 368);
+    // Drag across the first line of the first forum post (left pane).
+    await page.mouse.move(70, 431);
     await page.mouse.down();
-    await page.mouse.move(900, 368, { steps: 10 });
+    await page.mouse.move(700, 431, { steps: 10 });
     await page.mouse.up();
     await page.waitForTimeout(1200);
     const marks = await page.evaluate((id) => localStorage.getItem('gep.marks.' + id), inProgress().id);
@@ -362,7 +363,19 @@ async function step(name, fn) {
     await page.waitForTimeout(300);
   });
 
-  await step('end dialog counts answers; 30 correct → 100 (sehr gut)', async () => {
+  await step('desktop: texts and tasks side by side, each scrolls on its own', async () => {
+    const box = async (name) => (await btn(page, name).boundingBox());
+    const task = await box('Aufgabe 1: a');
+    assert.ok(task.x > 720, 'tasks on the right: x=' + task.x);
+    await page.mouse.move(1000, 600);
+    await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(500);
+    const after = await box('Aufgabe 1: a').catch(() => null);
+    assert.ok(!after || after.y < task.y, 'task pane scrolled');
+    await seeText(page, 'Lesen Teil 1'); // the text pane did not move
+  });
+
+  await step('MODUL BEENDEN submits at once; 30 correct → 100 (sehr gut), no solutions shown', async () => {
     inProgress().answers = { ...solutions.answers }; // all correct, as if answered
     await page.reload();
     await page.waitForSelector('flutter-view', { state: 'attached' });
@@ -370,13 +383,13 @@ async function step(name, fn) {
     await btn(page, 'Teil 1, 9 of 9 answered').waitFor();
     await next(page, 4);
     await finish(page);
-    await seeText(page, 'Sie haben 30 von 30 Aufgaben beantwortet.');
-    await shot(page, 'p3b-11-end-dialog');
     await submitTo(page, 100);
     await seeText(page, 'Prüfungsergebnis');
-    assert.match(await nameOf(scoreCard(page, 100)), /sehr gut.*Teil 2 6 \/ 6/);
-    await seeText(page, 'Lesen Teil 2');
+    assert.match(await nameOf(scoreCard(page, 100)), /sehr gut[\s\S]*Teil 2[\s\S]*6 \/ 6/);
     await seeText(page, 'Dies ist eine Simulation');
+    for (const t of ['Ihre Antwort', 'Richtig:', 'Lösungen', 'Belegen']) {
+      assert.equal(await page.getByText(t, { exact: false }).count(), 0, `no "${t}" on the result`);
+    }
     await shot(page, 'p3b-12-result-100');
   });
 
@@ -408,22 +421,15 @@ async function step(name, fn) {
     assert.match(await nameOf(scoreCard(page, 60)), /ausreichend/);
   });
 
-  await step('nothing answered → 0 (nicht bestanden); dialog counts 30 open', async () => {
+  await step('nothing answered → 0 (nicht bestanden)', async () => {
     await btn(page, 'LESEN WIEDERHOLEN').click();
     await inLesen(page);
     await semantics(page);
     await next(page, 4);
     await finish(page);
-    await seeText(page, '30 Aufgaben sind noch offen');
     await submitTo(page, 0);
-    assert.match(await nameOf(scoreCard(page, 0)), /^Lesen 0 von 100, nicht bestanden/);
+    assert.match(await nameOf(scoreCard(page, 0)), /Lesen 0 von 100, nicht bestanden/);
     await shot(page, 'p3b-13-result-0');
-  });
-
-  await step('result: evidence marked in the text', async () => {
-    await page.getByText('Text mit markierten Belegen anzeigen').first().click();
-    await page.waitForTimeout(800);
-    await shot(page, 'p3b-14-evidence');
   });
 
   await step('time runs out → submitted automatically', async () => {
@@ -441,15 +447,29 @@ async function step(name, fn) {
   });
 
   const phone = await newPage(browser, { ...devices['iPhone 13'] });
-  await step('phone: home, list, Lesen and result fit the screen', async () => {
+  await step('phone: the mobile layout, one column; Lesen to result', async () => {
     await login(phone);
-    await shot(phone, 'p3b-15-phone-home');
-    await open(phone, '/app/goethe/b2');
-    await btn(phone, /^Exam 1: Free Preview/).waitFor();
-    await shot(phone, 'p3b-16-phone-list');
-    await startFromCountdown(phone);
-    await btn(phone, 'Teil 1, 0 of 9 answered').waitFor();
-    await shot(phone, 'p3b-17-phone-lesen');
+    await btn(phone, 'Exam Practice Compatible with Goethe standards ›').click();
+    await phone.waitForURL(BASE + '/app/goethe');
+    await semantics(phone);
+    await btn(phone, 'B2 UPPER INTERMEDIATE').click();
+    await phone.waitForURL(BASE + '/app/goethe/b2');
+    await semantics(phone);
+    // Lesen is done already (desktop run): the card opens the result.
+    await btn(phone, /^Exam 1: Free Preview, Lesen \d+/).click();
+    await phone.waitForURL(/\/app\/exam\/goethe\/b2\/1\/lesen\/result/);
+    await semantics(phone);
+    await btn(phone, 'LESEN WIEDERHOLEN').click();
+    await inLesen(phone);
+    await semantics(phone);
+    const head = await phone.getByText('Lesen Teil 1').first().boundingBox();
+    const task = await btn(phone, 'Aufgabe 1: a').boundingBox().catch(() => null);
+    assert.ok(!task || task.y > head.y, 'tasks below the texts');
+    await btn(phone, 'Aufgabe 1: c').click();
+    await next(phone, 4);
+    await finish(phone);
+    await submitTo(phone, 3);
+    await shot(phone, 'p3b-15-phone-result');
   });
 
   await browser.close();

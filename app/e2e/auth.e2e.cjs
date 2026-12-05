@@ -241,33 +241,36 @@ async function step(name, fn) {
     await waitUrl(page, '/app/login');
   });
 
-  await step('tester sees the empty panel with email and sign-out', async () => {
+  await step('tester sees the format home with email and sign-out; no exams yet', async () => {
     await open(page, '/app/login/');
     await type(page, 'Email', 'tester@example.com');
     await type(page, 'Password', PASSWORD);
     await page.waitForTimeout(400);
     await button(page, 'Log in').click();
     await waitUrl(page, '/app/');
-    await seeText(page, 'Your exams');
-    await seeText(page, 'Goethe-Zertifikat B2');
-    await seeText(page, 'Exams arrive here soon.');
-    await seeText(page, 'Signed in as tester@example.com');
-    await shot(page, '09-panel');
+    await seeText(page, 'CHOOSE YOUR FORMAT');
+    await seeText(page, 'tester@example.com');
+    await shot(page, '09-home');
+    await open(page, '/app/goethe/b2');
+    await seeText(page, 'Exam 1: Coming Soon');
+    await open(page, '/app/');
     await button(page, 'Sign out').click();
     await waitUrl(page, '/app/login');
   });
 
-  await step('panel cards come from web_catalog()', async () => {
+  await step('exam cards come from web_catalog()', async () => {
     await open(page, '/app/login/');
     await type(page, 'Email', 'catalog@example.com');
     await type(page, 'Password', PASSWORD);
     await page.waitForTimeout(400);
     await button(page, 'Log in').click();
     await waitUrl(page, '/app/');
-    await seeText(page, 'Free preview: Exam 1: Lesen, Hören');
-    await page.getByRole('button', { name: 'Exam 1 Hören: Not started', exact: true }).waitFor();
-    await page.getByRole('button', { name: 'Exam 2 Lesen: Locked', exact: true }).waitFor();
-    await shot(page, '09b-panel-catalog');
+    await open(page, '/app/goethe/b2');
+    await page.getByRole('button', { name: 'Exam 1: Free Preview', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Exam 2: Premium Only', exact: true }).waitFor();
+    await seeText(page, 'Exam 3: Coming Soon');
+    await shot(page, '09b-exam-list');
+    await open(page, '/app/');
     await button(page, 'Sign out').click();
     await waitUrl(page, '/app/login');
   });
@@ -300,13 +303,13 @@ async function step(name, fn) {
   });
 
   page = await newPage(browser);
-  await step('email link with token_hash confirms and opens the panel', async () => {
+  await step('email link with token_hash confirms and opens the app', async () => {
     await open(page, '/app/auth/confirm/?token_hash=good&type=email');
     await seeText(page, 'Confirm your email');
     await shot(page, '14-confirm-email');
     await button(page, 'Confirm my email').click();
     await waitUrl(page, '/app/');
-    await seeText(page, 'Signed in as tester@example.com');
+    await seeText(page, 'tester@example.com');
   });
 
   page = await newPage(browser);

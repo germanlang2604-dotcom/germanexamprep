@@ -8,8 +8,10 @@
 //   Zuordnung dropdown with once-only options (Teile 2, 4, 5), option tiles
 //   (Teil 3), forum-comment cards (Teil 4 opinions);
 // - reading texts can be highlighted (app bar marker), pictures are optional;
-// - leaving keeps the attempt (time runs on); ending asks for confirmation
-//   with the number of open questions; content width capped on large screens.
+// - leaving keeps the attempt (time runs on); MODUL BEENDEN submits at once,
+//   as in the mobile app;
+// - desktop (≥ 900 px): same app bar and bottom button; texts on the left
+//   and tasks on the right, each scrolling on its own, text scaled to ~17.5 px.
 import 'dart:async';
 
 import 'package:go_router/go_router.dart';
@@ -22,6 +24,7 @@ import '../exams/lesen_content.dart';
 import '../exams/module_loader.dart';
 import '../mobile/app_dialogs.dart';
 import '../mobile/goethe_widgets.dart';
+import '../mobile/layout.dart';
 import '../router.dart';
 import '../services/auth_controller.dart';
 import '../theme.dart' show serif;
@@ -131,6 +134,7 @@ class _LesenScreen extends StatefulWidget {
 
 class _LesenScreenState extends State<_LesenScreen> {
   final ScrollController _scrollController = ScrollController();
+  final ScrollController _taskScroll = ScrollController();
   int _maxVisitedTeil = 1;
   Timer? _retry;
   SaveState _lastSave = SaveState.saved;
@@ -150,6 +154,7 @@ class _LesenScreenState extends State<_LesenScreen> {
     _retry?.cancel();
     s.removeListener(_changed);
     _scrollController.dispose();
+    _taskScroll.dispose();
     super.dispose();
   }
 
@@ -175,6 +180,7 @@ class _LesenScreenState extends State<_LesenScreen> {
   void _scrollToTop() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) _scrollController.jumpTo(0.0);
+      if (_taskScroll.hasClients) _taskScroll.jumpTo(0.0);
     });
   }
 
@@ -218,47 +224,6 @@ class _LesenScreenState extends State<_LesenScreen> {
     }
   }
 
-  Future<void> _confirmEnd() async {
-    final open = s.unansweredCount;
-    final ok = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            backgroundColor: GoetheColors.paper,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            title: const Text('Modul beenden?',
-                style: TextStyle(fontFamily: serif, fontWeight: FontWeight.bold, color: GoetheColors.ink)),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Sie haben ${s.answeredCount} von ${s.content.itemCount} Aufgaben beantwortet.',
-                    style: const TextStyle(color: GoetheColors.inkSoft)),
-                if (open > 0) ...[
-                  const SizedBox(height: 6),
-                  Text(open == 1 ? '1 Aufgabe ist noch offen.' : '$open Aufgaben sind noch offen.',
-                      style: const TextStyle(color: GoetheColors.red, fontWeight: FontWeight.w700)),
-                ],
-                const SizedBox(height: 6),
-                const Text('Danach können Sie Ihre Antworten nicht mehr ändern.',
-                    style: TextStyle(color: GoetheColors.inkSoft, fontSize: 13)),
-              ],
-            ),
-            actions: [
-              TextButton(
-                  onPressed: () => Navigator.of(context).pop(false),
-                  child: const Text('Abbrechen', style: TextStyle(color: Color(0xFF7A6E5E)))),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                    backgroundColor: GoetheColors.red, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-                onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('Beenden', style: TextStyle(color: Colors.white)),
-              ),
-            ],
-          ),
-        ) ??
-        false;
-    if (ok) await _submit();
-  }
 
   /// Submits, then opens the next module's countdown or the result.
   Future<void> _submit({bool auto = false}) async {
@@ -302,6 +267,35 @@ class _LesenScreenState extends State<_LesenScreen> {
     } catch (_) {}
     if (!mounted) return;
     context.go(next != null ? Routes.examIntro(next) : Routes.examResult(widget.ref, attemptId: attemptId));
+  }
+
+  /// Desktop: texts left, tasks right, each with its own scrolling.
+  Widget _desktopBody(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    Widget pane(ScrollController c, LesenPane which) => Scrollbar(
+          controller: c,
+          child: SingleChildScrollView(
+            controller: c,
+            padding: const EdgeInsets.fromLTRB(28, 24, 28, 32),
+            child: LesenTeil(session: s, part: s.part, onAnswer: _answer, pane: which),
+          ),
+        );
+    return MediaQuery(
+      data: mq.copyWith(textScaler: const TextScaler.linear(desktopTextScale)),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1400),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(flex: 11, child: pane(_scrollController, LesenPane.texts)),
+              const VerticalDivider(width: 1.5, thickness: 1.5, color: GoetheColors.border),
+              Expanded(flex: 9, child: pane(_taskScroll, LesenPane.tasks)),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -404,16 +398,18 @@ class _LesenScreenState extends State<_LesenScreen> {
         ),
         body: CustomPaint(
           painter: GoetheNotebookLinesPainter(),
-          child: SingleChildScrollView(
-            controller: _scrollController,
-            padding: const EdgeInsets.all(20),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 820),
-                child: LesenTeil(session: s, part: s.part, onAnswer: _answer),
-              ),
-            ),
-          ),
+          child: isDesktop(context)
+              ? _desktopBody(context)
+              : SingleChildScrollView(
+                  controller: _scrollController,
+                  padding: const EdgeInsets.all(20),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 820),
+                      child: LesenTeil(session: s, part: s.part, onAnswer: _answer),
+                    ),
+                  ),
+                ),
         ),
         bottomNavigationBar: Container(
           decoration: const BoxDecoration(
@@ -450,7 +446,7 @@ class _LesenScreenState extends State<_LesenScreen> {
                               setState(() => _maxVisitedTeil = next);
                               _goTo(next);
                             } else {
-                              _confirmEnd();
+                              _submit();
                             }
                           },
                     child: Text(
@@ -477,12 +473,17 @@ class _LesenScreenState extends State<_LesenScreen> {
 String _format(Duration d) =>
     '${d.inMinutes.toString().padLeft(2, '0')}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
 
+/// Which part of a Teil to build: everything in one column (phone), or the
+/// texts / the tasks for the desktop's two panes.
+enum LesenPane { all, texts, tasks }
+
 /// One Teil of a B2 Lesen module, built from the mobile Goethe widgets.
 class LesenTeil extends StatelessWidget {
-  const LesenTeil({super.key, required this.session, required this.part, required this.onAnswer});
+  const LesenTeil({super.key, required this.session, required this.part, required this.onAnswer, this.pane = LesenPane.all});
   final ExamSession session;
   final LesenPart part;
   final void Function(String id, String? key) onAnswer;
+  final LesenPane pane;
 
   ExamSession get s => session;
 
@@ -587,11 +588,13 @@ class LesenTeil extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = part;
-    final children = <Widget>[_header()];
+    final split = pane != LesenPane.all;
+    final texts = <Widget>[];
+    final tasks = <Widget>[];
     switch (p) {
       case PersonsPart():
         for (final person in p.persons) {
-          children.add(GoetheInfoCard(
+          texts.add(GoetheInfoCard(
             title: '${person.key.toUpperCase()}  ·  ${person.name}',
             media: _image(person.image),
             body: _marked('t1-${person.key}', person.text),
@@ -599,7 +602,7 @@ class LesenTeil extends StatelessWidget {
         }
         final sprecher = [for (final person in p.persons) {'label': person.key, 'name': person.name}];
         for (final item in p.items) {
-          children.add(GoetheQuestionBox(
+          tasks.add(GoetheQuestionBox(
             id: item.id,
             question: item.text,
             child: GoetheSprecherPicker(
@@ -611,7 +614,7 @@ class LesenTeil extends StatelessWidget {
           ));
         }
       case GapPart():
-        children.add(GoetheInfoCard(
+        texts.add(GoetheInfoCard(
           title: p.title,
           source: p.lead,
           media: _image(p.image),
@@ -644,12 +647,12 @@ class LesenTeil extends StatelessWidget {
             ],
           ),
         ));
-        children.add(GoetheInfoCard(title: 'Sätze', body: _choiceList(p.sentences)));
+        (split ? tasks : texts).add(GoetheInfoCard(title: 'Sätze', body: _choiceList(p.sentences)));
         for (final id in p.ids) {
-          children.add(_zuordnung(id, 'Welcher Satz passt in Lücke $id?', p.sentences, semantics: 'Lücke $id'));
+          tasks.add(_zuordnung(id, 'Welcher Satz passt in Lücke $id?', p.sentences, semantics: 'Lücke $id'));
         }
       case McPart():
-        children.add(GoetheInfoCard(
+        texts.add(GoetheInfoCard(
           title: p.title,
           source: p.lead,
           media: _image(p.image),
@@ -662,7 +665,7 @@ class LesenTeil extends StatelessWidget {
           ),
         ));
         for (final item in p.items) {
-          children.add(GoetheQuestionBox(
+          tasks.add(GoetheQuestionBox(
             id: item.id,
             question: item.stem,
             child: Column(
@@ -683,7 +686,7 @@ class LesenTeil extends StatelessWidget {
         // Mobile Teil 4 comment cards: name line in the accent colour.
         for (final o in p.opinions) {
           final used = s.usedBy(p, o.key);
-          children.add(Opacity(
+          texts.add(Opacity(
             opacity: used == null ? 1 : .6,
             child: Container(
               margin: const EdgeInsets.only(bottom: 16),
@@ -717,31 +720,66 @@ class LesenTeil extends StatelessWidget {
         }
         final choices = [for (final o in p.opinions) Choice(o.key, o.signature)];
         for (final item in p.items) {
-          children.add(_zuordnung(item.id, item.text, choices));
+          tasks.add(_zuordnung(item.id, item.text, choices));
         }
       case SectionsPart():
-        children.add(GoetheInfoCard(
-          title: p.documentTitle,
+        final contents = GoetheInfoCard(
+          title: split ? 'Inhaltsverzeichnis' : p.documentTitle,
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Inhaltsverzeichnis',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: GoetheColors.ink)),
-              const SizedBox(height: 6),
+              if (!split) ...[
+                const Text('Inhaltsverzeichnis',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: GoetheColors.ink)),
+                const SizedBox(height: 6),
+              ],
               _choiceList(p.headings),
             ],
           ),
-        ));
+        );
+        if (split) {
+          // Desktop: the document's sections on the left, the contents list
+          // and one picker per section on the right.
+          texts.add(GoetheInfoCard(
+            title: p.documentTitle,
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final item in p.items) ...[
+                  Text('${item.section}  ·  Aufgabe ${item.id}',
+                      style: const TextStyle(fontFamily: serif, fontWeight: FontWeight.bold, fontSize: 14, color: GoetheColors.accent)),
+                  const SizedBox(height: 4),
+                  _marked('t5-${item.id}', item.text),
+                  const SizedBox(height: 14),
+                ],
+              ],
+            ),
+          ));
+          tasks.add(contents);
+        } else {
+          texts.add(contents);
+        }
         for (final item in p.items) {
-          children.add(_zuordnung(
+          tasks.add(_zuordnung(
             item.id,
             '${item.section}: Welche Überschrift passt?',
             p.headings,
             semantics: item.section,
-            extra: _marked('t5-${item.id}', item.text),
+            extra: split ? null : _marked('t5-${item.id}', item.text),
           ));
         }
     }
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: children);
+    final children = switch (pane) {
+      LesenPane.all => [_header(), ...texts, ...tasks],
+      LesenPane.texts => [_header(), ...texts],
+      LesenPane.tasks => [
+          GoetheSectionHeader(title: 'Aufgaben ${p.range}', subtitle: p.task),
+          ...tasks,
+        ],
+    };
+    return Column(
+      crossAxisAlignment: pane == LesenPane.tasks ? CrossAxisAlignment.stretch : CrossAxisAlignment.start,
+      children: children,
+    );
   }
 }

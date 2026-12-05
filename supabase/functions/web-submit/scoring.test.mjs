@@ -26,7 +26,6 @@ test('17 correct -> 57, not passed', () => {
 test('nothing answered -> 0', () => {
   const r = scoreLesen({ answers: {}, solutions });
   assert.equal(r.raw, 0); assert.equal(r.score, 0);
-  assert.equal(r.feedback.items[0].given, null);
 });
 test('conversion table as specified', () => {
   const spec = { 30: 100, 29: 97, 28: 93, 27: 90, 26: 87, 25: 83, 24: 80, 23: 77, 22: 73, 21: 70, 20: 67, 19: 63,
@@ -38,11 +37,12 @@ test('predicate bands', () => {
   assert.deepEqual([100, 90, 89, 80, 79, 70, 69, 60, 59, 0].map(predicate),
     ['sehr gut', 'sehr gut', 'gut', 'gut', 'befriedigend', 'befriedigend', 'ausreichend', 'ausreichend', 'nicht bestanden', 'nicht bestanden']);
 });
-test('per-Teil counts and feedback', () => {
+test('per-Teil counts; the result holds no right answers or evidence', () => {
   const r = scoreLesen({ answers: { 1: key[1], 10: key[10], 11: 'z' }, solutions });
   assert.deepEqual(r.criteria.parts.map((p) => `${p.teil}:${p.correct}/${p.total}`), ['1:1/9', '2:1/6', '3:0/6', '4:0/6', '5:0/3']);
-  const i11 = r.feedback.items.find((i) => i.id === '11');
-  assert.deepEqual(i11, { id: '11', teil: 2, given: 'z', correct: key[11], isCorrect: false, evidence: 'Beleg 11' });
+  assert.deepEqual(Object.keys(r).sort(), ['answers', 'criteria', 'raw', 'score']);
+  assert.deepEqual(r.answers, { 1: key[1], 10: key[10], 11: 'z' }); // the user's own answers only
+  assert.ok(!/Beleg|correct"\s*:\s*"|evidence/.test(JSON.stringify(r)), JSON.stringify(r));
 });
 test('unknown ids and odd values are ignored', () => {
   assert.deepEqual(cleanAnswers({ 1: 'A', 2: 3, 99: 'a', 3: 'toolong', 4: '' }, ['1', '2', '3', '4']), { 1: 'a' });

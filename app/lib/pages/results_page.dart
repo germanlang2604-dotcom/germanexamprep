@@ -2,22 +2,21 @@
 // "Prüfungsergebnis" with one card per module (score / 100, bar, Prädikat,
 // BESTANDEN / NICHT BESTANDEN) and the overall box. Web changes: scores
 // come from web_attempts (the module just submitted, the others' latest
-// scores); modules without content yet say so; below the card the answers
-// are reviewed (your answer, right answer, evidence; evidence marked in the
-// text); no gallery/share (mobile-only); "Try again" and back to the list.
+// scores); modules without content yet say so; as in the real exam there
+// are no solutions (score, Prädikat, bestanden and right answers per Teil
+// only); no gallery/share (mobile-only); "Try again" and back to the list.
+// Desktop (≥ 900 px): a wider card with the module cards in two columns.
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../exams/catalog.dart';
 import '../exams/exam_repository.dart';
-import '../exams/exam_session.dart';
-import '../exams/lesen_content.dart';
 import '../mobile/goethe_widgets.dart';
+import '../mobile/layout.dart';
 import '../router.dart';
 import '../theme.dart' show serif;
 import '../widgets/app_scope.dart';
 import '../widgets/gate.dart';
-import '../widgets/marked_text.dart';
 
 class ResultsPage extends StatelessWidget {
   const ResultsPage({super.key, required this.ref, this.attemptId});
@@ -39,9 +38,8 @@ String praedikat(num score) => switch (score) {
     };
 
 class _Data {
-  _Data(this.attempt, this.content, this.catalog);
+  _Data(this.attempt, this.catalog);
   final AttemptRecord? attempt;
-  final LesenContent? content;
   final List<CatalogEntry> catalog;
 }
 
@@ -70,7 +68,7 @@ class _ResultsState extends State<_Results> {
       if (id != null) attempt = await auth.exams.latestScored(id);
     }
     if (attempt != null && !attempt.scored) attempt = null;
-    return _Data(attempt, module == null ? null : LesenContent(module.content), catalog);
+    return _Data(attempt, catalog);
   }
 
   String get _listRoute => Routes.level(widget.ref.provider, widget.ref.level);
@@ -126,27 +124,41 @@ class _ResultsState extends State<_Results> {
     final allPassed = moduleOrder.every((m) => scores[m] != null && bestanden(scores[m]!));
     final open = [for (final m in moduleOrder) if (scores[m] == null || !bestanden(scores[m]!)) moduleName(m)];
     final parts = [for (final p in (d.attempt?.criteria?['parts'] as List? ?? const [])) Map<String, dynamic>.from(p as Map)];
-    final items = [for (final i in (d.attempt?.feedback?['items'] as List? ?? const [])) Map<String, dynamic>.from(i as Map)];
+    final wide = isDesktop(context);
+    final cardWidth = wide ? 820.0 : 400.0;
+    final moduleCards = [
+      for (final m in moduleOrder)
+        if (scores[m] != null)
+          _ModulCard(
+            title: moduleName(m),
+            score: scores[m]!.toDouble(),
+            details: m == r.module
+                ? [for (final p in parts) _Detail('Teil ${p['teil']}', (p['correct'] as num).toDouble(), p['total'] as int)]
+                : null,
+          )
+        else
+          _PendingCard(title: moduleName(m), available: available[m] == true),
+    ];
 
-    return SingleChildScrollView(
+    final page = SingleChildScrollView(
       padding: const EdgeInsets.symmetric(vertical: 16),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 820),
+          constraints: BoxConstraints(maxWidth: cardWidth + 40),
           child: Column(
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 400),
+                    constraints: BoxConstraints(maxWidth: cardWidth),
                     child: Container(
                       decoration: BoxDecoration(
                         color: GoetheColors.paper,
                         borderRadius: BorderRadius.circular(20),
                         boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 16, offset: Offset(0, 4))],
                       ),
-                      padding: const EdgeInsets.all(20),
+                      padding: EdgeInsets.all(wide ? 36 : 20),
                       child: Column(
                         children: [
                           const Text('German Exam Simulator',
@@ -170,19 +182,24 @@ class _ResultsState extends State<_Results> {
                               child: Text('Noch kein Ergebnis für dieses Modul.',
                                   style: TextStyle(color: GoetheColors.inkSoft)),
                             ),
-                          for (final m in moduleOrder) ...[
-                            if (scores[m] != null)
-                              _ModulCard(
-                                title: moduleName(m),
-                                score: scores[m]!.toDouble(),
-                                details: m == r.module
-                                    ? [for (final p in parts) _Detail('Teil ${p['teil']}', (p['correct'] as num).toDouble(), p['total'] as int)]
-                                    : null,
-                              )
-                            else
-                              _PendingCard(title: moduleName(m), available: available[m] == true),
-                            const SizedBox(height: 10),
-                          ],
+                          if (wide)
+                            // Two columns: the module just taken (with its
+                            // Teile) next to the other modules.
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(child: moduleCards[moduleOrder.indexOf(r.module)]),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(children: [
+                                    for (final (i, c) in moduleCards.indexed)
+                                      if (i != moduleOrder.indexOf(r.module)) ...[c, const SizedBox(height: 10)],
+                                  ]),
+                                ),
+                              ],
+                            )
+                          else
+                            for (final c in moduleCards) ...[c, const SizedBox(height: 10)],
                           const SizedBox(height: 8),
                           Container(
                             width: double.infinity,
@@ -226,10 +243,10 @@ class _ResultsState extends State<_Results> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 400),
-                  child: Column(
-                    children: [
-                      SizedBox(
+                  constraints: BoxConstraints(maxWidth: cardWidth),
+                  child: wide
+                      ? Row(children: [
+                          Expanded(child: SizedBox(
                         width: double.infinity,
                         child: ElevatedButton.icon(
                           onPressed: () => context.go(Routes.examIntro(r)),
@@ -238,13 +255,48 @@ class _ResultsState extends State<_Results> {
                               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: GoetheColors.accent,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            padding: const EdgeInsets.symmetric(vertical: 18),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          ),
+                        ),
+                      )),
+                          const SizedBox(width: 16),
+                          Expanded(child: SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: () => context.go(_listRoute),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: GoetheColors.paper,
+                            foregroundColor: GoetheColors.ink,
+                            padding: const EdgeInsets.symmetric(vertical: 18),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              side: const BorderSide(color: GoetheColors.border, width: 2),
+                            ),
+                            elevation: 0,
+                          ),
+                          child: const Text('BACK TO EXAMS',
+                              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 1.0)),
+                        ),
+                      )),
+                        ])
+                      : Column(children: [
+                          SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: () => context.go(Routes.examIntro(r)),
+                          icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+                          label: Text('${moduleName(r.module).toUpperCase()} WIEDERHOLEN',
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: GoetheColors.accent,
+                            padding: const EdgeInsets.symmetric(vertical: 18),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                           ),
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      SizedBox(
+                          const SizedBox(height: 12),
+                          SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
                           onPressed: () => context.go(_listRoute),
@@ -262,17 +314,9 @@ class _ResultsState extends State<_Results> {
                               style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 1.0)),
                         ),
                       ),
-                    ],
-                  ),
+                        ]),
                 ),
               ),
-              if (items.isNotEmpty) ...[
-                const SizedBox(height: 28),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: _Review(items: items, parts: parts, content: d.content, module: moduleName(r.module)),
-                ),
-              ],
               const SizedBox(height: 20),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 28),
@@ -287,6 +331,12 @@ class _ResultsState extends State<_Results> {
           ),
         ),
       ),
+    );
+    // Desktop: larger type for the wider card.
+    if (!wide) return page;
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.2)),
+      child: page,
     );
   }
 }
@@ -414,144 +464,3 @@ class _PendingCard extends StatelessWidget {
 
 /// Answers per item: your answer, the right answer, the evidence; the texts
 /// with the evidence marked. In the mobile question-box style.
-class _Review extends StatelessWidget {
-  const _Review({required this.items, required this.parts, required this.content, required this.module});
-  final List<Map<String, dynamic>> items;
-  final List<Map<String, dynamic>> parts;
-  final LesenContent? content;
-  final String module;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Lösungen · $module',
-            style: const TextStyle(fontFamily: serif, fontSize: 22, fontWeight: FontWeight.w900, color: GoetheColors.ink)),
-        const SizedBox(height: 12),
-        for (final p in parts) ...[
-          GoetheSectionHeader(title: '$module Teil ${p['teil']}', subtitle: '${p['correct']} von ${p['total']} richtig'),
-          for (final i in items.where((i) => i['teil'] == p['teil'])) _ItemReview(item: i, part: _part(p['teil'] as int)),
-          if (_part(p['teil'] as int) != null)
-            Theme(
-              data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-              child: ExpansionTile(
-                tilePadding: EdgeInsets.zero,
-                title: const Text('Text mit markierten Belegen anzeigen',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: GoetheColors.accent)),
-                children: [_EvidenceText(part: _part(p['teil'] as int)!, items: items.where((i) => i['teil'] == p['teil']).toList())],
-              ),
-            ),
-          const SizedBox(height: 16),
-        ],
-      ],
-    );
-  }
-
-  LesenPart? _part(int teil) => content?.parts.where((x) => x.teil == teil).firstOrNull;
-}
-
-String describeKey(LesenPart? p, String? key, {String? itemId}) {
-  if (key == null) return '—';
-  String? text;
-  switch (p) {
-    case final PersonsPart x:
-      text = x.persons.where((e) => e.key == key).firstOrNull?.name;
-    case final GapPart x:
-      text = x.sentences.where((e) => e.key == key).firstOrNull?.text;
-    case final McPart x:
-      text = x.items.where((e) => e.id == itemId).firstOrNull?.options.where((o) => o.key == key).firstOrNull?.text;
-    case final OpinionsPart x:
-      text = x.opinions.where((e) => e.key == key).firstOrNull?.signature;
-    case final SectionsPart x:
-      text = x.headings.where((e) => e.key == key).firstOrNull?.text;
-    case null:
-      break;
-  }
-  return text == null ? key.toUpperCase() : '${key.toUpperCase()} · $text';
-}
-
-String promptOf(LesenPart? p, String id) => switch (p) {
-      final PersonsPart x => x.items.where((i) => i.id == id).firstOrNull?.text ?? '',
-      GapPart() => 'Lücke $id',
-      final McPart x => x.items.where((i) => i.id == id).firstOrNull?.stem ?? '',
-      final OpinionsPart x => x.items.where((i) => i.id == id).firstOrNull?.text ?? '',
-      final SectionsPart x => x.items.where((i) => i.id == id).firstOrNull?.section ?? '',
-      null => '',
-    };
-
-class _ItemReview extends StatelessWidget {
-  const _ItemReview({required this.item, required this.part});
-  final Map<String, dynamic> item;
-  final LesenPart? part;
-
-  @override
-  Widget build(BuildContext context) {
-    final id = '${item['id']}';
-    final ok = item['isCorrect'] == true;
-    final color = ok ? GoetheColors.green : GoetheColors.red;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withValues(alpha: 0.55), width: 1.5),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text('$id. ${promptOf(part, id)}',
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: GoetheColors.ink, height: 1.45)),
-              ),
-              Icon(ok ? Icons.check_circle : Icons.cancel, color: color, size: 20),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text('Ihre Antwort: ${describeKey(part, item['given'] as String?, itemId: id)}',
-              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: color)),
-          if (!ok)
-            Text('Richtig: ${describeKey(part, item['correct'] as String?, itemId: id)}',
-                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: GoetheColors.ink)),
-          if (item['evidence'] != null) ...[
-            const SizedBox(height: 6),
-            Text('„${(item['evidence'] as String).replaceAll(RegExp(r'\s*\[\d+\]\s*'), ' … ')}“',
-                style: const TextStyle(fontSize: 13, height: 1.5, fontStyle: FontStyle.italic, color: GoetheColors.inkSoft)),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _EvidenceText extends StatelessWidget {
-  const _EvidenceText({required this.part, required this.items});
-  final LesenPart part;
-  final List<Map<String, dynamic>> items;
-
-  List<Mark> _marks(String text) => [for (final i in items) ...findEvidence(text, i['evidence'] as String?)];
-
-  Widget _card(String title, String text) => GoetheInfoCard(
-        title: title.isEmpty ? null : title,
-        body: MarkedText(segments: [Seg(text)], evidence: _marks(text), style: GoetheInfoCard.textStyle),
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    final p = part;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: switch (p) {
-        final PersonsPart x => [for (final e in x.persons) _card('${e.key.toUpperCase()} · ${e.name}', e.text)],
-        final GapPart x => [for (final para in x.paragraphs) _card('', para.map((s) => s.text ?? ' [${s.gap}] ').join())],
-        final McPart x => [_card(x.title, x.paragraphs.join('\n\n'))],
-        final OpinionsPart x => [for (final o in x.opinions) _card('${o.key.toUpperCase()} · ${o.signature}', o.text)],
-        final SectionsPart x => [for (final s in x.items) _card(s.section, s.text)],
-      },
-    );
-  }
-}

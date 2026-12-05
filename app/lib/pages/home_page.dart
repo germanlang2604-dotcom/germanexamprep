@@ -1,13 +1,15 @@
 // Copied from the mobile app (almanca-sinav-app lib/screens/home_page.dart).
 // Web changes: routes instead of Navigator pages, no connectivity check or
 // analytics, DTZ opens the app-store dialog, a brand / sign-out row on top
-// (site rule), Noto Serif for Georgia, and the column is capped in width on
-// large screens (the desk background still fills the window).
+// (site rule), Noto Serif for Georgia. Desktop (≥ 900 px): larger title and
+// the three format cards side by side as tall cards (same colours, icons and
+// badges); the desk background still fills the window.
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../mobile/app_dialogs.dart';
+import '../mobile/layout.dart';
 import '../router.dart';
 import '../theme.dart' show serif;
 import '../widgets/gate.dart';
@@ -84,8 +86,58 @@ class _HomePageState extends State<_FormatHome> with SingleTickerProviderStateMi
     );
   }
 
+  Widget _telc(bool tall) => _ExamButton(
+        tall: tall,
+        title: 'Exam Practice',
+        subtitle: 'Compatible with telc standards',
+        iconData: Icons.history_edu_rounded,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFC0392B), Color(0xFF922B21), Color(0xFF6E1A14)],
+          stops: [0.0, 0.55, 1.0],
+        ),
+        shadowColor: const Color(0xFFC0392B),
+        showArrow: true,
+        onTap: () => context.go(Routes.telc),
+      );
+
+  Widget _dtz(bool tall) => _ExamButton(
+        tall: tall,
+        title: 'Exam Practice',
+        subtitle: 'Compatible with DTZ standards',
+        iconData: Icons.create,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF1E88E5), Color(0xFF1565C0), Color(0xFF0D47A1)],
+          stops: [0.0, 0.55, 1.0],
+        ),
+        shadowColor: const Color(0xFF1565C0),
+        showArrow: true,
+        onTap: () => showAppStoreDialog(context, what: 'DTZ'),
+      );
+
+  Widget _goethe(bool tall) => _ExamButton(
+        tall: tall,
+        title: 'Exam Practice',
+        subtitle: 'Compatible with Goethe standards',
+        iconData: Icons.menu_book_rounded,
+        isNew: true,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF2D6A4F), Color(0xFF1E4D37), Color(0xFF143826)],
+          stops: [0.0, 0.55, 1.0],
+        ),
+        shadowColor: const Color(0xFF2D6A4F),
+        showArrow: true,
+        onTap: () => context.go(Routes.goethe),
+      );
+
   @override
   Widget build(BuildContext context) {
+    final wide = isDesktop(context);
     return Scaffold(
       body: Stack(
         children: [
@@ -98,14 +150,14 @@ class _HomePageState extends State<_FormatHome> with SingleTickerProviderStateMi
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: Center(
                       child: ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: constraints.maxHeight, maxWidth: 520),
+                      constraints: BoxConstraints(minHeight: constraints.maxHeight, maxWidth: wide ? 1080 : 520),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           const SizedBox(height: 16),
                           const _WebTopRow(),
-                          const SizedBox(height: 48),
+                          SizedBox(height: wide ? 72 : 48),
                           FadeTransition(
                             opacity: _fadeHeader,
                             child: AnimatedBuilder(
@@ -114,7 +166,7 @@ class _HomePageState extends State<_FormatHome> with SingleTickerProviderStateMi
                                 offset: Offset(0, -20 * (1 - _fadeHeader.value)),
                                 child: c,
                               ),
-                              child: const _Header(),
+                              child: _Header(wide: wide),
                             ),
                           ),
                           const SizedBox(height: 50),
@@ -122,62 +174,28 @@ class _HomePageState extends State<_FormatHome> with SingleTickerProviderStateMi
                             opacity: _fadeHeader,
                             child: const _SectionDivider(),
                           ),
-                          const SizedBox(height: 40),
-                          _slideIn(
-                            _fadeTelc,
-                            _ExamButton(
-                              title: 'Exam Practice',
-                              subtitle: 'Compatible with telc standards',
-                              iconData: Icons.history_edu_rounded,
-                              gradient: const LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [Color(0xFFC0392B), Color(0xFF922B21), Color(0xFF6E1A14)],
-                                stops: [0.0, 0.55, 1.0],
+                          SizedBox(height: wide ? 56 : 40),
+                          if (wide)
+                            IntrinsicHeight(
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Expanded(child: _slideIn(_fadeTelc, _telc(true))),
+                                  const SizedBox(width: 28),
+                                  Expanded(child: _slideIn(_fadeDtz, _dtz(true))),
+                                  const SizedBox(width: 28),
+                                  Expanded(child: _slideIn(_fadeGoethe, _goethe(true))),
+                                ],
                               ),
-                              shadowColor: const Color(0xFFC0392B),
-                              showArrow: true,
-                              onTap: () => context.go(Routes.telc),
-                            ),
-                          ),
-                          const SizedBox(height: 28),
-                          _slideIn(
-                            _fadeDtz,
-                            _ExamButton(
-                              title: 'Exam Practice',
-                              subtitle: 'Compatible with DTZ standards',
-                              iconData: Icons.create,
-                              gradient: const LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [Color(0xFF1E88E5), Color(0xFF1565C0), Color(0xFF0D47A1)],
-                                stops: [0.0, 0.55, 1.0],
-                              ),
-                              shadowColor: const Color(0xFF1565C0),
-                              showArrow: true,
-                              onTap: () => showAppStoreDialog(context, what: 'DTZ'),
-                            ),
-                          ),
-                          const SizedBox(height: 28),
-                          _slideIn(
-                            _fadeGoethe,
-                            _ExamButton(
-                              title: 'Exam Practice',
-                              subtitle: 'Compatible with Goethe standards',
-                              iconData: Icons.menu_book_rounded,
-                              isNew: true,
-                              gradient: const LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [Color(0xFF2D6A4F), Color(0xFF1E4D37), Color(0xFF143826)],
-                                stops: [0.0, 0.55, 1.0],
-                              ),
-                              shadowColor: const Color(0xFF2D6A4F),
-                              showArrow: true,
-                              onTap: () => context.go(Routes.goethe),
-                            ),
-                          ),
-                          const SizedBox(height: 24),
+                            )
+                          else ...[
+                            _slideIn(_fadeTelc, _telc(false)),
+                            const SizedBox(height: 28),
+                            _slideIn(_fadeDtz, _dtz(false)),
+                            const SizedBox(height: 28),
+                            _slideIn(_fadeGoethe, _goethe(false)),
+                          ],
+                          SizedBox(height: wide ? 48 : 24),
                           FadeTransition(
                             opacity: _fadeHeader,
                             child: const Padding(
@@ -210,7 +228,8 @@ class _HomePageState extends State<_FormatHome> with SingleTickerProviderStateMi
 }
 
 class _Header extends StatelessWidget {
-  const _Header();
+  const _Header({this.wide = false});
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
@@ -218,16 +237,16 @@ class _Header extends StatelessWidget {
       children: [
         RichText(
           textAlign: TextAlign.center,
-          text: const TextSpan(
+          text: TextSpan(
             style: TextStyle(
               fontFamily: serif,
-              fontSize: 36,
+              fontSize: wide ? 56 : 36,
               fontWeight: FontWeight.w900,
               color: Color(0xFF1E1810),
               height: 1.15,
               letterSpacing: -0.5,
             ),
-            children: [
+            children: const [
               TextSpan(text: 'German Exam\n'),
               TextSpan(
                 text: 'Simulator',
@@ -294,8 +313,12 @@ class _ExamButton extends StatefulWidget {
     required this.showArrow,
     this.comingSoon = false, // ignore: unused_element_parameter (kept from the mobile card)
     this.isNew = false,
+    this.tall = false,
     this.onTap,
   });
+
+  /// Desktop: a tall card (icon on top, larger type) for the three-column row.
+  final bool tall;
 
   @override
   State<_ExamButton> createState() => _ExamButtonState();
@@ -324,6 +347,46 @@ class _ExamButtonState extends State<_ExamButton>
     super.dispose();
   }
 
+  Widget _arrow(double size) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), shape: BoxShape.circle),
+        child: Center(
+          child: Text('›', style: TextStyle(color: const Color(0xFFC9A84C), fontSize: size * 0.66, height: 1)),
+        ),
+      );
+
+  /// Desktop card: icon on top, title and subtitle, arrow at the bottom.
+  Widget _tallContent() => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 84,
+            height: 84,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 12, offset: const Offset(0, 3))],
+            ),
+            child: Center(child: Icon(widget.iconData, color: widget.shadowColor, size: 44)),
+          ),
+          const Spacer(),
+          Text(widget.title,
+              style: const TextStyle(
+                  fontFamily: serif, fontSize: 30, fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: -0.4)),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(
+                child: Text(widget.subtitle,
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.white.withValues(alpha: 0.85))),
+              ),
+              if (widget.showArrow) _arrow(44),
+            ],
+          ),
+        ],
+      );
+
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -345,7 +408,7 @@ class _ExamButtonState extends State<_ExamButton>
             },
             onTapCancel: () => _pressCtrl.reverse(),
             child: Container(
-              height: 90,
+              height: widget.tall ? 300 : 90,
               decoration: BoxDecoration(
                 gradient: widget.gradient,
                 borderRadius: BorderRadius.circular(18),
@@ -362,8 +425,8 @@ class _ExamButtonState extends State<_ExamButton>
                   ),
                 ],
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
+              padding: widget.tall ? const EdgeInsets.all(28) : const EdgeInsets.symmetric(horizontal: 16),
+              child: widget.tall ? _tallContent() : Row(
                 children: [
                   Container(
                     width: 55,
@@ -442,8 +505,8 @@ class _ExamButtonState extends State<_ExamButton>
         ),
         if (widget.isNew)
           Positioned(
-            top: -8,
-            right: 12,
+            top: widget.tall ? -10 : -8,
+            right: widget.tall ? 20 : 12,
             child: Container(
               padding:
                   const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

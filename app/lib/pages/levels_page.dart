@@ -2,11 +2,13 @@
 // telc's level_page.dart is the same screen). Web changes: one page for both
 // formats, A1–B1 open the app-store dialog, B2/C1 go to web routes
 // (locked "COMING SOON" cards stay tappable and open a coming-soon page),
-// back goes to /app/, Noto Serif for Georgia, width capped on large screens.
+// back goes to /app/, Noto Serif for Georgia. Desktop (≥ 900 px): the five
+// cards stand side by side as tall cards, still rising like stairs.
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../mobile/app_dialogs.dart';
+import '../mobile/layout.dart';
 import '../router.dart';
 import '../theme.dart' show serif;
 import '../widgets/gate.dart';
@@ -142,8 +144,37 @@ class _GoetheLevelPageState extends State<_Levels>
     }
   }
 
+  Widget _animated(int i, Widget child) => AnimatedBuilder(
+        animation: _offsetAnims[i],
+        builder: (_, c) => Opacity(
+          opacity: _opacityAnims[i].value,
+          child: Transform.translate(offset: Offset(0, _offsetAnims[i].value), child: c),
+        ),
+        child: child,
+      );
+
+  /// Desktop: five tall cards in a row, rising from left to right.
+  Widget _desktopRow() => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 40),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (int i = 0; i < _levels.length; i++) ...[
+              if (i > 0) const SizedBox(width: 20),
+              Expanded(
+                child: _animated(
+                  i,
+                  _LevelCard(level: _levels[i], height: 240.0 + 40 * i, tall: true, onTap: _onTapFor(_levels[i].code)),
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
+    final wide = isDesktop(context);
     return Scaffold(
       backgroundColor: const Color(0xFFDDD7C8),
       body: Stack(
@@ -156,14 +187,23 @@ class _GoetheLevelPageState extends State<_Levels>
                 Align(
                   alignment: Alignment.topCenter,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 600),
+                    constraints: BoxConstraints(maxWidth: wide ? 1200 : 600),
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-                      child: _TopBar(title: '$_name Levels'),
+                      child: _TopBar(title: '$_name Levels', large: wide),
                     ),
                   ),
                 ),
-                const SizedBox(height: 36),
+                SizedBox(height: wide ? 48 : 36),
+                if (wide)
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Center(
+                        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1200), child: _desktopRow()),
+                      ),
+                    ),
+                  )
+                else
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -256,8 +296,9 @@ class _LinedPainter extends CustomPainter {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.title});
+  const _TopBar({required this.title, this.large = false});
   final String title;
+  final bool large;
 
   @override
   Widget build(BuildContext context) {
@@ -284,11 +325,11 @@ class _TopBar extends StatelessWidget {
         const SizedBox(width: 16),
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: serif,
-            fontSize: 28,
+            fontSize: large ? 40 : 28,
             fontWeight: FontWeight.w800,
-            color: Color(0xFF1A1610),
+            color: const Color(0xFF1A1610),
             letterSpacing: -0.5,
           ),
         ),
@@ -300,9 +341,11 @@ class _TopBar extends StatelessWidget {
 class _LevelCard extends StatefulWidget {
   final GoetheLevelItem level;
   final double? width;
+  final double height;
+  final bool tall;
   final VoidCallback? onTap;
 
-  const _LevelCard({required this.level, this.width, this.onTap});
+  const _LevelCard({required this.level, this.width, this.height = 88, this.tall = false, this.onTap});
 
   @override
   State<_LevelCard> createState() => _LevelCardState();
@@ -332,6 +375,42 @@ class _LevelCardState extends State<_LevelCard>
     super.dispose();
   }
 
+  /// Desktop card: level code on top, name below, arrow or label at the
+  /// bottom.
+  Widget _tallContent(bool isLocked) => Padding(
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(widget.level.code,
+                style: const TextStyle(
+                    fontFamily: serif, fontSize: 56, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -1)),
+            const SizedBox(height: 8),
+            Container(width: 40, height: 1.5, color: Colors.white.withValues(alpha: 0.35)),
+            const SizedBox(height: 10),
+            Text(widget.level.name,
+                style: TextStyle(
+                    fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: Colors.white.withValues(alpha: 0.8))),
+            const Spacer(),
+            Align(
+              alignment: Alignment.bottomRight,
+              child: isLocked
+                  ? Text(widget.level.lockLabel.replaceAll('\n', ' '),
+                      style: TextStyle(
+                          fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: Colors.white.withValues(alpha: 0.6)))
+                  : Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), shape: BoxShape.circle),
+                      child: const Center(
+                        child: Text('›', style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w700)),
+                      ),
+                    ),
+            ),
+          ],
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final isLocked = widget.level.state == LevelState.locked;
@@ -354,7 +433,7 @@ class _LevelCardState extends State<_LevelCard>
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         width: widget.width ?? double.infinity,
-        height: 88,
+        height: widget.height,
         transform: Matrix4.translationValues(0, _pressed ? 2 : 0, 0),
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -404,6 +483,7 @@ class _LevelCardState extends State<_LevelCard>
                     ),
                   ),
                 ),
+              if (widget.tall) Positioned.fill(child: _tallContent(isLocked)) else
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Row(

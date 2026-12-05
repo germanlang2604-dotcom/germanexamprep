@@ -60,6 +60,7 @@ class _StoreButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
         link: true,
+        linkUrl: Uri.parse(url),
         label: big,
         excludeSemantics: true,
         onTap: () => openInNewTab(url),

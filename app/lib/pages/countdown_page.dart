@@ -11,6 +11,7 @@ import '../exams/catalog.dart';
 import '../exams/module_loader.dart';
 import '../mobile/app_dialogs.dart';
 import '../mobile/goethe_widgets.dart';
+import '../mobile/layout.dart';
 import '../router.dart';
 import '../theme.dart' show serif;
 import '../widgets/app_scope.dart';
@@ -105,57 +106,71 @@ class _CountdownState extends State<_Countdown> {
         children: [
           CustomPaint(painter: GoetheNotebookLinesPainter(), size: Size.infinite),
           Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  resuming ? '$name wird fortgesetzt in...' : '$name beginnt in...',
-                  style: const TextStyle(fontFamily: serif, fontSize: 24, fontWeight: FontWeight.bold, color: GoetheColors.inkSoft),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  _error ?? line,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 14, color: _error != null ? GoetheColors.red : GoetheColors.inkFaint),
-                ),
-                const SizedBox(height: 30),
-                Container(
-                  width: 160,
-                  height: 160,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.5),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: GoetheColors.inkFaint.withValues(alpha: 0.5), width: 2),
-                    boxShadow: [
-                      BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 20, offset: const Offset(0, 10)),
-                    ],
+            // Desktop: the same screen, scaled up.
+            child: Transform.scale(
+              scale: isDesktop(context) ? 1.35 : 1,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    resuming ? '$name wird fortgesetzt in...' : '$name beginnt in...',
+                    style: const TextStyle(
+                      fontFamily: serif,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: GoetheColors.inkSoft,
+                    ),
                   ),
-                  child: Center(
-                    child: s is ModuleReady || s == null
-                        ? Text(
-                            '$_counter',
-                            style: const TextStyle(fontFamily: serif, fontSize: 80, fontWeight: FontWeight.w900, color: GoetheColors.ink),
-                          )
-                        : const Icon(Icons.hourglass_top_rounded, size: 56, color: GoetheColors.inkFaint),
+                  const SizedBox(height: 12),
+                  Text(
+                    _error ?? line,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 14, color: _error != null ? GoetheColors.red : GoetheColors.inkFaint),
                   ),
-                ),
-                const SizedBox(height: 50),
-                OutlinedButton(
-                  onPressed: () {
-                    _timer?.cancel();
-                    context.go(_listRoute);
-                  },
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: GoetheColors.accent, width: 1.5),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
+                  const SizedBox(height: 30),
+                  Container(
+                    width: 160,
+                    height: 160,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.5),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: GoetheColors.inkFaint.withValues(alpha: 0.5), width: 2),
+                      boxShadow: [
+                        BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 20, offset: const Offset(0, 10)),
+                      ],
+                    ),
+                    child: Center(
+                      child: s is ModuleReady || s == null
+                          ? Text(
+                              '$_counter',
+                              style: const TextStyle(
+                                fontFamily: serif,
+                                fontSize: 80,
+                                fontWeight: FontWeight.w900,
+                                color: GoetheColors.ink,
+                              ),
+                            )
+                          : const Icon(Icons.hourglass_top_rounded, size: 56, color: GoetheColors.inkFaint),
+                    ),
                   ),
-                  child: const Text(
-                    'Abbrechen',
-                    style: TextStyle(color: GoetheColors.accent, fontWeight: FontWeight.bold, fontSize: 16, letterSpacing: 1.0),
+                  const SizedBox(height: 50),
+                  OutlinedButton(
+                    onPressed: () {
+                      _timer?.cancel();
+                      context.go(_listRoute);
+                    },
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: GoetheColors.accent, width: 1.5),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
+                    ),
+                    child: const Text(
+                      'Abbrechen',
+                      style: TextStyle(color: GoetheColors.accent, fontWeight: FontWeight.bold, fontSize: 16, letterSpacing: 1.0),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
