@@ -10,5 +10,7 @@
 /reset/update
 /auth/confirm
 /pricing
+# Level pages (format → level), written as brace patterns.
+/{telc,goethe}{,/b2,/c1}
 # Exam pages, written as brace patterns ({1..5}, {a,b}); expanded on assembly.
 /exam/goethe/b2/{1..5}/{lesen,hoeren,schreiben,sprechen}{,/intro,/result}

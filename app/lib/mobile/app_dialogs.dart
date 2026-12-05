@@ -1,0 +1,168 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../config.dart';
+import '../theme.dart' show serif;
+import '../web/browser.dart';
+import 'goethe_widgets.dart';
+
+/// "In our mobile app": A1–B1 and DTZ live in the mobile app. Same dialog
+/// style as the mobile app's AlertDialogs (paper, serif title).
+Future<void> showAppStoreDialog(BuildContext context, {required String what}) => showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: GoetheColors.paper,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('In our mobile app',
+            style: TextStyle(fontFamily: serif, fontWeight: FontWeight.bold, color: GoetheColors.ink)),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 380),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('$what is in our mobile app. A1–B1 and DTZ are in the app; B2 and C1 are here on the web.',
+                  style: const TextStyle(color: GoetheColors.inkSoft, height: 1.45)),
+              const SizedBox(height: 18),
+              const StoreButtons(),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Close', style: TextStyle(color: Color(0xFF7A6E5E))),
+          ),
+        ],
+      ),
+    );
+
+class StoreButtons extends StatelessWidget {
+  const StoreButtons({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          _StoreButton(small: 'Download on the', big: 'App Store', icon: Icons.apple, url: AppConfig.appStoreUrl),
+          _StoreButton(small: 'GET IT ON', big: 'Google Play', icon: Icons.shop_rounded, url: AppConfig.playStoreUrl),
+        ],
+      );
+}
+
+class _StoreButton extends StatelessWidget {
+  const _StoreButton({required this.small, required this.big, required this.icon, required this.url});
+  final String small;
+  final String big;
+  final IconData icon;
+  final String url;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        link: true,
+        label: big,
+        excludeSemantics: true,
+        onTap: () => openInNewTab(url),
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            onTap: () => openInNewTab(url),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(12, 8, 16, 8),
+              decoration: BoxDecoration(color: const Color(0xFF111111), borderRadius: BorderRadius.circular(12)),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, color: Colors.white, size: 26),
+                  const SizedBox(width: 8),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(small, style: const TextStyle(color: Colors.white, fontSize: 10.5, height: 1.1)),
+                      Text(big, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700, height: 1.15)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// Web access (one product, all telc and Goethe B2/C1 exams). Payments come
+/// in phase 7; until then the sheet only explains. Layout of the mobile
+/// paywall sheet (rounded top, handle, gradient plan tiles).
+Future<void> showWebAccessSheet(BuildContext context) => showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      constraints: const BoxConstraints(maxWidth: 560),
+      builder: (ctx) => const WebAccessPanel(sheet: true),
+    );
+
+class WebAccessPanel extends StatelessWidget {
+  const WebAccessPanel({super.key, this.sheet = false});
+  final bool sheet;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget plan(String title, String price, String per) => Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: GoetheColors.gradient),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(title,
+                    style: const TextStyle(fontFamily: serif, fontSize: 19, fontWeight: FontWeight.w900, color: Colors.white)),
+              ),
+              Text(price, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
+              Text(per, style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: .85))),
+            ],
+          ),
+        );
+    return Container(
+      decoration: BoxDecoration(
+        color: GoetheColors.paper,
+        borderRadius: sheet ? const BorderRadius.vertical(top: Radius.circular(24)) : BorderRadius.circular(24),
+      ),
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (sheet)
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(color: GoetheColors.border, borderRadius: BorderRadius.circular(2)),
+              ),
+            ),
+          const SizedBox(height: 18),
+          const Icon(Icons.workspace_premium_rounded, color: GoetheColors.accent, size: 40),
+          const SizedBox(height: 10),
+          const Text('Unlock All Exams',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontFamily: serif, fontSize: 24, fontWeight: FontWeight.w900, color: GoetheColors.ink)),
+          const SizedBox(height: 6),
+          const Text('One web subscription opens every telc and Goethe B2 and C1 exam on the web.',
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: GoetheColors.inkSoft, height: 1.45)),
+          const SizedBox(height: 20),
+          plan('Weekly', '\$25', ' / week'),
+          plan('Monthly', '\$40', ' / month'),
+          const SizedBox(height: 6),
+          const Text('Subscriptions open soon.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: GoetheColors.accentDark)),
+        ],
+      ),
+    );
+  }
+}

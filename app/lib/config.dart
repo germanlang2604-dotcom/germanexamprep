@@ -31,4 +31,8 @@ class AppConfig {
   static const privacyUrl = '/';
 
   static const minPasswordLength = 8;
+
+  /// Store links of the mobile app (same as src/data/site.ts STORE).
+  static const appStoreUrl = 'https://apps.apple.com/app/id6777960267';
+  static const playStoreUrl = 'https://play.google.com/store/apps/details?id=com.germanexamsimulator.examapp';
 }

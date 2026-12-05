@@ -2,15 +2,17 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'pages/confirm_page.dart';
-import 'pages/exam_intro_page.dart';
-import 'pages/exam_page.dart';
+import 'pages/countdown_page.dart';
+import 'pages/exam_list_page.dart';
+import 'pages/lesen_page.dart';
+import 'pages/levels_page.dart';
 import 'pages/home_page.dart';
 import 'pages/login_page.dart';
 import 'pages/not_found_page.dart';
 import 'pages/pricing_page.dart';
 import 'pages/reset_request_page.dart';
 import 'pages/reset_update_page.dart';
-import 'pages/result_page.dart';
+import 'pages/results_page.dart';
 import 'pages/signup_page.dart';
 import 'pages/verify_page.dart';
 import 'routes.dart';
@@ -39,20 +41,25 @@ GoRouter buildRouter(AuthController auth) => GoRouter(
           builder: (c, s) => const ResetUpdatePage(),
         ),
         GoRoute(path: Routes.pricing, builder: (c, s) => const PricingPage()),
-        // Separate routes (not nested): a nested intro would also build the
+        GoRoute(path: Routes.telc, builder: (c, s) => const LevelsPage(format: 'telc')),
+        GoRoute(path: Routes.goethe, builder: (c, s) => const LevelsPage(format: 'goethe')),
+        GoRoute(path: '/goethe/b2', builder: (c, s) => const ExamListPage(provider: 'goethe', level: 'b2')),
+        for (final (p, l) in const [('goethe', 'c1'), ('telc', 'b2'), ('telc', 'c1')])
+          GoRoute(path: '/$p/$l', builder: (c, s) => ComingSoonLevelPage(provider: p, level: l)),
+        // Separate routes (not nested): a nested page would also build the
         // exam page underneath it.
         GoRoute(
           path: '/exam/:provider/:level/:n/:module',
-          builder: (c, s) => _exam(s, (r) => ExamPage(key: ValueKey('exam-$r'), ref: r)),
+          builder: (c, s) => _exam(s, (r) => LesenPage(key: ValueKey('exam-$r'), ref: r)),
         ),
         GoRoute(
           path: '/exam/:provider/:level/:n/:module/intro',
-          builder: (c, s) => _exam(s, (r) => ExamIntroPage(ref: r)),
+          builder: (c, s) => _exam(s, (r) => CountdownPage(key: ValueKey('intro-$r'), ref: r)),
         ),
         GoRoute(
           path: '/exam/:provider/:level/:n/:module/result',
-          builder: (c, s) => _exam(s, (r) => ResultPage(
-                key: ValueKey('result-${s.uri.queryParameters['attempt']}'),
+          builder: (c, s) => _exam(s, (r) => ResultsPage(
+                key: ValueKey('result-$r-${s.uri.queryParameters['attempt']}'),
                 ref: r,
                 attemptId: s.uri.queryParameters['attempt'],
               )),
