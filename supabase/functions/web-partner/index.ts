@@ -1,0 +1,113 @@
+// web-partner: the AI partner and the Prüferin's live questions in the
+// Sprechen exam. Signed-in users only (their own attempt, in progress).
+//
+// POST { attempt_id, action: 'start', topic: '1' | '2' }
+//   Preparation is over: takes one speaking session from today's quota
+//   (429 { limit } when used up) and starts the transcript. Repeating it
+//   (reload) takes nothing.
+// POST { attempt_id, stage, fallback? }
+//   Says the partner's / Prüferin's turn for an AI stage, built from the
+//   transcript and the stage's material in web_solutions (the client never
+//   sends it). Model gpt-6-luna, reasoning off, JSON answer; if the model
+//   fails or takes longer than 8 s (or fallback: true), a prepared sentence
+//   is used. Returns { say, endsWithQuestion, userStance, fallback }.
+import { corsHeaders, reply, saveTranscript, sprechenContext } from '../_shared/web.ts';
+import { emptyTranscript, notGerman, STAGE } from '../_shared/sprechen.js';
+import { applyReply, buildMessages, fallbackReply, lastUserText, MODEL, NOT_GERMAN, parseReply, stageReady } from './partner.js';
+
+const OPENAI_KEY = Deno.env.get('OPENAI_API_KEY')!;
+const MODEL_TIMEOUT_MS = 8000;
+
+async function callModel(messages: unknown[]) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), MODEL_TIMEOUT_MS);
+  try {
+    const r = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      signal: ctrl.signal,
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${OPENAI_KEY}` },
+      body: JSON.stringify({ model: MODEL, reasoning_effort: 'none', response_format: { type: 'json_object' }, max_completion_tokens: 400, messages }),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(`openai_${r.status}`);
+    return { content: d.choices?.[0]?.message?.content ?? '', usage: d.usage ?? null };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+Deno.serve(async (req) => {
+  const cors = corsHeaders(req.headers.get('origin'));
+  if (cors === null) return new Response('origin not allowed', { status: 403 });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  if (req.method !== 'POST') return reply(405, { error: 'method_not_allowed' }, cors);
+  let body: { attempt_id?: string; action?: string; topic?: string; stage?: string; fallback?: boolean };
+  try {
+    body = await req.json();
+  } catch {
+    return reply(400, { error: 'bad_json' }, cors);
+  }
+
+  if (body.action === 'start') {
+    const ctx = await sprechenContext(req, body.attempt_id, cors);
+    if (ctx instanceof Response) return ctx;
+    if (ctx.attempt.transcript?.started_at) return reply(200, { started: true, transcript: ctx.attempt.transcript }, cors);
+    if (body.topic !== '1' && body.topic !== '2') return reply(400, { error: 'topic_required' }, cors);
+    const { data: ok } = await ctx.admin.rpc('web_take_usage', { p_user_id: ctx.user.id, p_kind: 'speaking_sessions' });
+    if (ok !== true) {
+      const { data: limit } = await ctx.admin.rpc('web_usage_limit', { p_user_id: ctx.user.id, p_kind: 'speaking_sessions' });
+      return reply(429, { error: 'quota_exceeded', limit }, cors);
+    }
+    const transcript = emptyTranscript(body.topic);
+    if (!(await saveTranscript(ctx, transcript))) {
+      await ctx.admin.rpc('web_give_back_usage', { p_user_id: ctx.user.id, p_kind: 'speaking_sessions' });
+      return reply(409, { error: 'already_submitted' }, cors);
+    }
+    return reply(200, { started: true, transcript }, cors);
+  }
+
+  const stage = String(body.stage ?? '');
+  if (!STAGE[stage] || STAGE[stage].who === 'A') return reply(400, { error: 'unknown_stage' }, cors);
+  const ctx = await sprechenContext(req, body.attempt_id, cors, { solutions: true });
+  if (ctx instanceof Response) return ctx;
+  const transcript = ctx.attempt.transcript;
+  const notReady = stageReady(stage, transcript);
+  if (notReady) return reply(409, { error: notReady }, cors);
+
+  // Asked again (reload) after the user turn it answers: same answer, no new call.
+  const existing = transcript.turns?.[stage];
+  const need = Object.values(transcript.turns ?? {}) as { at: string }[];
+  const latestUser = Math.max(...need.filter((t) => (t as unknown as { who: string }).who === 'A').map((t) => Date.parse(t.at)));
+  if (existing && Date.parse(existing.at) >= latestUser) {
+    return reply(200, { say: existing.text, endsWithQuestion: /\?\s*$/.test(existing.text), userStance: existing.userStance ?? 'unklar', fallback: Boolean(existing.fallback), repeated: true }, cors);
+  }
+
+  const input = { content: ctx.mod.content, solutions: ctx.solutions, transcript };
+  let result;
+  let usage = null;
+  let error: string | null = null;
+  if (body.fallback === true) {
+    result = fallbackReply(stage, input);
+  } else if (notGerman(lastUserText(stage, transcript))) {
+    // Clearly not German: the fixed request, without a model call.
+    result = { say: NOT_GERMAN, userStance: 'unklar', coveredStichpunkte: [], endsWithQuestion: true, fallback: false };
+  } else {
+    try {
+      const { messages } = buildMessages(stage, input);
+      const r = await callModel(messages);
+      usage = r.usage;
+      result = { ...parseReply(r.content, stage), fallback: false };
+    } catch (e) {
+      error = (e as Error).name === 'AbortError' ? 'timeout' : String((e as Error).message).slice(0, 80);
+      result = fallbackReply(stage, input);
+    }
+  }
+  const next = applyReply(transcript, stage, result, ctx.solutions);
+  if (usage) next.turns[stage].usage = { p: usage.prompt_tokens ?? 0, c: usage.completion_tokens ?? 0 };
+  if (error) next.turns[stage].error = error;
+  if (!(await saveTranscript(ctx, next))) return reply(409, { error: 'already_submitted' }, cors);
+  return reply(200, {
+    say: result.say, endsWithQuestion: result.endsWithQuestion, userStance: result.userStance,
+    fallback: Boolean(result.fallback),
+  }, cors);
+});

@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import { convertLesen, validateLesen, answerKey } from './lesen.mjs';
 import { convertHoeren, validateHoeren, hoerenAnswerKey } from './hoeren.mjs';
 import { convertSchreiben, validateSchreiben, schreibenKey } from './schreiben.mjs';
+import { convertSprechen, validateSprechen, sprechenKey } from './sprechen.mjs';
 
 // Free previews: is_free is the only source of truth in the database; this
 // table is where it is set when content is uploaded.
@@ -12,6 +13,7 @@ const CONVERTERS = {
   lesen: { convert: convertLesen, validate: validateLesen, key: answerKey },
   hoeren: { convert: convertHoeren, validate: validateHoeren, key: hoerenAnswerKey },
   schreiben: { convert: convertSchreiben, validate: validateSchreiben, key: schreibenKey },
+  sprechen: { convert: convertSprechen, validate: validateSprechen, key: sprechenKey },
 };
 
 /**

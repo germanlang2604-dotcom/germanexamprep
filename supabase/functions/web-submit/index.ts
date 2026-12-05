@@ -16,6 +16,12 @@
 //   quota (web_usage), the attempt becomes "submitted" and web-evaluate
 //   scores it in the background (answer 202; the result page waits).
 //   { retry: true } starts a failed evaluation again.
+// - Sprechen: { attempt_id, snippets } (up to 3 short WAV snippets for
+//   Aussprache, passed on and never stored). The transcript was stored turn
+//   by turn by web-transcribe / web-partner; the attempt becomes "submitted"
+//   and web-evaluate scores it in the background. No evaluation quota (the
+//   speaking session was counted at its start). A retry has no snippets:
+//   Aussprache is then estimated.
 // Returns the score, Prädikat, passed and the right answers per Teil. The
 // right answers and the evidence are never returned or stored on the
 // attempt (as in the real exam).
@@ -59,7 +65,7 @@ Deno.serve(async (req) => {
   const user = userData?.user;
   if (!user) return reply(401, { error: 'not_signed_in' }, cors);
 
-  let body: { attempt_id?: string; answers?: Record<string, unknown>; texts?: Record<string, unknown>; retry?: boolean };
+  let body: { attempt_id?: string; answers?: Record<string, unknown>; texts?: Record<string, unknown>; retry?: boolean; snippets?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -91,6 +97,7 @@ Deno.serve(async (req) => {
     return reply(403, { error: 'no_access' }, cors);
   }
   if (mod.module === 'schreiben') return submitSchreiben(admin, user.id, attempt, mod, body, cors, Boolean(retrying));
+  if (mod.module === 'sprechen') return submitSprechen(admin, attempt, body, cors, Boolean(retrying));
   if (mod.module !== 'lesen' && mod.module !== 'hoeren') return reply(400, { error: 'module_not_supported_yet' }, cors);
 
   const { data: sol } = await admin.from('web_solutions').select('solutions').eq('module_id', mod.id).single();
@@ -181,4 +188,32 @@ async function submitSchreiben(
     return reply(502, { error: 'evaluation_not_started', attempt: saved }, cors);
   }
   return reply(202, { attempt: saved, overdue, pending: true }, cors);
+}
+
+/**
+ * Sprechen: marks the attempt "submitted" and starts web-evaluate with the
+ * Aussprache snippets (sent on, not stored).
+ */
+async function submitSprechen(
+  // deno-lint-ignore no-explicit-any
+  admin: any, attempt: any, body: { snippets?: unknown }, cors: Record<string, string>, retrying: boolean,
+) {
+  const from = retrying ? 'submitted' : 'in_progress';
+  const { data: saved } = await admin.from('web_attempts')
+    .update({ status: 'submitted', submitted_at: new Date().toISOString(), criteria: { pending: true }, feedback: null })
+    .eq('id', attempt.id).eq('status', from)
+    .select('id, status, score, raw_score, criteria, started_at, submitted_at')
+    .maybeSingle();
+  if (!saved) return reply(409, { error: 'already_submitted' }, cors);
+  const res = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/web-evaluate`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ attempt_id: attempt.id, snippets: retrying ? [] : (Array.isArray(body.snippets) ? body.snippets.slice(0, 3) : []) }),
+  }).catch(() => null);
+  if (!res || res.status !== 202) {
+    await admin.from('web_attempts').update({ criteria: { evaluationError: 'evaluation_not_started' } })
+      .eq('id', attempt.id).eq('status', 'submitted');
+    return reply(502, { error: 'evaluation_not_started', attempt: saved }, cors);
+  }
+  return reply(202, { attempt: saved, pending: true }, cors);
 }
