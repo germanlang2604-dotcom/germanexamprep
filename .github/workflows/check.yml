@@ -80,7 +80,7 @@ jobs:
           scripts/app-assemble.sh app/build/web dist
 
   database:
-    name: Web app migrations (PGlite)
+    name: Database, content and scoring tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -91,3 +91,11 @@ jobs:
         run: |
           npm ci
           npm test
+      - name: Content converter and scoring
+        run: |
+          node --test scripts/content/*.test.mjs
+          node --test supabase/functions/web-submit/scoring.test.mjs
+      - name: No exam content or answers in the repository
+        run: |
+          test -z "$(git ls-files content-src content-out)"
+          ! git grep -l '"evidence"' -- ':!scripts/content' ':!supabase/functions' ':!app/e2e' ':!*.md' ':!.github'

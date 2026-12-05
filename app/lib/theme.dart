@@ -103,3 +103,6 @@ const eyebrowText = TextStyle(
   letterSpacing: 12 * .28,
   color: C.muted,
 );
+
+/// Exam reading texts: a little larger and airier than body text.
+const readingText = TextStyle(fontFamily: sans, fontSize: 16.5, height: 1.7, color: C.ink);

@@ -1,0 +1,56 @@
+// node --test supabase/functions/web-submit/scoring.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { scoreLesen, predicate, isOverdue, cleanAnswers, LESEN_TABLE } from './scoring.js';
+
+// A made-up 30-item key (not a real exam).
+const ids = Array.from({ length: 30 }, (_, i) => String(i + 1));
+const key = Object.fromEntries(ids.map((id, i) => [id, 'abcd'[i % 4]]));
+const teilOf = Object.fromEntries(ids.map((id) => [id, Number(id) <= 9 ? 1 : Number(id) <= 15 ? 2 : Number(id) <= 21 ? 3 : Number(id) <= 27 ? 4 : 5]));
+const solutions = { answers: key, evidence: Object.fromEntries(ids.map((id) => [id, `Beleg ${id}`])), teilOf };
+const withCorrect = (n) => Object.fromEntries(ids.map((id, i) => [id, i < n ? key[id] : 'x']));
+
+test('30 correct -> 100, sehr gut, passed', () => {
+  const r = scoreLesen({ answers: withCorrect(30), solutions });
+  assert.equal(r.raw, 30); assert.equal(r.score, 100);
+  assert.equal(r.criteria.predicate, 'sehr gut'); assert.equal(r.criteria.passed, true);
+});
+test('18 correct -> 60, ausreichend, passed', () => {
+  const r = scoreLesen({ answers: withCorrect(18), solutions });
+  assert.equal(r.score, 60); assert.equal(r.criteria.predicate, 'ausreichend'); assert.equal(r.criteria.passed, true);
+});
+test('17 correct -> 57, not passed', () => {
+  const r = scoreLesen({ answers: withCorrect(17), solutions });
+  assert.equal(r.score, 57); assert.equal(r.criteria.passed, false); assert.equal(r.criteria.predicate, 'nicht bestanden');
+});
+test('nothing answered -> 0', () => {
+  const r = scoreLesen({ answers: {}, solutions });
+  assert.equal(r.raw, 0); assert.equal(r.score, 0);
+  assert.equal(r.feedback.items[0].given, null);
+});
+test('conversion table as specified', () => {
+  const spec = { 30: 100, 29: 97, 28: 93, 27: 90, 26: 87, 25: 83, 24: 80, 23: 77, 22: 73, 21: 70, 20: 67, 19: 63,
+    18: 60, 17: 57, 16: 53, 15: 50, 14: 47, 13: 43, 12: 40, 11: 37, 10: 33, 9: 30, 8: 27, 7: 23, 6: 20, 5: 17, 4: 13,
+    3: 10, 2: 7, 1: 3, 0: 0 };
+  for (const [raw, pts] of Object.entries(spec)) assert.equal(LESEN_TABLE[raw], pts, `raw ${raw}`);
+});
+test('predicate bands', () => {
+  assert.deepEqual([100, 90, 89, 80, 79, 70, 69, 60, 59, 0].map(predicate),
+    ['sehr gut', 'sehr gut', 'gut', 'gut', 'befriedigend', 'befriedigend', 'ausreichend', 'ausreichend', 'nicht bestanden', 'nicht bestanden']);
+});
+test('per-Teil counts and feedback', () => {
+  const r = scoreLesen({ answers: { 1: key[1], 10: key[10], 11: 'z' }, solutions });
+  assert.deepEqual(r.criteria.parts.map((p) => `${p.teil}:${p.correct}/${p.total}`), ['1:1/9', '2:1/6', '3:0/6', '4:0/6', '5:0/3']);
+  const i11 = r.feedback.items.find((i) => i.id === '11');
+  assert.deepEqual(i11, { id: '11', teil: 2, given: 'z', correct: key[11], isCorrect: false, evidence: 'Beleg 11' });
+});
+test('unknown ids and odd values are ignored', () => {
+  assert.deepEqual(cleanAnswers({ 1: 'A', 2: 3, 99: 'a', 3: 'toolong', 4: '' }, ['1', '2', '3', '4']), { 1: 'a' });
+  assert.deepEqual(cleanAnswers(['a'], ['1']), {});
+  assert.deepEqual(cleanAnswers(null, ['1']), {});
+});
+test('time limit: 65 min + 2 min grace', () => {
+  const start = new Date('2026-12-05T10:00:00Z');
+  assert.equal(isOverdue(start, 65, new Date('2026-12-05T11:06:59Z')), false);
+  assert.equal(isOverdue(start, 65, new Date('2026-12-05T11:07:01Z')), true);
+});

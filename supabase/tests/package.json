@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "node web_launch_gate.test.mjs && node web_data_model.test.mjs && node web_rls_matrix.mjs",
-    "test:live": "node web_rls_matrix.mjs --live"
+    "test:live": "node web_rls_matrix.mjs --live",
+    "test:live-submit": "NODE_USE_ENV_PROXY=1 node web_submit.live.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1"

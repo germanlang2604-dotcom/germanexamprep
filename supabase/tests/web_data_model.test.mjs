@@ -1,5 +1,5 @@
-// Phase 2 migration: applies cleanly after phase 1, catalog order, and the
-// rollback removes exactly the phase 2 objects (phase 1 stays).
+// Phase 2 + 3 migrations: apply cleanly, catalog order and attempt columns,
+// and the rollbacks remove exactly their own objects (phase 1 stays).
 import fs from 'fs';
 import { createDb, migrate, root } from './supabase_stub.mjs';
 
@@ -35,7 +35,28 @@ await db.exec(`update public.web_exam_modules set content = '{"v":2}' where exam
 const after = await one(`select updated_at from public.web_exam_modules where exam_number = 1 and module = 'lesen'`);
 check('updated_at follows edits', new Date(after[0].updated_at) >= new Date(before[0].updated_at));
 
-await db.exec(`delete from public.web_exam_modules`);
+// Phase 3 catalog: latest attempt status and latest score per module.
+await db.exec(`
+  insert into public.web_attempts (user_id, module_id, status, score, submitted_at, started_at)
+  select '00000000-0000-0000-0000-0000000000aa', id, 'scored', 83, now() - interval '1 day', now() - interval '1 day'
+    from public.web_exam_modules where exam_number = 1 and module = 'lesen';
+  insert into public.web_attempts (user_id, module_id, started_at)
+  select '00000000-0000-0000-0000-0000000000aa', id, now()
+    from public.web_exam_modules where exam_number = 1 and module = 'lesen';
+  set role authenticated;`);
+rows = await one(`select exam_number || ':' || module as k, module_id is not null as has_id, attempt_status, last_score::int as last_score
+                    from public.web_catalog() where exam_number = 1 and module in ('lesen', 'hoeren')`);
+const now = await one(`select public.web_now() is not null as ok`);
+await db.exec('reset role');
+check('catalog: latest attempt in progress, last score kept', JSON.stringify(rows) === JSON.stringify([
+  { k: '1:lesen', has_id: true, attempt_status: 'in_progress', last_score: 83 },
+  { k: '1:hoeren', has_id: true, attempt_status: null, last_score: null }]));
+check('web_now() callable by users', now[0].ok === true);
+
+await db.exec(`delete from public.web_attempts; delete from public.web_exam_modules`);
+await db.exec(fs.readFileSync(`${root}/rollback/20261205150000_web_catalog_attempts.down.sql`, 'utf8'));
+rows = await one(`select count(*)::int as n from pg_proc where proname = 'web_now'`);
+check('phase 3 rollback removes web_now', rows[0].n === 0);
 await db.exec(fs.readFileSync(`${root}/rollback/20261205130000_web_data_model.down.sql`, 'utf8'));
 rows = await one(`select relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
                   where n.nspname = 'public' and c.relkind = 'r' and relname like 'web\\_%' order by 1`);

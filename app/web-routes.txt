@@ -1,7 +1,7 @@
 # Routes of the app under /app/. GitHub Pages has no rewrites, so the deploy
-# copies index.html into each of these folders (scripts/app-routes.sh) and a
+# copies index.html into each of these folders (scripts/app-assemble.sh) and a
 # reload or a link from an email opens the app instead of a 404.
-# Keep in step with lib/router.dart (test/routes_test.dart checks it).
+# Keep in step with lib/routes.dart and lib/router.dart (test/routes_test.dart).
 /
 /signup
 /login
@@ -9,3 +9,6 @@
 /reset
 /reset/update
 /auth/confirm
+/pricing
+# Exam pages, written as brace patterns ({1..5}, {a,b}); expanded on assembly.
+/exam/goethe/b2/{1..5}/{lesen,hoeren,schreiben,sprechen}{,/intro,/result}
