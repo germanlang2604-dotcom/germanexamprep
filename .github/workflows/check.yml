@@ -9,6 +9,25 @@ permissions:
   contents: read
 
 jobs:
+  deploy-settings:
+    name: Deploy secrets present
+    # Secrets are not passed to pull requests from forks.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that the app's repository secrets exist (values are not printed)
+        env:
+          WEB_SUPABASE_URL: ${{ secrets.WEB_SUPABASE_URL }}
+          WEB_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.WEB_SUPABASE_PUBLISHABLE_KEY }}
+          WEB_TURNSTILE_SITE_KEY: ${{ secrets.WEB_TURNSTILE_SITE_KEY }}
+        run: |
+          fail=0
+          for n in WEB_SUPABASE_URL WEB_SUPABASE_PUBLISHABLE_KEY WEB_TURNSTILE_SITE_KEY; do
+            if [ -n "${!n}" ]; then echo "$n: set"; else echo "::error::$n is missing"; fail=1; fi
+          done
+          case "$WEB_SUPABASE_URL" in https://*.supabase.co) echo "WEB_SUPABASE_URL: looks like a Supabase URL";; *) echo "::error::WEB_SUPABASE_URL should look like https://<ref>.supabase.co"; fail=1;; esac
+          exit $fail
+
   site-unchanged:
     name: Astro site unchanged outside /app/
     runs-on: ubuntu-latest
