@@ -1,0 +1,93 @@
+name: Check
+
+# Runs on pull requests only; it builds and tests but never deploys.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-settings:
+    name: Deploy secrets present
+    # Secrets are not passed to pull requests from forks.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that the app's repository secrets exist (values are not printed)
+        env:
+          WEB_SUPABASE_URL: ${{ secrets.WEB_SUPABASE_URL }}
+          WEB_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.WEB_SUPABASE_PUBLISHABLE_KEY }}
+          WEB_TURNSTILE_SITE_KEY: ${{ secrets.WEB_TURNSTILE_SITE_KEY }}
+        run: |
+          fail=0
+          for n in WEB_SUPABASE_URL WEB_SUPABASE_PUBLISHABLE_KEY WEB_TURNSTILE_SITE_KEY; do
+            if [ -n "${!n}" ]; then echo "$n: set"; else echo "::error::$n is missing"; fail=1; fi
+          done
+          case "$WEB_SUPABASE_URL" in https://*.supabase.co) echo "WEB_SUPABASE_URL: looks like a Supabase URL";; *) echo "::error::WEB_SUPABASE_URL should look like https://<ref>.supabase.co"; fail=1;; esac
+          exit $fail
+
+  site-unchanged:
+    name: Astro site unchanged outside /app/
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Compare built site with main
+        env:
+          ALLOW: ./robots.txt
+        run: scripts/compare-site.sh origin/${{ github.base_ref }}
+
+  app:
+    name: Flutter app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+      - name: Analyze and test
+        working-directory: app
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter analyze
+          flutter test
+      - name: Build (placeholder settings)
+        working-directory: app
+        run: |
+          flutter build web --release --base-href /app/ \
+            --no-web-resources-cdn --web-content-hash --no-wasm-dry-run \
+            --dart-define=SUPABASE_URL=https://placeholder.supabase.test \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY=placeholder \
+            --dart-define=TURNSTILE_SITE_KEY=1x00000000000000000000AA
+      - name: Assemble with the site
+        run: |
+          npm ci
+          npm run build
+          scripts/app-assemble.sh app/build/web dist
+
+  database:
+    name: Web app migrations (PGlite)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: supabase/tests
+        run: |
+          npm ci
+          npm test

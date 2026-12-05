@@ -1,0 +1,49 @@
+name: gep_app
+description: "German exam simulator (web), served at germanexamprep.org/app/."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  go_router: ^18.1.5
+  material_ui: ^1.1.0
+  supabase_flutter: ^2.18.3
+  web: ^1.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logo.png
+    # The fonts' licences (SIL OFL 1.1) ship with them.
+    - assets/fonts/OFL-NotoSerif.txt
+    - assets/fonts/OFL-Roboto.txt
+  # Same faces as the site (src/layouts/Base.astro), bundled and subset to
+  # Latin so the app does not load fonts from a third party.
+  fonts:
+    - family: Noto Serif
+      fonts:
+        - asset: assets/fonts/NotoSerif-400.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSerif-700.ttf
+          weight: 700
+        - asset: assets/fonts/NotoSerif-800.ttf
+          weight: 800
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-400.ttf
+          weight: 400
+        - asset: assets/fonts/Roboto-500.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-700.ttf
+          weight: 700

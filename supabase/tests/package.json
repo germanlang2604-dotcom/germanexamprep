@@ -1,0 +1,7 @@
+{
+  "name": "web-supabase-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node web_launch_gate.test.mjs" },
+  "devDependencies": { "@electric-sql/pglite": "^0.6.1" }
+}

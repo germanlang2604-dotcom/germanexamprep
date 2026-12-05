@@ -1,0 +1,11 @@
+# Routes of the app under /app/. GitHub Pages has no rewrites, so the deploy
+# copies index.html into each of these folders (scripts/app-routes.sh) and a
+# reload or a link from an email opens the app instead of a 404.
+# Keep in step with lib/router.dart (test/routes_test.dart checks it).
+/
+/signup
+/login
+/verify
+/reset
+/reset/update
+/auth/confirm

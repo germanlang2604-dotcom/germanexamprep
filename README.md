@@ -29,8 +29,34 @@ npm run build    # writes the static site to dist/
 npm run check    # type check
 ```
 
+## Web exam app (`/app/`)
+
+A Flutter Web app in `app/`, served at `germanexamprep.org/app/`. It hosts the web-only exams (Goethe B2 first, C1 later) on shared tables and functions, all prefixed `web_` (Edge Functions `web-*`). Not linked from the site and not indexed until launch (`noindex` in `app/web/index.html`, `Disallow: /app/` in `public/robots.txt`).
+
+| What | Where |
+| --- | --- |
+| App code (routes, pages, auth, launch gate) | `app/lib/` |
+| Exam levels shown in the panel (moves to the database in phase 2) | `app/lib/exams/catalog.dart` |
+| Routes that need an `index.html` copy on GitHub Pages | `app/web-routes.txt` |
+| Database changes (only `web_` objects) and their tests | `supabase/migrations/`, `supabase/tests/` |
+| Auth email templates (pasted in the Supabase dashboard) | `supabase/email-templates/` |
+
+Flutter is pinned to **3.50.2** (same version in both workflows).
+
+```sh
+cd app
+flutter test
+flutter build web --release --base-href /app/ --no-web-resources-cdn --web-content-hash \
+  --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_PUBLISHABLE_KEY=... --dart-define=TURNSTILE_SITE_KEY=...
+cd .. && npm run build && scripts/app-assemble.sh app/build/web dist
+```
+
+`scripts/compare-site.sh` builds `main` and the working tree and lists every file outside `/app/` that differs; the `Check` workflow runs it on each pull request.
+
+The `web_` database objects are applied with `supabase/apply-migrations.sh` (Supabase Management API) and tested without Supabase by `cd supabase/tests && npm ci && npm test`. Before launch only addresses in `web_testers` get into the panel; launch is `update public.web_config set value = 'true'::jsonb where key = 'launched';`.
+
 ## Deploy
 
-`.github/workflows/deploy.yml` builds the site and publishes it on every push to `main`.
+`.github/workflows/deploy.yml` builds the site and the app, puts the app under `dist/app/` and publishes it on every push to `main`. It needs the repository secrets `WEB_SUPABASE_URL`, `WEB_SUPABASE_PUBLISHABLE_KEY` and `WEB_TURNSTILE_SITE_KEY` (Settings → Secrets and variables → Actions) and stops if one is missing.
 One-time setting: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 The custom domain comes from `public/CNAME`.
