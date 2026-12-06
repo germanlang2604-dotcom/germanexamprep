@@ -1,4 +1,4 @@
-// Phase 2 + 3 migrations: apply cleanly, catalog order and attempt columns,
+// Phase 2–4 migrations: apply cleanly, catalog order and attempt columns,
 // and the rollbacks remove exactly their own objects (phase 1 stays).
 import fs from 'fs';
 import { createDb, migrate, root } from './supabase_stub.mjs';
@@ -54,6 +54,9 @@ check('catalog: latest attempt in progress, last score kept', JSON.stringify(row
 check('web_now() callable by users', now[0].ok === true);
 
 await db.exec(`delete from public.web_attempts; delete from public.web_exam_modules`);
+await db.exec(fs.readFileSync(`${root}/rollback/20261206150000_web_sprechen.down.sql`, 'utf8'));
+await db.exec(fs.readFileSync(`${root}/rollback/20261206120000_web_usage_quota.down.sql`, 'utf8'));
+await db.exec(fs.readFileSync(`${root}/rollback/20261206090000_web_hoeren_progress.down.sql`, 'utf8'));
 await db.exec(fs.readFileSync(`${root}/rollback/20261205150000_web_catalog_attempts.down.sql`, 'utf8'));
 rows = await one(`select count(*)::int as n from pg_proc where proname = 'web_now'`);
 check('phase 3 rollback removes web_now', rows[0].n === 0);

@@ -1,15 +1,18 @@
 #!/usr/bin/env node
 // Converts and checks an exam source file; writes content/solutions to
-// content-out/ (gitignored). Nothing is uploaded.
-//   node scripts/content/convert.mjs content-src/goethe-b2-exam1-lesen.json
+// content-out/ (gitignored). Nothing is uploaded. Without --media-path a new
+// random media folder is used (the real one is chosen by upload.mjs).
+//   node scripts/content/convert.mjs content-src/goethe-b2-exam1-lesen.json [--media-path=goethe/b2/<random>/]
 import fs from 'fs';
 import path from 'path';
-import { convertModule } from './modules.mjs';
+import { convertModule, newMediaFolder } from './modules.mjs';
 
-const file = process.argv[2];
+const file = process.argv.slice(2).find((a) => !a.startsWith('--'));
+const mediaArg = process.argv.find((a) => a.startsWith('--media-path='))?.split('=')[1];
 if (!file) { console.error('usage: convert.mjs <source.json>'); process.exit(2); }
 const src = JSON.parse(fs.readFileSync(file, 'utf8'));
-const { meta, content, solutions, errors, summary } = convertModule(src, path.basename(file));
+const { meta, content, solutions, errors, summary } =
+  convertModule(src, path.basename(file), { mediaPath: mediaArg ?? newMediaFolder('goethe', 'b2') });
 if (errors.length) {
   console.error(`${errors.length} problem(s) in ${file}:`); for (const e of errors) console.error('  - ' + e);
   process.exit(1);

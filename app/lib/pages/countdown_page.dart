@@ -11,6 +11,7 @@ import '../exams/catalog.dart';
 import '../exams/module_loader.dart';
 import '../mobile/app_dialogs.dart';
 import '../mobile/goethe_widgets.dart';
+import 'hoeren_page.dart';
 import '../mobile/layout.dart';
 import '../router.dart';
 import '../theme.dart' show serif;
@@ -59,6 +60,31 @@ class _CountdownState extends State<_Countdown> {
         return;
       }
       if (s is! ModuleReady) return;
+      // Schreiben: a new attempt only while today's evaluations are not used up.
+      if (s.schreiben != null && s.inProgress == null) {
+        final usage = await AppScope.read(context).exams.myUsage();
+        final e = Map<String, dynamic>.from(usage['evaluations'] as Map);
+        if ((e['used'] as num) >= (e['limit'] as num)) {
+          if (mounted) {
+            setState(() => _error = 'Heute sind keine weiteren Schreiben-Bewertungen möglich '
+                '(${e['limit']} pro Tag). Bitte versuchen Sie es morgen wieder.');
+          }
+          return;
+        }
+      }
+      // Sprechen: a new attempt only while today's speaking sessions are not used up.
+      if (s.sprechen != null && s.inProgress == null && mounted) {
+        final usage = await AppScope.read(context).exams.myUsage();
+        final e = Map<String, dynamic>.from(usage['speaking_sessions'] as Map);
+        if ((e['used'] as num) >= (e['limit'] as num)) {
+          if (mounted) {
+            setState(() => _error = 'Heute sind keine weiteren Sprechen-Prüfungen möglich '
+                '(${e['limit']} pro Tag). Bitte versuchen Sie es morgen wieder.');
+          }
+          return;
+        }
+      }
+      if (!mounted) return;
       _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
         if (_counter > 1) {
           setState(() => _counter -= 1);
@@ -75,7 +101,9 @@ class _CountdownState extends State<_Countdown> {
   Future<void> _begin(ModuleReady s) async {
     try {
       if (s.inProgress == null) await AppScope.read(context).exams.start(s.module.id);
-      if (mounted) context.go(Routes.exam(widget.ref));
+      if (!mounted) return;
+      if (widget.ref.module == 'hoeren') HoerenPage.launchedFromCountdown = widget.ref;
+      context.go(Routes.exam(widget.ref));
     } catch (_) {
       if (mounted) setState(() => _error = 'Prüfung konnte nicht gestartet werden. Bitte Internetverbindung prüfen.');
     }
@@ -93,7 +121,7 @@ class _CountdownState extends State<_Countdown> {
     final name = moduleName(widget.ref.module);
     final String line;
     if (s is ModuleReady) {
-      line = 'Modul $name · ${s.content.parts.length} Teile · ${s.content.durationMinutes} Minuten';
+      line = s.summary;
     } else if (s is ModuleUnavailable) {
       line = 'Dieses Modul ist bald verfügbar.';
     } else {

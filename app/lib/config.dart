@@ -32,6 +32,10 @@ class AppConfig {
 
   static const minPasswordLength = 8;
 
+  /// Scales the Hören reading, pause and check times. Only test builds set
+  /// it (e.g. 0.05); the deploy build leaves it at 1 (official times).
+  static final testTimeScale = double.tryParse(const String.fromEnvironment('TEST_TIME_SCALE')) ?? 1.0;
+
   /// Store links of the mobile app (same as src/data/site.ts STORE).
   static const appStoreUrl = 'https://apps.apple.com/app/id6777960267';
   static const playStoreUrl = 'https://play.google.com/store/apps/details?id=com.germanexamsimulator.examapp';
