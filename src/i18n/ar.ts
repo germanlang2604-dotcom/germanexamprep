@@ -164,6 +164,11 @@ export const ar: Dict = {
     disclaimer: 'German Exam Simulator أداة تحضير مستقلة، ولا ترتبط بـ telc gGmbH أو g.a.s.t. e.V. أو معهد غوته، ولم تعتمدها هذه الجهات أو تدعمها.',
     languages: 'اللغات',
     exams: 'أدلة الامتحانات',
+    legal: "قانوني",
+    pricing: "أسعار الويب",
+    terms: "الشروط (EN)",
+    refund: "الاسترداد (EN)",
+    impressum: "بيانات الناشر (EN)",
   },
 
   exam: {

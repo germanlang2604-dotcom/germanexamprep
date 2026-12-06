@@ -1,11 +1,14 @@
 ---
-import { EXAM_IDS, LANG_META, CONTACT_EMAIL, PRIVACY_URL, examPath, type Lang } from '../data/site';
+import { EXAM_IDS, LANG_META, CONTACT_EMAIL, examPath, legalPath, type Lang } from '../data/site';
 import { EXAMS } from '../data/exams';
 import { ACTIVE_LANGS, dict } from '../i18n';
 
 interface Props { lang: Lang; alternates: Partial<Record<Lang, string>> }
 const { lang, alternates } = Astro.props;
 const d = dict(lang);
+// Legal pages exist in English and German; other languages link to English.
+const legalLang: Lang = lang === 'de' ? 'de' : 'en';
+const legal = (id: Parameters<typeof legalPath>[1]) => legalPath(legalLang, id);
 ---
 <footer class="site">
   <div class="wrap">
@@ -19,7 +22,7 @@ const d = dict(lang);
       <nav aria-labelledby="f-langs">
         <h2 id="f-langs">{d.footer.languages}</h2>
         <ul>
-          {ACTIVE_LANGS.map((l) => (
+          {ACTIVE_LANGS.filter((l) => alternates[l]).map((l) => (
             <li><a href={alternates[l]} lang={l} hreflang={l} aria-current={l === lang ? 'page' : undefined}>{LANG_META[l].name}</a></li>
           ))}
         </ul>
@@ -27,10 +30,19 @@ const d = dict(lang);
       <div>
         <h2>German Exam Simulator</h2>
         <ul>
-          <li><a href={PRIVACY_URL} rel="noopener">{d.footer.privacy}</a></li>
           <li><span>{d.footer.contact}: <span dir="ltr">{CONTACT_EMAIL}</span></span></li>
         </ul>
       </div>
+      <nav aria-labelledby="f-legal">
+        <h2 id="f-legal">{d.footer.legal}</h2>
+        <ul>
+          <li><a href={legal('pricing')}>{d.footer.pricing}</a></li>
+          <li><a href={legal('terms')}>{d.footer.terms}</a></li>
+          <li><a href={legal('privacy')}>{d.footer.privacy}</a></li>
+          <li><a href={legal('refund')}>{d.footer.refund}</a></li>
+          <li><a href={legal('impressum')}>{d.footer.impressum}</a></li>
+        </ul>
+      </nav>
     </div>
     <p class="legal">{d.footer.disclaimer} © 2026 GermanLang.</p>
   </div>
