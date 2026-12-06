@@ -1,5 +1,6 @@
 // Exam facts, language-independent. Checked against the published formats of
-// telc, the Goethe-Institut and g.a.s.t./BAMF (DTZ) in September 2026.
+// telc, the Goethe-Institut and g.a.s.t./BAMF (DTZ) in September 2026
+// (Goethe B2: December 2026).
 // Everything a page says about minutes, parts and points comes from here.
 
 import type { ExamId } from './site';
@@ -65,7 +66,9 @@ export type Chip =
 export interface Exam {
   id: ExamId;
   family: Family;
-  level: 'A1' | 'A2' | 'B1' | 'A2–B1';
+  level: 'A1' | 'A2' | 'B1' | 'B2' | 'A2–B1';
+  /** Taken in the browser (web app) instead of the mobile app. */
+  web?: boolean;
   /** Official name. */
   name: string;
   short: string;
@@ -223,12 +226,34 @@ export const EXAMS: Record<ExamId, Exam> = {
       ruleDe: 'Jedes Modul wird einzeln bewertet · bestanden ab 60 von 100 Punkten',
     },
   },
+  'goethe-b2': {
+    id: 'goethe-b2', family: 'goethe', level: 'B2', web: true,
+    name: 'Goethe-Zertifikat B2', short: 'Goethe B2',
+    modules: [
+      { key: 'lesen', de: 'Lesen', count: 5, unit: 'parts', items: 30, minutes: 65, points: 100 },
+      { key: 'hoeren', de: 'Hören', count: 4, unit: 'parts', items: 30, minutes: 40, approx: true, points: 100 },
+      { key: 'schreiben', de: 'Schreiben', count: 2, unit: 'parts', minutes: 75, points: 100 },
+      { key: 'sprechen', de: 'Sprechen', count: 2, unit: 'parts', minutes: 15, approx: true, oral: true, prep: 15, format: 'pair', points: 100 },
+    ],
+    written: 180, oral: 15,
+    scoring: {
+      kind: 'modular',
+      rows: [
+        { label: 'lesen', de: 'Lesen', max: 100, pass: 60 },
+        { label: 'hoeren', de: 'Hören', max: 100, pass: 60 },
+        { label: 'schreiben', de: 'Schreiben', max: 100, pass: 60, sub: [['Teil 1', 60], ['Teil 2', 40]] },
+        { label: 'sprechen', de: 'Sprechen', max: 100, pass: 60, sub: [['Teil 1', 44], ['Teil 2', 40], ['Aussprache', 16]] },
+      ],
+      chips: [{ t: 'modules', n: 4, max: 100 }, { t: 'passEach', n: 60 }],
+      ruleDe: 'Jedes Modul wird einzeln bewertet · bestanden ab 60 von 100 Punkten',
+    },
+  },
 };
 
 export const FAMILIES: Record<Family, { name: string; levels: ExamId[] }> = {
   telc: { name: 'telc', levels: ['telc-a1', 'telc-a2', 'telc-b1'] },
   dtz: { name: 'DTZ', levels: ['dtz'] },
-  goethe: { name: 'Goethe', levels: ['goethe-a1', 'goethe-a2', 'goethe-b1'] },
+  goethe: { name: 'Goethe', levels: ['goethe-a1', 'goethe-a2', 'goethe-b1', 'goethe-b2'] },
 };
 
 export const allExams = (): Exam[] => EXAM_IDS.map((id) => EXAMS[id]);
