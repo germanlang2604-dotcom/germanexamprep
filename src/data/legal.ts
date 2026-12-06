@@ -66,7 +66,6 @@ const en: Record<LegalId, LegalDoc> = {
       ] },
       { h: '5. Free preview and subscription', p: [
         `With a free account you can take the free preview (Goethe B2 Exam 1 Lesen and Hören). A subscription ($${W.week} per week or $${W.month} per month) unlocks all web exams. It renews automatically until you cancel; you can cancel at any time and keep access until the end of the paid period.`,
-        'We may change prices for future periods; we will tell you by email at least 30 days in advance, and you can cancel before the change takes effect.',
       ] },
       { h: '6. Fair use', p: [
         'AI evaluations cost us money for every use, so there are daily limits (currently 4 Schreiben evaluations and 3 Sprechen sessions per day). Do not share your account, automate the service or try to copy the exam content.',
@@ -169,7 +168,6 @@ const en: Record<LegalId, LegalDoc> = {
       { h: 'Contact', p: [`Email: ${mail}`, 'Phone: {{Phone number}}'] },
       { h: 'Register and VAT', p: ['{{Commercial register, court and number (if any)}}', 'VAT ID: {{VAT identification number (if any)}}'] },
       { h: 'Responsible for content', p: ['{{Name and address (§ 18 (2) MStV)}}'] },
-      { h: 'Consumer dispute resolution', p: ['We are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.'] },
       { h: 'Disclaimer', p: ['German Exam Simulator is an independent preparation tool and is not affiliated with, approved by or endorsed by Goethe-Institut, telc gGmbH or g.a.s.t. e.V.'] },
     ],
   },
@@ -231,7 +229,6 @@ const de: Record<LegalId, LegalDoc> = {
       ] },
       { h: '5. Kostenlose Vorschau und Abo', p: [
         `Mit einem kostenlosen Konto können Sie die kostenlose Vorschau nutzen (Goethe B2 Exam 1 Lesen und Hören). Ein Abo (${W.week} $ pro Woche oder ${W.month} $ pro Monat) schaltet alle Web-Prüfungen frei. Es verlängert sich automatisch, bis Sie kündigen; Sie können jederzeit kündigen und behalten den Zugang bis zum Ende des bezahlten Zeitraums.`,
-        'Preisänderungen für künftige Zeiträume kündigen wir mindestens 30 Tage vorher per E-Mail an; Sie können vor dem Inkrafttreten kündigen.',
       ] },
       { h: '6. Faire Nutzung', p: [
         'KI-Bewertungen verursachen bei jeder Nutzung Kosten, deshalb gibt es Tageslimits (derzeit 4 Schreiben-Bewertungen und 3 Sprechen-Prüfungen pro Tag). Teilen Sie Ihr Konto nicht, automatisieren Sie den Dienst nicht und kopieren Sie keine Prüfungsinhalte.',
@@ -334,7 +331,6 @@ const de: Record<LegalId, LegalDoc> = {
       { h: 'Kontakt', p: [`E-Mail: ${mail}`, 'Telefon: {{Telefonnummer}}'] },
       { h: 'Register und Umsatzsteuer', p: ['{{Handelsregister, Registergericht und Nummer (falls vorhanden)}}', 'USt-IdNr.: {{Umsatzsteuer-Identifikationsnummer (falls vorhanden)}}'] },
       { h: 'Verantwortlich für den Inhalt', p: ['{{Name und Anschrift (§ 18 Abs. 2 MStV)}}'] },
-      { h: 'Verbraucherstreitbeilegung', p: ['Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.'] },
       { h: 'Hinweis', p: ['German Exam Simulator ist ein unabhängiges Vorbereitungsangebot und steht in keiner Verbindung zum Goethe-Institut, zur telc gGmbH oder zur g.a.s.t. e.V.'] },
     ],
   },
