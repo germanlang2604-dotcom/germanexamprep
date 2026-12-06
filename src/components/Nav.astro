@@ -2,8 +2,8 @@
 import { LANG_META, homePath, type Lang } from '../data/site';
 import { ACTIVE_LANGS, dict } from '../i18n';
 
-interface Props { lang: Lang; alternates: Partial<Record<Lang, string>> }
-const { lang, alternates } = Astro.props;
+interface Props { lang: Lang; alternates: Partial<Record<Lang, string>>; cta?: { href: string; label: string } }
+const { lang, alternates, cta } = Astro.props;
 const d = dict(lang);
 const home = homePath(lang);
 ---
@@ -29,7 +29,7 @@ const home = homePath(lang);
           </ul>
         </details>
       )}
-      <a class="btn btn-ink" href="#download">{d.nav.download}</a>
+      <a class="btn btn-ink" href={cta?.href ?? '#download'}>{cta?.label ?? d.nav.download}</a>
     </nav>
   </div>
 </header>

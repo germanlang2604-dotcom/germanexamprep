@@ -10,13 +10,8 @@ interface ExamPayload {
   table: string;
   scoring: string;
 }
-interface Payload { i18n: { exam: string; level: string; soon: string }; exams: Record<string, ExamPayload> }
-
-const FAMS: Record<string, { name: string; lv: string[] }> = {
-  telc: { name: 'telc', lv: ['A1', 'A2', 'B1'] },
-  dtz: { name: 'DTZ', lv: ['A2–B1'] },
-  goethe: { name: 'Goethe', lv: ['A1', 'A2', 'B1'] },
-};
+interface Fam { name: string; lv: string[]; soon: string[]; web: string[] }
+interface Payload { i18n: { exam: string; level: string; soon: string; web: string }; fams: Record<string, Fam>; exams: Record<string, ExamPayload> }
 const STEP_KEYS: StepKey[] = ['lesen', 'hoeren', 'schreiben', 'sprechen', 'result'];
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const fmt = (s: number) => {
@@ -30,6 +25,7 @@ const dataEl = document.getElementById('exam-data');
 if (dataEl?.textContent) init(JSON.parse(dataEl.textContent) as Payload);
 
 function init(P: Payload) {
+  const FAMS = P.fams;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const state = { fam: 'goethe', lvl: 'B1' };
   const key = () => (state.fam === 'dtz' ? 'dtz' : `${state.fam}-${state.lvl.toLowerCase()}`);
@@ -50,12 +46,12 @@ function init(P: Payload) {
         h += `<button type="button" class="p-fam p-${f}" data-fam="${f}" aria-pressed="${state.fam === f}">${FAMS[f].name}</button>`;
       }
       h += `</div><div class="p-row" role="group" aria-label="${esc(P.i18n.level)}">`;
-      for (const l of FAMS[state.fam].lv) {
-        h += `<button type="button" class="p-lvl" data-lvl="${l}" aria-pressed="${state.lvl === l}">${l}</button>`;
+      const fam = FAMS[state.fam];
+      for (const l of fam.lv) {
+        const web = fam.web.includes(l) ? `<small class="p-web">${esc(P.i18n.web)}</small>` : '';
+        h += `<button type="button" class="p-lvl" data-lvl="${l}" aria-pressed="${state.lvl === l}">${l}${web}</button>`;
       }
-      if (state.fam !== 'dtz') {
-        for (const l of ['B2', 'C1']) h += `<button type="button" class="p-lvl" disabled aria-label="${l}, ${esc(P.i18n.soon)}">${l} <small>${esc(P.i18n.soon)}</small></button>`;
-      }
+      for (const l of fam.soon) h += `<button type="button" class="p-lvl" disabled aria-label="${l}, ${esc(P.i18n.soon)}">${l} <small>${esc(P.i18n.soon)}</small></button>`;
       root.innerHTML = `${h}</div>`;
     }
   }
