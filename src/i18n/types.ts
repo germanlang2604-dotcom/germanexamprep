@@ -77,7 +77,8 @@ export interface Dict {
     best: string; fine: string;
   };
   final: { h2a: string; h2em: string; p: string };
-  footer: { privacy: string; contact: string; disclaimer: string; languages: string; exams: string };
+  footer: { privacy: string; contact: string; disclaimer: string; languages: string; exams: string;
+    legal: string; pricing: string; terms: string; refund: string; impressum: string };
 
   exam: {
     crumbExams: string;

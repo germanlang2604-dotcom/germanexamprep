@@ -158,6 +158,11 @@ export const tr: Dict = {
     disclaimer: 'German Exam Simulator bağımsız bir hazırlık aracıdır; telc gGmbH, g.a.s.t. e.V. veya Goethe-Institut ile bağlantılı değildir ve bu kurumlar tarafından onaylanmamış ya da desteklenmemektedir.',
     languages: 'Diller',
     exams: 'Sınav rehberleri',
+    legal: "Yasal",
+    pricing: "Web fiyatları",
+    terms: "Şartlar (EN)",
+    refund: "İade (EN)",
+    impressum: "Künye (EN)",
   },
 
   exam: {
