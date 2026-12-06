@@ -1,8 +1,10 @@
-// Hören against a stubbed Supabase and stubbed media: the official flow
-// (Teile in order, reading times, one/two playbacks, pause, check time,
-// automatic submit), reload → the Teil starts again, missing recordings.
-// Needs an app build with --dart-define=TEST_TIME_SCALE=0.05 (reading,
-// pause and check times × 0.05; the test recordings are 1 s long).
+// Hören against a stubbed Supabase and stubbed media: one recording per Teil
+// (horen_teil1…4.m4a, as in the mobile app; reading times, signals and
+// repeats are inside the files), played once; the next Teil starts when it
+// ends; check time and automatic submit; reload → the Teil's recording
+// starts again; missing recordings.
+// Needs an app build with --dart-define=TEST_TIME_SCALE=0.05 (check time
+// × 0.05; the test recordings are 5 s long).
 // Usage: node hoeren.e2e.cjs <dist> <shots> <repo>
 const { chromium, devices } = require('playwright');
 const { spawn } = require('child_process');
@@ -34,8 +36,8 @@ function wav(seconds, hz = 440) {
   h.writeUInt32LE(8000, 28); h.writeUInt16LE(1, 32); h.writeUInt16LE(8, 34); h.write('data', 36); h.writeUInt32LE(n, 40);
   return Buffer.concat([h, data]);
 }
-const RECORDING = wav(1.0);
-const SIGNAL = wav(0.2, 880);
+const RECORDING = wav(5.0);
+const LONG = wav(12.0); // Teil 2: long enough to reload in the middle
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 function session() {
@@ -137,7 +139,7 @@ async function media(route) {
   const file = route.request().url().split('/').pop();
   mediaRequests.push(file);
   if (missingMedia.has(file) || file.endsWith('.jpg')) return route.fulfill({ status: 404, headers: cors, body: '' });
-  return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'audio/wav' }, body: file === 'signal.m4a' ? SIGNAL : RECORDING });
+  return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'audio/wav' }, body: file === 'horen_teil2.m4a' ? LONG : RECORDING });
 }
 
 const fakeTurnstile = `window.turnstile = { render(el, o) { setTimeout(() => o.callback('tok'), 50); return 'w'; }, reset() {}, remove() {} };`;
@@ -204,22 +206,18 @@ async function step(name, fn) {
     await semantics(page);
   });
 
-  await step('Teil 1: tasks visible, all five recordings downloaded before reading time, 15 s before each text', async () => {
-    await status(page, /^Text 1 · Lesezeit: 0:1\d$/);
-    const t1 = mediaRequests.filter((f) => f.startsWith('horen_teil1_text'));
-    assert.deepEqual([...new Set(t1)].sort(), [1, 2, 3, 4, 5].map((n) => `horen_teil1_text${n}.m4a`));
-    assert.ok(!mediaRequests.includes('horen_teil2.m4a'), 'Teil 2 not loaded yet');
+  await step('Teil 1: one recording (horen_teil1.m4a), downloaded first, played once; tasks open while it plays', async () => {
+    await status(page, /^Teil 1 · 0:0\d$/);
+    assert.deepEqual([...new Set(mediaRequests)].filter((f) => f.endsWith('.m4a')), ['horen_teil1.m4a'], mediaRequests.join(','));
+    assert.ok(!mediaRequests.some((f) => /signal|_text\d/.test(f)), 'no signal or per-text files');
     await btn(page, 'Aufgabe 1: richtig').waitFor();
-    await btn(page, 'Aufgabe 2: a').waitFor();
     await btn(page, 'Aufgabe 10: c').waitFor();
     await page.getByText('Teil 1, 0 of 10 answered, current', { exact: true }).first().waitFor();
-    await status(page, /^Text 1 · Hören$/);
+    await seeText(page, 'Die Aufnahme läuft.');
     await tap(page, 'Aufgabe 1: falsch');       // while listening
     await tap(page, 'Aufgabe 2: b');
-    await status(page, /^Text 2 · Lesezeit/);
-    await tap(page, 'Aufgabe 1: richtig');      // changed afterwards
+    await tap(page, 'Aufgabe 1: richtig');      // changed
     await shot(page, 'h-01-teil1');
-    for (const n of [3, 4, 5]) await status(page, new RegExp(`^Text ${n} · Hören$`));
   });
 
   await step('no pause, stop, seek or speed controls; volume only', async () => {
@@ -228,63 +226,58 @@ async function step(name, fn) {
     await page.getByRole('slider').first().waitFor();
   });
 
-  await step('Teil 2: 90 s reading time, two playbacks with a 15 s pause ("noch einmal")', async () => {
-    await status(page, /^Lesezeit: 1:[23]\d$/);
-    const [atStart] = patches.slice(-1);
-    assert.equal(current().progress.teil, 2, 'progress saved: ' + JSON.stringify(atStart));
+  await step('when the recording ends, Teil 2 starts by itself (progress saved; Teil 1 closed)', async () => {
+    await status(page, /^Teil 2 · 0:\d\d$/, 20000);
+    assert.equal(current().progress.teil, 2);
     await page.getByText('Teil 1, 2 of 10 answered, finished', { exact: true }).first().waitFor();
+    await seeText(page, 'Sie hören diesen Teil zweimal.');
     await tap(page, 'Aufgabe 11: ' + key[11]);
-    await shot(page, 'h-02-teil2-reading');
-    await status(page, /^Hören 1\/2$/);
-    await status(page, /^Pause: 0:1\d$/);
-    await seeText(page, 'Sie hören den Text noch einmal.');
+    await shot(page, 'h-02-teil2');
   });
 
-  await step('reload: Teil 2 starts again from its reading time; answers kept; Teil 1 stays closed', async () => {
+  await step('reload: the Teil 2 recording plays again from the start; answers kept; Teil 1 stays closed', async () => {
+    for (let i = 0; i < 40 && current().answers['11'] !== key[11]; i++) await page.waitForTimeout(100);
     assert.equal(current().answers['11'], key[11], 'Teil 2 answer saved before the reload');
+    const before = mediaRequests.filter((f) => f === 'horen_teil2.m4a').length;
     await page.reload();
     await page.waitForSelector('flutter-view', { state: 'attached' });
     await semantics(page);
     await seeText(page, 'Hören Teil 2 beginnt von vorne');
-    await page.getByText('Teil 1, 2 of 10 answered, finished', { exact: true }).first().waitFor();
     await page.getByText('Teil 2, 1 of 6 answered, current', { exact: true }).first().waitFor();
     await shot(page, 'h-03-resume');
     await tap(page, 'TEIL 2 STARTEN');
     await semantics(page);
-    await status(page, /^Lesezeit: 1:[23]\d$/);
+    await status(page, /^Teil 2 · 0:1[012]$/);
+    assert.ok(mediaRequests.filter((f) => f === 'horen_teil2.m4a').length > before, 'downloaded again');
     assert.equal(await page.getByRole('button', { name: 'Aufgabe 1: richtig' }).count(), 0, 'Teil 1 tasks are gone');
-    // The database refuses changes to Teil 1 (stub mirrors the trigger).
     const a = current();
     assert.equal(guard(a, { answers: { ...a.answers, 1: 'f' } }), false);
     assert.equal(guard(a, { progress: { teil: 1 } }), false);
-    await status(page, /^Hören 1\/2$/);
-    await status(page, /^Hören 2\/2$/, 60000);
   });
 
-  await step('Teil 3: speakers (name, role) and who-said-what tasks; one playback', async () => {
-    await status(page, /^Lesezeit: 0:\d\d$/, 60000);
-    await seeText(page, 'Hören Teil 3');
+  await step('Teil 3: speakers (name, role) and who-said-what tasks', async () => {
+    await status(page, /^Teil 3 · 0:0\d$/, 20000);
     await seeText(page, 'Personalberater');
     await tap(page, 'Aufgabe 17: a');
     await tap(page, 'Aufgabe 18: b');
     await shot(page, 'h-04-teil3');
-    await status(page, /^Hören$/);
   });
 
-  await step('Teil 4: two playbacks with a 20 s pause; then 60 s check time; then automatic submit', async () => {
-    await seeText(page, 'Hören Teil 4', 60000);
+  await step('Teil 4, then 60 s check time (scaled), then automatic submit', async () => {
+    await status(page, /^Teil 4 · 0:0\d$/, 20000);
     await tap(page, 'Aufgabe 23: ' + key[23]);
     await shot(page, 'h-05-teil4');
-    await status(page, /^Pause: 0:[12]\d$/, 60000);
-    await status(page, /^Kontrollzeit: [01]:\d\d$/, 60000);
+    await status(page, /^Kontrollzeit: [01]:\d\d$/, 20000);
     await btn(page, 'MODUL BEENDEN / KEINE RÜCKKEHR').waitFor();
     await shot(page, 'h-06-check');
     await page.waitForURL(/\/app\/exam\/goethe\/b2\/1\/hoeren\/result\?attempt=/, { timeout: 30000 });
     await semantics(page);
+    // Each Teil's file once, plus Teil 2 again after the reload.
+    const counts = Object.fromEntries([1, 2, 3, 4].map((n) => [n, mediaRequests.filter((f) => f === `horen_teil${n}.m4a`).length]));
+    assert.deepEqual(counts, { 1: 1, 2: 2, 3: 1, 4: 1 });
   });
 
   await step('result: Hören score from web-submit, Teil counts, no solutions', async () => {
-    // Given: 1 r, 2 b (Teil 1), 11 (Teil 2), 17 a, 18 b (Teil 3), 23 (Teil 4).
     const given = { 1: 'r', 2: 'b', 11: key[11], 17: 'a', 18: 'b', 23: key[23] };
     const want = scoring.scoreLesen({ answers: given, solutions });
     await scoreCard(page, want.score).waitFor({ timeout: 20000 });
@@ -301,13 +294,13 @@ async function step(name, fn) {
     current().progress = { teil: 4 }; // jump to Teil 4 for this check
     await page.reload(); await page.waitForSelector('flutter-view', { state: 'attached' }); await semantics(page);
     await tap(page, 'TEIL 4 STARTEN');
-    await status(page, /^Kontrollzeit/, 60000);
+    await status(page, /^Kontrollzeit/, 30000);
     await semantics(page);
     await tap(page, 'MODUL BEENDEN / KEINE RÜCKKEHR');
     await page.waitForURL(/result\?attempt=/, { timeout: 15000 });
   });
 
-  await step('missing recording: "Audio not available yet"; testers can skip it', async () => {
+  await step('missing recording: "Audio not available yet"; testers skip it and continue when ready', async () => {
     missingMedia = new Set(['horen_teil3.m4a']);
     await open(page, '/app/exam/goethe/b2/1/hoeren/intro');
     await page.waitForURL(BASE + '/app/exam/goethe/b2/1/hoeren', { timeout: 15000 });
@@ -317,15 +310,17 @@ async function step(name, fn) {
     await status(page, /^Audio not available yet$/);
     await seeText(page, 'horen_teil3.m4a');
     await tap(page, 'Skip audio (testers only)');
-    await status(page, /^Lesezeit/);
-    await seeText(page, 'Hören Teil 4', 60000);
+    await status(page, /^Teil 3 · ohne Audio$/);
+    await tap(page, 'Aufgabe 17: b');          // tasks stay open
+    await tap(page, 'WEITER ZU TEIL 4 (TESTER)');
+    await status(page, /^Teil 4 · 0:0\d$/, 20000);
   });
 
   const phone = await newPage(browser, { ...devices['iPhone 13'] });
   await step('non-tester: no skip button, only "Erneut versuchen"', async () => {
     tester = false;
     attempts = {};
-    missingMedia = new Set(['horen_teil1_text3.m4a']);
+    missingMedia = new Set(['horen_teil1.m4a']);
     await login(phone);
     await open(phone, '/app/exam/goethe/b2/1/hoeren/intro');
     await phone.waitForURL(BASE + '/app/exam/goethe/b2/1/hoeren', { timeout: 15000 });
@@ -335,7 +330,7 @@ async function step(name, fn) {
     await btn(phone, 'Erneut versuchen').waitFor();
     missingMedia = new Set();
     await tap(phone, 'Erneut versuchen');
-    await status(phone, /^Text 1 · Lesezeit/);
+    await status(phone, /^Teil 1 · 0:0\d$/);
     await shot(phone, 'h-08-phone-teil1');
   });
 

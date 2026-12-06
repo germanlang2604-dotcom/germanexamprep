@@ -46,28 +46,36 @@ const run = (s) => {
   return { ...out, errors: validateHoeren(s, out) };
 };
 
-test('valid source converts without errors; official timing per Teil', () => {
+test('valid source converts without errors; one recording per Teil, no app timing', () => {
   const { content, errors } = run(source());
   assert.deepEqual(errors, []);
   assert.equal(content.type, 'hoeren');
   assert.equal(content.itemCount, 30);
   assert.equal(content.checkSec, 60);
-  assert.deepEqual(content.parts.map((p) => [p.kind, p.readSec, p.plays, p.betweenSec]),
-    [['listen_rf_mc', 15, 1, 0], ['listen_mc', 90, 2, 15], ['listen_who', 60, 1, 0], ['listen_mc', 90, 2, 20]]);
+  assert.equal(content.durationMinutes, 65);
+  assert.deepEqual(content.parts.map((p) => [p.kind, p.plays]),
+    [['listen_rf_mc', 1], ['listen_mc', 2], ['listen_who', 1], ['listen_mc', 2]]);
+  for (const p of content.parts) {
+    assert.equal(p.readSec, undefined);
+    assert.equal(p.betweenSec, undefined);
+  }
   assert.equal(content.mediaPath, mediaPath);
   assert.equal(content.commonPath, 'goethe/b2/common/');
-  assert.equal(content.signal, 'signal.m4a');
+  assert.equal(content.signal, undefined, 'the signal is inside the recordings');
+  // The official timing stays in the module for the production script.
+  assert.deepEqual(HOEREN_PARTS.map((p) => [p.readSec, p.plays, p.betweenSec]), [[15, 1, 0], [90, 2, 15], [60, 1, 0], [90, 2, 20]]);
 });
 
-test('file names follow the A2 scheme', () => {
+test('file names: one recording per Teil (as in the mobile app)', () => {
   const { content, solutions } = run(source());
-  assert.deepEqual(content.parts[0].texts.map((t) => t.audio),
-    ['horen_teil1_text1.m4a', 'horen_teil1_text2.m4a', 'horen_teil1_text3.m4a', 'horen_teil1_text4.m4a', 'horen_teil1_text5.m4a']);
-  assert.deepEqual(content.parts.slice(1).map((p) => p.audio), ['horen_teil2.m4a', 'horen_teil3.m4a', 'horen_teil4.m4a']);
+  assert.deepEqual(content.parts.map((p) => p.audio), ['horen_teil1.m4a', 'horen_teil2.m4a', 'horen_teil3.m4a', 'horen_teil4.m4a']);
+  assert.ok(content.parts[0].texts.every((t) => t.audio === undefined));
   assert.deepEqual(content.parts[2].speakers.map((s) => s.image), ['horen_teil3_imagea.jpg', 'horen_teil3_imageb.jpg', 'horen_teil3_imagec.jpg']);
-  assert.equal(solutions.media.length, 11);
-  assert.deepEqual(solutions.media[0].speakers, [voice('F'), voice('M')]);
-  assert.equal(solutions.media[5].sfx, 'Geräusch');
+  assert.equal(solutions.media.length, 7);
+  assert.equal(solutions.media[0].file, 'horen_teil1.m4a');
+  assert.equal(solutions.media[0].texts.length, 5);
+  assert.deepEqual(solutions.media[0].texts[0].speakers, [voice('F'), voice('M')]);
+  assert.equal(solutions.media[1].sfx, 'Geräusch');
 });
 
 test('instructions: Teil situation first, then the fixed task sentence', () => {

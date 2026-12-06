@@ -22,24 +22,37 @@ class AudioBlocked implements Exception {
 /// Loads (fully downloads) a recording; null when it does not exist (yet).
 typedef AudioLoader = Future<AudioTrack?> Function(String url);
 
-enum HoerenPhase { idle, loading, missing, reading, signal, playing, blocked, pause, check, done }
+enum HoerenPhase {
+  idle,
+  loading,
+  missing,
+  playing,
+
+  /// Tester skipped a missing recording: the Teil's tasks stay open until
+  /// [HoerenFlow.continueWithoutAudio].
+  skipped,
+  blocked,
+  check,
+  done,
+}
 
 class _Stopped implements Exception {
   const _Stopped();
 }
 
-/// The official Hören flow, Teil by Teil, without going back:
+/// The Hören flow, Teil by Teil, without going back (as in the mobile app,
+/// one recording per Teil):
 ///
-/// 1. the Teil's recordings are downloaded completely;
-/// 2. reading time (Teil 1: before every text);
-/// 3. a short signal (skipped silently when the file is missing);
-/// 4. the recording plays once or twice, with a pause in between
-///    ("Sie hören den Text noch einmal.");
-/// 5. after the last recording of the module: check time, then [onDone].
+/// 1. the Teil's recording is downloaded completely;
+/// 2. it plays once from start to end. Reading times, signals, Teil 1's five
+///    texts and the second playback of Teil 2 and 4 are inside the file; the
+///    app adds no timing of its own. No pause, seeking or repeat;
+/// 3. when it ends, the next Teil starts; after the last one: check time,
+///    then [onDone].
 ///
 /// [onTeilStart] runs before each Teil (the page saves the progress there,
-/// so a reload starts again at the beginning of that Teil). Answers can be
-/// changed at any time within the current Teil.
+/// so a reload plays that Teil's recording again from the start). Answers
+/// can be changed at any time within the current Teil.
 class HoerenFlow extends ChangeNotifier {
   HoerenFlow({
     required this.content,
@@ -55,7 +68,7 @@ class HoerenFlow extends ChangeNotifier {
   final Future<void> Function(int teil) onTeilStart;
   final Future<void> Function() onDone;
 
-  /// < 1 only in test builds (shorter reading, pause and check times).
+  /// < 1 only in test builds (shorter check time).
   final double timeScale;
 
   /// Testers may continue without recordings that are not uploaded yet.
@@ -63,21 +76,11 @@ class HoerenFlow extends ChangeNotifier {
 
   HoerenPhase phase = HoerenPhase.idle;
   int teil = 1;
-
-  /// Teil 1: index of the text being read or played (0–4).
-  int textIndex = 0;
-
-  /// Current playback (1 or 2) of [plays].
-  int play = 0;
-  int plays = 1;
   int secondsLeft = 0;
   double volume = 1.0;
   List<String> missingFiles = const [];
 
   AudioTrack? _current;
-  AudioTrack? _signal;
-  bool _signalLoaded = false;
-  final List<AudioTrack> _tracks = [];
   bool _stopped = false;
   Completer<void>? _wait;
   Timer? _timer;
@@ -88,13 +91,12 @@ class HoerenFlow extends ChangeNotifier {
   Duration get position => _current?.position ?? Duration.zero;
   Duration get duration => _current?.duration ?? Duration.zero;
 
-  /// Log of what happened, for tests: "T1 read 15", "T2 play 2/2", …
+  /// Log of what happened, for tests: "T1 load", "T1 play", "check 60", …
   final List<String> log = [];
 
   void setVolume(double v) {
     volume = v.clamp(0.0, 1.0);
     _current?.volume = volume;
-    _signal?.volume = volume;
     notifyListeners();
   }
 
@@ -115,67 +117,53 @@ class HoerenFlow extends ChangeNotifier {
 
   Future<void> _runTeil(int t) async {
     teil = t;
-    textIndex = 0;
-    play = 0;
-    plays = part.plays;
     await onTeilStart(t);
     _check();
     _set(HoerenPhase.loading);
     log.add('T$t load');
-    _disposeTracks();
-    final files = part.audioFiles;
-    final loaded = await Future.wait([for (final f in files) load(content.mediaUrl(f))]);
+    _disposeTrack();
+    final file = part.audio;
+    final track = await load(content.mediaUrl(file));
     _check();
-    for (final tr in loaded) {
-      if (tr != null) _tracks.add(tr);
-    }
-    if (!_signalLoaded) {
-      _signalLoaded = true;
-      final url = content.signalUrl;
-      _signal = url == null ? null : await load(url);
-      _check();
-    }
-    missingFiles = [for (var i = 0; i < files.length; i++) if (loaded[i] == null) files[i]];
-    if (missingFiles.isNotEmpty) {
+    if (track == null) {
+      missingFiles = [file];
       _set(HoerenPhase.missing);
-      log.add('T$t missing ${missingFiles.join(',')}');
+      log.add('T$t missing $file');
       // Testers continue with [skipMissing]; everyone else can [retry].
       final w = _wait = Completer<void>();
       await w.future;
       _check();
-      if (missingFiles.isNotEmpty && _retrying) {
+      if (_retrying) {
         _retrying = false;
         return _runTeil(t);
       }
+    } else {
+      missingFiles = const [];
     }
-    for (var i = 0; i < files.length; i++) {
-      textIndex = i;
-      play = 0;
-      final label = files.length > 1 ? 'T$t text ${i + 1}' : 'T$t';
-      await _countdown(HoerenPhase.reading, part.readSec, '$label read');
-      await _playSignal();
-      for (var n = 1; n <= part.plays; n++) {
-        if (n > 1) await _countdown(HoerenPhase.pause, part.betweenSec, '$label pause');
-        play = n;
-        log.add('$label play $n/${part.plays}');
-        await _playTrack(loaded[i]);
-      }
-    }
+    log.add('T$t play');
+    await _playTrack(track);
   }
 
   bool _retrying = false;
 
-  /// Loads the missing recordings of the Teil again.
+  /// Loads the missing recording of the Teil again.
   void retry() {
     if (phase != HoerenPhase.missing) return;
     _retrying = true;
     _wait?.complete();
   }
 
-  /// Testers only: goes on without the missing recordings (no playback).
+  /// Testers only: goes on without the missing recording (no playback).
   void skipMissing() {
     if (phase != HoerenPhase.missing || !canSkipMissing) return;
     _wait?.complete();
+  }
+
+  /// Testers, after [skipMissing]: ends the Teil without its recording.
+  void continueWithoutAudio() {
+    if (phase != HoerenPhase.skipped) return;
+    final w = _wait;
+    if (w != null && !w.isCompleted) w.complete();
   }
 
   /// During the check time: submit now instead of waiting.
@@ -207,18 +195,16 @@ class HoerenFlow extends ChangeNotifier {
     _check();
   }
 
-  Future<void> _playSignal() async {
-    final s = _signal;
-    if (s == null) return;
-    s.volume = volume;
-    await _playWithTap(s, HoerenPhase.signal);
-  }
-
   Future<void> _playTrack(AudioTrack? tr) async {
     _current = tr;
     if (tr == null) {
-      _set(HoerenPhase.playing);
-      return; // skipped (tester, recording missing)
+      // Tester, recording missing: no playback; the tasks stay open.
+      _set(HoerenPhase.skipped);
+      log.add('T$teil skipped');
+      final w = _wait = Completer<void>();
+      await w.future;
+      _check();
+      return;
     }
     tr.volume = volume;
     _ticker = Timer.periodic(const Duration(milliseconds: 250), (_) => notifyListeners());
@@ -276,11 +262,8 @@ class HoerenFlow extends ChangeNotifier {
     if (_stopped) throw const _Stopped();
   }
 
-  void _disposeTracks() {
-    for (final t in _tracks) {
-      t.dispose();
-    }
-    _tracks.clear();
+  void _disposeTrack() {
+    _current?.dispose();
     _current = null;
   }
 
@@ -291,8 +274,7 @@ class HoerenFlow extends ChangeNotifier {
     _ticker?.cancel();
     final w = _wait;
     if (w != null && !w.isCompleted) w.complete();
-    _disposeTracks();
-    _signal?.dispose();
+    _disposeTrack();
     super.dispose();
   }
 

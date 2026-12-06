@@ -9,17 +9,24 @@
 // (gitignored).
 import { MEDIA_BASE } from './lesen.mjs';
 
-// Server cap for an attempt (web-submit): Hören has no module timer. About
-// 40 minutes of audio, reading and pause time, plus room for restarting one
-// Teil after a reload. After the cap (+ the 2-minute grace of web-submit)
-// only the answers saved so far count.
-export const HOEREN_CAP_MINUTES = 60;
+// One recording per Teil (horen_teil1.m4a … horen_teil4.m4a), produced like
+// the real exam recording: narrator, reading times as silence, signals,
+// Teil 1's five texts one after another, and the second playback of Teil 2
+// and 4 are all inside the file. The app plays each file once from start to
+// end; it does not run reading times, signals or repeats itself.
+//
+// Server cap for an attempt (web-submit): Hören has no module timer. The
+// four files take about 40 minutes (see HOEREN_PARTS); the cap leaves room
+// for restarting the longest Teil after a reload and the check time. After
+// the cap (+ the 2-minute grace of web-submit) only the saved answers count.
+export const HOEREN_CAP_MINUTES = 65;
 
-// Check time after the last playback of the module, then automatic submit.
+// Check time after the last file of the module, then automatic submit.
 export const HOEREN_CHECK_SEC = 60;
 
-// Official flow per Teil: reading time before listening, number of
-// playbacks, pause between two playbacks.
+// Official timing per Teil. readSec/plays/betweenSec are not used by the app:
+// they are what the recording contains (reading time before listening,
+// number of playbacks, pause between them), for the production script.
 export const HOEREN_PARTS = [
   { teil: 1, kind: 'listen_rf_mc', items: [1, 10], readSec: 15, plays: 1, betweenSec: 0,
     task: 'Sie hören fünf kurze Texte. Sie hören jeden Text einmal. Zu jedem Text lösen Sie zwei Aufgaben. Wählen Sie bei jeder Aufgabe die richtige Lösung.' },
@@ -41,35 +48,35 @@ const words = (text) => (text.match(/\S+/g) || []).length;
 const joined = (transcript) => transcript.map((r) => r.text).join(' ');
 const voices = (speakers) => speakers.map((s) => ({ label: s.label, gender: s.gender, age: s.age }));
 
-export const audioFile = (teil, text) => (text ? `horen_teil${teil}_text${text}.m4a` : `horen_teil${teil}.m4a`);
+export const audioFile = (teil) => `horen_teil${teil}.m4a`;
 export const imageFile = (key) => `horen_teil3_image${key}.jpg`;
 
 export function convertHoeren(src, { provider = 'goethe', level = 'b2', mediaPath, commonPath }) {
   const [p1, p2, p3, p4] = HOEREN_PARTS;
   const t1 = src.teil1, t2 = src.teil2, t3 = src.teil3, t4 = src.teil4;
+  // plays: only for the instructions shown ("Sie hören … zweimal").
   const base = (p, situation) => ({
-    teil: p.teil, kind: p.kind, situation: situation ?? '', task: p.task,
-    readSec: p.readSec, plays: p.plays, betweenSec: p.betweenSec,
+    teil: p.teil, kind: p.kind, situation: situation ?? '', task: p.task, plays: p.plays, audio: audioFile(p.teil),
   });
   const mc = (i) => ({ id: i.id, kind: 'mc', stem: i.stem, options: keyed(i.options) });
 
   const content = {
     type: 'hoeren', provider, level, exam: src.exam, module: 'hoeren',
     durationMinutes: HOEREN_CAP_MINUTES, itemCount: 30, checkSec: HOEREN_CHECK_SEC,
-    mediaBase: MEDIA_BASE, mediaPath, commonPath, signal: 'signal.m4a',
+    mediaBase: MEDIA_BASE, mediaPath, commonPath,
     parts: [
       { ...base(p1),
-        texts: t1.texts.map((t, n) => ({
-          id: t.id, audio: audioFile(1, n + 1),
+        texts: t1.texts.map((t) => ({
+          id: t.id,
           items: t.items.map((i) => i.kind === 'rf'
             ? { id: i.id, kind: 'rf', statement: i.statement }
             : mc(i)),
         })) },
-      { ...base(p2, t2.situation), audio: audioFile(2), items: t2.items.map(mc) },
-      { ...base(p3, t3.situation), audio: audioFile(3),
+      { ...base(p2, t2.situation), items: t2.items.map(mc) },
+      { ...base(p3, t3.situation),
         speakers: t3.speakers.map((s) => ({ key: s.key, name: s.label, role: s.role ?? '', image: imageFile(s.key) })),
         items: t3.items.map((i) => ({ id: i.id, kind: 'who', statement: i.statement })) },
-      { ...base(p4, t4.situation), audio: audioFile(4), items: t4.items.map(mc) },
+      { ...base(p4, t4.situation), items: t4.items.map(mc) },
     ],
   };
   // Item -> Teil, used by the database to keep finished Teile unchanged.
@@ -89,10 +96,10 @@ export function convertHoeren(src, { provider = 'goethe', level = 'b2', mediaPat
       teil1: t1.texts.map((t) => words(joined(t.transcript))),
       teil2: words(joined(t2.transcript)), teil3: words(joined(t3.transcript)), teil4: words(joined(t4.transcript)),
     },
-    // What has to be produced and uploaded: audio (with voices and kind of
-    // text) and the Teil 3 pictures.
+    // What has to be produced and uploaded: one recording per Teil (with the
+    // voices and kinds of text in it) and the Teil 3 pictures.
     media: [
-      ...t1.texts.map((t, n) => ({ file: audioFile(1, n + 1), teil: 1, kind: t.kind, speakers: voices(t.speakers), sfx: t.sfx ?? '' })),
+      { file: audioFile(1), teil: 1, kind: 'Fünf kurze Texte', texts: t1.texts.map((t) => ({ text: t.id, kind: t.kind, speakers: voices(t.speakers), sfx: t.sfx ?? '' })) },
       { file: audioFile(2), teil: 2, kind: 'Interview', speakers: voices(t2.speakers), sfx: t2.sfx ?? '' },
       { file: audioFile(3), teil: 3, kind: 'Gespräch', speakers: voices(t3.speakers), sfx: t3.sfx ?? '' },
       { file: audioFile(4), teil: 4, kind: 'Vortrag', speakers: voices(t4.speakers), sfx: t4.sfx ?? '' },

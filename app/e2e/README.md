@@ -7,7 +7,7 @@ on http://localhost:8080 by the scripts themselves.
 | --- | --- | --- |
 | `auth.e2e.cjs` | stubbed Supabase + Turnstile | app built with `SUPABASE_URL=https://stub.supabase.test` and Turnstile test key `1x00000000000000000000AA` |
 | `lesen.e2e.cjs` | stubbed Supabase, web-submit scoring from `supabase/functions/web-submit/scoring.js` | same build; `content-out/` from `scripts/content/convert.mjs` (local only, never committed) |
-| `hoeren.e2e.cjs` | stubbed Supabase and media (1 s test recordings), web-submit scoring from `scoring.js` | same build plus `--dart-define=TEST_TIME_SCALE=0.05` (reading, pause and check times × 0.05); `content-out/` Hören files |
+| `hoeren.e2e.cjs` | stubbed Supabase and media (one short test recording per Teil), web-submit scoring from `scoring.js` | same build plus `--dart-define=TEST_TIME_SCALE=0.05` (check time × 0.05); `content-out/` Hören files |
 | `schreiben.e2e.cjs` | stubbed Supabase; evaluation by the real grading code (`web-evaluate/grader.js`) with a fake model | same build; `content-out/` Schreiben files |
 | `sprechen.e2e.cjs` | stubbed Supabase and media; web-partner/web-transcribe/web-tts/web-submit stubs using the real `web-partner/partner.js`, `_shared/sprechen.js` and `web-evaluate/sprechen_grader.js` with fake models; Chromium's fake microphone | same build plus `--dart-define=TEST_TIME_SCALE=0.05`; `content-out/` Sprechen files |
 | `sprechen.live.mjs` | the live project (real OpenAI) | app built with the live URL and publishable key; a German speech WAV (48 kHz, 16 bit) for the fake microphone; Management API access; creates a throw-away tester with an 'all' grant and removes it |

@@ -1,15 +1,18 @@
 // Based on the mobile app's lib/screens/goethe_horen_page.dart: app bar,
 // module name and Teil circles, notebook-lined body, the audio card and the
 // mobile Goethe task widgets (richtig/falsch, option tiles, speaker picker).
-// B2 web changes (official flow):
-// - Teile run in order without going back; each Teil: instructions and tasks
-//   → reading time (Teil 1: 15 s before every text) → signal → recording
-//   (Teil 1 and 3 once, Teil 2 and 4 twice with a pause in between) → after
-//   the last recording 60 s check time → automatic submit;
-// - no pause, seeking or speed; volume only; recordings are downloaded
+// B2 web changes:
+// - one recording per Teil, as in the mobile app (horen_teil1…4.m4a). The
+//   narrator, reading times, signals and the second playback of Teil 2 and 4
+//   are inside the file; it plays once from start to end;
+// - Teile run in order without going back: when a Teil's recording ends,
+//   the next Teil starts; after the last one 60 s check time → automatic
+//   submit;
+// - no pause, seeking or speed; volume only; the recording is downloaded
 //   completely before the Teil starts;
 // - answers can change while listening and afterwards, within the Teil;
-// - a reload starts the Teil reached again from its beginning (answers kept);
+// - a reload plays the recording of the Teil reached again from its
+//   beginning (answers kept);
 // - a recording that is not uploaded yet: "Audio not available yet"; testers
 //   may skip it;
 // - data: web_attempts (answers + progress) and web-submit; desktop shows the
@@ -278,16 +281,18 @@ class _HoerenScreenState extends State<_HoerenScreen> {
 
   /// Short status for the app bar: what happens now and the time left.
   String get _status {
-    final text = flow.part.texts.length > 1 ? 'Text ${flow.textIndex + 1} · ' : '';
+    String left() {
+      final rest = flow.duration - flow.position;
+      return rest.isNegative ? '0:00' : _mmss(rest.inSeconds);
+    }
+
     return switch (flow.phase) {
       HoerenPhase.idle => 'Hören',
       HoerenPhase.loading => 'Audio wird geladen…',
       HoerenPhase.missing => 'Audio not available yet',
-      HoerenPhase.reading => '${text}Lesezeit: ${_mmss(flow.secondsLeft)}',
-      HoerenPhase.signal => '${text}Signal',
-      HoerenPhase.playing => flow.plays > 1 ? '${text}Hören ${flow.play}/${flow.plays}' : '${text}Hören',
+      HoerenPhase.playing => flow.duration > Duration.zero ? 'Teil ${flow.teil} · ${left()}' : 'Teil ${flow.teil}',
+      HoerenPhase.skipped => 'Teil ${flow.teil} · ohne Audio',
       HoerenPhase.blocked => 'Ton starten',
-      HoerenPhase.pause => 'Pause: ${_mmss(flow.secondsLeft)}',
       HoerenPhase.check => 'Kontrollzeit: ${_mmss(flow.secondsLeft)}',
       HoerenPhase.done => 'Wird abgegeben…',
     };
@@ -297,9 +302,8 @@ class _HoerenScreenState extends State<_HoerenScreen> {
     if (s.submitting || flow.phase == HoerenPhase.done) return 'WIRD ABGEGEBEN…';
     if (flow.phase == HoerenPhase.check) return 'MODUL BEENDEN / KEINE RÜCKKEHR';
     return switch (flow.phase) {
-      HoerenPhase.reading => 'LESEZEIT',
-      HoerenPhase.playing || HoerenPhase.signal => 'AUDIO LÄUFT',
-      HoerenPhase.pause => 'PAUSE',
+      HoerenPhase.playing => 'AUDIO LÄUFT',
+      HoerenPhase.skipped => flow.isLastTeil ? 'WEITER ZUR KONTROLLZEIT (TESTER)' : 'WEITER ZU TEIL ${flow.teil + 1} (TESTER)',
       HoerenPhase.loading => 'AUDIO WIRD GELADEN',
       _ => 'HÖREN',
     };
@@ -393,7 +397,11 @@ class _HoerenScreenState extends State<_HoerenScreen> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       elevation: 0,
                     ),
-                    onPressed: canEnd ? flow.finishNow : null,
+                    onPressed: canEnd
+                        ? flow.finishNow
+                        : flow.phase == HoerenPhase.skipped
+                            ? flow.continueWithoutAudio
+                            : null,
                     child: Text(_buttonLabel,
                         style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 1.0)),
                   ),
@@ -422,7 +430,7 @@ class _HoerenScreenState extends State<_HoerenScreen> {
               children: [
                 Text(
                   resume
-                      ? 'Die Verbindung wurde unterbrochen oder die Seite neu geladen. Teil ${s.teil} beginnt wieder mit der Lesezeit. '
+                      ? 'Die Verbindung wurde unterbrochen oder die Seite neu geladen. Die Aufnahme von Teil ${s.teil} beginnt wieder von vorne. '
                           'Ihre bisherigen Antworten bleiben gespeichert.'
                       : 'Die Aufnahmen laufen ohne Pause. Sie können nur die Lautstärke ändern.',
                   style: GoetheInfoCard.textStyle,
@@ -556,11 +564,11 @@ class _HoerenScreenState extends State<_HoerenScreen> {
     }
 
     if (p.texts.isNotEmpty) {
-      // Teil 1: tasks grouped by text; the text being read or heard is marked.
+      // Teil 1: tasks grouped by text (the five texts follow one another in the recording).
       return [
-        for (final (n, t) in p.texts.indexed)
+        for (final t in p.texts)
           for (final i in t.items)
-            box(i, badge: 'Text ${t.id}', current: s.teil == flow.teil && flow.textIndex == n && flow.phase != HoerenPhase.check),
+            box(i, badge: 'Text ${t.id}'),
       ];
     }
     return [for (final i in p.items) box(i)];
@@ -618,11 +626,9 @@ class _AudioCard extends StatelessWidget {
     final String headline = switch (flow.phase) {
       HoerenPhase.loading => 'Audio wird geladen…',
       HoerenPhase.missing => 'Audio not available yet',
-      HoerenPhase.reading => 'Lesezeit: Lesen Sie die Aufgaben. Noch ${flow.secondsLeft} Sekunden.',
-      HoerenPhase.signal => 'Gleich beginnt die Aufnahme.',
-      HoerenPhase.playing => flow.plays > 1 ? 'Sie hören den Text (${flow.play}/${flow.plays}).' : 'Sie hören den Text.',
+      HoerenPhase.playing => 'Die Aufnahme läuft. Folgen Sie den Anweisungen in der Aufnahme.',
+      HoerenPhase.skipped => 'Ohne Audio (Tester). Weiter mit dem Knopf unten.',
       HoerenPhase.blocked => 'Tippen Sie auf „Ton starten“.',
-      HoerenPhase.pause => 'Sie hören den Text noch einmal. Noch ${flow.secondsLeft} Sekunden.',
       HoerenPhase.check => 'Kontrollzeit: Prüfen Sie Ihre Antworten. Noch ${flow.secondsLeft} Sekunden.',
       HoerenPhase.done => 'Ihre Antworten werden abgegeben.',
       HoerenPhase.idle => '',
