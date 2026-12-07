@@ -37,7 +37,7 @@ void main() {
     expect(p1.targetLabel, 'mindestens 150 Wörter');
     expect(p2.targetLabel, 'ca. 100 Wörter');
     expect([p2.maxWords, p2.maxChars], [350, 2800]);
-    final w = (int n) => List.generate(n, (i) => 'wort$i').join(' ');
+    String w(int n) => List.generate(n, (i) => 'wort$i').join(' ');
     expect(p1.fits(w(500)), isTrue);
     expect(p1.fits(w(501)), isFalse);
     expect(p2.fits('a' * 2800), isTrue);
