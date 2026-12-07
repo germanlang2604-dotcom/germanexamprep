@@ -130,7 +130,7 @@ try {
     await page.waitForURL(EXAM + '/sprechen', { timeout: 30000 });
     await sem();
     await tap('DIESES THEMA WÄHLEN');
-    await tap('BEREIT – PRÜFUNG BEGINNEN');
+    await tap('START EXAM');
     await btn('Teil 2 ›').waitFor({ timeout: 30000 });
     await page.waitForTimeout(2500);
     await shots('06-sprechen-teil1');

@@ -84,7 +84,7 @@ class _LoaderState extends State<_Loader> {
       if (!mounted) return;
       switch (state) {
         case ModuleUnavailable():
-          setState(() => _message = 'Dieses Modul ist bald verfügbar.');
+          setState(() => _message = 'This module is coming soon.');
         case ModuleLocked():
           await showWebAccessSheet(context);
           if (mounted) context.go(Routes.level(widget.ref.provider, widget.ref.level));
@@ -93,7 +93,7 @@ class _LoaderState extends State<_Loader> {
         case ModuleReady():
           final s = state;
           if (s.hoeren == null) {
-            setState(() => _message = 'Dieses Modul ist bald verfügbar.');
+            setState(() => _message = 'This module is coming soon.');
             return;
           }
           final serverNow = await auth.exams.serverNow();
@@ -106,7 +106,7 @@ class _LoaderState extends State<_Loader> {
               ));
       }
     } catch (_) {
-      if (mounted) setState(() => _message = 'Prüfung konnte nicht geladen werden. Bitte Internetverbindung prüfen.');
+      if (mounted) setState(() => _message = 'The exam could not be loaded. Please check your internet connection.');
     }
   }
 
@@ -134,7 +134,7 @@ class _LoaderState extends State<_Loader> {
                     const SizedBox(height: 20),
                     OutlinedButton(
                       onPressed: () => context.go(Routes.level(widget.ref.provider, widget.ref.level)),
-                      child: const Text('Zurück', style: TextStyle(color: GoetheColors.accent)),
+                      child: const Text('Back', style: TextStyle(color: GoetheColors.accent)),
                     ),
                   ],
                 ),
@@ -223,7 +223,7 @@ class _HoerenScreenState extends State<_HoerenScreen> {
 
   void _changed() {
     if (s.saveState == SaveState.failed && _lastSave != SaveState.failed) {
-      _snack('Antwort konnte nicht gespeichert werden – wird erneut versucht.', GoetheColors.red);
+      _snack('Failed to save! Retrying…', GoetheColors.red);
     }
     _lastSave = s.saveState;
     if (mounted) setState(() {});
@@ -264,12 +264,12 @@ class _HoerenScreenState extends State<_HoerenScreen> {
       if (e.alreadySubmitted) {
         await _after(auth, s.attempt.id);
       } else {
-        _snack('Abgabe fehlgeschlagen. Wird erneut versucht…', GoetheColors.red);
+        _snack('Submission failed. Retrying…', GoetheColors.red);
         _retry = Timer(const Duration(seconds: 10), () => _submit(auto: auto));
       }
     } catch (_) {
       if (!mounted) return;
-      _snack('Abgabe fehlgeschlagen. Bitte Internetverbindung prüfen. Wird erneut versucht…', GoetheColors.red);
+      _snack('Submission failed. Please check your internet connection. Retrying…', GoetheColors.red);
       _retry = Timer(const Duration(seconds: 10), () => _submit(auto: auto));
     }
   }
@@ -350,7 +350,7 @@ class _HoerenScreenState extends State<_HoerenScreen> {
           centerTitle: true,
           backgroundColor: GoetheColors.bgLight,
           surfaceTintColor: Colors.transparent,
-          leading: IconButton(tooltip: 'Zurück', icon: const Icon(Icons.arrow_back), onPressed: _handleBack),
+          leading: IconButton(tooltip: 'Back', icon: const Icon(Icons.arrow_back), onPressed: _handleBack),
           automaticallyImplyLeading: false,
           elevation: 0,
           bottom: PreferredSize(
@@ -447,15 +447,15 @@ class _HoerenScreenState extends State<_HoerenScreen> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
           child: GoetheInfoCard(
-            title: resume ? 'Hören Teil ${s.teil} beginnt von vorne' : 'Hören',
+            title: resume ? 'Hören Teil ${s.teil} starts again' : 'Hören',
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   resume
-                      ? 'Die Verbindung wurde unterbrochen oder die Seite neu geladen. Die Aufnahme von Teil ${s.teil} beginnt wieder von vorne. '
-                          'Ihre bisherigen Antworten bleiben gespeichert.'
-                      : 'Die Aufnahmen laufen ohne Pause. Sie können nur die Lautstärke ändern.',
+                      ? 'The connection was lost or the page was reloaded. The recording of Teil ${s.teil} starts again from the beginning. '
+                          'Your answers so far are saved.'
+                      : 'The recordings play without pauses. You can only change the volume.',
                   style: GoetheInfoCard.textStyle,
                 ),
                 const SizedBox(height: 16),
@@ -469,7 +469,7 @@ class _HoerenScreenState extends State<_HoerenScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
-                    child: Text(resume ? 'TEIL ${s.teil} STARTEN' : 'HÖREN STARTEN',
+                    child: Text(resume ? 'START TEIL ${s.teil}' : 'START HÖREN',
                         style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.0)),
                   ),
                 ),
@@ -656,10 +656,10 @@ class _AudioCard extends StatelessWidget {
     final total = flow.duration.inMilliseconds;
     final progress = playing && total > 0 ? (flow.position.inMilliseconds / total).clamp(0.0, 1.0) : 0.0;
     final String headline = switch (flow.phase) {
-      HoerenPhase.loading => 'Audio wird geladen…',
+      HoerenPhase.loading => 'Loading audio…',
       HoerenPhase.missing => 'Audio not available yet',
       HoerenPhase.playing => 'Teil ${flow.teil}: Die Aufnahme läuft. Folgen Sie den Anweisungen in der Aufnahme.',
-      HoerenPhase.blocked => 'Tippen Sie auf „Ton starten“.',
+      HoerenPhase.blocked => 'Tap “Start audio”.',
       HoerenPhase.ended => 'Teil ${flow.teil}: Die Aufnahme ist zu Ende.',
       HoerenPhase.done => 'Ihre Antworten werden abgegeben.',
       HoerenPhase.idle => '',
@@ -708,10 +708,10 @@ class _AudioCard extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             children: [
-              const Text('Lautstärke', style: TextStyle(fontSize: 12, color: GoetheColors.inkSoft)),
+              const Text('Volume', style: TextStyle(fontSize: 12, color: GoetheColors.inkSoft)),
               Expanded(
                 child: Semantics(
-                  label: 'Lautstärke',
+                  label: 'Volume',
                   child: Slider(
                     value: flow.volume,
                     onChanged: flow.setVolume,
@@ -734,7 +734,7 @@ class _AudioCard extends StatelessWidget {
                 flow.resumeAudio();
               },
               icon: const Icon(Icons.play_arrow_rounded, color: Colors.white),
-              label: const Text('Ton starten', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              label: const Text('Start audio', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(backgroundColor: GoetheColors.accent),
             ),
           ],
@@ -748,7 +748,7 @@ class _AudioCard extends StatelessWidget {
               children: [
                 OutlinedButton(
                   onPressed: () => unawaited(flow.retry()),
-                  child: const Text('Erneut versuchen', style: TextStyle(color: GoetheColors.accent)),
+                  child: const Text('Try again', style: TextStyle(color: GoetheColors.accent)),
                 ),
               ],
             ),

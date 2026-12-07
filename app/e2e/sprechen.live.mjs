@@ -74,9 +74,9 @@ try {
     await page.waitForSelector('flutter-view', { state: 'attached' });
     await page.waitForURL(BASE + '/app/exam/goethe/b2/1/sprechen', { timeout: 30000 });
     await sem();
-    await see('MIKROFONTEST');
+    await see('MICROPHONE TEST');
     await btn('DIESES THEMA WÄHLEN').first().click({ force: true });
-    await btn('BEREIT – PRÜFUNG BEGINNEN').click({ force: true });
+    await btn('START EXAM').click({ force: true });
     const start = Date.now();
     while (!(await sql(`select speaking_sessions from public.web_usage where user_id = '${userId}'`))[0]?.speaking_sessions) {
       if (Date.now() - start > 20000) throw new Error('no session'); await page.waitForTimeout(500);

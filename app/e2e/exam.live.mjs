@@ -169,7 +169,7 @@ try {
     await page.keyboard.type(T2, { delay: 0 });
     await page.waitForTimeout(500);
     await tap('MODUL BEENDEN / KEINE RÜCKKEHR');
-    if (await btn('Trotzdem abgeben').count()) await tap('Trotzdem abgeben');
+    if (await btn('Hand in anyway').count()) await tap('Hand in anyway');
     if (await btn('Abgeben').count()) await tap('Abgeben');
     await page.waitForURL(/\/schreiben\/result\?attempt=/, { timeout: 30000 });
     await sem();
@@ -186,12 +186,12 @@ try {
     await page.waitForSelector('flutter-view', { state: 'attached' });
     await page.waitForURL(EXAM + '/sprechen', { timeout: 30000 });
     await sem();
-    await see('MIKROFONTEST');
+    await see('MICROPHONE TEST');
     await see('TEIL 2 · DISKUSSION');
     await noPictureWidgets();
     await shots('07-sprechen-vorbereitung');
     await tap('DIESES THEMA WÄHLEN');
-    await tap('BEREIT – PRÜFUNG BEGINNEN');
+    await tap('START EXAM');
   });
   await step('Sprechen Teil 1: intro, Vortrag, questions, partner presentation', async () => {
     await speak(8);

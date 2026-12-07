@@ -97,7 +97,7 @@ class _CountdownState extends State<_Countdown> {
         }
       });
     } catch (_) {
-      if (mounted) setState(() => _error = 'Prüfung konnte nicht geladen werden. Bitte Internetverbindung prüfen.');
+      if (mounted) setState(() => _error = 'The exam could not be loaded. Please check your internet connection.');
     }
   }
 
@@ -108,7 +108,7 @@ class _CountdownState extends State<_Countdown> {
       if (widget.ref.module == 'hoeren') HoerenPage.launchedFromCountdown = widget.ref;
       context.go(Routes.exam(widget.ref));
     } catch (_) {
-      if (mounted) setState(() => _error = 'Prüfung konnte nicht gestartet werden. Bitte Internetverbindung prüfen.');
+      if (mounted) setState(() => _error = 'The exam could not be started. Please check your internet connection.');
     }
   }
 
@@ -126,7 +126,7 @@ class _CountdownState extends State<_Countdown> {
     if (s is ModuleReady) {
       line = s.summary;
     } else if (s is ModuleUnavailable) {
-      line = 'Dieses Modul ist bald verfügbar.';
+      line = 'This module is coming soon.';
     } else {
       line = '';
     }

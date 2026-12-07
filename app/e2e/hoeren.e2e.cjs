@@ -258,8 +258,8 @@ async function step(name, fn) {
     await page.reload();
     await page.waitForSelector('flutter-view', { state: 'attached' });
     await semantics(page);
-    await seeText(page, 'Hören Teil 2 beginnt von vorne');
-    await tap(page, 'TEIL 2 STARTEN');
+    await seeText(page, 'Hören Teil 2 starts again');
+    await tap(page, 'START TEIL 2');
     await semantics(page);
     await seeText(page, 'Teil 2: Die Aufnahme läuft.');
     assert.ok(mediaRequests.filter((f) => f === 'horen_teil2.m4a').length > before, 'downloaded again');
@@ -297,24 +297,24 @@ async function step(name, fn) {
     const name = await scoreCard(page, want.score).ariaSnapshot();
     for (const p of want.criteria.parts) assert.match(name, new RegExp(`Teil ${p.teil}[\\s\\S]*${p.correct} / ${p.total}`));
     for (const t of ['Ihre Antwort', 'Richtig:', 'Lösungen', 'Transkript']) assert.equal(await page.getByText(t, { exact: false }).count(), 0, t);
-    await seeText(page, 'HÖREN WIEDERHOLEN');
+    await seeText(page, 'RETAKE HÖREN');
     await shot(page, 'h-07-result');
   });
 
-  await step('missing recording: "Audio not available yet" and "Erneut versuchen"; FERTIG still leads on', async () => {
+  await step('missing recording: "Audio not available yet" and "Try again"; FERTIG still leads on', async () => {
     missingMedia = new Set(['horen_teil1.m4a']);
-    await tap(page, 'HÖREN WIEDERHOLEN');
+    await tap(page, 'RETAKE HÖREN');
     await page.waitForURL(BASE + '/app/exam/goethe/b2/1/hoeren', { timeout: 15000 });
     await semantics(page);
     await seeText(page, 'Audio not available yet');
     await seeText(page, 'horen_teil1.m4a');
-    await btn(page, 'Erneut versuchen').waitFor();
+    await btn(page, 'Try again').waitFor();
     await tap(page, 'FERTIG / NÄCHSTER TEIL');
     await seeText(page, 'Teil 2: Die Aufnahme läuft.');
   });
 
   const phone = await newPage(browser, { ...devices['iPhone 13'] });
-  await step('phone (not a tester): missing recording → "Erneut versuchen" plays it; FERTIG while it plays', async () => {
+  await step('phone (not a tester): missing recording → "Try again" plays it; FERTIG while it plays', async () => {
     tester = false;
     attempts = {};
     missingMedia = new Set(['horen_teil1.m4a']);
@@ -324,7 +324,7 @@ async function step(name, fn) {
     await semantics(phone);
     await seeText(phone, 'Audio not available yet');
     missingMedia = new Set();
-    await tap(phone, 'Erneut versuchen');
+    await tap(phone, 'Try again');
     await seeText(phone, 'Teil 1: Die Aufnahme läuft.');
     await shot(phone, 'h-08-phone-teil1');
     await tap(phone, 'FERTIG / NÄCHSTER TEIL');

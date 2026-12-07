@@ -6,8 +6,8 @@
 // - one 75-minute timer from started_at; Teil 1 ↔ Teil 2 freely; suggested
 //   time 50 / 25 minutes; at zero the texts are handed in automatically;
 // - official word count (white-space separated; numbers and abbreviations
-//   are one word); under half of the target the hand-in dialog warns
-//   "Bei dieser Textlänge wird die Aufgabenerfüllung mit 0 Punkten bewertet.";
+//   are one word); under half of the target the hand-in dialog warns that
+//   Aufgabenerfüllung gets 0 points;
 // - no spell check, autocorrect or autocapitalize; pasting is blocked;
 //   buttons for ä ö ü ß Ä Ö Ü; drafts saved every 10 seconds;
 // - handing in starts the AI evaluation on the server (daily quota); the
@@ -67,7 +67,7 @@ class _LoaderState extends State<_Loader> {
       if (!mounted) return;
       switch (state) {
         case ModuleUnavailable():
-          setState(() => _message = 'Dieses Modul ist bald verfügbar.');
+          setState(() => _message = 'This module is coming soon.');
         case ModuleLocked():
           await showWebAccessSheet(context);
           if (mounted) context.go(Routes.level(widget.ref.provider, widget.ref.level));
@@ -76,7 +76,7 @@ class _LoaderState extends State<_Loader> {
         case ModuleReady():
           final s = state;
           if (s.schreiben == null) {
-            setState(() => _message = 'Dieses Modul ist bald verfügbar.');
+            setState(() => _message = 'This module is coming soon.');
             return;
           }
           final now = await auth.exams.serverNow();
@@ -89,7 +89,7 @@ class _LoaderState extends State<_Loader> {
               ));
       }
     } catch (_) {
-      if (mounted) setState(() => _message = 'Prüfung konnte nicht geladen werden. Bitte Internetverbindung prüfen.');
+      if (mounted) setState(() => _message = 'The exam could not be loaded. Please check your internet connection.');
     }
   }
 
@@ -115,7 +115,7 @@ class _LoaderState extends State<_Loader> {
                   const SizedBox(height: 20),
                   OutlinedButton(
                     onPressed: () => context.go(Routes.level(widget.ref.provider, widget.ref.level)),
-                    child: const Text('Zurück', style: TextStyle(color: GoetheColors.accent)),
+                    child: const Text('Back', style: TextStyle(color: GoetheColors.accent)),
                   ),
                 ]),
               ),
@@ -172,7 +172,7 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
       _submit(auto: true);
     }
     if (s.saveState == SaveState.failed && _lastSave != SaveState.failed) {
-      _snack('Text konnte nicht gespeichert werden – wird erneut versucht.', GoetheColors.red);
+      _snack('Failed to save! Retrying…', GoetheColors.red);
     }
     _lastSave = s.saveState;
     if (mounted) setState(() {});
@@ -183,7 +183,7 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
     final now = DateTime.now();
     if (now.difference(_lastPasteSnack) < const Duration(seconds: 2)) return;
     _lastPasteSnack = now;
-    _snack('Einfügen ist in der Prüfung nicht möglich.', GoetheColors.red);
+    _snack('Pasting is not allowed in the exam.', GoetheColors.red);
   }
 
   void _snack(String text, Color color) {
@@ -238,7 +238,7 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
             builder: (context) => AlertDialog(
               backgroundColor: GoetheColors.paper,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              title: const Text('Text zu kurz',
+              title: const Text('Text too short',
                   style: TextStyle(fontFamily: serif, fontWeight: FontWeight.bold, color: GoetheColors.red)),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -247,23 +247,23 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
                   for (final p in short)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 6),
-                      child: Text('Teil ${p.teil}: ${s.words(p.teil)} von mindestens ${p.minWords} Wörtern.',
+                      child: Text('Teil ${p.teil}: ${s.words(p.teil)} of at least ${p.minWords} words.',
                           style: const TextStyle(color: GoetheColors.inkSoft)),
                     ),
                   const SizedBox(height: 6),
-                  const Text('Bei dieser Textlänge wird die Aufgabenerfüllung mit 0 Punkten bewertet.',
+                  const Text('With this text length, Aufgabenerfüllung is scored 0 points.',
                       style: TextStyle(color: GoetheColors.red, fontWeight: FontWeight.w700)),
                 ],
               ),
               actions: [
                 TextButton(
                     onPressed: () => Navigator.of(context).pop(false),
-                    child: const Text('Weiterschreiben', style: TextStyle(color: Color(0xFF7A6E5E)))),
+                    child: const Text('Keep writing', style: TextStyle(color: Color(0xFF7A6E5E)))),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
                       backgroundColor: GoetheColors.red, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
                   onPressed: () => Navigator.of(context).pop(true),
-                  child: const Text('Trotzdem abgeben', style: TextStyle(color: Colors.white)),
+                  child: const Text('Hand in anyway', style: TextStyle(color: Colors.white)),
                 ),
               ],
             ),
@@ -278,7 +278,7 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
     try {
       final res = await s.submit();
       if (!mounted) return;
-      if (auto) _snack('Die Zeit ist abgelaufen. Ihre Texte wurden abgegeben.', GoetheColors.accent);
+      if (auto) _snack('Time is up. Your texts have been submitted.', GoetheColors.accent);
       context.go(Routes.examResult(widget.ref, attemptId: res.id));
     } on SubmitException catch (e) {
       if (!mounted) return;
@@ -295,12 +295,12 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
           ),
         );
       } else {
-        _snack('Abgabe fehlgeschlagen. Bitte erneut versuchen.', GoetheColors.red);
+        _snack('Submission failed. Please try again.', GoetheColors.red);
         if (auto) Timer(const Duration(seconds: 10), () => _submit(auto: true));
       }
     } catch (_) {
       if (!mounted) return;
-      _snack('Abgabe fehlgeschlagen. Bitte Internetverbindung prüfen.', GoetheColors.red);
+      _snack('Submission failed. Please check your internet connection.', GoetheColors.red);
       if (auto) Timer(const Duration(seconds: 10), () => _submit(auto: true));
     }
   }
@@ -364,7 +364,7 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
           centerTitle: true,
           backgroundColor: GoetheColors.bgLight,
           surfaceTintColor: Colors.transparent,
-          leading: IconButton(tooltip: 'Zurück', icon: const Icon(Icons.arrow_back), onPressed: _handleBack),
+          leading: IconButton(tooltip: 'Back', icon: const Icon(Icons.arrow_back), onPressed: _handleBack),
           automaticallyImplyLeading: false,
           elevation: 0,
           bottom: PreferredSize(
@@ -629,9 +629,9 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
             Text('Ziel: ${p.targetLabel}', style: const TextStyle(fontSize: 12, color: GoetheColors.inkFaint)),
             Text(
               switch (s.saveState) {
-                SaveState.saving => 'Wird gespeichert …',
-                SaveState.failed => 'Nicht gespeichert',
-                SaveState.saved => 'Gespeichert',
+                SaveState.saving => 'Saving…',
+                SaveState.failed => 'Not saved',
+                SaveState.saved => 'Saved',
               },
               style: TextStyle(fontSize: 12, color: s.saveState == SaveState.failed ? GoetheColors.red : GoetheColors.inkFaint),
             ),
@@ -665,7 +665,7 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
 
   Widget _charButton(int teil, String ch) => Semantics(
         button: true,
-        label: '$ch einfügen',
+        label: 'Insert $ch',
         excludeSemantics: true,
         onTap: () => _insert(teil, ch),
         child: GestureDetector(

@@ -66,7 +66,7 @@ class _LoaderState extends State<_Loader> {
       if (!mounted) return;
       switch (state) {
         case ModuleUnavailable():
-          setState(() => _message = 'Dieses Modul ist bald verfügbar.');
+          setState(() => _message = 'This module is coming soon.');
         case ModuleLocked():
           await showWebAccessSheet(context);
           if (mounted) context.go(Routes.level(widget.ref.provider, widget.ref.level));
@@ -75,12 +75,12 @@ class _LoaderState extends State<_Loader> {
         case ModuleReady():
           final s = state;
           if (s.sprechen == null) {
-            setState(() => _message = 'Dieses Modul ist bald verfügbar.');
+            setState(() => _message = 'This module is coming soon.');
             return;
           }
           if (!WebMic.available) {
-            setState(() => _message = 'Dieser Browser kann keine Aufnahmen machen. Bitte verwenden Sie einen aktuellen '
-                'Chrome, Edge, Firefox oder Safari.');
+            setState(() => _message = 'This browser cannot record audio. Please use a current '
+                'Chrome, Edge, Firefox or Safari.');
             return;
           }
           final serverNow = await auth.exams.serverNow();
@@ -103,7 +103,7 @@ class _LoaderState extends State<_Loader> {
           });
       }
     } catch (_) {
-      if (mounted) setState(() => _message = 'Prüfung konnte nicht geladen werden. Bitte Internetverbindung prüfen.');
+      if (mounted) setState(() => _message = 'The exam could not be loaded. Please check your internet connection.');
     }
   }
 
@@ -132,7 +132,7 @@ class _LoaderState extends State<_Loader> {
                     const SizedBox(height: 20),
                     OutlinedButton(
                       onPressed: () => context.go(Routes.level(widget.ref.provider, widget.ref.level)),
-                      child: const Text('Zurück', style: TextStyle(color: GoetheColors.accent)),
+                      child: const Text('Back', style: TextStyle(color: GoetheColors.accent)),
                     ),
                   ],
                 ),
@@ -337,11 +337,11 @@ class _SprechenScreenState extends State<_SprechenScreen> {
         SprechenPhase.userTurn => 'Sie sind dran',
         SprechenPhase.recording => 'Aufnahme ${_mmss(_turnLeft)}',
         SprechenPhase.processing => 'Einen Moment …',
-        SprechenPhase.blocked => 'Ton starten',
+        SprechenPhase.blocked => 'Start audio',
         SprechenPhase.submitting || SprechenPhase.done => 'Ihre Leistung wird bewertet',
-        SprechenPhase.quota => 'Limit erreicht',
-        SprechenPhase.noMic => 'Kein Mikrofon',
-        SprechenPhase.error => 'Fehler',
+        SprechenPhase.quota => 'Limit Reached',
+        SprechenPhase.noMic => 'No microphone',
+        SprechenPhase.error => 'Error',
       };
 
   Duration get _turnLeft {
@@ -388,7 +388,7 @@ class _SprechenScreenState extends State<_SprechenScreen> {
           centerTitle: true,
           backgroundColor: GoetheColors.bgLight,
           surfaceTintColor: Colors.transparent,
-          leading: IconButton(tooltip: 'Zurück', icon: const Icon(Icons.arrow_back), onPressed: _handleBack),
+          leading: IconButton(tooltip: 'Back', icon: const Icon(Icons.arrow_back), onPressed: _handleBack),
           // As in the mobile app: "Teil 2 ›" in Teil 1, "Fertig ›" in the last Teil; at once, without a question.
           actions: [
             if (f.started && f.phase != SprechenPhase.submitting && f.phase != SprechenPhase.done)
@@ -441,8 +441,8 @@ class _SprechenScreenState extends State<_SprechenScreen> {
           painter: GoetheNotebookLinesPainter(),
           child: switch (f.phase) {
             _ when prep => wide ? _prepDesktop() : _prepPhone(),
-            SprechenPhase.resume => _messageCard('Sprechen wird fortgesetzt',
-                'Bisherige Beiträge sind gespeichert. Der unterbrochene Abschnitt beginnt wieder von vorne.', 'WEITER', () {
+            SprechenPhase.resume => _messageCard('Sprechen continues',
+                'Your answers so far are saved. The interrupted part starts again from the beginning.', 'CONTINUE', () {
                 unlockWebAudio();
                 unawaited(f.resume());
               }),
@@ -451,10 +451,10 @@ class _SprechenScreenState extends State<_SprechenScreen> {
                 'You have reached your daily speaking exam quota. You cannot start the exam. '
                     '${quotaRenewText(f.quotaResetsAt ?? _resetsAt)}', 'BACK',
                 () => context.go(Routes.level(widget.ref.provider, widget.ref.level))),
-            SprechenPhase.noMic => _messageCard('Kein Mikrofon',
-                'Bitte erlauben Sie den Zugriff auf das Mikrofon (Symbol in der Adressleiste) und versuchen Sie es erneut.',
-                'ERNEUT VERSUCHEN', () => unawaited(f.retryMic())),
-            SprechenPhase.error => _messageCard('Fehler', f.errorText ?? 'Es ist ein Fehler aufgetreten.', 'ZURÜCK',
+            SprechenPhase.noMic => _messageCard('No microphone',
+                'Please allow access to the microphone (icon in the address bar) and try again.',
+                'TRY AGAIN', () => unawaited(f.retryMic())),
+            SprechenPhase.error => _messageCard('Error', f.errorText ?? 'Something went wrong.', 'BACK',
                 () => context.go(Routes.level(widget.ref.provider, widget.ref.level))),
             SprechenPhase.submitting || SprechenPhase.done => _messageCard('Ihre Leistung wird bewertet',
                 'Das dauert meist weniger als eine Minute.', null, null, busy: true),
@@ -514,12 +514,12 @@ class _SprechenScreenState extends State<_SprechenScreen> {
                   onPressed: f.topic != null && f.phase == SprechenPhase.prep && !_limitReached ? _ready : null,
                   child: Text(
                     f.phase == SprechenPhase.starting
-                        ? 'WIRD GESTARTET…'
+                        ? 'STARTING…'
                         : _limitReached
                             ? 'LIMIT REACHED'
                             : f.topic == null
-                                ? 'BITTE EIN THEMA WÄHLEN'
-                                : 'BEREIT – PRÜFUNG BEGINNEN',
+                                ? 'CHOOSE A TOPIC FIRST'
+                                : 'START EXAM',
                     style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 1.0),
                   ),
                 ),
@@ -609,7 +609,7 @@ class _SprechenScreenState extends State<_SprechenScreen> {
   Widget _prepIntro() => GoetheSectionHeader(
         title: 'Vorbereitung',
         subtitle: 'Sie haben ${c.prepSec ~/ 60} Minuten Zeit. Wählen Sie ein Thema für Ihren Vortrag (Teil 1), '
-            'lesen Sie die Diskussionsfrage (Teil 2) und machen Sie Notizen. Mit „Bereit“ beginnt die Prüfung sofort. '
+            'lesen Sie die Diskussionsfrage (Teil 2) und machen Sie Notizen. Mit „START EXAM“ beginnt die Prüfung sofort. '
             'In der Prüfung sprechen Sie mit der Prüferin und ${c.partner.female ? 'Ihrer Partnerin' : 'Ihrem Partner'} ${c.partner.name}.',
       );
 
@@ -630,16 +630,16 @@ class _SprechenScreenState extends State<_SprechenScreen> {
 
   Widget _micCard() {
     final (msg, color) = switch (_micTest) {
-      _MicTest.idle => ('Sprechen Sie 5 Sekunden, danach hören Sie Ihre Aufnahme.', GoetheColors.inkSoft),
+      _MicTest.idle => ('Speak for 5 seconds, then you will hear your recording.', GoetheColors.inkSoft),
       _MicTest.recording => ('Aufnahme läuft … bitte sprechen Sie.', GoetheColors.accent),
       _MicTest.playing => ('Wiedergabe …', GoetheColors.inkSoft),
-      _MicTest.ok => ('Das Mikrofon funktioniert.', const Color(0xFF2E7D32)),
-      _MicTest.silent => ('Es war nichts zu hören. Bitte Mikrofon prüfen.', GoetheColors.red),
-      _MicTest.denied => ('Kein Zugriff auf das Mikrofon. Bitte im Browser erlauben.', GoetheColors.red),
+      _MicTest.ok => ('The microphone works.', const Color(0xFF2E7D32)),
+      _MicTest.silent => ('Nothing could be heard. Please check the microphone.', GoetheColors.red),
+      _MicTest.denied => ('No access to the microphone. Please allow it in the browser.', GoetheColors.red),
     };
     return _box(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _label('MIKROFONTEST'),
+        _label('MICROPHONE TEST'),
         const SizedBox(height: 8),
         Text(msg, style: TextStyle(fontSize: 14, color: color, height: 1.5)),
         if (_micTest == _MicTest.recording) ...[
@@ -650,7 +650,7 @@ class _SprechenScreenState extends State<_SprechenScreen> {
         OutlinedButton.icon(
           onPressed: _micTest == _MicTest.recording || _micTest == _MicTest.playing ? null : _testMic,
           icon: const Icon(Icons.mic_rounded, color: GoetheColors.accent),
-          label: const Text('MIKROFON TESTEN', style: TextStyle(color: GoetheColors.accent, fontWeight: FontWeight.w800, letterSpacing: 1.0)),
+          label: const Text('TEST MICROPHONE', style: TextStyle(color: GoetheColors.accent, fontWeight: FontWeight.w800, letterSpacing: 1.0)),
           style: OutlinedButton.styleFrom(
             side: const BorderSide(color: GoetheColors.accent, width: 1.5),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -755,7 +755,7 @@ class _SprechenScreenState extends State<_SprechenScreen> {
             ),
           ),
           const SizedBox(height: 6),
-          const Text('Nur in diesem Browser gespeichert, nicht bewertet.',
+          const Text('Saved in this browser only, not graded.',
               style: TextStyle(fontSize: 12, color: GoetheColors.inkFaint)),
         ]),
       );
@@ -829,8 +829,8 @@ class _SprechenScreenState extends State<_SprechenScreen> {
         headline = 'Einen Moment …';
         sub = '';
       case SprechenPhase.blocked:
-        headline = 'Ton starten';
-        sub = 'Der Browser braucht einen Klick, um den Ton abzuspielen.';
+        headline = 'Start audio';
+        sub = 'The browser needs a click to play audio.';
       case SprechenPhase.userTurn:
         headline = f.secondTry ? 'Bitte wiederholen Sie' : 'Sie sind dran';
         sub = 'Tippen Sie auf „Sprechen“. Höchstens ${_mmss(Duration(seconds: f.maxSec))} Minuten.';
@@ -874,7 +874,7 @@ class _SprechenScreenState extends State<_SprechenScreen> {
               f.unblock();
             },
             icon: const Icon(Icons.volume_up_rounded),
-            label: const Text('TON STARTEN', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.0)),
+            label: const Text('START AUDIO', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.0)),
             style: ElevatedButton.styleFrom(
               backgroundColor: GoetheColors.ink,
               foregroundColor: Colors.white,
@@ -962,7 +962,7 @@ class _LevelBar extends StatelessWidget {
           minHeight: 8,
           backgroundColor: GoetheColors.bgLight,
           color: GoetheColors.accent,
-          semanticsLabel: 'Lautstärke',
+          semanticsLabel: 'Volume',
         ),
       );
 }
