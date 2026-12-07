@@ -17,6 +17,19 @@ export const LANG_META: Record<Lang, { name: string; dir: 'ltr' | 'rtl'; ogLocal
 export const EXAM_IDS = ['telc-a1', 'telc-a2', 'telc-b1', 'dtz', 'goethe-a1', 'goethe-a2', 'goethe-b1'] as const;
 export type ExamId = (typeof EXAM_IDS)[number];
 
+/** Web subscription prices in US dollars (Paddle). */
+export const WEB_PRICES = { week: 25, month: 40 };
+
+/** Legal and pricing pages: English and German only; other languages link to English. */
+export const LEGAL_IDS = ['pricing', 'terms', 'privacy', 'refund', 'impressum'] as const;
+export type LegalId = (typeof LEGAL_IDS)[number];
+export const LEGAL_LANGS = ['en', 'de'] as const;
+const LEGAL_DE: Record<LegalId, string> = { pricing: 'preise', terms: 'agb', privacy: 'datenschutz', refund: 'erstattung', impressum: 'impressum' };
+
+export function legalPath(lang: Lang, id: LegalId): string {
+  return lang === 'de' ? `/de/${LEGAL_DE[id]}/` : `/${id}/`;
+}
+
 /** Home page of each language. English lives at the root and is the x-default. */
 export function homePath(lang: Lang): string {
   return lang === 'en' ? '/' : `/${lang}/`;
@@ -35,9 +48,10 @@ export function examPath(lang: Lang, id: ExamId): string {
   }
 }
 
-export type PageRef = { kind: 'home' } | { kind: 'exam'; id: ExamId };
+export type PageRef = { kind: 'home' } | { kind: 'exam'; id: ExamId } | { kind: 'legal'; id: LegalId };
 
 export function pathFor(lang: Lang, page: PageRef): string {
+  if (page.kind === 'legal') return legalPath(lang, page.id);
   return page.kind === 'home' ? homePath(lang) : examPath(lang, page.id);
 }
 
@@ -51,4 +65,5 @@ export const STORE = {
 };
 
 export const CONTACT_EMAIL = 'germanlang2604@gmail.com';
+/** Privacy policy of the mobile app (separate site); the web privacy page links to it. */
 export const PRIVACY_URL = 'https://germanlang2604-dotcom.github.io/privacy-policy/';

@@ -15,11 +15,11 @@ const home = homePath(lang);
       <a href={`${home}#how`}>{d.nav.how}</a>
       <a href={`${home}#exams`}>{d.nav.exams}</a>
       <a href={`${home}#pricing`}>{d.nav.pricing}</a>
-      {ACTIVE_LANGS.length > 1 && (
+      {ACTIVE_LANGS.filter((l) => alternates[l]).length > 1 && (
         <details class="lang">
           <summary aria-label={d.nav.language}>{lang}</summary>
           <ul>
-            {ACTIVE_LANGS.map((l) => (
+            {ACTIVE_LANGS.filter((l) => alternates[l]).map((l) => (
               <li>
                 <a href={alternates[l]} lang={l} hreflang={l} aria-current={l === lang ? 'page' : undefined}>
                   {LANG_META[l].name} <small>{l}</small>
