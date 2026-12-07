@@ -30,4 +30,17 @@ void main() {
     // An old 'image' field in stored content is ignored: Goethe B2 shows no pictures.
     expect(c.mediaUrl('x.m4a'), 'https://m/goethe/b2/X/x.m4a');
   });
+
+  test('targets and safety caps: label, fits, B2 fallbacks for older content', () {
+    final p1 = SchreibenPart({'teil': 1, 'kind': 'write_forum', 'targetWords': 150, 'targetMode': 'min', 'minWords': 75, 'maxWords': 500, 'maxChars': 4000});
+    final p2 = SchreibenPart({'teil': 2, 'kind': 'write_message', 'targetWords': 100, 'minWords': 50});
+    expect(p1.targetLabel, 'mindestens 150 Wörter');
+    expect(p2.targetLabel, 'ca. 100 Wörter');
+    expect([p2.maxWords, p2.maxChars], [350, 2800]);
+    final w = (int n) => List.generate(n, (i) => 'wort$i').join(' ');
+    expect(p1.fits(w(500)), isTrue);
+    expect(p1.fits(w(501)), isFalse);
+    expect(p2.fits('a' * 2800), isTrue);
+    expect(p2.fits('a' * 2801), isFalse);
+  });
 }
