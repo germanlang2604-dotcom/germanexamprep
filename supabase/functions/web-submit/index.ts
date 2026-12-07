@@ -6,11 +6,9 @@
 // - The caller must pass the launch gate and have access to the module.
 // - Time: if the attempt is past started_at + duration + 2 min, the answers
 //   sent with the request are ignored and the saved answers are scored.
-//   Lesen: 65 minutes. Hören has no module timer; its content sets a cap of
-//   60 minutes (about 40 minutes of audio, reading and pauses, plus room for
-//   restarting one Teil after a reload).
-// - Hören: answers of finished Teile (before progress.teil) come from the
-//   saved attempt, not from the request (the database keeps them fixed too).
+//   Lesen: 65 minutes; Hören: 40 minutes (the module time, as in the mobile
+//   app). Hören answers of every Teil come from the request (they may change
+//   at any time, as in the mobile app).
 // - Answers come from web_solutions, which only the service role can read.
 // - Schreiben: the texts are saved, one evaluation is taken from the daily
 //   quota (web_usage), the attempt becomes "submitted" and web-evaluate
@@ -26,7 +24,7 @@
 // right answers and the evidence are never returned or stored on the
 // attempt (as in the real exam).
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { cleanAnswers, freeTextIds, isOverdue, keepFinishedTeile, scoreLesen } from './scoring.js';
+import { cleanAnswers, freeTextIds, isOverdue, scoreLesen } from './scoring.js';
 import { capText, limitsFor } from '../_shared/schreiben_limits.js';
 
 const ALLOWED_ORIGINS = ['https://germanexamprep.org'];
@@ -110,10 +108,7 @@ Deno.serve(async (req) => {
   const ids = Object.keys(solutions.answers);
   const free = freeTextIds(solutions);
   const savedAnswers = cleanAnswers(attempt.answers, ids, free);
-  let answers = overdue || body.answers == null ? savedAnswers : cleanAnswers(body.answers, ids, free);
-  if (mod.module === 'hoeren') {
-    answers = keepFinishedTeile(answers, savedAnswers, mod.content?.itemTeil, Number(attempt.progress?.teil ?? 1));
-  }
+  const answers = overdue || body.answers == null ? savedAnswers : cleanAnswers(body.answers, ids, free);
 
   const result = scoreLesen({ answers, solutions });
   const { data: saved } = await admin

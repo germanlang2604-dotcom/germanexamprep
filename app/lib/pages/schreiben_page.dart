@@ -196,6 +196,9 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
       ));
   }
 
+  /// The furthest Teil reached with "FERTIG / NÄCHSTE AUFGABE" (index).
+  int _maxVisited = 0;
+
   void _goTo(int index) {
     s.goTo(index);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -336,6 +339,9 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
   Widget build(BuildContext context) {
     final wide = isDesktop(context);
     final last = s.teilIndex == s.content.parts.length - 1;
+    // As in the mobile app: the button works on the Teil reached with it;
+    // on any other Teil it reads "BEREITS ABGESCHLOSSEN".
+    final retro = s.teilIndex != _maxVisited;
     final p = s.part;
     return PopScope(
       canPop: false,
@@ -458,16 +464,34 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: last ? GoetheColors.red : GoetheColors.ink,
+                      backgroundColor: retro
+                          ? GoetheColors.inkFaint
+                          : last
+                              ? GoetheColors.red
+                              : GoetheColors.ink,
                       disabledBackgroundColor: GoetheColors.inkFaint,
+                      disabledForegroundColor: Colors.white70,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       elevation: 0,
                     ),
-                    onPressed: s.submitting ? null : (last ? _handIn : () => _goTo(s.teilIndex + 1)),
+                    onPressed: s.submitting || retro
+                        ? null
+                        : last
+                            ? _handIn
+                            : () {
+                                setState(() => _maxVisited = s.teilIndex + 1);
+                                _goTo(s.teilIndex + 1);
+                              },
                     child: Text(
-                      s.submitting ? 'WIRD ABGEGEBEN…' : last ? 'MODUL BEENDEN / KEINE RÜCKKEHR' : 'FERTIG / NÄCHSTE AUFGABE',
+                      s.submitting
+                          ? 'WIRD ABGEGEBEN…'
+                          : retro
+                              ? 'BEREITS ABGESCHLOSSEN'
+                              : last
+                                  ? 'MODUL BEENDEN / KEINE RÜCKKEHR'
+                                  : 'FERTIG / NÄCHSTE AUFGABE',
                       style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 1.0),
                     ),
                   ),

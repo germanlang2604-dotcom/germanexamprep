@@ -199,46 +199,43 @@ try {
     const r = await call('GET', `/rest/v1/web_exam_modules?select=content&id=eq.${hmod.id}`, { token: A.token });
     const c = r.json[0].content;
     assert.equal(c.type, 'hoeren');
-    assert.deepEqual(c.parts.map((p) => [p.readSec, p.plays, p.betweenSec]), [[15, 1, 0], [90, 2, 15], [60, 1, 0], [90, 2, 20]]);
+    assert.deepEqual(c.parts.map((p) => [p.audio, p.plays]), [['horen_teil1.m4a', 1], ['horen_teil2.m4a', 2], ['horen_teil3.m4a', 1], ['horen_teil4.m4a', 2]]);
+    assert.equal(c.durationMinutes, 40);
     assert.match(c.mediaPath, /^goethe\/b2\/[A-Za-z0-9_-]{32,}\/$/);
     assert.ok(!/"(answer|answers|evidence|transcript|transcripts|gender|age|imageBrief|sfx)"/.test(JSON.stringify(c)));
   });
 
-  await check('Hören: a finished Teil cannot be changed or reopened (database)', async () => {
+  await check('Hören: answers of every Teil can change; the Teil reached only moves forward (database)', async () => {
     const a = await startAttempt(A.token, hmod.id); assert.equal(a.status, 201, JSON.stringify(a.json));
     hid = a.json.id;
     const patch = (body) => call('PATCH', `/rest/v1/web_attempts?id=eq.${hid}`, { token: A.token, body });
     assert.ok((await patch({ answers: { 1: hkey[1], 2: 'a' } })).status < 300, 'Teil 1 answers');
     assert.ok((await patch({ progress: { teil: 2 } })).status < 300, 'to Teil 2');
-    assert.ok((await patch({ answers: { 1: hkey[1], 2: hkey[2] } })).status >= 400, 'Teil 1 change refused');
+    assert.ok((await patch({ answers: { 1: hkey[1], 2: hkey[2] } })).status < 300, 'Teil 1 change allowed');
     assert.ok((await patch({ progress: { teil: 1 } })).status >= 400, 'back to Teil 1 refused');
-    assert.ok((await patch({ answers: { 1: hkey[1], 2: 'a', 11: hkey[11] } })).status < 300, 'Teil 2 answer');
     const [row] = await sql(`select progress->>'teil' as teil, answers from public.web_attempts where id = '${hid}'`);
-    assert.equal(row.teil, '2'); assert.deepEqual(row.answers, { 1: hkey[1], 2: 'a', 11: hkey[11] });
+    assert.equal(row.teil, '2'); assert.deepEqual(row.answers, { 1: hkey[1], 2: hkey[2] });
   });
 
-  await check('Hören: web-submit keeps finished Teile as saved; no solutions returned', async () => {
-    // Sends all 30 right answers while the attempt is in Teil 2: Teil 1 is
-    // finished, so only its saved answers count (item 1 right, item 2 wrong,
-    // 3–10 never answered); Teile 2–4 come from the request.
+  await check('Hören: web-submit scores the answers sent for all Teile; no solutions returned', async () => {
     const r = await submit(A.token, hid, hkey);
     assert.equal(r.status, 200, JSON.stringify(r.json));
-    assert.deepEqual(r.json.attempt.criteria.parts.map((p) => `${p.correct}/${p.total}`), ['1/10', '6/6', '6/6', '8/8']);
-    assert.equal(r.json.attempt.raw_score, 21); assert.equal(r.json.attempt.score, 70);
+    assert.deepEqual(r.json.attempt.criteria.parts.map((p) => `${p.correct}/${p.total}`), ['10/10', '6/6', '6/6', '8/8']);
+    assert.equal(r.json.attempt.raw_score, 30); assert.equal(r.json.attempt.score, 100);
     assert.ok(!leaks(r.json), JSON.stringify(r.json).slice(0, 200));
     const [row] = await sql(`select feedback from public.web_attempts where id = '${hid}'`);
     assert.equal(row.feedback, null);
   });
 
-  await check('Hören: time cap is 60 minutes (+2 grace), then only saved answers count', async () => {
+  await check('Hören: time cap is 40 minutes (+2 grace), then only saved answers count', async () => {
     const a = await startAttempt(A.token, hmod.id); assert.equal(a.status, 201);
     await call('PATCH', `/rest/v1/web_attempts?id=eq.${a.json.id}`, { token: A.token, body: { answers: { 1: hkey[1] } } });
-    await sql(`update public.web_attempts set started_at = now() - interval '61 minutes' where id = '${a.json.id}'`);
+    await sql(`update public.web_attempts set started_at = now() - interval '41 minutes' where id = '${a.json.id}'`);
     let r = await submit(A.token, a.json.id, hkey);
-    assert.equal(r.json.overdue, false, 'within 60 + 2 minutes');
+    assert.equal(r.json.overdue, false, 'within 40 + 2 minutes');
     const b = await startAttempt(A.token, hmod.id); assert.equal(b.status, 201);
     await call('PATCH', `/rest/v1/web_attempts?id=eq.${b.json.id}`, { token: A.token, body: { answers: { 1: hkey[1] } } });
-    await sql(`update public.web_attempts set started_at = now() - interval '63 minutes' where id = '${b.json.id}'`);
+    await sql(`update public.web_attempts set started_at = now() - interval '43 minutes' where id = '${b.json.id}'`);
     r = await submit(A.token, b.json.id, hkey);
     assert.equal(r.json.overdue, true); assert.equal(r.json.attempt.raw_score, 1);
   });

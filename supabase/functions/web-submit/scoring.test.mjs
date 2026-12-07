@@ -1,7 +1,7 @@
 // node --test supabase/functions/web-submit/scoring.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { keepFinishedTeile, scoreLesen, predicate, isOverdue, cleanAnswers, LESEN_TABLE } from './scoring.js';
+import { scoreLesen, predicate, isOverdue, cleanAnswers, LESEN_TABLE } from './scoring.js';
 
 // A made-up 30-item key (not a real exam).
 const ids = Array.from({ length: 30 }, (_, i) => String(i + 1));
@@ -53,16 +53,6 @@ test('time limit: 65 min + 2 min grace', () => {
   const start = new Date('2026-12-05T10:00:00Z');
   assert.equal(isOverdue(start, 65, new Date('2026-12-05T11:06:59Z')), false);
   assert.equal(isOverdue(start, 65, new Date('2026-12-05T11:07:01Z')), true);
-});
-
-test('Hören: finished Teile keep their saved answers', () => {
-  const itemTeil = { 1: 1, 2: 1, 11: 2, 12: 2 };
-  const saved = { 1: 'r', 11: 'a' };
-  const sent = { 1: 'f', 2: 'b', 11: 'c', 12: 'b' };
-  assert.deepEqual(keepFinishedTeile(sent, saved, itemTeil, 1), sent);
-  assert.deepEqual(keepFinishedTeile(sent, saved, itemTeil, 2), { 1: 'r', 11: 'c', 12: 'b' });
-  assert.deepEqual(keepFinishedTeile(sent, saved, itemTeil, 3), { 1: 'r', 11: 'a' });
-  assert.deepEqual(keepFinishedTeile(sent, saved, undefined, 3), sent);
 });
 
 // ---------------------------------------------------------------- free text (copied from the mobile app)
