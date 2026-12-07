@@ -14,15 +14,16 @@ await db.exec(`insert into auth.users (id, email, email_confirmed_at) values ('$
 const take = async (u, k = 'evaluations') => (await one(`select public.web_take_usage('${u}', '${k}') as ok`))[0].ok;
 
 const got = [];
-for (let i = 0; i < 5; i++) got.push(await take(U));
-check('user: 4 evaluations a day, the 5th is refused', JSON.stringify(got) === JSON.stringify([true, true, true, true, false]));
+for (let i = 0; i < 31; i++) got.push(await take(U));
+// Schreiben has no visible daily limit; the hidden safety cap is 30 (migration 20261207130000).
+check('user: safety cap 30 evaluations a day, the 31st is refused', got.filter(Boolean).length === 30 && got[30] === false);
 await one(`select public.web_give_back_usage('${U}', 'evaluations')`);
 check('give back frees one', await take(U) === true && await take(U) === false);
-let n = 0; for (let i = 0; i < 21; i++) if (await take(T)) n++;
-check('tester: 20 a day', n === 20);
+let n = 0; for (let i = 0; i < 51; i++) if (await take(T)) n++;
+check('tester: 50 a day', n === 50);
 const s = []; for (let i = 0; i < 4; i++) s.push(await take(U, 'speaking_sessions'));
 check('speaking sessions: 3 a day', JSON.stringify(s) === JSON.stringify([true, true, true, false]));
-await db.exec(`update public.web_config set value = '6' where key = 'evaluations_per_day'`);
+await db.exec(`update public.web_config set value = '32' where key = 'evaluations_per_day'`);
 check('limit comes from web_config', await take(U) === true);
 let bad = 'ok'; try { await take(U, 'x'); } catch (e) { bad = e.code; }
 check('unknown kind refused', bad === '22023');
@@ -32,7 +33,7 @@ async function asUser(uid, sql) {
   try { return { rows: (await db.query(sql)).rows }; } catch (e) { return { err: e.code ?? e.message }; } finally { await db.exec('reset role'); }
 }
 const mine = await asUser(U, `select public.web_my_usage() as u`);
-check('user reads own use and limits', mine.rows?.[0].u.evaluations.used === 5 && mine.rows[0].u.evaluations.limit === 6
+check('user reads own use and limits', mine.rows?.[0].u.evaluations.used === 31 && mine.rows[0].u.evaluations.limit === 32
   && mine.rows[0].u.speaking_sessions.limit === 3);
 check('users cannot take quota themselves', (await asUser(U, `select public.web_take_usage('${U}', 'evaluations')`)).err === '42501');
 check('users cannot give back', (await asUser(U, `select public.web_give_back_usage('${U}', 'evaluations')`)).err === '42501');

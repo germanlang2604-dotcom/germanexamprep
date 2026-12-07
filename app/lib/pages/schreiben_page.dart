@@ -275,9 +275,9 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
         await showDialog<void>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Keine Bewertung mehr frei'),
-            content: Text('Heute sind schon ${e.limit ?? 4} Schreiben-Bewertungen genutzt. Ihre Texte sind gespeichert; '
-                'bitte geben Sie morgen ab.'),
+            title: const Text('Bewertung im Moment nicht möglich'),
+            content: const Text('Im Moment sind keine weiteren Schreiben-Bewertungen möglich. Ihre Texte sind gespeichert; '
+                'bitte geben Sie später ab.'),
             actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
           ),
         );

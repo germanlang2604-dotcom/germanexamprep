@@ -19,7 +19,8 @@ const USER = { id: 'aaaaaaaa-0000-4000-8000-000000000003', email: 'writer@exampl
 
 let attempts = {};
 let used = 0;
-const LIMIT = 4;
+// Schreiben has no daily limit; only a hidden safety cap against abuse (web_config, 30 a day).
+const LIMIT = 30;
 let grader;
 const submits = [];
 
@@ -267,10 +268,10 @@ async function step(name, fn) {
       await shot(page, 's-05-result');
     });
 
-    await step('daily quota used up: the countdown says so and does not start', async () => {
+    await step('hidden safety cap reached: the countdown says so (no number) and does not start', async () => {
       used = LIMIT;
       await open(page, '/app/exam/goethe/b2/1/schreiben/intro');
-      await seeText(page, 'Heute sind keine weiteren Schreiben-Bewertungen möglich (4 pro Tag)');
+      await seeText(page, 'Im Moment sind keine weiteren Schreiben-Bewertungen möglich.');
       await page.waitForTimeout(6500);
       assert.equal(page.url(), BASE + '/app/exam/goethe/b2/1/schreiben/intro');
       assert.equal(current(), undefined);

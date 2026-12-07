@@ -110,21 +110,31 @@ class WebAccessPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget plan(String title, String price, String per) => Container(
+    // As in the mobile app's paywall: plan name, price and one line each
+    // (renewal, cancel anytime, speaking section per day). Schreiben has no
+    // daily limit and is not mentioned, as in the mobile app.
+    Widget plan(String title, String price, String per, String note) => Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
           decoration: BoxDecoration(
             gradient: const LinearGradient(colors: GoetheColors.gradient),
             borderRadius: BorderRadius.circular(18),
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Text(title,
-                    style: const TextStyle(fontFamily: serif, fontSize: 19, fontWeight: FontWeight.w900, color: Colors.white)),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(title,
+                        style: const TextStyle(fontFamily: serif, fontSize: 19, fontWeight: FontWeight.w900, color: Colors.white)),
+                  ),
+                  Text(price, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
+                  Text(per, style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: .85))),
+                ],
               ),
-              Text(price, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
-              Text(per, style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: .85))),
+              const SizedBox(height: 6),
+              Text(note, style: TextStyle(fontSize: 12.5, height: 1.4, color: Colors.white.withValues(alpha: .85))),
             ],
           ),
         );
@@ -156,8 +166,11 @@ class WebAccessPanel extends StatelessWidget {
           const Text('One web subscription opens every telc and Goethe B2 and C1 exam on the web.',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: GoetheColors.inkSoft, height: 1.45)),
           const SizedBox(height: 20),
-          plan('Weekly', '\$25', ' / week'),
-          plan('Monthly', '\$40', ' / month'),
+          plan('Weekly Pass', '\$25', ' / week', 'Auto-renews weekly. Cancel anytime. Speaking section available 2 times per day'),
+          plan('Monthly Premium', '\$40', ' / month',
+              'Auto-renews at \$40. Cancel anytime. Speaking section available 3 times per day'),
+          const Text('Free preview: Goethe B2 Exam 1 Lesen and Hören.',
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: GoetheColors.inkSoft, height: 1.45)),
           const SizedBox(height: 6),
           const Text('Subscriptions open soon.',
               textAlign: TextAlign.center,
