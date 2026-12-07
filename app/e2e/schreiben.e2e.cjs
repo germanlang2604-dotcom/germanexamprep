@@ -297,7 +297,7 @@ async function step(name, fn) {
       await seeText(page, 'Ziel: ca. 100 Wörter');
       await write(page, 2, 'ab '.repeat(400));
       await seeText(page, '350 / max. 350 Wörter');
-      await seeText(page, 'Höchstlänge erreicht (max. 350 Wörter / 2800 Zeichen). Weiterer Text kann nicht eingegeben werden.');
+      await seeText(page, 'Das Wortlimit ist erreicht. Weiterer Text wird nicht übernommen.');
       await page.keyboard.type(' noch mehr', { delay: 0 });
       await page.waitForTimeout(11000);
       const saved = current().texts?.['2'] ?? '';

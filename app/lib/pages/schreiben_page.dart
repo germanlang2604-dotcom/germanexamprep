@@ -619,7 +619,8 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
             child: Semantics(
               liveRegion: true,
               child: Text(
-                'Höchstlänge erreicht (max. ${p.maxWords} Wörter / ${p.maxChars} Zeichen). Weiterer Text kann nicht eingegeben werden.',
+                // The mobile app's message (goethe_schreiben_page.dart).
+                'Das Wortlimit ist erreicht. Weiterer Text wird nicht übernommen.',
                 style: const TextStyle(fontSize: 12, color: GoetheColors.red, fontWeight: FontWeight.bold, height: 1.4),
               ),
             ),
