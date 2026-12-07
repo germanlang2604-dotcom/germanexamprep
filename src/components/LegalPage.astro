@@ -25,11 +25,15 @@ const doc = LEGAL[lang][id];
       {doc.plans && (
         <ul class="plans">
           {doc.plans.map((p) => (
-            <li class="plan">
+            <li class:list={['plan', { featured: p.featured }]}>
               <span class="plan-name">{p.name}</span>
               <span class="plan-price">{p.price}</span>
               <span class="plan-per">{p.per}</span>
               <span class="plan-note">{p.note}</span>
+              <ul class="plan-features">
+                {p.features.map((f) => <li>{f}</li>)}
+                {p.excluded?.map((f) => <li class="no">{f}</li>)}
+              </ul>
             </li>
           ))}
         </ul>

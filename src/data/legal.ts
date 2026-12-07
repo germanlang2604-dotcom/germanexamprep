@@ -4,10 +4,13 @@
 import { CONTACT_EMAIL, PRIVACY_URL, WEB_PRICES, legalPath, type LegalId } from './site';
 
 export interface LegalBlock { h?: string; p?: string[]; ul?: string[] }
-export interface LegalPlan { name: string; price: string; per: string; note: string }
+export interface LegalPlan { name: string; price: string; per: string; note: string; features: string[]; excluded?: string[]; featured?: boolean }
 export interface LegalDoc { title: string; description: string; h1: string; updated: string; intro?: string; plans?: LegalPlan[]; blocks: LegalBlock[] }
 
 const W = WEB_PRICES;
+// Daily limits per plan, as in the mobile app (Sprechen: weekly 2, monthly 3),
+// plus the web's fair-use cap for Schreiben evaluations.
+const FAIR = { schreiben: 4, sprechenWeekly: 2, sprechenMonthly: 3 };
 const mail = `[${CONTACT_EMAIL}](mailto:${CONTACT_EMAIL})`;
 const UPDATED = { en: 'Last updated: 7 December 2026', de: 'Stand: 7. Dezember 2026' };
 
@@ -26,21 +29,33 @@ const en: Record<LegalId, LegalDoc> = {
     updated: UPDATED.en,
     intro: 'The web exams of German Exam Simulator run in your browser, with no app to install. They have their own plans, separate from the mobile app.',
     plans: [
-      { name: 'Week', price: `$${W.week}`, per: 'per week', note: 'Renews every 7 days. Cancel anytime.' },
-      { name: 'Month', price: `$${W.month}`, per: 'per month', note: 'Renews every month. Cancel anytime.' },
-      { name: 'Free', price: '$0', per: 'with an account', note: 'Goethe B2 Exam 1 Lesen and Hören.' },
+      { name: 'Weekly Pass', price: `$${W.week}`, per: 'per week', note: 'Auto-renews weekly. Cancel anytime.', features: [
+        `Sprechen (speaking exam with AI partner and examiner): ${FAIR.sprechenWeekly} times per day`,
+        `Schreiben with AI evaluation: up to ${FAIR.schreiben} per day`,
+        'All web exams: Goethe B2 now; Goethe C1, telc B2 and telc C1 as they are added',
+        'Lesen and Hören: no daily limit',
+      ] },
+      { name: 'Monthly Premium', price: `$${W.month}`, per: 'per month', note: 'Auto-renews monthly. Cancel anytime.', featured: true, features: [
+        `Sprechen (speaking exam with AI partner and examiner): ${FAIR.sprechenMonthly} times per day`,
+        `Schreiben with AI evaluation: up to ${FAIR.schreiben} per day`,
+        'All web exams: Goethe B2 now; Goethe C1, telc B2 and telc C1 as they are added',
+        'Lesen and Hören: no daily limit',
+      ] },
+      { name: 'Free preview', price: '$0', per: 'with an account', note: 'No payment, no time limit.', features: [
+        'Goethe B2 Exam 1: Lesen and Hören',
+      ], excluded: ['Schreiben and Sprechen (they use paid AI services)', 'Exams 2–5 and the other exams'] },
     ],
     blocks: [
       { h: 'Plans', ul: [
         'Free: create an account and take Exam 1 Lesen and Hören of Goethe B2.',
-        `Week: $${W.week} per week. Renews every 7 days until you cancel.`,
-        `Month: $${W.month} per month. Renews every month until you cancel.`,
+        `Weekly Pass: $${W.week} per week. Renews every 7 days until you cancel.`,
+        `Monthly Premium: $${W.month} per month. Renews every month until you cancel.`,
       ] },
       { h: 'What is included', ul: [
         'All exams in the web app: Goethe B2 now; Goethe C1, telc B2 and telc C1 as they are added, at no extra cost.',
         'All four modules with the official timings: Lesen, Hören, Schreiben and Sprechen.',
         'AI evaluation of Schreiben and Sprechen with the official criteria, and a Sprechen exam with an AI partner and examiner.',
-        'Fair use: up to 4 Schreiben evaluations and 3 Sprechen sessions per day.',
+        `Daily limits: Sprechen ${FAIR.sprechenWeekly} times per day with the Weekly Pass and ${FAIR.sprechenMonthly} times per day with Monthly Premium; Schreiben up to ${FAIR.schreiben} AI evaluations per day with either plan. The limits start again every day.`,
       ] },
       { h: 'Payment, taxes and renewal', p: [
         'Payments are handled by Paddle.com Market Limited (“Paddle”), our online reseller and Merchant of Record. Paddle charges your card or other payment method, collects any VAT or sales tax and issues the invoice; “GermanLang” or “Paddle.net” may appear on your statement.',
@@ -81,7 +96,7 @@ const en: Record<LegalId, LegalDoc> = {
         `With a free account you can take the free preview (Goethe B2 Exam 1 Lesen and Hören). A subscription ($${W.week} per week or $${W.month} per month) unlocks all web exams. It renews automatically until you cancel; you can cancel at any time and keep access until the end of the paid period.`,
       ] },
       { h: '6. Fair use', p: [
-        'AI evaluations cost us money for every use, so there are daily limits (currently 4 Schreiben evaluations and 3 Sprechen sessions per day). Do not share your account, automate the service or try to copy the exam content.',
+        `AI evaluations cost us money for every use, so there are daily limits as shown on the [prices](${legalPath('en', 'pricing')}) page (currently Sprechen ${FAIR.sprechenWeekly} times per day with the Weekly Pass and ${FAIR.sprechenMonthly} with Monthly Premium, Schreiben up to ${FAIR.schreiben} evaluations per day). Do not share your account, automate the service or try to copy the exam content.`,
         'The exam content (texts, recordings, tasks) is protected by copyright and is for your own practice only.',
       ] },
       { h: '7. Your content', p: [
@@ -192,21 +207,33 @@ const de: Record<LegalId, LegalDoc> = {
     updated: UPDATED.de,
     intro: 'Die Web-Prüfungen von German Exam Simulator laufen im Browser, ohne App-Installation. Sie haben eigene Tarife, getrennt von der mobilen App.',
     plans: [
-      { name: 'Woche', price: `${W.week} $`, per: 'pro Woche', note: 'Verlängert sich alle 7 Tage. Jederzeit kündbar.' },
-      { name: 'Monat', price: `${W.month} $`, per: 'pro Monat', note: 'Verlängert sich monatlich. Jederzeit kündbar.' },
-      { name: 'Kostenlos', price: '0 $', per: 'mit Konto', note: 'Goethe B2 Exam 1 Lesen und Hören.' },
+      { name: 'Weekly Pass', price: `${W.week} $`, per: 'pro Woche', note: 'Verlängert sich wöchentlich. Jederzeit kündbar.', features: [
+        `Sprechen (mündliche Prüfung mit KI-Partnerin und KI-Prüferin): ${FAIR.sprechenWeekly}-mal pro Tag`,
+        `Schreiben mit KI-Bewertung: bis zu ${FAIR.schreiben} pro Tag`,
+        'Alle Web-Prüfungen: jetzt Goethe B2; Goethe C1, telc B2 und telc C1, sobald sie hinzukommen',
+        'Lesen und Hören: ohne Tageslimit',
+      ] },
+      { name: 'Monthly Premium', price: `${W.month} $`, per: 'pro Monat', note: 'Verlängert sich monatlich. Jederzeit kündbar.', featured: true, features: [
+        `Sprechen (mündliche Prüfung mit KI-Partnerin und KI-Prüferin): ${FAIR.sprechenMonthly}-mal pro Tag`,
+        `Schreiben mit KI-Bewertung: bis zu ${FAIR.schreiben} pro Tag`,
+        'Alle Web-Prüfungen: jetzt Goethe B2; Goethe C1, telc B2 und telc C1, sobald sie hinzukommen',
+        'Lesen und Hören: ohne Tageslimit',
+      ] },
+      { name: 'Kostenlose Vorschau', price: '0 $', per: 'mit Konto', note: 'Ohne Zahlung, ohne Zeitlimit.', features: [
+        'Goethe B2 Exam 1: Lesen und Hören',
+      ], excluded: ['Schreiben und Sprechen (sie nutzen kostenpflichtige KI-Dienste)', 'Exams 2–5 und die übrigen Prüfungen'] },
     ],
     blocks: [
       { h: 'Tarife', ul: [
         'Kostenlos: Konto anlegen und Exam 1 Lesen und Hören des Goethe B2 machen.',
-        `Woche: ${W.week} $ pro Woche. Verlängert sich alle 7 Tage, bis Sie kündigen.`,
-        `Monat: ${W.month} $ pro Monat. Verlängert sich monatlich, bis Sie kündigen.`,
+        `Weekly Pass: ${W.week} $ pro Woche. Verlängert sich alle 7 Tage, bis Sie kündigen.`,
+        `Monthly Premium: ${W.month} $ pro Monat. Verlängert sich monatlich, bis Sie kündigen.`,
       ] },
       { h: 'Was enthalten ist', ul: [
         'Alle Prüfungen der Web-App: jetzt Goethe B2; Goethe C1, telc B2 und telc C1, sobald sie hinzukommen, ohne Aufpreis.',
         'Alle vier Module mit den offiziellen Zeiten: Lesen, Hören, Schreiben und Sprechen.',
         'KI-Bewertung von Schreiben und Sprechen nach den offiziellen Kriterien und eine Sprechen-Prüfung mit KI-Partnerin und KI-Prüferin.',
-        'Faire Nutzung: bis zu 4 Schreiben-Bewertungen und 3 Sprechen-Prüfungen pro Tag.',
+        `Tageslimits: Sprechen ${FAIR.sprechenWeekly}-mal pro Tag mit dem Weekly Pass und ${FAIR.sprechenMonthly}-mal pro Tag mit Monthly Premium; Schreiben bis zu ${FAIR.schreiben} KI-Bewertungen pro Tag in beiden Tarifen. Die Limits beginnen jeden Tag neu.`,
       ] },
       { h: 'Zahlung, Steuern und Verlängerung', p: [
         'Die Zahlung übernimmt Paddle.com Market Limited („Paddle“) als unser Online-Wiederverkäufer und Merchant of Record. Paddle belastet Ihre Karte oder andere Zahlungsart, führt gegebenenfalls Mehrwert- oder Umsatzsteuer ab und stellt die Rechnung aus; auf Ihrem Kontoauszug kann „GermanLang“ oder „Paddle.net“ erscheinen.',
@@ -247,7 +274,7 @@ const de: Record<LegalId, LegalDoc> = {
         `Mit einem kostenlosen Konto können Sie die kostenlose Vorschau nutzen (Goethe B2 Exam 1 Lesen und Hören). Ein Abo (${W.week} $ pro Woche oder ${W.month} $ pro Monat) schaltet alle Web-Prüfungen frei. Es verlängert sich automatisch, bis Sie kündigen; Sie können jederzeit kündigen und behalten den Zugang bis zum Ende des bezahlten Zeitraums.`,
       ] },
       { h: '6. Faire Nutzung', p: [
-        'KI-Bewertungen verursachen bei jeder Nutzung Kosten, deshalb gibt es Tageslimits (derzeit 4 Schreiben-Bewertungen und 3 Sprechen-Prüfungen pro Tag). Teilen Sie Ihr Konto nicht, automatisieren Sie den Dienst nicht und kopieren Sie keine Prüfungsinhalte.',
+        `KI-Bewertungen verursachen bei jeder Nutzung Kosten, deshalb gibt es Tageslimits wie auf der Seite [Preise](${legalPath('de', 'pricing')}) angegeben (derzeit Sprechen ${FAIR.sprechenWeekly}-mal pro Tag mit dem Weekly Pass und ${FAIR.sprechenMonthly}-mal mit Monthly Premium, Schreiben bis zu ${FAIR.schreiben} Bewertungen pro Tag). Teilen Sie Ihr Konto nicht, automatisieren Sie den Dienst nicht und kopieren Sie keine Prüfungsinhalte.`,
         'Die Prüfungsinhalte (Texte, Aufnahmen, Aufgaben) sind urheberrechtlich geschützt und nur für Ihre eigene Übung bestimmt.',
       ] },
       { h: '7. Ihre Inhalte', p: [
