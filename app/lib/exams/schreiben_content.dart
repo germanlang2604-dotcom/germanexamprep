@@ -11,7 +11,6 @@ class SchreibenPart {
         targetWords = (j['targetWords'] as num?)?.toInt() ?? 0,
         minWords = (j['minWords'] as num?)?.toInt() ?? 0,
         suggestedMin = (j['suggestedMin'] as num?)?.toInt() ?? 0,
-        image = j['image'] as String?,
         recipient = j['recipient'] as String?,
         register = j['register'] as String?;
 
@@ -25,7 +24,6 @@ class SchreibenPart {
   /// Half of the target: below it, Aufgabenerfüllung is scored 0.
   final int minWords;
   final int suggestedMin;
-  final String? image;
   final String? recipient;
   final String? register;
 

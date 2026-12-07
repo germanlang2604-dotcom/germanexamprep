@@ -27,6 +27,7 @@ void main() {
     expect(c.parts.map((p) => p.minWords), [75, 50]);
     expect(c.parts[0].typeLabel, 'Forumsbeitrag');
     expect(c.parts[1].recipient, 'Herr Brandt');
-    expect(c.mediaUrl(c.parts[0].image), 'https://m/goethe/b2/X/schreiben_teil1_image.jpg');
+    // An old 'image' field in stored content is ignored: Goethe B2 shows no pictures.
+    expect(c.mediaUrl('x.m4a'), 'https://m/goethe/b2/X/x.m4a');
   });
 }

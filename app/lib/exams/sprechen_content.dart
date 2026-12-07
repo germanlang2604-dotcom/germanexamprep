@@ -47,14 +47,6 @@ class PrueferLine {
   final bool shared;
 }
 
-class SprechenImage {
-  SprechenImage(Map j)
-      : file = j['file'] as String,
-        alt = j['alt'] as String? ?? '';
-  final String file;
-  final String alt;
-}
-
 class SprechenContent {
   SprechenContent(Map<String, dynamic> j)
       : prepSec = (j['prepSec'] as num?)?.toInt() ?? 900,
@@ -72,7 +64,6 @@ class SprechenContent {
         question = _part(j, 1)['question'] as String? ?? '',
         stichpunkte = [for (final s in (_part(j, 1)['stichpunkte'] as List? ?? const [])) s as String],
         questionAudio = _part(j, 1)['questionAudio'] as String? ?? 'sprechen_teil2_frage.m4a',
-        images = [for (final i in (_part(j, 1)['images'] as List? ?? const [])) SprechenImage(i as Map)],
         turnSec = (_part(j, 1)['turnSec'] as num?)?.toInt() ?? 60,
         closeSec = (_part(j, 1)['closeSec'] as num?)?.toInt() ?? 45,
         minTurns = (_part(j, 1)['minTurns'] as num?)?.toInt() ?? 4,
@@ -96,7 +87,6 @@ class SprechenContent {
   final String question;
   final List<String> stichpunkte;
   final String questionAudio;
-  final List<SprechenImage> images;
   final int turnSec;
   final int closeSec;
   final int minTurns;

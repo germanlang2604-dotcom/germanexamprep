@@ -515,7 +515,7 @@ class _HoerenScreenState extends State<_HoerenScreen> {
       _AudioCard(flow: flow, part: p),
       if (p.speakers.isNotEmpty) ...[
         const SizedBox(height: 4),
-        for (final sp in p.speakers) _SpeakerCard(speaker: sp, imageUrl: sp.image == null ? null : content.mediaUrl(sp.image!)),
+        for (final sp in p.speakers) _SpeakerCard(speaker: sp),
       ],
     ];
   }
@@ -734,16 +734,15 @@ class _AudioCard extends StatelessWidget {
   }
 }
 
-/// Teil 3: a speaker with name, role and (optional) picture.
+/// Teil 3: a speaker with key, name and role (Goethe B2 has no pictures).
 class _SpeakerCard extends StatelessWidget {
-  const _SpeakerCard({required this.speaker, this.imageUrl});
+  const _SpeakerCard({required this.speaker});
   final HoerenSpeaker speaker;
-  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(12),
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.55),
           borderRadius: BorderRadius.circular(14),
@@ -751,41 +750,20 @@ class _SpeakerCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: SizedBox(
-                width: 64,
-                height: 64,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Container(
-                      color: GoetheColors.bgLight,
-                      child: Center(
-                        child: Text(speaker.key.toUpperCase(),
-                            style: const TextStyle(
-                                fontFamily: serif, fontWeight: FontWeight.w900, fontSize: 24, color: GoetheColors.accent)),
-                      ),
-                    ),
-                    if (imageUrl != null)
-                      Image.network(
-                        imageUrl!,
-                        fit: BoxFit.cover,
-                        webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-                        excludeFromSemantics: true,
-                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                        frameBuilder: (context, child, frame, sync) => frame == null && !sync ? const SizedBox.shrink() : child,
-                      ),
-                  ],
-                ),
-              ),
+            Container(
+              width: 34,
+              height: 34,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(color: GoetheColors.bgLight, shape: BoxShape.circle),
+              child: Text(speaker.key.toUpperCase(),
+                  style: const TextStyle(fontFamily: serif, fontWeight: FontWeight.w900, fontSize: 16, color: GoetheColors.accent)),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('${speaker.key.toUpperCase()} · ${speaker.name}',
+                  Text(speaker.name,
                       style: const TextStyle(fontFamily: serif, fontWeight: FontWeight.bold, fontSize: 15, color: GoetheColors.ink)),
                   if (speaker.role.isNotEmpty)
                     Text(speaker.role, style: const TextStyle(fontSize: 13, color: GoetheColors.inkSoft)),

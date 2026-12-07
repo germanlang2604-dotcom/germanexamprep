@@ -1,8 +1,9 @@
 // Goethe B2 Sprechen: source JSON -> content (what the app shows and plays:
 // topics, partner name and voice, partner topic card, Teil 2 question,
-// Stichpunkte, pictures, audio file names, the Prüferin's fixed lines) +
-// solutions (server only: the partner's presentation, answerFacts,
-// partnerArguments, fallbackQuestions, voices and picture briefs).
+// Stichpunkte, audio file names, the Prüferin's fixed lines) + solutions
+// (server only: the partner's presentation, answerFacts, partnerArguments,
+// fallbackQuestions, voices). Goethe B2 uses no pictures: picture fields in a
+// source are ignored.
 // Source and output never go into the repository.
 import { MEDIA_BASE } from './lesen.mjs';
 
@@ -84,7 +85,6 @@ export function convertSprechen(src, { provider = 'goethe', level = 'b2', mediaP
         teil: 2, kind: 'discussion', turnSec: 60, closeSec: 45, minTurns: 4, maxTurns: 6, maxSec: 255,
         question: t2.question, stichpunkte: [...t2.stichpunkte],
         questionAudio: 'sprechen_teil2_frage.m4a',
-        images: t2.images.map((img, i) => ({ file: `sprechen_teil2_image${i + 1}.jpg`, alt: img.imageAlt ?? '' })),
       },
     ],
   };
@@ -101,7 +101,6 @@ export function convertSprechen(src, { provider = 'goethe', level = 'b2', mediaP
       { file: 'sprechen_partner_intro.m4a', voice: content.parts[0].partner.voice, text: content.parts[0].partner.intro },
       { file: 'sprechen_teil1_partner.m4a', voice: content.parts[0].partner.voice, text: p.presentation },
       { file: 'sprechen_teil2_frage.m4a', voice: PRUEFER_VOICE, text: `${t2.question} Was meinen Sie?` },
-      ...t2.images.map((img, i) => ({ file: `sprechen_teil2_image${i + 1}.jpg`, imageBrief: img.imageBrief ?? '', format: 'JPG, max. 200 KB' })),
     ],
   };
   return { content, solutions };
@@ -137,7 +136,6 @@ export function validateSprechen(src, { content, solutions }) {
   if ((p.answerFacts ?? []).length < 3) fail('partner: at least 3 answerFacts');
   if (!t2.question?.trim()) fail('Teil 2: question missing');
   if (t2.stichpunkte?.length !== 4) fail('Teil 2: 4 Stichpunkte needed');
-  if (t2.images?.length !== 2) fail('Teil 2: 2 images needed');
   if ((t2.partnerArguments?.pro ?? []).length < 3 || (t2.partnerArguments?.contra ?? []).length < 3) fail('Teil 2: 3 pro and 3 contra partnerArguments needed');
   for (const x of findForbidden(content)) fail(`content contains forbidden key ${x}`);
   const cj = JSON.stringify(content);

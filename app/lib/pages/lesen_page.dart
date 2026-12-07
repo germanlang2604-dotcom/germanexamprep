@@ -496,26 +496,6 @@ class LesenTeil extends StatelessWidget {
         style: GoetheInfoCard.textStyle,
       );
 
-  Widget? _image(String? file) {
-    final url = s.content.mediaUrl(file);
-    if (url == null) return null;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
-        child: Image.network(
-          url,
-          height: 200,
-          fit: BoxFit.cover,
-          webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-          excludeFromSemantics: true,
-          errorBuilder: (_, _, _) => const SizedBox.shrink(),
-          frameBuilder: (context, child, frame, sync) => frame == null && !sync ? const SizedBox.shrink() : child,
-        ),
-      ),
-    );
-  }
-
   Map<String, String> _usedBy(String itemId) => {
         for (final key in part.uniqueKeys ?? const <String>[])
           if (s.usedBy(part, key, except: itemId) != null) key: s.usedBy(part, key, except: itemId)!,
@@ -596,7 +576,6 @@ class LesenTeil extends StatelessWidget {
         for (final person in p.persons) {
           texts.add(GoetheInfoCard(
             title: '${person.key.toUpperCase()}  ·  ${person.name}',
-            media: _image(person.image),
             body: _marked('t1-${person.key}', person.text),
           ));
         }
@@ -617,7 +596,6 @@ class LesenTeil extends StatelessWidget {
         texts.add(GoetheInfoCard(
           title: p.title,
           source: p.lead,
-          media: _image(p.image),
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -655,7 +633,6 @@ class LesenTeil extends StatelessWidget {
         texts.add(GoetheInfoCard(
           title: p.title,
           source: p.lead,
-          media: _image(p.image),
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

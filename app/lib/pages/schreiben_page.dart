@@ -471,7 +471,6 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
   }
 
   Widget _task(SchreibenPart p) {
-    final img = s.content.mediaUrl(p.image);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -479,22 +478,6 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
           title: 'Schreiben Teil ${p.teil} — ${p.typeLabel}',
           subtitle: '${p.situation}${p.recipient != null ? '\nAn: ${p.recipient}' : ''}',
         ),
-        if (img != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 14),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.network(
-                img,
-                height: 220,
-                fit: BoxFit.cover,
-                webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-                excludeFromSemantics: true,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                frameBuilder: (context, child, frame, sync) => frame == null && !sync ? const SizedBox.shrink() : child,
-              ),
-            ),
-          ),
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(14),
