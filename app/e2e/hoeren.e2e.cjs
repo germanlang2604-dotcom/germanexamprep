@@ -143,10 +143,13 @@ async function media(route) {
 }
 
 const fakeTurnstile = `window.turnstile = { render(el, o) { setTimeout(() => o.callback('tok'), 50); return 'w'; }, reset() {}, remove() {} };`;
+// Goethe B2 shows no pictures: any picture request is a failure.
+const pictureRequests = [];
 async function newPage(browser, opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, ...opts });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.log('pageerror:', e.message));
+  page.on('request', (r) => { if (r.url().startsWith('https://media.germanexamprep.org/') && /\.(jpe?g|png|webp)(\?|$)/i.test(r.url())) pictureRequests.push(r.url()); });
   await page.route('https://stub.supabase.test/**', supabase);
   await page.route('https://challenges.cloudflare.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: fakeTurnstile }));
   await page.route('https://media.germanexamprep.org/**', media);
@@ -336,6 +339,7 @@ async function step(name, fn) {
 
   await browser.close();
   srv.kill();
+  results.push([pictureRequests.length ? 'FAIL' : 'PASS', `no picture requests (${pictureRequests.length})`]);
   for (const [s, n] of results) console.log(s, n);
   console.log(results.filter((r) => r[0] === 'PASS').length + '/' + results.length + ' passed');
   void times;

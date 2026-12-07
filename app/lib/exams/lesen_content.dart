@@ -17,11 +17,10 @@ class Segment {
 }
 
 class Person {
-  const Person({required this.key, required this.name, required this.text, this.image});
+  const Person({required this.key, required this.name, required this.text});
   final String key;
   final String name;
   final String text;
-  final String? image;
 }
 
 class Statement {
@@ -84,7 +83,7 @@ class PersonsPart extends LesenPart {
   PersonsPart(super.j)
       : persons = [
           for (final p in j['persons'] as List)
-            Person(key: p['key'], name: p['name'], text: p['text'], image: p['image']),
+            Person(key: p['key'], name: p['name'], text: p['text']),
         ],
         items = [for (final i in j['items'] as List) Statement(i['id'], i['statement'])];
   final List<Person> persons;
@@ -97,7 +96,6 @@ class GapPart extends LesenPart {
   GapPart(super.j)
       : title = j['title'] as String? ?? '',
         lead = j['lead'] as String? ?? '',
-        image = j['image'] as String?,
         paragraphs = [
           for (final p in j['paragraphs'] as List) [for (final s in p as List) Segment.fromJson(s)],
         ],
@@ -105,7 +103,6 @@ class GapPart extends LesenPart {
         ids = [for (final i in j['items'] as List) i['id'] as String];
   final String title;
   final String lead;
-  final String? image;
   final List<List<Segment>> paragraphs;
   final List<Choice> sentences;
   final List<String> ids;
@@ -119,7 +116,6 @@ class McPart extends LesenPart {
   McPart(super.j)
       : title = j['title'] as String? ?? '',
         lead = j['lead'] as String? ?? '',
-        image = j['image'] as String?,
         paragraphs = [for (final p in j['paragraphs'] as List) p as String],
         items = [
           for (final i in j['items'] as List)
@@ -127,7 +123,6 @@ class McPart extends LesenPart {
         ];
   final String title;
   final String lead;
-  final String? image;
   final List<String> paragraphs;
   final List<McItem> items;
   @override

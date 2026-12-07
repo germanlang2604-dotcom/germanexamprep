@@ -656,15 +656,7 @@ class _SprechenScreenState extends State<_SprechenScreen> {
           const SizedBox(height: 6),
           Text(c.question,
               style: const TextStyle(fontFamily: serif, fontSize: 18, fontWeight: FontWeight.bold, color: GoetheColors.ink, height: 1.35)),
-          const SizedBox(height: 12),
-          if (c.images.isNotEmpty)
-            Row(children: [
-              for (final (i, img) in c.images.indexed) ...[
-                if (i > 0) const SizedBox(width: 10),
-                Expanded(child: _picture(img)),
-              ],
-            ]),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final s in c.stichpunkte)
               Container(
@@ -679,29 +671,6 @@ class _SprechenScreenState extends State<_SprechenScreen> {
           ]),
         ]),
       );
-
-  Widget _picture(SprechenImage img) {
-    final url = c.mediaUrl(img.file);
-    final placeholder = Container(
-      height: 140,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(color: GoetheColors.bgLight, borderRadius: BorderRadius.circular(12)),
-      child: const Icon(Icons.image_outlined, color: GoetheColors.inkFaint, size: 36),
-    );
-    if (url == null) return placeholder;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: Image.network(
-        url,
-        height: 140,
-        fit: BoxFit.cover,
-        semanticLabel: img.alt.isEmpty ? null : img.alt,
-        excludeFromSemantics: img.alt.isEmpty,
-        webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-        errorBuilder: (_, _, _) => placeholder,
-      ),
-    );
-  }
 
   Widget _notesCard({int minLines = 6}) => _box(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

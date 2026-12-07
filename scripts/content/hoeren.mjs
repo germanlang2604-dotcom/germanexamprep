@@ -1,8 +1,8 @@
 // Goethe B2 Hören: source JSON (with answers and transcripts) -> content
 // (sent to users: tasks, speakers, audio file names, timing) + solutions
 // (server only: answers, evidence, transcripts, word counts, the media list
-// for producing the audio and pictures), with the checks that must pass
-// before anything is uploaded.
+// for producing the audio), with the checks that must pass before anything
+// is uploaded. Goethe B2 uses no pictures: picture briefs in a source are ignored.
 //
 // Source files and generated output contain answers and transcripts and
 // must never be committed: they live in content-src/ and content-out/
@@ -49,7 +49,6 @@ const joined = (transcript) => transcript.map((r) => r.text).join(' ');
 const voices = (speakers) => speakers.map((s) => ({ label: s.label, gender: s.gender, age: s.age }));
 
 export const audioFile = (teil) => `horen_teil${teil}.m4a`;
-export const imageFile = (key) => `horen_teil3_image${key}.jpg`;
 
 export function convertHoeren(src, { provider = 'goethe', level = 'b2', mediaPath, commonPath }) {
   const [p1, p2, p3, p4] = HOEREN_PARTS;
@@ -74,7 +73,7 @@ export function convertHoeren(src, { provider = 'goethe', level = 'b2', mediaPat
         })) },
       { ...base(p2, t2.situation), items: t2.items.map(mc) },
       { ...base(p3, t3.situation),
-        speakers: t3.speakers.map((s) => ({ key: s.key, name: s.label, role: s.role ?? '', image: imageFile(s.key) })),
+        speakers: t3.speakers.map((s) => ({ key: s.key, name: s.label, role: s.role ?? '' })),
         items: t3.items.map((i) => ({ id: i.id, kind: 'who', statement: i.statement })) },
       { ...base(p4, t4.situation), items: t4.items.map(mc) },
     ],
@@ -97,13 +96,12 @@ export function convertHoeren(src, { provider = 'goethe', level = 'b2', mediaPat
       teil2: words(joined(t2.transcript)), teil3: words(joined(t3.transcript)), teil4: words(joined(t4.transcript)),
     },
     // What has to be produced and uploaded: one recording per Teil (with the
-    // voices and kinds of text in it) and the Teil 3 pictures.
+    // voices and kinds of text in it).
     media: [
       { file: audioFile(1), teil: 1, kind: 'Fünf kurze Texte', texts: t1.texts.map((t) => ({ text: t.id, kind: t.kind, speakers: voices(t.speakers), sfx: t.sfx ?? '' })) },
       { file: audioFile(2), teil: 2, kind: 'Interview', speakers: voices(t2.speakers), sfx: t2.sfx ?? '' },
       { file: audioFile(3), teil: 3, kind: 'Gespräch', speakers: voices(t3.speakers), sfx: t3.sfx ?? '' },
       { file: audioFile(4), teil: 4, kind: 'Vortrag', speakers: voices(t4.speakers), sfx: t4.sfx ?? '' },
-      ...t3.speakers.map((s) => ({ file: imageFile(s.key), teil: 3, speaker: s.key, imageBrief: s.imageBrief ?? '', format: 'JPG, max. 200 KB' })),
     ],
   };
   return { content, solutions };

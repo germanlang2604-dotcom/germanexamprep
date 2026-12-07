@@ -1,7 +1,7 @@
 // Goethe B2 Schreiben: source JSON -> content (tasks shown to users) +
-// solutions (server only: expectations per Inhaltspunkt for the graders and
-// the picture brief), with the checks that must pass before anything is
-// uploaded. Source and output never go into the repository.
+// solutions (server only: expectations per Inhaltspunkt for the graders),
+// with the checks that must pass before anything is uploaded. Goethe B2 uses
+// no pictures. Source and output never go into the repository.
 import { MEDIA_BASE } from './lesen.mjs';
 
 export const SCHREIBEN_SECONDS = 75 * 60;
@@ -15,8 +15,6 @@ export const SCHREIBEN_PARTS = [
 
 export const FORBIDDEN_SCHREIBEN_KEYS = ['expectations', 'imageBrief', 'solutions', 'answer', 'answers'];
 
-export const imageFile = () => 'schreiben_teil1_image.jpg';
-
 export function convertSchreiben(src, { provider = 'goethe', level = 'b2', mediaPath, commonPath }) {
   const [p1, p2] = SCHREIBEN_PARTS;
   const t1 = src.teil1, t2 = src.teil2;
@@ -29,13 +27,13 @@ export function convertSchreiben(src, { provider = 'goethe', level = 'b2', media
     durationSec: SCHREIBEN_SECONDS, durationMinutes: SCHREIBEN_SECONDS / 60,
     mediaBase: MEDIA_BASE, mediaPath, commonPath,
     parts: [
-      part(p1, t1, { image: imageFile() }),
+      part(p1, t1, {}),
       part(p2, t2, { recipient: t2.recipient, register: t2.register }),
     ],
   };
   const solutions = {
     expectations: { 1: [...t1.expectations], 2: [...t2.expectations] },
-    media: [{ file: imageFile(), teil: 1, imageBrief: t1.imageBrief ?? '', format: 'JPG, max. 200 KB' }],
+    media: [],
   };
   return { content, solutions };
 }
@@ -61,7 +59,6 @@ export function validateSchreiben(src, { content, solutions }) {
     for (const [i, p] of (t.points ?? []).entries()) if (!p?.trim()) fail(`Teil ${n}: point ${i + 1} empty`);
     for (const [i, e] of (t.expectations ?? []).entries()) if (!e?.trim()) fail(`Teil ${n}: expectation ${i + 1} empty`);
   }
-  if (!src.teil1.imageBrief?.trim()) fail('Teil 1: imageBrief missing (picture to produce)');
   if (!src.teil2.recipient?.trim()) fail('Teil 2: recipient missing');
   if (!['formell', 'informell'].includes(src.teil2.register)) fail(`Teil 2: register must be formell or informell, got ${src.teil2.register}`);
   for (const p of findForbidden(content)) fail(`content contains forbidden key ${p}`);

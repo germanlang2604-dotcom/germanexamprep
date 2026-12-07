@@ -32,12 +32,13 @@ class HoerenSpeaker {
   HoerenSpeaker(Map j)
       : key = j['key'] as String,
         name = j['name'] as String? ?? '',
-        role = j['role'] as String? ?? '',
-        image = j['image'] as String?;
+        role = j['role'] as String? ?? '';
   final String key;
   final String name;
   final String role;
-  final String? image;
+
+  /// Answer option text: "Frau Wiese (Musikerin)", or the name alone ("Moderator").
+  String get optionLabel => role.isEmpty ? name : '$name ($role)';
 }
 
 class HoerenPart {

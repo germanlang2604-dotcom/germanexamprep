@@ -70,8 +70,10 @@ test('file names: one recording per Teil (as in the mobile app)', () => {
   const { content, solutions } = run(source());
   assert.deepEqual(content.parts.map((p) => p.audio), ['horen_teil1.m4a', 'horen_teil2.m4a', 'horen_teil3.m4a', 'horen_teil4.m4a']);
   assert.ok(content.parts[0].texts.every((t) => t.audio === undefined));
-  assert.deepEqual(content.parts[2].speakers.map((s) => s.image), ['horen_teil3_imagea.jpg', 'horen_teil3_imageb.jpg', 'horen_teil3_imagec.jpg']);
-  assert.equal(solutions.media.length, 7);
+  assert.deepEqual(content.parts[2].speakers.map((s) => Object.keys(s)), [['key', 'name', 'role'], ['key', 'name', 'role'], ['key', 'name', 'role']]);
+  // Goethe B2 uses no pictures: briefs in the source are ignored, content names no image file.
+  assert.ok(!/"image|\.jpg"/.test(JSON.stringify(content)) && !JSON.stringify(solutions).includes('.jpg'));
+  assert.equal(solutions.media.length, 4);
   assert.equal(solutions.media[0].file, 'horen_teil1.m4a');
   assert.equal(solutions.media[0].texts.length, 5);
   assert.deepEqual(solutions.media[0].texts[0].speakers, [voice('F'), voice('M')]);

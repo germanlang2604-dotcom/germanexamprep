@@ -1,6 +1,7 @@
 // Goethe B2 Lesen: source JSON (with answers) -> content (sent to users, no
 // answers) + solutions (server only), with the checks that must pass before
-// anything is uploaded.
+// anything is uploaded. Goethe B2 uses no pictures: picture briefs in a
+// source are ignored.
 //
 // The source files and the generated output contain answers and must never
 // be committed: they live in content-src/ and content-out/ (gitignored).
@@ -63,18 +64,17 @@ export function convertLesen(src, { provider = 'goethe', level = 'b2', mediaPath
       part(p1, t1, {
         persons: t1.persons.map((p) => ({
           key: p.key, name: p.name, text: p.text,
-          image: `lesen_teil1_image${p.key}.jpg`, imageAlt: '',
         })),
         items: t1.items.map((i) => ({ id: i.id, statement: i.statement })),
       }),
       part(p2, t2, {
-        title: t2.title, lead: t2.lead, image: 'lesen_teil2_image.jpg', imageAlt: '',
+        title: t2.title, lead: t2.lead,
         paragraphs: gapParagraphs(t2.text),
         sentences: keyed(t2.sentences),
         items: t2.items.map((i) => ({ id: i.id })),
       }),
       part(p3, t3, {
-        title: t3.title, lead: t3.lead, image: 'lesen_teil3_image.jpg', imageAlt: '',
+        title: t3.title, lead: t3.lead,
         paragraphs: paragraphs(t3.text),
         items: t3.items.map((i) => ({ id: i.id, stem: i.stem, options: keyed(i.options) })),
       }),
@@ -102,11 +102,7 @@ export function convertLesen(src, { provider = 'goethe', level = 'b2', mediaPath
       teil4: t4.opinions.reduce((n, o) => n + words(o.text), 0),
       teil5: t5.items.reduce((n, i) => n + words(i.text), 0),
     },
-    media: [
-      ...t1.persons.map((p) => ({ file: `lesen_teil1_image${p.key}.jpg`, teil: 1, person: p.key, imageBrief: p.imageBrief ?? '' })),
-      { file: 'lesen_teil2_image.jpg', teil: 2, imageBrief: t2.imageBrief ?? '' },
-      { file: 'lesen_teil3_image.jpg', teil: 3, imageBrief: t3.imageBrief ?? '' },
-    ],
+    media: [],
   };
   return { content, solutions };
 }

@@ -26,7 +26,9 @@ test('valid source: content with timing, partner name and voice, Prüferin lines
   assert.equal(content.prepSec, 900);
   assert.equal(content.parts[0].talkSec, 240);
   assert.equal(content.parts[0].partner.voice, 'shimmer');
-  assert.equal(content.parts[1].images[1].alt, 'Alt 2');
+  assert.equal(content.parts[1].images, undefined);
+  // Goethe B2 uses no pictures: briefs in the source are ignored, content names no image file.
+  assert.ok(!/"image|\.jpg"/.test(JSON.stringify(content)) && !JSON.stringify(solutions).includes('.jpg'));
   assert.equal(content.pruefer.lines.frage_an_partner.text, 'Danke. Haben Sie eine Frage an Ihre Partnerin?');
   assert.equal(content.pruefer.lines.frage_an_partner.shared, false);
   assert.equal(content.pruefer.lines.zum_schluss.shared, true);
@@ -50,9 +52,13 @@ for (const [name, mutate] of Object.entries({
   'no fallback questions': (s) => { s.teil1.topics[1].fallbackQuestions = []; },
   'presentation too short': (s) => { s.teil1.partner.presentation = 'Kurz.'; },
   'three Stichpunkte': (s) => s.teil2.stichpunkte.pop(),
-  'one image': (s) => s.teil2.images.pop(),
   'gender unknown': (s) => { s.teil1.partner.gender = 'x'; },
   'two contra arguments': (s) => s.teil2.partnerArguments.contra.pop(),
 })) {
   test(`refuses: ${name}`, () => { const s = source(); mutate(s); assert.notDeepEqual(run(s).errors, []); });
 }
+
+test('pictures are optional: a source without images is valid', () => {
+  const s = source(); delete s.teil2.images;
+  assert.deepEqual(run(s).errors, []);
+});

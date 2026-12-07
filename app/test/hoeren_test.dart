@@ -95,6 +95,7 @@ void main() {
       expect(content.parts[1].instructions, 'Radio. Zweimal.');
       expect(content.parts[0].instructions, 'Sie hören fünf kurze Texte.');
       expect(content.parts[2].speakers.map((s) => s.name), ['Moderator', 'Frau B', 'Herr C']);
+      expect(content.parts[2].speakers.map((s) => s.optionLabel), ['Moderator', 'Frau B (Musikerin)', 'Herr C (Berater)']);
       expect(content.partOf('17').teil, 3);
       expect(content.mediaUrl('horen_teil2.m4a'), 'https://media.example/audios/goethe/b2/RANDOM/horen_teil2.m4a');
       expect(content.parts[0].range, '1–10');

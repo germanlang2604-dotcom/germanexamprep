@@ -53,12 +53,13 @@ test('a valid source converts without errors', () => {
   assert.equal(content.mediaPath, 'goethe/b2/exam7/');
   assert.deepEqual(content.parts.map((p) => p.recommendedMinutes), [18, 12, 12, 12, 6]);
   assert.equal(content.parts[0].task, 'Zu welcher Person passen die Aussagen? Die Personen können mehrmals gewählt werden.');
-  assert.equal(content.parts[0].persons[2].image, 'lesen_teil1_imagec.jpg');
-  assert.equal(content.parts[1].image, 'lesen_teil2_image.jpg');
+  assert.deepEqual(Object.keys(content.parts[0].persons[2]), ['key', 'name', 'text']);
+  // Goethe B2 uses no pictures: briefs in the source are ignored, content names no image file.
+  assert.ok(!/"image|\.jpg"/.test(JSON.stringify(content)) && !JSON.stringify(solutions).includes('.jpg'));
   assert.deepEqual(content.parts[1].sentences[0], { key: 'a', text: 'Satz a.' });
   assert.equal(answerKey(solutions), 'abcdabcda abcdeh abcabc abcdeg ace');
   assert.equal(solutions.teilOf['22'], 4);
-  assert.equal(solutions.media.length, 6);
+  assert.deepEqual(solutions.media, []);
 });
 
 test('content carries no answer data anywhere', () => {
