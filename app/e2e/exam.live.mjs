@@ -1,7 +1,7 @@
 // Live UI test of a whole exam: a local build wired to the real Supabase
 // project, a throw-away tester with a manual 'all' grant, Exam 1 from the
 // first Lesen task to the Sprechen result: Lesen → Hören (the real recordings
-// from R2, played at 16× so the run stays short) → Schreiben (real
+// from R2, played at 16× so the run stays short, each to its end) → Schreiben (real
 // evaluation) → Sprechen (Chromium's fake microphone, real partner and
 // evaluation). Desktop and phone screenshots of every screen that used to have
 // a picture; the test fails on any picture request to the media host.
@@ -140,18 +140,16 @@ try {
   });
 
   // ---------- Hören ----------
-  await step('Hören: real recordings play Teil 1→4 by themselves; Teil 3 speakers without pictures; check time; → Schreiben', async () => {
+  await step('Hören: each real recording plays to its end (16×), then FERTIG / NÄCHSTER TEIL; Teil 3 speakers without pictures; MODUL BEENDEN → Schreiben', async () => {
     await page.waitForURL(EXAM + '/hoeren', { timeout: 30000 });
     await sem();
-    await page.getByText(/^Teil 1 · \d:\d\d$/).first().waitFor({ timeout: 60000 });
+    await see('Teil 1: Die Aufnahme läuft.', 60000);
     await tap('Aufgabe 1: richtig');
-    await page.getByText(/^Teil 2 · \d:\d\d$/).first().waitFor({ timeout: 180000 });
-    await page.getByText(/^Teil 3 · \d:\d\d$/).first().waitFor({ timeout: 240000 });
-    await sem();
-    await noPictureWidgets();
-    await shots('04-hoeren-teil3');
-    await page.getByText(/^Teil 4 · \d:\d\d$/).first().waitFor({ timeout: 180000 });
-    await page.getByText(/^Kontrollzeit: [01]:\d\d$/).first().waitFor({ timeout: 240000 });
+    for (const t of [1, 2, 3, 4]) {
+      await see(`Teil ${t}: Die Aufnahme ist zu Ende.`, 240000);
+      if (t === 3) { await sem(); await noPictureWidgets(); await shots('04-hoeren-teil3'); }
+      await tap(t < 4 ? 'FERTIG / NÄCHSTER TEIL' : 'MODUL BEENDEN / KEINE RÜCKKEHR');
+    }
     await page.waitForURL(EXAM + '/schreiben/intro', { timeout: 120000 });
     const a = await attempt('hoeren');
     assert.equal(a.status, 'scored');

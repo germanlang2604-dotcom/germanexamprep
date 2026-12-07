@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gep_app/exams/hoeren_content.dart';
 import 'package:gep_app/exams/hoeren_flow.dart';
@@ -18,7 +20,7 @@ Map<String, dynamic> fixture() {
     'type': 'hoeren',
     'exam': 1,
     'itemCount': 30,
-    'checkSec': 60,
+    'durationMinutes': 40,
     'mediaBase': 'https://media.example/audios/',
     'mediaPath': 'goethe/b2/RANDOM/',
     'commonPath': 'goethe/b2/common/',
@@ -60,12 +62,15 @@ Map<String, dynamic> fixture() {
 }
 
 class FakeTrack implements AudioTrack {
-  FakeTrack(this.url, this.plays, {this.blockFirst = false});
+  FakeTrack(this.url, this.plays, {this.blockFirst = false, this.length = const Duration(milliseconds: 2)});
   final String url;
   final List<String> plays;
+  final Duration length;
   bool blockFirst;
+  bool disposed = false;
+  Completer<void>? _end;
   @override
-  Duration get duration => const Duration(milliseconds: 5);
+  Duration get duration => length;
   @override
   Duration get position => Duration.zero;
   @override
@@ -77,11 +82,19 @@ class FakeTrack implements AudioTrack {
       throw const AudioBlocked();
     }
     plays.add(url.split('/').last);
-    await Future<void>.delayed(const Duration(milliseconds: 2));
+    final e = _end = Completer<void>();
+    Timer(length, () {
+      if (!e.isCompleted) e.complete();
+    });
+    await e.future;
   }
 
   @override
-  void dispose() {}
+  void dispose() {
+    disposed = true;
+    final e = _end;
+    if (e != null && !e.isCompleted) e.complete();
+  }
 }
 
 void main() {
@@ -102,124 +115,121 @@ void main() {
     });
   });
 
-  group('flow', () {
+  group('flow (as in the mobile app)', () {
     late List<String> plays;
     late List<int> teile;
     late Set<String> missing;
-    late bool done;
+    late List<FakeTrack> tracks;
 
-    HoerenFlow make({bool tester = false, Set<String> block = const {}}) {
+    HoerenFlow make({Set<String> block = const {}, Duration length = const Duration(milliseconds: 2)}) {
       plays = [];
       teile = [];
-      done = false;
+      tracks = [];
       return HoerenFlow(
         content: content,
-        timeScale: 0.0005,
-        canSkipMissing: tester,
         load: (url) async {
           final file = url.split('/').last;
           if (missing.contains(file)) return null;
-          return FakeTrack(url, plays, blockFirst: block.contains(file));
+          final t = FakeTrack(url, plays, blockFirst: block.contains(file), length: length);
+          tracks.add(t);
+          return t;
         },
         onTeilStart: (t) async => teile.add(t),
-        onDone: () async => done = true,
       );
+    }
+
+    Future<void> until(HoerenFlow f, HoerenPhase p) async {
+      for (var i = 0; i < 200 && f.phase != p; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      expect(f.phase, p);
     }
 
     setUp(() => missing = {});
 
-    test('one recording per Teil, played once; next Teil when it ends; check time, submit', () async {
+    test('a Teil\'s recording plays once; when it ends nothing happens (no automatic next Teil, no check time)', () async {
       final f = make();
-      await f.run();
-      expect(done, isTrue);
-      expect(teile, [1, 2, 3, 4]);
-      expect(f.log, ['T1 load', 'T1 play', 'T2 load', 'T2 play', 'T3 load', 'T3 play', 'T4 load', 'T4 play', 'check 60', 'done']);
-      // No signal, reading time or second playback from the app: all inside the files.
-      expect(plays, ['horen_teil1.m4a', 'horen_teil2.m4a', 'horen_teil3.m4a', 'horen_teil4.m4a']);
+      await f.start();
+      expect(f.phase, HoerenPhase.ended);
+      expect(f.teil, 1);
+      expect(teile, [1]);
+      expect(plays, ['horen_teil1.m4a']);
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(f.teil, 1, reason: 'stays in Teil 1 until FERTIG');
+      expect(f.log, ['T1 load', 'T1 play', 'T1 end']);
+    });
+
+    test('FERTIG / NÄCHSTER TEIL while the recording plays: it stops, the next Teil\'s starts', () async {
+      final f = make(length: const Duration(seconds: 30));
+      unawaited(f.start());
+      await until(f, HoerenPhase.playing);
+      unawaited(f.next());
+      await until(f, HoerenPhase.playing);
+      expect(f.teil, 2);
+      expect(tracks.first.disposed, isTrue, reason: 'Teil 1 recording stopped');
+      expect(plays, ['horen_teil1.m4a', 'horen_teil2.m4a']);
+      expect(teile, [1, 2]);
+      // Quickly through all Teile.
+      unawaited(f.next());
+      await until(f, HoerenPhase.playing);
+      unawaited(f.next());
+      await until(f, HoerenPhase.playing);
+      expect(f.teil, 4);
+      expect(f.isLastTeil, isTrue);
+      await f.next(); // no Teil 5
+      expect(f.teil, 4);
+      f.stop(); // MODUL BEENDEN
       expect(f.phase, HoerenPhase.done);
+      expect(tracks.last.disposed, isTrue);
+      expect(f.log.where((l) => l.endsWith(' end')), isEmpty, reason: 'no recording reached its end');
     });
 
     test('a reload starts again at the beginning of the saved Teil', () async {
       final f = make();
-      await f.run(fromTeil: 3);
-      expect(teile, [3, 4]);
+      await f.start(fromTeil: 3);
+      expect(teile, [3]);
       expect(f.log.first, 'T3 load');
-      expect(plays, ['horen_teil3.m4a', 'horen_teil4.m4a']);
+      expect(plays, ['horen_teil3.m4a']);
     });
 
-    test('missing recording: waits; users can retry, nothing plays meanwhile', () async {
+    test('missing recording: retry; FERTIG still leads on', () async {
       missing = {'horen_teil2.m4a'};
       final f = make();
-      final run = f.run(fromTeil: 2);
-      await Future<void>.delayed(const Duration(milliseconds: 30));
+      await f.start(fromTeil: 2);
       expect(f.phase, HoerenPhase.missing);
       expect(f.missingFiles, ['horen_teil2.m4a']);
-      f.skipMissing(); // not a tester: ignored
-      await Future<void>.delayed(const Duration(milliseconds: 30));
-      expect(f.phase, HoerenPhase.missing);
       expect(plays, isEmpty);
       missing = {};
-      f.retry();
-      await run;
-      expect(done, isTrue);
-      expect(plays.where((p) => p == 'horen_teil2.m4a').length, 1);
-    });
-
-    test('testers may skip a missing recording; the tasks stay open until they continue', () async {
+      await f.retry();
+      expect(f.phase, HoerenPhase.ended);
+      expect(plays, ['horen_teil2.m4a']);
       missing = {'horen_teil3.m4a'};
-      final f = make(tester: true);
-      final run = f.run(fromTeil: 3);
-      await Future<void>.delayed(const Duration(milliseconds: 30));
+      await f.next();
       expect(f.phase, HoerenPhase.missing);
-      f.skipMissing();
-      await Future<void>.delayed(const Duration(milliseconds: 30));
-      expect(f.phase, HoerenPhase.skipped);
-      expect(f.teil, 3);
-      f.continueWithoutAudio();
-      await run;
-      expect(done, isTrue);
-      expect(plays, ['horen_teil4.m4a']);
-      expect(f.log, contains('T3 skipped'));
+      await f.next();
+      expect(f.teil, 4);
+      expect(plays, ['horen_teil2.m4a', 'horen_teil4.m4a']);
     });
 
-    test('blocked audio waits for a tap, then plays', () async {
-      final f = make(block: {'horen_teil4.m4a'});
-      final run = f.run(fromTeil: 4);
-      for (var i = 0; i < 100 && f.phase != HoerenPhase.blocked; i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 5));
-      }
-      expect(f.phase, HoerenPhase.blocked);
+    test('blocked audio waits for a tap, then plays; FERTIG also works while blocked', () async {
+      final f = make(block: {'horen_teil3.m4a', 'horen_teil4.m4a'});
+      final run = f.start(fromTeil: 3);
+      await until(f, HoerenPhase.blocked);
       f.resumeAudio();
       await run;
-      expect(plays.where((p) => p == 'horen_teil4.m4a').length, 1);
+      expect(plays, ['horen_teil3.m4a']);
+      unawaited(f.next());
+      await until(f, HoerenPhase.blocked);
+      expect(f.teil, 4);
     });
 
-    test('check time can be ended early; closing the page stops everything', () async {
-      final f = HoerenFlow(
-        content: content,
-        timeScale: 1, // real seconds: the check time would take a minute
-        load: (url) async => FakeTrack(url, []),
-        onTeilStart: (_) async {},
-        onDone: () async => done = true,
-      );
-      done = false;
-      // Jump straight to the check time: a module with Teil 4 only.
-      final c2 = HoerenContent({...fixture(), 'parts': [(fixture()['parts'] as List)[3] as Map<String, dynamic>]});
-      final g = HoerenFlow(content: c2, timeScale: 1, load: (url) async => FakeTrack(url, []), onTeilStart: (_) async {},
-          onDone: () async => done = true);
-      final run = g.run();
-      for (var i = 0; i < 100 && g.phase != HoerenPhase.check; i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 5));
-      }
-      expect(g.phase, HoerenPhase.check);
-      g.finishNow();
-      await run;
-      expect(done, isTrue);
-
-      final stopped = f.run();
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+    test('closing the page stops the recording', () async {
+      final f = make(length: const Duration(seconds: 30));
+      final run = f.start();
+      await until(f, HoerenPhase.playing);
       f.dispose();
-      await stopped.timeout(const Duration(seconds: 2));
+      await run.timeout(const Duration(seconds: 2));
+      expect(tracks.single.disposed, isTrue);
     });
   });
 }

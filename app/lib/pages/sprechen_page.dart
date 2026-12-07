@@ -300,7 +300,7 @@ class _SprechenScreenState extends State<_SprechenScreen> {
 
   int get _teil {
     if (!f.started && f.phase == SprechenPhase.prep) return 0;
-    if (f.turns.containsKey('t1_p_antwort') || (f.stage?.startsWith('t2') ?? false)) return 2;
+    if (f.section == 2 || f.turns.containsKey('t1_p_antwort') || (f.stage?.startsWith('t2') ?? false)) return 2;
     return f.turns.containsKey('intro_a') ? 1 : 0;
   }
 
@@ -367,6 +367,23 @@ class _SprechenScreenState extends State<_SprechenScreen> {
           backgroundColor: GoetheColors.bgLight,
           surfaceTintColor: Colors.transparent,
           leading: IconButton(tooltip: 'Zurück', icon: const Icon(Icons.arrow_back), onPressed: _handleBack),
+          // As in the mobile app: "Teil 2 ›" in Teil 1, "Fertig ›" in the last Teil; at once, without a question.
+          actions: [
+            if (f.started && f.phase != SprechenPhase.submitting && f.phase != SprechenPhase.done)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: TextButton(
+                  onPressed: f.canSkip ? () => unawaited(f.skipSection()) : null,
+                  style: TextButton.styleFrom(
+                    foregroundColor: GoetheColors.accent,
+                    minimumSize: Size.zero,
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  ),
+                  child: Text(f.section == 1 ? 'Teil 2 ›' : 'Fertig ›',
+                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+                ),
+              ),
+          ],
           automaticallyImplyLeading: false,
           elevation: 0,
           bottom: PreferredSize(
