@@ -1,6 +1,8 @@
-// Phase 4 migration: Hören progress on the attempt; the database keeps the
-// official order (Teile only forward, finished Teile unchanged). Lesen
-// attempts are not affected; web-submit's scoring update is not blocked.
+// Hören progress on the attempt (phase 4 migration, relaxed on 7 December
+// 2026 to the mobile app's navigation): the Teil reached only moves forward;
+// the answers of every Teil can change at any time. Lesen attempts are not
+// affected; web-submit's scoring update is not blocked. The rollback of the
+// relaxation brings the old rule back (finished Teile unchanged).
 import fs from 'fs';
 import { createDb, migrate, root } from './supabase_stub.mjs';
 
@@ -35,22 +37,27 @@ check('progress is {} at the start', JSON.stringify(rows[0].progress) === '{}');
 check('Teil 1: answers can change', await asUser(`update public.web_attempts set answers = '{"1":"r","2":"a"}' where id = ${attemptOf('hoeren')}`) === 'ok');
 check('Teil 1: answers can change again', await asUser(`update public.web_attempts set answers = '{"1":"f","2":"a"}' where id = ${attemptOf('hoeren')}`) === 'ok');
 check('move to Teil 2', await asUser(`update public.web_attempts set progress = '{"teil":2}' where id = ${attemptOf('hoeren')}`) === 'ok');
-check('Teil 1 answer cannot change any more',
-  await asUser(`update public.web_attempts set answers = '{"1":"r","2":"a"}' where id = ${attemptOf('hoeren')}`) === '23514');
-check('Teil 1 answer cannot be removed',
-  await asUser(`update public.web_attempts set answers = '{"2":"a"}' where id = ${attemptOf('hoeren')}`) === '23514');
-check('Teil 2 answer can be added (Teil 1 kept)',
+check('Teil 1 answer can still change (as in the mobile app)',
+  await asUser(`update public.web_attempts set answers = '{"1":"r","2":"a"}' where id = ${attemptOf('hoeren')}`) === 'ok');
+check('Teil 1 answer can be removed',
+  await asUser(`update public.web_attempts set answers = '{"2":"a"}' where id = ${attemptOf('hoeren')}`) === 'ok');
+check('Teil 2 answer can be added',
   await asUser(`update public.web_attempts set answers = '{"1":"f","2":"a","11":"c"}' where id = ${attemptOf('hoeren')}`) === 'ok');
 check('cannot go back to Teil 1', await asUser(`update public.web_attempts set progress = '{"teil":1}' where id = ${attemptOf('hoeren')}`) === '23514');
 check('no Teil 5', await asUser(`update public.web_attempts set progress = '{"teil":5}' where id = ${attemptOf('hoeren')}`) === '23514');
 check('progress must be {"teil": n}', await asUser(`update public.web_attempts set progress = '{"teil":"x"}' where id = ${attemptOf('hoeren')}`) === '22023');
-check('progress and answers in one update: Teil 3 plus a last Teil 2 change',
-  await asUser(`update public.web_attempts set progress = '{"teil":3}', answers = '{"1":"f","2":"a","11":"a"}' where id = ${attemptOf('hoeren')}`) === 'ok');
-rows = await one(`select progress->>'teil' as teil, answers->>'11' as a11 from public.web_attempts where id = ${attemptOf('hoeren')}`);
-// The guard compares with the row before the update: Teil 2 was still open, so this change was allowed.
-check('a change made in the same update that leaves the Teil is allowed (Teil was open)', rows[0].teil === '3' && rows[0].a11 === 'a');
-check('…but afterwards Teil 2 is closed',
-  await asUser(`update public.web_attempts set answers = '{"1":"f","2":"a","11":"b"}' where id = ${attemptOf('hoeren')}`) === '23514');
+check('progress and answers in one update', await asUser(`update public.web_attempts set progress = '{"teil":3}', answers = '{"1":"f","2":"a","11":"a"}' where id = ${attemptOf('hoeren')}`) === 'ok');
+check('Teil 2 answers still change in Teil 3',
+  await asUser(`update public.web_attempts set answers = '{"1":"f","2":"a","11":"b"}' where id = ${attemptOf('hoeren')}`) === 'ok');
+
+// The rollback of the relaxation brings back the old rule.
+await db.exec(fs.readFileSync(`${root}/rollback/20261207120000_web_hoeren_free_answers.down.sql`, 'utf8'));
+check('after its rollback: answers of a finished Teil are fixed again',
+  await asUser(`update public.web_attempts set answers = '{"1":"r","2":"a","11":"b"}' where id = ${attemptOf('hoeren')}`) === '23514');
+check('after its rollback: the current Teil can still be answered',
+  await asUser(`update public.web_attempts set answers = '{"1":"f","2":"a","11":"b","17":"a"}' where id = ${attemptOf('hoeren')}`) === 'ok');
+await db.exec(fs.readFileSync(`${root}/migrations/20261207120000_web_hoeren_free_answers.sql`, 'utf8'));
+check('applied again: free answers', await asUser(`update public.web_attempts set answers = '{"1":"r"}' where id = ${attemptOf('hoeren')}`) === 'ok');
 check('users still cannot write status or scores', await asUser(`update public.web_attempts set score = 100 where id = ${attemptOf('hoeren')}`) !== 'ok');
 
 // Server (web-submit) scoring update: status changes to scored, answers cleaned.

@@ -6,11 +6,9 @@
 // - The caller must pass the launch gate and have access to the module.
 // - Time: if the attempt is past started_at + duration + 2 min, the answers
 //   sent with the request are ignored and the saved answers are scored.
-//   Lesen: 65 minutes. Hören has no module timer; its content sets a cap of
-//   60 minutes (about 40 minutes of audio, reading and pauses, plus room for
-//   restarting one Teil after a reload).
-// - Hören: answers of finished Teile (before progress.teil) come from the
-//   saved attempt, not from the request (the database keeps them fixed too).
+//   Lesen: 65 minutes; Hören: 40 minutes (the module time, as in the mobile
+//   app). Hören answers of every Teil come from the request (they may change
+//   at any time, as in the mobile app).
 // - Answers come from web_solutions, which only the service role can read.
 // - Schreiben: the texts are saved, one evaluation is taken from the daily
 //   quota (web_usage), the attempt becomes "submitted" and web-evaluate
@@ -26,7 +24,8 @@
 // right answers and the evidence are never returned or stored on the
 // attempt (as in the real exam).
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { cleanAnswers, isOverdue, keepFinishedTeile, scoreLesen } from './scoring.js';
+import { cleanAnswers, freeTextIds, isOverdue, scoreLesen } from './scoring.js';
+import { capText, limitsFor } from '../_shared/schreiben_limits.js';
 
 const ALLOWED_ORIGINS = ['https://germanexamprep.org'];
 const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
@@ -107,11 +106,9 @@ Deno.serve(async (req) => {
   const duration = Number(mod.content?.durationMinutes ?? 65);
   const overdue = isOverdue(attempt.started_at, duration);
   const ids = Object.keys(solutions.answers);
-  const savedAnswers = cleanAnswers(attempt.answers, ids);
-  let answers = overdue || body.answers == null ? savedAnswers : cleanAnswers(body.answers, ids);
-  if (mod.module === 'hoeren') {
-    answers = keepFinishedTeile(answers, savedAnswers, mod.content?.itemTeil, Number(attempt.progress?.teil ?? 1));
-  }
+  const free = freeTextIds(solutions);
+  const savedAnswers = cleanAnswers(attempt.answers, ids, free);
+  const answers = overdue || body.answers == null ? savedAnswers : cleanAnswers(body.answers, ids, free);
 
   const result = scoreLesen({ answers, solutions });
   const { data: saved } = await admin
@@ -135,13 +132,19 @@ Deno.serve(async (req) => {
   return reply(200, { attempt: saved, overdue }, cors);
 });
 
-/** Keeps the two Schreiben texts (strings, at most 6000 characters each). */
-function cleanTexts(texts: unknown): Record<string, string> {
+/**
+ * Keeps the two Schreiben texts, each cut to its Teil's safety cap (words and
+ * characters, _shared/schreiben_limits.js; the app stops typing there too).
+ */
+// deno-lint-ignore no-explicit-any
+function cleanTexts(texts: unknown, content: any): Record<string, string> {
   const out: Record<string, string> = {};
   if (!texts || typeof texts !== 'object' || Array.isArray(texts)) return out;
   for (const k of ['1', '2']) {
     const v = (texts as Record<string, unknown>)[k];
-    if (typeof v === 'string') out[k] = v.slice(0, 6000);
+    // deno-lint-ignore no-explicit-any
+    const part = (content?.parts ?? []).find((p: any) => String(p.teil) === k);
+    if (typeof v === 'string') out[k] = capText(v, limitsFor(content?.level, k, part)).text;
   }
   return out;
 }
@@ -158,7 +161,7 @@ async function submitSchreiben(
 ) {
   const duration = Number(mod.content?.durationMinutes ?? 75);
   const overdue = isOverdue(attempt.started_at, duration);
-  const texts = retrying || overdue || body.texts == null ? cleanTexts(attempt.texts) : cleanTexts(body.texts);
+  const texts = retrying || overdue || body.texts == null ? cleanTexts(attempt.texts, mod.content) : cleanTexts(body.texts, mod.content);
 
   const { data: ok } = await admin.rpc('web_take_usage', { p_user_id: userId, p_kind: 'evaluations' });
   if (ok !== true) {

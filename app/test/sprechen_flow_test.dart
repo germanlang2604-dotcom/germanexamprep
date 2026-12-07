@@ -280,4 +280,83 @@ void main() {
     expect(f.stopNeedsConfirm, isTrue);
     f.dispose();
   });
+
+  group('navigation as in the mobile app', () {
+    test('"Teil 2 ›" during the Vortrag recording: discarded, Teil 2 starts at once; "Fertig ›" in Teil 2 hands in', () async {
+      final p = FakePorts();
+      final f = make(p, now: () => DateTime(2026, 12, 5, 10));
+      var recordingVortrag = false;
+      var inT2 = false;
+      f.addListener(() {
+        if (f.phase == SprechenPhase.userTurn && f.stage == 'intro_a') scheduleMicrotask(() async {
+          await f.pressMic();
+          await f.pressMic();
+        });
+        if (f.phase == SprechenPhase.userTurn && f.stage == 't1_vortrag' && !recordingVortrag) {
+          recordingVortrag = true;
+          scheduleMicrotask(() async {
+            await f.pressMic(); // recording …
+            expect(f.phase, SprechenPhase.recording);
+            expect(f.canSkip, isTrue);
+            await f.skipSection(); // "Teil 2 ›"
+          });
+        }
+        if (f.phase == SprechenPhase.userTurn && f.stage == 't2_a1' && !inT2) {
+          inT2 = true;
+          scheduleMicrotask(() async {
+            expect(f.section, 2);
+            await f.skipSection(); // "Fertig ›"
+          });
+        }
+      });
+      f.chooseTopic('1');
+      await f.ready();
+      expect(f.phase, SprechenPhase.done);
+      expect(p.log, [
+        'start 1',
+        'play begruessung', 'play vorstellung_partner', 'play aufwaermen', 'rec intro_a',
+        'play sprechen_partner_intro.m4a', 'play teil1_start',
+        // no 'rec t1_vortrag': the recording was discarded; the rest of Teil 1 is skipped
+        'play teil2_start', 'play sprechen_teil2_frage.m4a',
+        'submit',
+      ]);
+      expect(f.log, ['skip to Teil 2', 'skip to end']);
+    });
+
+    test('"Teil 2 ›" while the Prüferin speaks or the partner thinks', () async {
+      final p = FakePorts()..partnerSlow = true;
+      final f = make(p, transcript: {
+        'topic': '1', 'started_at': '2026-12-05T10:00:00Z',
+        'turns': {'intro_a': {'who': 'A', 'text': 'x'}, 't1_vortrag': {'who': 'A', 'text': 'x'}},
+      });
+      var skipped = false;
+      f.addListener(() {
+        if (f.phase == SprechenPhase.thinking && !skipped) {
+          skipped = true;
+          scheduleMicrotask(() => f.skipSection());
+        }
+        if (f.phase == SprechenPhase.userTurn && f.stage == 't2_a1') scheduleMicrotask(() => f.skipSection());
+      });
+      final run = f.resume();
+      await run.timeout(const Duration(seconds: 5), onTimeout: () => fail('waited for the slow partner'));
+      expect(p.log.contains('rec t1_p_frage_a'), isFalse);
+      expect(p.log.where((l) => l == 'play teil2_start').length, 1);
+      expect(p.submits, 1);
+    });
+
+    test('a reload in Teil 2 does not go back to Teil 1', () async {
+      final p = FakePorts();
+      final f = make(p, transcript: {
+        'topic': '1', 'started_at': '2026-12-05T10:00:00Z',
+        'turns': {'intro_a': {'who': 'A', 'text': 'x'}, 't2_a1': {'who': 'A', 'text': 'x', 'sec': 20, 'at': '2026-12-05T10:05:00Z'}},
+      });
+      f.addListener(() {
+        if (f.phase == SprechenPhase.userTurn) scheduleMicrotask(() => f.skipSection());
+      });
+      await f.resume();
+      expect(p.log.any((l) => l.contains('t1_')), isFalse);
+      expect(p.log.first, 'ai t2_p1');
+      expect(p.submits, 1);
+    });
+  });
 }

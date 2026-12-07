@@ -19,6 +19,12 @@ test('no picture needed: a source without imageBrief is valid and content names 
   assert.deepEqual(solutions.media, []);
 });
 
+test('B2 targets and safety caps per Teil (mindestens 150 / ca. 100 words; caps about 3×)', () => {
+  const { content } = run(source());
+  assert.deepEqual(content.parts.map((p) => [p.targetWords, p.targetMode, p.minWords, p.maxWords, p.maxChars]),
+    [[150, 'min', 75, 500, 4000], [100, 'ca', 50, 350, 2800]]);
+});
+
 test('an old imageBrief in the source is ignored', () => {
   const s = source(); s.teil1.imageBrief = 'Bild';
   const { content, errors } = run(s);

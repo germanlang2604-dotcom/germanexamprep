@@ -193,16 +193,16 @@ async function step(name, fn) {
     await step('Teil 1: task, points, hints, suggested time; typing updates the word counter', async () => {
       await seeText(page, 'Schreiben Teil 1 — Forumsbeitrag');
       await seeText(page, 'Denken Sie an eine Einleitung und einen Schluss.');
-      await seeText(page, 'Empfohlene Zeit: ca. 50 Minuten · Ziel: ca. 150 Wörter');
+      await seeText(page, 'Empfohlene Zeit: ca. 50 Minuten · Ziel: mindestens 150 Wörter');
       await write(page, 1, T1);
-      await seeText(page, `${T1.trim().split(/\s+/).length} Wörter`);
+      await seeText(page, `${T1.trim().split(/\s+/).length} / max. 500 Wörter`);
     });
 
     await step('umlaut buttons insert at the cursor', async () => {
     await tap(page, 'ü einfügen');
     await tap(page, 'ß einfügen');
     await tap(page, 'Ä einfügen');
-    await seeText(page, `${W1} Wörter`);
+    await seeText(page, `${W1} / max. 500 Wörter`);
   });
 
   await step('pasting is blocked (paste event and a large insertion)', async () => {
@@ -216,7 +216,7 @@ async function step(name, fn) {
       await seeText(page, 'Einfügen ist in der Prüfung nicht möglich.');
       const after = await page.evaluate(() => document.querySelector('textarea')?.value);
       assert.ok(after.endsWith('üßÄ') && !/Kopierter|eingefügter/.test(after), JSON.stringify(after.slice(-40)));
-      await seeText(page, `${W1} Wörter`);
+      await seeText(page, `${W1} / max. 500 Wörter`);
       const attrs = await page.evaluate(() => { const t = document.querySelector('textarea'); return [t.getAttribute('spellcheck'), t.getAttribute('autocorrect'), t.getAttribute('autocapitalize')]; });
       assert.deepEqual(attrs, ['false', 'off', 'off']);
       await shot(page, 's-01-teil1');
@@ -227,10 +227,10 @@ async function step(name, fn) {
       assert.ok(current().texts?.['1']?.startsWith('Ich finde privates Feuerwerk'), 'saved: ' + JSON.stringify(current().texts).slice(0, 80));
       await page.reload(); await page.waitForSelector('flutter-view', { state: 'attached' }); await semantics(page);
       await seeText(page, 'Schreiben Teil 1 — Forumsbeitrag');
-      await seeText(page, `${W1} Wörter`);
+      await seeText(page, `${W1} / max. 500 Wörter`);
     });
 
-    await step('Teil 2 (free switching): recipient, register hints; short text', async () => {
+    await step('Teil 2 (free switching, BEREITS ABGESCHLOSSEN on Teil 1): recipient, register hints; short text', async () => {
       await tap(page, 'FERTIG / NÄCHSTE AUFGABE');
       await seeText(page, 'An: Herr Brandt');
       await seeText(page, 'Vergessen Sie nicht Anrede und Gruß.');
@@ -239,6 +239,8 @@ async function step(name, fn) {
       await shot(page, 's-02-teil2');
       await tap(page, `Teil 1, ${W1} Wörter`);
       await seeText(page, 'Schreiben Teil 1 — Forumsbeitrag');
+      // As in the mobile app: on a Teil other than the one reached the button is closed.
+      await btn(page, 'BEREITS ABGESCHLOSSEN').waitFor();
       await tap(page, `Teil 2, ${W2} Wörter`);
     });
 
@@ -287,6 +289,23 @@ async function step(name, fn) {
       await page.reload(); await page.waitForSelector('flutter-view', { state: 'attached' }); await semantics(page);
       await page.waitForURL(/\/schreiben\/result\?attempt=/, { timeout: 30000 });
       assert.equal(submits.at(-1).texts['1'], T1);
+    });
+
+    await step('safety cap (B2 Teil 2: 350 words): typing stops there, red counter and warning', async () => {
+      attempts = {}; used = 0;
+      await open(page, '/app/exam/goethe/b2/1/schreiben/intro');
+      await page.waitForURL(BASE + '/app/exam/goethe/b2/1/schreiben', { timeout: 15000 });
+      await semantics(page);
+      await tap(page, 'FERTIG / NÄCHSTE AUFGABE');
+      await seeText(page, 'Ziel: ca. 100 Wörter');
+      await write(page, 2, 'ab '.repeat(400));
+      await seeText(page, '350 / max. 350 Wörter');
+      await seeText(page, 'Das Wortlimit ist erreicht. Weiterer Text wird nicht übernommen.');
+      await page.keyboard.type(' noch mehr', { delay: 0 });
+      await page.waitForTimeout(11000);
+      const saved = current().texts?.['2'] ?? '';
+      assert.equal(saved.trim().split(/\s+/).length, 350, 'saved text stops at 350 words');
+      await shot(page, 's-07-cap');
     });
   } finally {
     const phone = await newPage(browser, { ...devices['iPhone 13'] });

@@ -110,6 +110,9 @@ class _WebTrack implements AudioTrack {
   final bool revoke;
   bool _active = false;
 
+  /// Completes [play] early when the track is disposed (stopped).
+  Completer<void>? _ended;
+
   @override
   Duration get duration {
     final d = _active ? _dur(_player.duration) : Duration.zero;
@@ -127,7 +130,7 @@ class _WebTrack implements AudioTrack {
     _active = true;
     _player.src = _src;
     _player.currentTime = 0;
-    final ended = Completer<void>();
+    final ended = _ended = Completer<void>();
     final a = _player.onEnded.listen((_) {
       if (!ended.isCompleted) ended.complete();
     });
@@ -152,6 +155,8 @@ class _WebTrack implements AudioTrack {
   void dispose() {
     if (_active) _player.pause();
     _active = false;
+    final e = _ended;
+    if (e != null && !e.isCompleted) e.complete();
     if (revoke) web.URL.revokeObjectURL(_src);
   }
 }

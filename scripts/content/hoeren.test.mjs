@@ -51,8 +51,8 @@ test('valid source converts without errors; one recording per Teil, no app timin
   assert.deepEqual(errors, []);
   assert.equal(content.type, 'hoeren');
   assert.equal(content.itemCount, 30);
-  assert.equal(content.checkSec, 60);
-  assert.equal(content.durationMinutes, 65);
+  assert.equal(content.checkSec, undefined);
+  assert.equal(content.durationMinutes, 40);
   assert.deepEqual(content.parts.map((p) => [p.kind, p.plays]),
     [['listen_rf_mc', 1], ['listen_mc', 2], ['listen_who', 1], ['listen_mc', 2]]);
   for (const p of content.parts) {

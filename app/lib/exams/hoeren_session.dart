@@ -6,11 +6,13 @@ import 'exam_repository.dart';
 import 'exam_session.dart' show SaveState;
 import 'hoeren_content.dart';
 
-/// Answers of one Hören attempt: only the current Teil can be answered;
-/// changes are saved together with the Teil reached.
+/// Answers of one Hören attempt. As in the mobile app, the tasks of every
+/// Teil can be answered at any time; changes are saved together with the
+/// Teil reached (whose recording a reload plays again).
 class HoerenSession extends ChangeNotifier {
-  HoerenSession({required this.repo, required this.content, required this.attempt})
-      : teil = ((attempt.progress['teil'] as num?)?.toInt() ?? 1).clamp(1, content.parts.length),
+  HoerenSession({required this.repo, required this.content, required this.attempt, Duration clockOffset = Duration.zero})
+      : _offset = clockOffset,
+        teil = ((attempt.progress['teil'] as num?)?.toInt() ?? 1).clamp(1, content.parts.length),
         answers = {
           for (final e in attempt.answers.entries)
             if (e.value is String && (e.value as String).isNotEmpty) e.key: e.value as String,
@@ -20,6 +22,15 @@ class HoerenSession extends ChangeNotifier {
   final HoerenContent content;
   final AttemptRecord attempt;
   final Map<String, String> answers;
+  final Duration _offset;
+
+  DateTime get serverNow => DateTime.now().add(_offset);
+
+  /// "Restzeit": the module time left (server clock), as in the mobile app.
+  Duration get remaining {
+    final left = attempt.startedAt.add(Duration(minutes: content.durationMinutes)).difference(serverNow);
+    return left.isNegative ? Duration.zero : left;
+  }
 
   /// The Teil being worked on (from the attempt on a reload).
   int teil;
@@ -36,7 +47,7 @@ class HoerenSession extends ChangeNotifier {
   int answeredIn(HoerenPart p) => p.itemIds.where((id) => answers[id] != null).length;
   int get answeredCount => content.parts.fold(0, (n, p) => n + answeredIn(p));
 
-  bool canAnswer(String id) => !submitting && content.partOf(id).teil == teil;
+  bool canAnswer(String id) => !submitting;
 
   void setAnswer(String id, String? key) {
     if (!canAnswer(id)) return;

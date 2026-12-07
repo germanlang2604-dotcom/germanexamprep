@@ -480,6 +480,26 @@ async function step(name, fn) {
       assert.equal(sessionsUsed, 0, 'no session taken');
       await denied.context().close();
     });
+
+    await step('as in the mobile app: "Teil 2 ›" while Teil 1 runs, "Fertig ›" in Teil 2 → hand-in at once', async () => {
+      await open(page, '/app/exam/goethe/b2/1/sprechen');
+      await semantics(page);
+      await btn(page, 'DIESES THEMA WÄHLEN').first().click({ force: true });
+      await tap(page, 'BEREIT – PRÜFUNG BEGINNEN');
+      await btn(page, 'Teil 2 ›').waitFor({ timeout: 20000 });
+      await shot(page, 'sprechen-nav-teil1');
+      const before = log.transcribe.length;
+      await tap(page, 'Teil 2 ›'); // while the Prüferin speaks
+      await seeText(page, 'TEIL 2 · DISKUSSION', 20000);
+      await btn(page, 'Fertig ›').waitFor({ timeout: 20000 });
+      assert.equal(log.transcribe.length, before, 'nothing of Teil 1 transcribed after the skip');
+      await shot(page, 'sprechen-nav-teil2');
+      await tap(page, 'Fertig ›');
+      await page.waitForURL(/\/sprechen\/result/, { timeout: 30000 });
+      await semantics(page);
+      await seeText(page, 'Bewertung · Sprechen', 30000);
+      await shot(page, 'sprechen-nav-result');
+    });
   } finally {
     await browser.close();
     srv.kill();
