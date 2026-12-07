@@ -20,9 +20,17 @@ const auth = { Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN || 'in
 const BASE = 'http://localhost:8080';
 const EXAM = BASE + '/app/exam/goethe/b2/1';
 const tag = Math.random().toString(36).slice(2, 8);
+// The Management API sometimes answers with an HTML error page (rate limit):
+// retry a few times before giving up.
 const sql = async (query) => {
-  const j = await (await fetch(`${MGMT}/database/query`, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ query }) })).json();
-  if (!Array.isArray(j)) throw new Error(j.message); return j;
+  for (let i = 0; ; i++) {
+    const r = await fetch(`${MGMT}/database/query`, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ query }) });
+    const text = await r.text();
+    let j; try { j = JSON.parse(text); } catch { j = null; }
+    if (Array.isArray(j)) return j;
+    if (i >= 5) throw new Error(j?.message ?? `HTTP ${r.status}: ${text.slice(0, 80)}`);
+    await new Promise((res) => setTimeout(res, 2000 * (i + 1)));
+  }
 };
 const keys = await (await fetch(`${MGMT}/api-keys?reveal=true`, { headers: auth })).json();
 const service = keys.find((k) => k.name === 'service_role').api_key;
@@ -69,7 +77,7 @@ try {
   page.on('request', (r) => { if (r.url().startsWith('https://media.germanexamprep.org/') && /\.(jpe?g|png|webp)(\?|$)/i.test(r.url())) pictureRequests.push(r.url()); });
   const sem = async () => { await page.waitForTimeout(400); await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click()); await page.waitForTimeout(500); };
   const btn = (name) => page.getByRole('button', { name, exact: true });
-  const tap = async (name) => { const b = btn(name); await b.waitFor({ timeout: 20000 }); await b.click({ force: true }); await page.waitForTimeout(300); };
+  const tap = async (name) => { const b = btn(name).first(); await b.waitFor({ timeout: 20000 }); await b.click({ force: true }); await page.waitForTimeout(300); };
   const see = (t, timeout = 20000) => page.getByText(t, { exact: false }).first().waitFor({ timeout });
   /** Desktop (1440×900) and phone (390×844) screenshot of the current screen. */
   const shots = async (name) => {
@@ -105,7 +113,7 @@ try {
     const s2 = Date.now();
     while (Object.keys(await turns()).length <= before) {
       if (Date.now() - s2 > 60000) throw new Error('turn not stored');
-      await page.waitForTimeout(1000);
+      await page.waitForTimeout(2500);
     }
   }
 
