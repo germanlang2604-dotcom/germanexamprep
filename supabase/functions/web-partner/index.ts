@@ -2,9 +2,10 @@
 // Sprechen exam. Signed-in users only (their own attempt, in progress).
 //
 // POST { attempt_id, action: 'start', topic: '1' | '2' }
-//   Preparation is over: takes one speaking session from today's quota
-//   (429 { limit } when used up) and starts the transcript. Repeating it
-//   (reload) takes nothing.
+//   Preparation is over: starts the transcript and takes one speaking
+//   session of today's quota in one locked step (web_start_speaking: two
+//   tabs at once take one; 429 { limit, resets_at } when used up). Repeating
+//   it (reload, lost connection) takes nothing.
 // POST { attempt_id, stage, fallback? }
 //   Says the partner's / Prüferin's turn for an AI stage, built from the
 //   transcript and the stage's material in web_solutions (the client never
@@ -53,15 +54,21 @@ Deno.serve(async (req) => {
     if (ctx instanceof Response) return ctx;
     if (ctx.attempt.transcript?.started_at) return reply(200, { started: true, transcript: ctx.attempt.transcript }, cors);
     if (body.topic !== '1' && body.topic !== '2') return reply(400, { error: 'topic_required' }, cors);
-    const { data: ok } = await ctx.admin.rpc('web_take_usage', { p_user_id: ctx.user.id, p_kind: 'speaking_sessions' });
-    if (ok !== true) {
-      const { data: limit } = await ctx.admin.rpc('web_usage_limit', { p_user_id: ctx.user.id, p_kind: 'speaking_sessions' });
-      return reply(429, { error: 'quota_exceeded', limit }, cors);
-    }
+    // Start and take one speaking session in one locked step (two tabs at
+    // once take one session; an exam already started takes none).
     const transcript = emptyTranscript(body.topic);
-    if (!(await saveTranscript(ctx, transcript))) {
-      await ctx.admin.rpc('web_give_back_usage', { p_user_id: ctx.user.id, p_kind: 'speaking_sessions' });
-      return reply(409, { error: 'already_submitted' }, cors);
+    const { data: r, error } = await ctx.admin.rpc('web_start_speaking',
+      { p_user_id: ctx.user.id, p_attempt_id: ctx.attempt.id, p_transcript: transcript });
+    if (error) return reply(500, { error: 'start_failed' }, cors);
+    if (r === 'quota') {
+      const { data: limit } = await ctx.admin.rpc('web_usage_limit', { p_user_id: ctx.user.id, p_kind: 'speaking_sessions' });
+      const { data: resetsAt } = await ctx.admin.rpc('web_quota_resets_at');
+      return reply(429, { error: 'quota_exceeded', limit, resets_at: resetsAt }, cors);
+    }
+    if (r === 'not_found') return reply(409, { error: 'already_submitted' }, cors);
+    if (r === 'already') {
+      const { data: a } = await ctx.admin.from('web_attempts').select('transcript').eq('id', ctx.attempt.id).maybeSingle();
+      return reply(200, { started: true, transcript: a?.transcript ?? transcript }, cors);
     }
     return reply(200, { started: true, transcript }, cors);
   }

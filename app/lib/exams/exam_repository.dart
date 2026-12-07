@@ -58,12 +58,15 @@ class AttemptRecord {
 
 /// Thrown when web-submit refuses (status + error code from the function).
 class SubmitException implements Exception {
-  SubmitException(this.status, this.code, {this.limit});
+  SubmitException(this.status, this.code, {this.limit, this.resetsAt});
   final int status;
   final String code;
 
   /// Daily limit, when [code] is 'quota_exceeded'.
   final int? limit;
+
+  /// When the daily quota starts again (midnight UTC+1), with 'quota_exceeded'.
+  final DateTime? resetsAt;
   bool get alreadySubmitted => code == 'already_submitted';
   bool get quotaExceeded => code == 'quota_exceeded';
   @override
@@ -162,7 +165,9 @@ class ExamRepository {
     } on FunctionException catch (e) {
       final details = e.details;
       final code = details is Map ? '${details['error']}' : '$details';
-      throw SubmitException(e.status, code, limit: details is Map ? (details['limit'] as num?)?.toInt() : null);
+      throw SubmitException(e.status, code,
+          limit: details is Map ? (details['limit'] as num?)?.toInt() : null,
+          resetsAt: details is Map ? DateTime.tryParse('${details['resets_at']}') : null);
     }
   }
 
@@ -184,11 +189,14 @@ class ExamRepository {
     } on FunctionException catch (e) {
       final details = e.details;
       final code = details is Map ? '${details['error']}' : '$details';
-      throw SubmitException(e.status, code, limit: details is Map ? (details['limit'] as num?)?.toInt() : null);
+      throw SubmitException(e.status, code,
+          limit: details is Map ? (details['limit'] as num?)?.toInt() : null,
+          resetsAt: details is Map ? DateTime.tryParse('${details['resets_at']}') : null);
     }
   }
 
-  /// Today's use and limits ({evaluations: {used, limit}, speaking_sessions: …}).
+  /// Today's use and limits ({evaluations: {used, limit}, speaking_sessions: …,
+  /// plan, resets_at}); the day starts at midnight UTC+1, as in the mobile app.
   Future<Map<String, dynamic>> myUsage() async {
     final v = await _db.rpc<dynamic>('web_my_usage');
     return Map<String, dynamic>.from(v as Map);
