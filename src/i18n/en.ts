@@ -48,8 +48,8 @@ const SD1_TIPS: ExamCopy['tips'] = [
 export const en: Dict = {
   lang: 'en',
   meta: {
-    homeTitle: 'German Exam Simulator | telc, Goethe & DTZ Mock Exams with AI Speaking',
-    homeDescription: 'Full mock exams for telc A1, A2, B1, Goethe-Zertifikat A1, A2, B1 and the DTZ. Timed like the real exam, scored like the certificate, with an AI speaking partner. Exam 1 is free.',
+    homeTitle: 'German Exam Simulator | telc, Goethe & DTZ Mock Exams, Speaking Included',
+    homeDescription: 'Full mock exams for telc A1, A2, B1, Goethe-Zertifikat A1, A2, B1 and the DTZ. Timed like the real exam, scored like the certificate, including a simulated speaking exam. Exam 1 is free.',
   },
 
   fx: {
@@ -106,7 +106,7 @@ export const en: Dict = {
     eyebrow: 'telc · Goethe · DTZ | A1 – B1',
     h1a: 'Sit the exam before the',
     h1em: 'real exam.',
-    lede: 'Full mock exams compatible with telc, Goethe and DTZ standards. Lesen, Hören, Schreiben and a spoken exam with an AI partner, timed and scored the way the real certificate is.',
+    lede: 'Full mock exams compatible with telc, Goethe and DTZ standards. Lesen, Hören, Schreiben and a simulated spoken exam in the official format, timed and scored the way the real certificate is.',
     rating: '5.0 on the App Store and Google Play',
     free: 'Exam 1 is free',
   },
@@ -119,10 +119,10 @@ export const en: Dict = {
       lesen: 'Read against the clock.',
       hoeren: 'Hear it at exam speed.',
       schreiben: 'Write the letter they will ask for.',
-      sprechen: 'Speak with a partner who answers back.',
+      sprechen: 'Take the oral exam with a simulated partner.',
       result: 'Scored like the certificate.',
     },
-    sprechenLead: 'Most apps skip the oral exam. Here an AI partner takes the other candidate’s seat.',
+    sprechenLead: 'Most apps skip the oral exam. Here a simulated exam partner takes the other candidate’s seat.',
   },
   picker: { exam: 'Exam', level: 'Level', soon: 'soon' },
   formats: {
@@ -181,7 +181,7 @@ export const en: Dict = {
     tipsTitle: 'How to prepare',
     faqTitle: 'Questions and answers',
     ctaTitle: (e) => `Practise the full ${e.short} exam`,
-    ctaText: 'Timed mock exams with every part, including Sprechen with an AI partner, scored like the certificate. Exam 1 is free, no account needed.',
+    ctaText: 'Timed mock exams with every part, including a simulated Sprechen exam, scored like the certificate. Exam 1 is free, no account needed.',
     relatedTitle: 'Other exams',
     checked: 'Checked against the official exam format in September 2026.',
     faqDuration: (e, d) => {
@@ -199,7 +199,7 @@ export const en: Dict = {
     }),
     faqApp: (e) => ({
       q: `How can I practise for ${e.short} at home?`,
-      a: `German Exam Simulator has complete ${e.short} mock exams with the same parts and timings as the real exam, including Sprechen with an AI partner, and scores them the way the certificate does. Exam 1 is free and needs no account.`,
+      a: `German Exam Simulator has complete ${e.short} mock exams with the same parts and timings as the real exam, including a simulated Sprechen exam, and scores them the way the certificate does. Exam 1 is free and needs no account.`,
     }),
   },
 

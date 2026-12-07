@@ -31,20 +31,20 @@ const en: Record<LegalId, LegalDoc> = {
     intro: 'The web exams of German Exam Simulator run in your browser, with no app to install. They have their own plans, separate from the mobile app.',
     plans: [
       { name: 'Weekly Pass', price: `$${W.week}`, per: 'per week', note: 'Auto-renews weekly. Cancel anytime.', features: [
-        `Sprechen (speaking exam with AI partner and examiner): ${FAIR.sprechenWeekly} times per day`,
-        'Schreiben: unlimited AI evaluation',
+        `Sprechen (speaking exam simulation with a simulated examiner and exam partner, official exam format): ${FAIR.sprechenWeekly} times per day`,
+        'Schreiben: unlimited automatic scoring against the official criteria, with feedback',
         'All web exams: Goethe B2 now; Goethe C1, telc B2 and telc C1 as they are added',
         'Lesen and Hören: no daily limit',
       ] },
       { name: 'Monthly Premium', price: `$${W.month}`, per: 'per month', note: 'Auto-renews monthly. Cancel anytime.', featured: true, features: [
-        `Sprechen (speaking exam with AI partner and examiner): ${FAIR.sprechenMonthly} times per day`,
-        'Schreiben: unlimited AI evaluation',
+        `Sprechen (speaking exam simulation with a simulated examiner and exam partner, official exam format): ${FAIR.sprechenMonthly} times per day`,
+        'Schreiben: unlimited automatic scoring against the official criteria, with feedback',
         'All web exams: Goethe B2 now; Goethe C1, telc B2 and telc C1 as they are added',
         'Lesen and Hören: no daily limit',
       ] },
       { name: 'Free preview', price: '$0', per: 'with an account', note: 'No payment, no time limit.', features: [
         'Goethe B2 Exam 1: Lesen and Hören',
-      ], excluded: ['Schreiben and Sprechen (they use paid AI services)', 'Exams 2–5 and the other exams'] },
+      ], excluded: ['Schreiben and Sprechen (their automatic scoring uses paid third-party services)', 'Exams 2–5 and the other exams'] },
     ],
     blocks: [
       { h: 'Plans', ul: [
@@ -55,8 +55,8 @@ const en: Record<LegalId, LegalDoc> = {
       { h: 'What is included', ul: [
         'All exams in the web app: Goethe B2 now; Goethe C1, telc B2 and telc C1 as they are added, at no extra cost.',
         'All four modules with the official timings: Lesen, Hören, Schreiben and Sprechen.',
-        'AI evaluation of Schreiben and Sprechen with the official criteria, and a Sprechen exam with an AI partner and examiner.',
-        `Daily limits: the speaking exam (Sprechen) can be started ${FAIR.sprechenWeekly} times per day with the Weekly Pass and ${FAIR.sprechenMonthly} times per day with Monthly Premium; the count starts again every day at midnight (UTC+1). Schreiben has unlimited AI evaluation; Lesen and Hören have no limit.`,
+        'Automatic scoring of Schreiben and Sprechen against the official exam criteria, with feedback, and a Sprechen exam simulation with a simulated examiner and exam partner (official exam format).',
+        `Daily limits: the speaking exam (Sprechen) can be started ${FAIR.sprechenWeekly} times per day with the Weekly Pass and ${FAIR.sprechenMonthly} times per day with Monthly Premium; the count starts again every day at midnight (UTC+1). Schreiben has unlimited automatic scoring; Lesen and Hören have no limit.`,
       ] },
       { h: 'Payment, taxes and renewal', p: [
         'Payments are handled by Paddle.com Market Limited (“Paddle”), our online reseller and Merchant of Record. Paddle charges your card or other payment method, collects any VAT or sales tax and issues the invoice; “GermanLang” or “Paddle.net” may appear on your statement.',
@@ -74,7 +74,7 @@ const en: Record<LegalId, LegalDoc> = {
   },
   terms: {
     title: 'Terms of Service · German Exam Simulator (web)',
-    description: 'Terms of service for the web exams of German Exam Simulator: account, subscription, payment through Paddle, cancellation and AI evaluation.',
+    description: 'Terms of service for the web exams of German Exam Simulator: account, subscription, payment through Paddle, cancellation and automatic scoring.',
     h1: 'Terms of service',
     updated: UPDATED.en,
     intro: 'These terms apply to the web exams of German Exam Simulator at germanexamprep.org/app/ (the “service”). The mobile app has its own store terms.',
@@ -85,7 +85,7 @@ const en: Record<LegalId, LegalDoc> = {
         'When you buy a subscription you also accept the Paddle buyer terms shown at checkout.',
       ] },
       { h: '3. The service', p: [
-        'The service offers mock exams that follow the format of German language exams, for example the Goethe-Zertifikat B2. Lesen and Hören are scored automatically; Schreiben and Sprechen are evaluated by AI models with the published criteria.',
+        `The service is learning software for German exam preparation: it simulates exams in the format of German language exams, for example the Goethe-Zertifikat B2. Lesen and Hören are scored automatically with the answer key. Schreiben and Sprechen are scored automatically against the published exam criteria, with feedback; this scoring uses AI language models (see the [privacy policy](${legalPath('en', 'privacy')})).`,
         'Results are an estimate for practice. They are not an official exam result, and we do not guarantee that you will pass a real exam.',
         'German Exam Simulator is an independent preparation tool and is not affiliated with, approved by or endorsed by Goethe-Institut, telc gGmbH or g.a.s.t. e.V.',
       ] },
@@ -143,7 +143,7 @@ const en: Record<LegalId, LegalDoc> = {
       ] },
       { h: 'Service providers', ul: [
         'Supabase (database, login and server functions), hosted in the EU (Stockholm, Sweden).',
-        'OpenAI (transcription, voices of the AI partner and examiner, AI evaluation). According to OpenAI’s API terms, data sent through the API is not used to train models and may be kept for up to 30 days to detect abuse.',
+        'OpenAI (speech-to-text transcription of spoken answers, the voices of the simulated examiner and exam partner, and the automatic scoring of written and spoken answers). According to OpenAI’s API terms, data sent through the API is not used to train models and may be kept for up to 30 days to detect abuse.',
         'Paddle.com Market Limited (payments, as Merchant of Record). Paddle collects your payment and billing data itself and is responsible for it under its own privacy policy; we receive your email address, subscription status and order details from Paddle.',
         'Cloudflare (Turnstile protection against bots at sign-up, and storage of the exam audio files).',
       ] },
@@ -209,20 +209,20 @@ const de: Record<LegalId, LegalDoc> = {
     intro: 'Die Web-Prüfungen von German Exam Simulator laufen im Browser, ohne App-Installation. Sie haben eigene Tarife, getrennt von der mobilen App.',
     plans: [
       { name: 'Weekly Pass', price: `${W.week} $`, per: 'pro Woche', note: 'Verlängert sich wöchentlich. Jederzeit kündbar.', features: [
-        `Sprechen (mündliche Prüfung mit KI-Partnerin und KI-Prüferin): ${FAIR.sprechenWeekly}-mal pro Tag`,
-        'Schreiben: KI-Bewertung unbegrenzt',
+        `Sprechen (Simulation der mündlichen Prüfung mit simulierter Prüferin und Prüfungspartnerin, offizielles Prüfungsformat): ${FAIR.sprechenWeekly}-mal pro Tag`,
+        'Schreiben: automatische Bewertung nach den offiziellen Kriterien mit Rückmeldung, unbegrenzt',
         'Alle Web-Prüfungen: jetzt Goethe B2; Goethe C1, telc B2 und telc C1, sobald sie hinzukommen',
         'Lesen und Hören: ohne Tageslimit',
       ] },
       { name: 'Monthly Premium', price: `${W.month} $`, per: 'pro Monat', note: 'Verlängert sich monatlich. Jederzeit kündbar.', featured: true, features: [
-        `Sprechen (mündliche Prüfung mit KI-Partnerin und KI-Prüferin): ${FAIR.sprechenMonthly}-mal pro Tag`,
-        'Schreiben: KI-Bewertung unbegrenzt',
+        `Sprechen (Simulation der mündlichen Prüfung mit simulierter Prüferin und Prüfungspartnerin, offizielles Prüfungsformat): ${FAIR.sprechenMonthly}-mal pro Tag`,
+        'Schreiben: automatische Bewertung nach den offiziellen Kriterien mit Rückmeldung, unbegrenzt',
         'Alle Web-Prüfungen: jetzt Goethe B2; Goethe C1, telc B2 und telc C1, sobald sie hinzukommen',
         'Lesen und Hören: ohne Tageslimit',
       ] },
       { name: 'Kostenlose Vorschau', price: '0 $', per: 'mit Konto', note: 'Ohne Zahlung, ohne Zeitlimit.', features: [
         'Goethe B2 Exam 1: Lesen und Hören',
-      ], excluded: ['Schreiben und Sprechen (sie nutzen kostenpflichtige KI-Dienste)', 'Exams 2–5 und die übrigen Prüfungen'] },
+      ], excluded: ['Schreiben und Sprechen (die automatische Bewertung nutzt kostenpflichtige externe Dienste)', 'Exams 2–5 und die übrigen Prüfungen'] },
     ],
     blocks: [
       { h: 'Tarife', ul: [
@@ -233,8 +233,8 @@ const de: Record<LegalId, LegalDoc> = {
       { h: 'Was enthalten ist', ul: [
         'Alle Prüfungen der Web-App: jetzt Goethe B2; Goethe C1, telc B2 und telc C1, sobald sie hinzukommen, ohne Aufpreis.',
         'Alle vier Module mit den offiziellen Zeiten: Lesen, Hören, Schreiben und Sprechen.',
-        'KI-Bewertung von Schreiben und Sprechen nach den offiziellen Kriterien und eine Sprechen-Prüfung mit KI-Partnerin und KI-Prüferin.',
-        `Tageslimits: Die mündliche Prüfung (Sprechen) kann mit dem Weekly Pass ${FAIR.sprechenWeekly}-mal und mit Monthly Premium ${FAIR.sprechenMonthly}-mal pro Tag begonnen werden; die Zählung beginnt jeden Tag um Mitternacht (UTC+1) neu. Schreiben: KI-Bewertung unbegrenzt; Lesen und Hören ohne Limit.`,
+        'Automatische Bewertung von Schreiben und Sprechen nach den offiziellen Prüfungskriterien, mit Rückmeldung, und eine Simulation der Sprechen-Prüfung mit simulierter Prüferin und Prüfungspartnerin (offizielles Prüfungsformat).',
+        `Tageslimits: Die mündliche Prüfung (Sprechen) kann mit dem Weekly Pass ${FAIR.sprechenWeekly}-mal und mit Monthly Premium ${FAIR.sprechenMonthly}-mal pro Tag begonnen werden; die Zählung beginnt jeden Tag um Mitternacht (UTC+1) neu. Schreiben: automatische Bewertung unbegrenzt; Lesen und Hören ohne Limit.`,
       ] },
       { h: 'Zahlung, Steuern und Verlängerung', p: [
         'Die Zahlung übernimmt Paddle.com Market Limited („Paddle“) als unser Online-Wiederverkäufer und Merchant of Record. Paddle belastet Ihre Karte oder andere Zahlungsart, führt gegebenenfalls Mehrwert- oder Umsatzsteuer ab und stellt die Rechnung aus; auf Ihrem Kontoauszug kann „GermanLang“ oder „Paddle.net“ erscheinen.',
@@ -252,7 +252,7 @@ const de: Record<LegalId, LegalDoc> = {
   },
   terms: {
     title: 'AGB · German Exam Simulator (Web)',
-    description: 'Allgemeine Geschäftsbedingungen für die Web-Prüfungen von German Exam Simulator: Konto, Abo, Zahlung über Paddle, Kündigung und KI-Bewertung.',
+    description: 'Allgemeine Geschäftsbedingungen für die Web-Prüfungen von German Exam Simulator: Konto, Abo, Zahlung über Paddle, Kündigung und automatische Bewertung.',
     h1: 'Allgemeine Geschäftsbedingungen',
     updated: UPDATED.de,
     intro: 'Diese Bedingungen gelten für die Web-Prüfungen von German Exam Simulator unter germanexamprep.org/app/ (der „Dienst“). Für die mobile App gelten die Bedingungen der Stores.',
@@ -263,7 +263,7 @@ const de: Record<LegalId, LegalDoc> = {
         'Beim Kauf eines Abos akzeptieren Sie zusätzlich die an der Kasse angezeigten Käuferbedingungen von Paddle.',
       ] },
       { h: '3. Der Dienst', p: [
-        'Der Dienst bietet Probeprüfungen im Format von Deutschprüfungen, zum Beispiel des Goethe-Zertifikats B2. Lesen und Hören werden automatisch ausgewertet; Schreiben und Sprechen bewerten KI-Modelle nach den veröffentlichten Kriterien.',
+        `Der Dienst ist eine Lernsoftware zur Vorbereitung auf Deutschprüfungen: Er simuliert Prüfungen im Format von Deutschprüfungen, zum Beispiel des Goethe-Zertifikats B2. Lesen und Hören werden automatisch mit dem Lösungsschlüssel ausgewertet. Schreiben und Sprechen werden automatisch nach den veröffentlichten Prüfungskriterien bewertet, mit Rückmeldung; dafür werden KI-Sprachmodelle eingesetzt (siehe [Datenschutzerklärung](${legalPath('de', 'privacy')})).`,
         'Die Ergebnisse sind eine Einschätzung zum Üben. Sie sind kein offizielles Prüfungsergebnis, und wir garantieren nicht, dass Sie eine echte Prüfung bestehen.',
         'German Exam Simulator ist ein unabhängiges Vorbereitungsangebot und steht in keiner Verbindung zum Goethe-Institut, zur telc gGmbH oder zur g.a.s.t. e.V. und wird von diesen weder genehmigt noch unterstützt.',
       ] },
@@ -321,7 +321,7 @@ const de: Record<LegalId, LegalDoc> = {
       ] },
       { h: 'Dienstleister', ul: [
         'Supabase (Datenbank, Anmeldung und Serverfunktionen), Hosting in der EU (Stockholm, Schweden).',
-        'OpenAI (Transkription, Stimmen von KI-Partnerin und KI-Prüferin, KI-Bewertung). Nach den API-Bedingungen von OpenAI werden über die API gesendete Daten nicht zum Training verwendet und können bis zu 30 Tage zur Missbrauchserkennung aufbewahrt werden.',
+        'OpenAI (Transkription der mündlichen Antworten, Stimmen der simulierten Prüferin und Prüfungspartnerin sowie automatische Bewertung der schriftlichen und mündlichen Antworten). Nach den API-Bedingungen von OpenAI werden über die API gesendete Daten nicht zum Training verwendet und können bis zu 30 Tage zur Missbrauchserkennung aufbewahrt werden.',
         'Paddle.com Market Limited (Zahlung als Merchant of Record). Paddle erhebt Ihre Zahlungs- und Rechnungsdaten selbst und ist dafür nach seiner eigenen Datenschutzerklärung verantwortlich; wir erhalten von Paddle Ihre E-Mail-Adresse, Ihren Abo-Status und Bestelldaten.',
         'Cloudflare (Turnstile-Schutz vor Bots bei der Registrierung und Speicherung der Audiodateien der Prüfungen).',
       ] },
