@@ -48,8 +48,8 @@ const SD1_TIPS: ExamCopy['tips'] = [
 export const de: Dict = {
   lang: 'de',
   meta: {
-    homeTitle: 'German Exam Simulator | Übungsprüfungen für telc, Goethe & DTZ mit KI-Sprechen',
-    homeDescription: 'Komplette Übungsprüfungen für telc A1, A2, B1, Goethe-Zertifikat A1, A2, B1 und den DTZ. Mit Zeitlimit wie in der echten Prüfung, bewertet wie das Zertifikat, mit KI-Sprechpartner. Prüfung 1 ist kostenlos.',
+    homeTitle: 'German Exam Simulator | Übungsprüfungen für telc, Goethe & DTZ inklusive Sprechen',
+    homeDescription: 'Komplette Übungsprüfungen für telc A1, A2, B1, Goethe-Zertifikat A1, A2, B1 und den DTZ. Mit Zeitlimit wie in der echten Prüfung, bewertet wie das Zertifikat, mit simulierter mündlicher Prüfung. Prüfung 1 ist kostenlos.',
   },
 
   fx: {
@@ -106,7 +106,7 @@ export const de: Dict = {
     eyebrow: 'telc · Goethe · DTZ | A1 – B1',
     h1a: 'Die ganze Prüfung,',
     h1em: 'bevor sie zählt.',
-    lede: 'Komplette Übungsprüfungen nach telc-, Goethe- und DTZ-Standard. Lesen, Hören, Schreiben und eine mündliche Prüfung mit KI-Partner, mit Zeitlimit und bewertet wie beim echten Zertifikat.',
+    lede: 'Komplette Übungsprüfungen nach telc-, Goethe- und DTZ-Standard. Lesen, Hören, Schreiben und eine simulierte mündliche Prüfung im offiziellen Format, mit Zeitlimit und bewertet wie beim echten Zertifikat.',
     rating: '5,0 im App Store und bei Google Play',
     free: 'Prüfung 1 ist kostenlos',
   },
@@ -119,10 +119,10 @@ export const de: Dict = {
       lesen: 'Lesen gegen die Uhr.',
       hoeren: 'Hören im Prüfungstempo.',
       schreiben: 'Den Brief schreiben, der verlangt wird.',
-      sprechen: 'Sprechen mit einem Partner, der antwortet.',
+      sprechen: 'Die mündliche Prüfung mit simuliertem Partner.',
       result: 'Bewertet wie das Zertifikat.',
     },
-    sprechenLead: 'Die meisten Apps lassen die mündliche Prüfung weg. Hier übernimmt ein KI-Partner die Rolle des zweiten Prüflings.',
+    sprechenLead: 'Die meisten Apps lassen die mündliche Prüfung weg. Hier übernimmt ein simulierter Prüfungspartner die Rolle des zweiten Prüflings.',
   },
   picker: { exam: 'Prüfung', level: 'Niveau', soon: 'bald' },
   formats: {
@@ -181,7 +181,7 @@ export const de: Dict = {
     tipsTitle: 'So bereiten Sie sich vor',
     faqTitle: 'Fragen und Antworten',
     ctaTitle: (e) => (e.id === 'dtz' ? 'Den kompletten DTZ üben' : `Die komplette ${e.short} Prüfung üben`),
-    ctaText: 'Übungsprüfungen mit Zeitlimit und allen Teilen, auch dem Sprechen mit KI-Partner, bewertet wie das Zertifikat. Prüfung 1 ist kostenlos, ohne Konto.',
+    ctaText: 'Übungsprüfungen mit Zeitlimit und allen Teilen, auch einer simulierten Sprechen-Prüfung, bewertet wie das Zertifikat. Prüfung 1 ist kostenlos, ohne Konto.',
     relatedTitle: 'Weitere Prüfungen',
     checked: 'Abgeglichen mit dem offiziellen Prüfungsformat im September 2026.',
     faqDuration: (e, d) => {
@@ -199,7 +199,7 @@ export const de: Dict = {
     }),
     faqApp: (e) => ({
       q: e.id === 'dtz' ? 'Wie kann ich mich zu Hause auf den DTZ vorbereiten?' : `Wie kann ich mich zu Hause auf ${e.short} vorbereiten?`,
-      a: `German Exam Simulator enthält komplette ${e.short}-Übungsprüfungen mit denselben Teilen und Zeiten wie die echte Prüfung, einschließlich Sprechen mit KI-Partner, und bewertet sie wie das Zertifikat. Prüfung 1 ist kostenlos und ohne Konto nutzbar.`,
+      a: `German Exam Simulator enthält komplette ${e.short}-Übungsprüfungen mit denselben Teilen und Zeiten wie die echte Prüfung, einschließlich einer simulierten Sprechen-Prüfung, und bewertet sie wie das Zertifikat. Prüfung 1 ist kostenlos und ohne Konto nutzbar.`,
     }),
   },
 
