@@ -91,15 +91,15 @@ class QuotaExceeded implements Exception {
   final DateTime? resetsAt;
 }
 
-/// "Neue Sprechen-Prüfungen ab 00:00 Uhr" in the user's local time (the
+/// "Your quota renews tomorrow at 00:00" in the user's local time (the
 /// quota starts again at midnight UTC+1, as in the mobile app).
 String quotaRenewText(DateTime? resetsAt) {
-  if (resetsAt == null) return 'Neue Sprechen-Prüfungen gibt es morgen wieder.';
+  if (resetsAt == null) return 'Your quota renews tomorrow.';
   final t = resetsAt.toLocal();
   final now = DateTime.now();
-  final hm = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')} Uhr';
+  final hm = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
   final sameDay = t.year == now.year && t.month == now.month && t.day == now.day;
-  return 'Neue Sprechen-Prüfungen ${sameDay ? 'heute' : 'morgen'} ab $hm (Ihre Ortszeit).';
+  return 'Your quota renews ${sameDay ? 'today' : 'tomorrow'} at $hm (your local time).';
 }
 
 /// The browser refused to play without a tap.

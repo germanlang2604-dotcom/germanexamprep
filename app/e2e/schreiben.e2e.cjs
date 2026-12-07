@@ -271,7 +271,7 @@ async function step(name, fn) {
     await step('hidden safety cap reached: the countdown says so (no number) and does not start', async () => {
       used = LIMIT;
       await open(page, '/app/exam/goethe/b2/1/schreiben/intro');
-      await seeText(page, 'Im Moment sind keine weiteren Schreiben-Bewertungen möglich.');
+      await seeText(page, 'No more Schreiben evaluations are possible right now.');
       await page.waitForTimeout(6500);
       assert.equal(page.url(), BASE + '/app/exam/goethe/b2/1/schreiben/intro');
       assert.equal(current(), undefined);

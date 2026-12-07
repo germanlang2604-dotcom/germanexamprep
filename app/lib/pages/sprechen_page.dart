@@ -429,9 +429,10 @@ class _SprechenScreenState extends State<_SprechenScreen> {
                 unlockWebAudio();
                 unawaited(f.resume());
               }),
-            SprechenPhase.quota => _messageCard('LIMIT ERREICHT',
-                'Heute sind keine weiteren Sprechen-Prüfungen möglich${f.quotaLimit != null ? ' (${f.quotaLimit} pro Tag)' : ''}. '
-                    '${quotaRenewText(f.quotaResetsAt ?? _resetsAt)}', 'ZURÜCK',
+            // The mobile app's texts (goethe_sprechen_intro_page.dart), plus when it renews.
+            SprechenPhase.quota => _messageCard('LIMIT REACHED',
+                'You have reached your daily speaking exam quota. You cannot start the exam. '
+                    '${quotaRenewText(f.quotaResetsAt ?? _resetsAt)}', 'BACK',
                 () => context.go(Routes.level(widget.ref.provider, widget.ref.level))),
             SprechenPhase.noMic => _messageCard('Kein Mikrofon',
                 'Bitte erlauben Sie den Zugriff auf das Mikrofon (Symbol in der Adressleiste) und versuchen Sie es erneut.',
@@ -463,7 +464,7 @@ class _SprechenScreenState extends State<_SprechenScreen> {
                 if (_limit != null) ...[
                   Semantics(
                     liveRegion: true,
-                    child: Text('Verbleibende Sprechen-Prüfungen heute: $_remaining / $_limit',
+                    child: Text('Remaining Quota: $_remaining / $_limit',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                             fontWeight: FontWeight.bold,
@@ -474,7 +475,8 @@ class _SprechenScreenState extends State<_SprechenScreen> {
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
-                          'Heute sind keine weiteren Sprechen-Prüfungen möglich. ${quotaRenewText(_resetsAt)}',
+                          'You have reached your daily speaking exam quota. You cannot start the exam. '
+                          '${quotaRenewText(_resetsAt)}',
                           textAlign: TextAlign.center,
                           style: const TextStyle(fontSize: 12.5, color: GoetheColors.red, height: 1.4)),
                     ),
@@ -497,7 +499,7 @@ class _SprechenScreenState extends State<_SprechenScreen> {
                     f.phase == SprechenPhase.starting
                         ? 'WIRD GESTARTET…'
                         : _limitReached
-                            ? 'LIMIT ERREICHT'
+                            ? 'LIMIT REACHED'
                             : f.topic == null
                                 ? 'BITTE EIN THEMA WÄHLEN'
                                 : 'BEREIT – PRÜFUNG BEGINNEN',

@@ -446,16 +446,16 @@ async function step(name, fn) {
       // leave the new attempt as it is (in preparation) for the next steps
     });
 
-    await step('daily limit: remaining sessions shown; at 0 "LIMIT ERREICHT" and when it starts again; a 429 shows the same', async () => {
+    await step('daily limit: remaining sessions shown; at 0 "LIMIT REACHED" and when it starts again; a 429 shows the same', async () => {
       sessionsUsed = SESSIONS_LIMIT - 1;
       await open(page, '/app/exam/goethe/b2/1/sprechen');
       await semantics(page);
-      await seeText(page, `Verbleibende Sprechen-Prüfungen heute: 1 / ${SESSIONS_LIMIT}`);
+      await seeText(page, `Remaining Quota: 1 / ${SESSIONS_LIMIT}`);
       sessionsUsed = SESSIONS_LIMIT;
       await page.reload(); await page.waitForSelector('flutter-view', { state: 'attached' }); await semantics(page);
-      await seeText(page, `Verbleibende Sprechen-Prüfungen heute: 0 / ${SESSIONS_LIMIT}`);
-      await btn(page, 'LIMIT ERREICHT').waitFor();
-      await seeText(page, 'Neue Sprechen-Prüfungen');
+      await seeText(page, `Remaining Quota: 0 / ${SESSIONS_LIMIT}`);
+      await btn(page, 'LIMIT REACHED').waitFor();
+      await seeText(page, 'Your quota renews');
       await shot(page, 'sprechen-limit');
       // Used up in another tab meanwhile: the server refuses the start (429).
       sessionsUsed = SESSIONS_LIMIT - 1;
@@ -463,8 +463,8 @@ async function step(name, fn) {
       await btn(page, 'DIESES THEMA WÄHLEN').first().click({ force: true });
       sessionsUsed = SESSIONS_LIMIT;
       await tap(page, 'BEREIT – PRÜFUNG BEGINNEN');
-      await seeText(page, 'Heute sind keine weiteren Sprechen-Prüfungen möglich');
-      await seeText(page, 'Neue Sprechen-Prüfungen');
+      await seeText(page, 'You have reached your daily speaking exam quota.');
+      await seeText(page, 'Your quota renews');
     });
 
     await step('microphone refused: the exam does not start, "Kein Mikrofon"', async () => {

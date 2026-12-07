@@ -68,8 +68,8 @@ class _CountdownState extends State<_Countdown> {
         final e = Map<String, dynamic>.from(usage['evaluations'] as Map);
         if ((e['used'] as num) >= (e['limit'] as num)) {
           if (mounted) {
-            setState(() => _error = 'Im Moment sind keine weiteren Schreiben-Bewertungen möglich. '
-                'Bitte versuchen Sie es später wieder.');
+            setState(() => _error = 'No more Schreiben evaluations are possible right now. '
+                'Please try again later.');
           }
           return;
         }
@@ -80,7 +80,8 @@ class _CountdownState extends State<_Countdown> {
         final e = Map<String, dynamic>.from(usage['speaking_sessions'] as Map);
         if ((e['used'] as num) >= (e['limit'] as num)) {
           if (mounted) {
-            setState(() => _error = 'LIMIT ERREICHT – Verbleibende Sprechen-Prüfungen heute: 0 / ${e['limit']}. '
+            setState(() => _error = 'LIMIT REACHED – Remaining Quota: 0 / ${e['limit']}. '
+                'You have reached your daily speaking exam quota. You cannot start the exam. '
                 '${quotaRenewText(DateTime.tryParse('${usage['resets_at']}'))}');
           }
           return;
