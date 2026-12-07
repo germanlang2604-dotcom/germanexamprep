@@ -36,6 +36,9 @@ class HoerenSpeaker {
   final String key;
   final String name;
   final String role;
+
+  /// Answer option text: "Frau Wiese (Musikerin)", or the name alone ("Moderator").
+  String get optionLabel => role.isEmpty ? name : '$name ($role)';
 }
 
 class HoerenPart {

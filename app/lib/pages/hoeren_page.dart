@@ -532,7 +532,8 @@ class _HoerenScreenState extends State<_HoerenScreen> {
             onChanged: (v) => s.setAnswer(i.id, v),
           ),
         'who' => GoetheSprecherPicker(
-            sprecher: [for (final sp in p.speakers) {'label': sp.key, 'name': sp.name}],
+            // Text labels (name and role) instead of pictures; the keys a/b/c stay the answers.
+            sprecher: [for (final sp in p.speakers) {'label': sp.key, 'name': sp.optionLabel}],
             value: selected,
             semanticsPrefix: 'Aufgabe ${i.id}',
             onChanged: (v) => s.setAnswer(i.id, v),
