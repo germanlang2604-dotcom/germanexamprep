@@ -288,10 +288,12 @@ void main() {
       var recordingVortrag = false;
       var inT2 = false;
       f.addListener(() {
-        if (f.phase == SprechenPhase.userTurn && f.stage == 'intro_a') scheduleMicrotask(() async {
-          await f.pressMic();
-          await f.pressMic();
-        });
+        if (f.phase == SprechenPhase.userTurn && f.stage == 'intro_a') {
+          scheduleMicrotask(() async {
+            await f.pressMic();
+            await f.pressMic();
+          });
+        }
         if (f.phase == SprechenPhase.userTurn && f.stage == 't1_vortrag' && !recordingVortrag) {
           recordingVortrag = true;
           scheduleMicrotask(() async {
