@@ -83,7 +83,7 @@ class WebSprechenPorts implements SprechenPorts {
       _prefetch();
       return Map<String, dynamic>.from((r['transcript'] as Map?) ?? const {});
     } on SubmitException catch (e) {
-      if (e.quotaExceeded) throw QuotaExceeded(e.limit);
+      if (e.quotaExceeded) throw QuotaExceeded(e.limit, resetsAt: e.resetsAt);
       rethrow;
     }
   }

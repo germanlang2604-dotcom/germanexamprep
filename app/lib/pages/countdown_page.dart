@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../exams/sprechen_flow.dart' show quotaRenewText;
 import '../exams/catalog.dart';
 import '../exams/module_loader.dart';
 import '../mobile/app_dialogs.dart';
@@ -60,14 +61,15 @@ class _CountdownState extends State<_Countdown> {
         return;
       }
       if (s is! ModuleReady) return;
-      // Schreiben: a new attempt only while today's evaluations are not used up.
+      // Schreiben has no daily limit (as in the mobile app); only a hidden
+      // safety cap against abuse, which normal use never reaches.
       if (s.schreiben != null && s.inProgress == null) {
         final usage = await AppScope.read(context).exams.myUsage();
         final e = Map<String, dynamic>.from(usage['evaluations'] as Map);
         if ((e['used'] as num) >= (e['limit'] as num)) {
           if (mounted) {
-            setState(() => _error = 'Heute sind keine weiteren Schreiben-Bewertungen möglich '
-                '(${e['limit']} pro Tag). Bitte versuchen Sie es morgen wieder.');
+            setState(() => _error = 'Im Moment sind keine weiteren Schreiben-Bewertungen möglich. '
+                'Bitte versuchen Sie es später wieder.');
           }
           return;
         }
@@ -78,8 +80,8 @@ class _CountdownState extends State<_Countdown> {
         final e = Map<String, dynamic>.from(usage['speaking_sessions'] as Map);
         if ((e['used'] as num) >= (e['limit'] as num)) {
           if (mounted) {
-            setState(() => _error = 'Heute sind keine weiteren Sprechen-Prüfungen möglich '
-                '(${e['limit']} pro Tag). Bitte versuchen Sie es morgen wieder.');
+            setState(() => _error = 'LIMIT ERREICHT – Verbleibende Sprechen-Prüfungen heute: 0 / ${e['limit']}. '
+                '${quotaRenewText(DateTime.tryParse('${usage['resets_at']}'))}');
           }
           return;
         }

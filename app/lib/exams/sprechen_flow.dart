@@ -86,8 +86,20 @@ class PartnerReply {
 
 /// The speaking sessions of today are used up.
 class QuotaExceeded implements Exception {
-  const QuotaExceeded(this.limit);
+  const QuotaExceeded(this.limit, {this.resetsAt});
   final int? limit;
+  final DateTime? resetsAt;
+}
+
+/// "Neue Sprechen-Prüfungen ab 00:00 Uhr" in the user's local time (the
+/// quota starts again at midnight UTC+1, as in the mobile app).
+String quotaRenewText(DateTime? resetsAt) {
+  if (resetsAt == null) return 'Neue Sprechen-Prüfungen gibt es morgen wieder.';
+  final t = resetsAt.toLocal();
+  final now = DateTime.now();
+  final hm = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')} Uhr';
+  final sameDay = t.year == now.year && t.month == now.month && t.day == now.day;
+  return 'Neue Sprechen-Prüfungen ${sameDay ? 'heute' : 'morgen'} ab $hm (Ihre Ortszeit).';
 }
 
 /// The browser refused to play without a tap.
@@ -166,6 +178,7 @@ class SprechenFlow extends ChangeNotifier {
   bool secondTry = false;
   String? errorText;
   int? quotaLimit;
+  DateTime? quotaResetsAt;
 
   /// Teil 2: when the question was read, and the user turns so far.
   DateTime? teil2Start;
@@ -226,6 +239,7 @@ class SprechenFlow extends ChangeNotifier {
       started = true;
     } on QuotaExceeded catch (e) {
       quotaLimit = e.limit;
+      quotaResetsAt = e.resetsAt;
       phase = SprechenPhase.quota;
       _notify();
       return;

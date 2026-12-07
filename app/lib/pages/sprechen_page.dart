@@ -165,6 +165,27 @@ class _SprechenScreenState extends State<_SprechenScreen> {
   bool _confirming = false;
   bool _left = false;
 
+  /// Today's speaking exams (as in the mobile app's "Remaining Quota").
+  int? _used;
+  int? _limit;
+  DateTime? _resetsAt;
+  int get _remaining => ((_limit ?? 0) - (_used ?? 0)).clamp(0, _limit ?? 0);
+  bool get _limitReached => _limit != null && _remaining == 0;
+
+  Future<void> _loadUsage() async {
+    try {
+      final AuthController auth = AppScope.read(context);
+      final u = await auth.exams.myUsage();
+      final e = Map<String, dynamic>.from(u['speaking_sessions'] as Map);
+      if (!mounted) return;
+      setState(() {
+        _used = (e['used'] as num?)?.toInt() ?? 0;
+        _limit = (e['limit'] as num?)?.toInt() ?? 0;
+        _resetsAt = DateTime.tryParse('${u['resets_at']}');
+      });
+    } catch (_) {}
+  }
+
   String get _notesKey => 'gep-sprechen-notes-${widget.attempt.id}';
 
   @override
@@ -173,6 +194,7 @@ class _SprechenScreenState extends State<_SprechenScreen> {
     _notes = TextEditingController(text: web.window.localStorage.getItem(_notesKey) ?? '');
     _notes.addListener(() => web.window.localStorage.setItem(_notesKey, _notes.text));
     f.addListener(_changed);
+    if (!f.started) WidgetsBinding.instance.addPostFrameCallback((_) => _loadUsage());
     _meter = Timer.periodic(const Duration(milliseconds: 120), (_) {
       if (f.phase == SprechenPhase.recording || _micTest == _MicTest.recording) {
         setState(() => _level = WebMic.level());
@@ -407,9 +429,9 @@ class _SprechenScreenState extends State<_SprechenScreen> {
                 unlockWebAudio();
                 unawaited(f.resume());
               }),
-            SprechenPhase.quota => _messageCard('Limit erreicht',
+            SprechenPhase.quota => _messageCard('LIMIT ERREICHT',
                 'Heute sind keine weiteren Sprechen-Prüfungen möglich${f.quotaLimit != null ? ' (${f.quotaLimit} pro Tag)' : ''}. '
-                    'Bitte versuchen Sie es morgen wieder.', 'ZURÜCK',
+                    '${quotaRenewText(f.quotaResetsAt ?? _resetsAt)}', 'ZURÜCK',
                 () => context.go(Routes.level(widget.ref.provider, widget.ref.level))),
             SprechenPhase.noMic => _messageCard('Kein Mikrofon',
                 'Bitte erlauben Sie den Zugriff auf das Mikrofon (Symbol in der Adressleiste) und versuchen Sie es erneut.',
@@ -437,7 +459,28 @@ class _SprechenScreenState extends State<_SprechenScreen> {
             heightFactor: 1,
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: wide ? 1360 : 820),
-              child: SizedBox(
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                if (_limit != null) ...[
+                  Semantics(
+                    liveRegion: true,
+                    child: Text('Verbleibende Sprechen-Prüfungen heute: $_remaining / $_limit',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                            color: _limitReached ? GoetheColors.red : const Color(0xFF2D6A4F))),
+                  ),
+                  if (_limitReached)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                          'Heute sind keine weiteren Sprechen-Prüfungen möglich. ${quotaRenewText(_resetsAt)}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 12.5, color: GoetheColors.red, height: 1.4)),
+                    ),
+                  const SizedBox(height: 10),
+                ],
+                SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
@@ -449,17 +492,20 @@ class _SprechenScreenState extends State<_SprechenScreen> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     elevation: 0,
                   ),
-                  onPressed: f.topic != null && f.phase == SprechenPhase.prep ? _ready : null,
+                  onPressed: f.topic != null && f.phase == SprechenPhase.prep && !_limitReached ? _ready : null,
                   child: Text(
                     f.phase == SprechenPhase.starting
                         ? 'WIRD GESTARTET…'
-                        : f.topic == null
-                            ? 'BITTE EIN THEMA WÄHLEN'
-                            : 'BEREIT – PRÜFUNG BEGINNEN',
+                        : _limitReached
+                            ? 'LIMIT ERREICHT'
+                            : f.topic == null
+                                ? 'BITTE EIN THEMA WÄHLEN'
+                                : 'BEREIT – PRÜFUNG BEGINNEN',
                     style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 1.0),
                   ),
                 ),
               ),
+              ]),
             ),
           ),
         ),

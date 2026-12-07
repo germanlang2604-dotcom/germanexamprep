@@ -24,7 +24,7 @@ async function asUser(uid, sql) {
 }
 const mine = await asUser(U, `select public.web_my_usage() as u`);
 check('user reads tts use and limit', mine.rows?.[0].u.tts_chars.used === 15000 && mine.rows[0].u.tts_chars.limit === 15000
-  && mine.rows[0].u.evaluations.limit === 4);
+  && mine.rows[0].u.evaluations.limit === 30);
 check('users cannot take tts quota', (await asUser(U, `select public.web_take_tts_chars('${U}', 1)`)).err === '42501');
 await db.exec(`insert into public.web_tts_cache (key, voice, chars, mp3) values ('k', 'marin', 3, '\\x00')`);
 check('users cannot read the tts cache', (await asUser(U, `select * from public.web_tts_cache`)).err === '42501');
