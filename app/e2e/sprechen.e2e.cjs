@@ -123,7 +123,7 @@ async function supabase(route) {
   if (p === '/rest/v1/rpc/web_my_access') return json(route, 200, { launched: false, tester: true, allowed: true });
   if (p === '/rest/v1/rpc/web_now') return json(route, 200, new Date().toISOString());
   if (p === '/rest/v1/rpc/web_my_usage') {
-    return json(route, 200, { evaluations: { used: 0, limit: 4 }, speaking_sessions: { used: sessionsUsed, limit: SESSIONS_LIMIT }, tts_chars: { used: 0, limit: 15000 } });
+    return json(route, 200, { evaluations: { used: 0, limit: 4 }, speaking_sessions: { used: sessionsUsed, limit: SESSIONS_LIMIT }, tts_chars: { used: 0, limit: 15000 }, resets_at: new Date(Date.now() + 5 * 3600e3).toISOString() });
   }
   if (p === '/rest/v1/rpc/web_catalog') {
     const mine = Object.values(attempts).sort((a, b) => b.started_at.localeCompare(a.started_at));
@@ -446,13 +446,25 @@ async function step(name, fn) {
       // leave the new attempt as it is (in preparation) for the next steps
     });
 
-    await step('daily limit: no new speaking session (429 → message)', async () => {
-      sessionsUsed = SESSIONS_LIMIT;
+    await step('daily limit: remaining sessions shown; at 0 "LIMIT REACHED" and when it starts again; a 429 shows the same', async () => {
+      sessionsUsed = SESSIONS_LIMIT - 1;
       await open(page, '/app/exam/goethe/b2/1/sprechen');
       await semantics(page);
+      await seeText(page, `Remaining Quota: 1 / ${SESSIONS_LIMIT}`);
+      sessionsUsed = SESSIONS_LIMIT;
+      await page.reload(); await page.waitForSelector('flutter-view', { state: 'attached' }); await semantics(page);
+      await seeText(page, `Remaining Quota: 0 / ${SESSIONS_LIMIT}`);
+      await btn(page, 'LIMIT REACHED').waitFor();
+      await seeText(page, 'Your quota renews');
+      await shot(page, 'sprechen-limit');
+      // Used up in another tab meanwhile: the server refuses the start (429).
+      sessionsUsed = SESSIONS_LIMIT - 1;
+      await page.reload(); await page.waitForSelector('flutter-view', { state: 'attached' }); await semantics(page);
       await btn(page, 'DIESES THEMA WÄHLEN').first().click({ force: true });
+      sessionsUsed = SESSIONS_LIMIT;
       await tap(page, 'START EXAM');
       await seeText(page, 'You have reached your daily speaking exam quota.');
+      await seeText(page, 'Your quota renews');
     });
 
     await step('microphone refused: the exam does not start, "No microphone"', async () => {
@@ -467,6 +479,26 @@ async function step(name, fn) {
       await seeText(denied, 'No microphone');
       assert.equal(sessionsUsed, 0, 'no session taken');
       await denied.context().close();
+    });
+
+    await step('as in the mobile app: "Teil 2 ›" while Teil 1 runs, "Fertig ›" in Teil 2 → hand-in at once', async () => {
+      await open(page, '/app/exam/goethe/b2/1/sprechen');
+      await semantics(page);
+      await btn(page, 'DIESES THEMA WÄHLEN').first().click({ force: true });
+      await tap(page, 'START EXAM');
+      await btn(page, 'Teil 2 ›').waitFor({ timeout: 20000 });
+      await shot(page, 'sprechen-nav-teil1');
+      const before = log.transcribe.length;
+      await tap(page, 'Teil 2 ›'); // while the Prüferin speaks
+      await seeText(page, 'TEIL 2 · DISKUSSION', 20000);
+      await btn(page, 'Fertig ›').waitFor({ timeout: 20000 });
+      assert.equal(log.transcribe.length, before, 'nothing of Teil 1 transcribed after the skip');
+      await shot(page, 'sprechen-nav-teil2');
+      await tap(page, 'Fertig ›');
+      await page.waitForURL(/\/sprechen\/result/, { timeout: 30000 });
+      await semantics(page);
+      await seeText(page, 'Bewertung · Sprechen', 30000);
+      await shot(page, 'sprechen-nav-result');
     });
   } finally {
     await browser.close();

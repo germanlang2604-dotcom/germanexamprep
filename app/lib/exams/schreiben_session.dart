@@ -64,6 +64,9 @@ class SchreibenSession extends ChangeNotifier {
 
   void setText(int teil, String value) {
     if (submitting || timeUp || texts[teil] == value) return;
+    // The editor stops at the safety cap; never keep more than it allows.
+    final part = content.parts.firstWhere((p) => p.teil == teil, orElse: () => content.parts.first);
+    if (!part.fits(value) && value.length > (texts[teil] ?? '').length) return;
     texts[teil] = value;
     _dirty = true;
     if (saveState != SaveState.failed) saveState = SaveState.saving;

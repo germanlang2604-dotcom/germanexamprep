@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../exams/sprechen_flow.dart' show quotaRenewText;
 import '../exams/catalog.dart';
 import '../exams/module_loader.dart';
 import '../mobile/app_dialogs.dart';
@@ -60,13 +61,15 @@ class _CountdownState extends State<_Countdown> {
         return;
       }
       if (s is! ModuleReady) return;
-      // Schreiben: a new attempt only while today's evaluations are not used up.
+      // Schreiben has no daily limit (as in the mobile app); only a hidden
+      // safety cap against abuse, which normal use never reaches.
       if (s.schreiben != null && s.inProgress == null) {
         final usage = await AppScope.read(context).exams.myUsage();
         final e = Map<String, dynamic>.from(usage['evaluations'] as Map);
         if ((e['used'] as num) >= (e['limit'] as num)) {
           if (mounted) {
-            setState(() => _error = 'You have reached your daily limit for Schreiben evaluations (${e['limit']} per day). Please try again tomorrow.');
+            setState(() => _error = 'No more Schreiben evaluations are possible right now. '
+                'Please try again later.');
           }
           return;
         }
@@ -77,7 +80,9 @@ class _CountdownState extends State<_Countdown> {
         final e = Map<String, dynamic>.from(usage['speaking_sessions'] as Map);
         if ((e['used'] as num) >= (e['limit'] as num)) {
           if (mounted) {
-            setState(() => _error = 'You have reached your daily speaking exam quota. You cannot start the exam.');
+            setState(() => _error = 'LIMIT REACHED – Remaining Quota: 0 / ${e['limit']}. '
+                'You have reached your daily speaking exam quota. You cannot start the exam. '
+                '${quotaRenewText(DateTime.tryParse('${usage['resets_at']}'))}');
           }
           return;
         }

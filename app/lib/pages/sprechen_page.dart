@@ -165,6 +165,27 @@ class _SprechenScreenState extends State<_SprechenScreen> {
   bool _confirming = false;
   bool _left = false;
 
+  /// Today's speaking exams (as in the mobile app's "Remaining Quota").
+  int? _used;
+  int? _limit;
+  DateTime? _resetsAt;
+  int get _remaining => ((_limit ?? 0) - (_used ?? 0)).clamp(0, _limit ?? 0);
+  bool get _limitReached => _limit != null && _remaining == 0;
+
+  Future<void> _loadUsage() async {
+    try {
+      final AuthController auth = AppScope.read(context);
+      final u = await auth.exams.myUsage();
+      final e = Map<String, dynamic>.from(u['speaking_sessions'] as Map);
+      if (!mounted) return;
+      setState(() {
+        _used = (e['used'] as num?)?.toInt() ?? 0;
+        _limit = (e['limit'] as num?)?.toInt() ?? 0;
+        _resetsAt = DateTime.tryParse('${u['resets_at']}');
+      });
+    } catch (_) {}
+  }
+
   String get _notesKey => 'gep-sprechen-notes-${widget.attempt.id}';
 
   @override
@@ -173,6 +194,7 @@ class _SprechenScreenState extends State<_SprechenScreen> {
     _notes = TextEditingController(text: web.window.localStorage.getItem(_notesKey) ?? '');
     _notes.addListener(() => web.window.localStorage.setItem(_notesKey, _notes.text));
     f.addListener(_changed);
+    if (!f.started) WidgetsBinding.instance.addPostFrameCallback((_) => _loadUsage());
     _meter = Timer.periodic(const Duration(milliseconds: 120), (_) {
       if (f.phase == SprechenPhase.recording || _micTest == _MicTest.recording) {
         setState(() => _level = WebMic.level());
@@ -300,7 +322,7 @@ class _SprechenScreenState extends State<_SprechenScreen> {
 
   int get _teil {
     if (!f.started && f.phase == SprechenPhase.prep) return 0;
-    if (f.turns.containsKey('t1_p_antwort') || (f.stage?.startsWith('t2') ?? false)) return 2;
+    if (f.section == 2 || f.turns.containsKey('t1_p_antwort') || (f.stage?.startsWith('t2') ?? false)) return 2;
     return f.turns.containsKey('intro_a') ? 1 : 0;
   }
 
@@ -367,6 +389,23 @@ class _SprechenScreenState extends State<_SprechenScreen> {
           backgroundColor: GoetheColors.bgLight,
           surfaceTintColor: Colors.transparent,
           leading: IconButton(tooltip: 'Back', icon: const Icon(Icons.arrow_back), onPressed: _handleBack),
+          // As in the mobile app: "Teil 2 ›" in Teil 1, "Fertig ›" in the last Teil; at once, without a question.
+          actions: [
+            if (f.started && f.phase != SprechenPhase.submitting && f.phase != SprechenPhase.done)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: TextButton(
+                  onPressed: f.canSkip ? () => unawaited(f.skipSection()) : null,
+                  style: TextButton.styleFrom(
+                    foregroundColor: GoetheColors.accent,
+                    minimumSize: Size.zero,
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  ),
+                  child: Text(f.section == 1 ? 'Teil 2 ›' : 'Fertig ›',
+                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+                ),
+              ),
+          ],
           automaticallyImplyLeading: false,
           elevation: 0,
           bottom: PreferredSize(
@@ -407,8 +446,10 @@ class _SprechenScreenState extends State<_SprechenScreen> {
                 unlockWebAudio();
                 unawaited(f.resume());
               }),
+            // The mobile app's texts (goethe_sprechen_intro_page.dart), plus when it renews.
             SprechenPhase.quota => _messageCard('LIMIT REACHED',
-                'You have reached your daily speaking exam quota. You cannot start the exam.', 'BACK',
+                'You have reached your daily speaking exam quota. You cannot start the exam. '
+                    '${quotaRenewText(f.quotaResetsAt ?? _resetsAt)}', 'BACK',
                 () => context.go(Routes.level(widget.ref.provider, widget.ref.level))),
             SprechenPhase.noMic => _messageCard('No microphone',
                 'Please allow access to the microphone (icon in the address bar) and try again.',
@@ -436,7 +477,29 @@ class _SprechenScreenState extends State<_SprechenScreen> {
             heightFactor: 1,
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: wide ? 1360 : 820),
-              child: SizedBox(
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                if (_limit != null) ...[
+                  Semantics(
+                    liveRegion: true,
+                    child: Text('Remaining Quota: $_remaining / $_limit',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                            color: _limitReached ? GoetheColors.red : const Color(0xFF2D6A4F))),
+                  ),
+                  if (_limitReached)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                          'You have reached your daily speaking exam quota. You cannot start the exam. '
+                          '${quotaRenewText(_resetsAt)}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 12.5, color: GoetheColors.red, height: 1.4)),
+                    ),
+                  const SizedBox(height: 10),
+                ],
+                SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
@@ -448,17 +511,20 @@ class _SprechenScreenState extends State<_SprechenScreen> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     elevation: 0,
                   ),
-                  onPressed: f.topic != null && f.phase == SprechenPhase.prep ? _ready : null,
+                  onPressed: f.topic != null && f.phase == SprechenPhase.prep && !_limitReached ? _ready : null,
                   child: Text(
                     f.phase == SprechenPhase.starting
                         ? 'STARTING…'
-                        : f.topic == null
-                            ? 'CHOOSE A TOPIC FIRST'
-                            : 'START EXAM',
+                        : _limitReached
+                            ? 'LIMIT REACHED'
+                            : f.topic == null
+                                ? 'CHOOSE A TOPIC FIRST'
+                                : 'START EXAM',
                     style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 1.0),
                   ),
                 ),
               ),
+              ]),
             ),
           ),
         ),

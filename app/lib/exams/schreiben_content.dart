@@ -9,7 +9,12 @@ class SchreibenPart {
         points = [for (final p in (j['points'] as List? ?? const [])) p as String],
         hints = j['hints'] as String? ?? '',
         targetWords = (j['targetWords'] as num?)?.toInt() ?? 0,
+        targetMode = j['targetMode'] as String? ?? 'ca',
         minWords = (j['minWords'] as num?)?.toInt() ?? 0,
+        // Safety caps (supabase/functions/_shared/schreiben_limits.js); the
+        // fallbacks are the B2 values for content uploaded before them.
+        maxWords = (j['maxWords'] as num?)?.toInt() ?? ((j['teil'] as num).toInt() == 1 ? 500 : 350),
+        maxChars = (j['maxChars'] as num?)?.toInt() ?? ((j['teil'] as num).toInt() == 1 ? 4000 : 2800),
         suggestedMin = (j['suggestedMin'] as num?)?.toInt() ?? 0,
         recipient = j['recipient'] as String?,
         register = j['register'] as String?;
@@ -20,6 +25,18 @@ class SchreibenPart {
   final List<String> points;
   final String hints;
   final int targetWords;
+
+  /// 'min' ("mindestens 150 Wörter", B2 Teil 1) or 'ca' ("ca. 100 Wörter").
+  final String targetMode;
+
+  /// Safety cap against abuse (about 3× the target): typing stops there.
+  final int maxWords;
+  final int maxChars;
+
+  String get targetLabel => targetMode == 'min' ? 'mindestens $targetWords Wörter' : 'ca. $targetWords Wörter';
+
+  /// Whether [text] stays within the safety cap.
+  bool fits(String text) => text.length <= maxChars && countWords(text) <= maxWords;
 
   /// Half of the target: below it, Aufgabenerfüllung is scored 0.
   final int minWords;

@@ -15,6 +15,7 @@
 // - desktop: task left, text right.
 import 'dart:async';
 
+import 'package:flutter/services.dart' show TextInputFormatter;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -195,6 +196,9 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
       ));
   }
 
+  /// The furthest Teil reached with "FERTIG / NÄCHSTE AUFGABE" (index).
+  int _maxVisited = 0;
+
   void _goTo(int index) {
     s.goTo(index);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -204,12 +208,21 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
     });
   }
 
+  /// Teile whose safety cap stopped the last input (shows the warning).
+  final Set<int> _atCap = {};
+
+  void _capReached(int teil) {
+    if (_atCap.add(teil)) setState(() {});
+  }
+
   void _insert(int teil, String ch) {
     final c = _controllers[teil]!;
     final sel = c.selection;
     final text = c.text;
     final start = sel.start < 0 ? text.length : sel.start;
     final end = sel.end < 0 ? text.length : sel.end;
+    final part = s.content.parts.firstWhere((p) => p.teil == teil);
+    if (!part.fits(text.replaceRange(start, end, ch))) return _capReached(teil);
     c.value = TextEditingValue(
       text: text.replaceRange(start, end, ch),
       selection: TextSelection.collapsed(offset: start + ch.length),
@@ -275,9 +288,9 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
         await showDialog<void>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Limit Reached'),
-            content: Text('You have reached your daily limit for Schreiben evaluations (${e.limit ?? 4} per day). Your texts are saved; '
-                'please hand them in tomorrow.'),
+            title: const Text('Evaluation not possible right now'),
+            content: const Text('No more Schreiben evaluations are possible right now. Your texts are saved; '
+                'please hand them in later.'),
             actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
           ),
         );
@@ -326,6 +339,9 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
   Widget build(BuildContext context) {
     final wide = isDesktop(context);
     final last = s.teilIndex == s.content.parts.length - 1;
+    // As in the mobile app: the button works on the Teil reached with it;
+    // on any other Teil it reads "BEREITS ABGESCHLOSSEN".
+    final retro = s.teilIndex != _maxVisited;
     final p = s.part;
     return PopScope(
       canPop: false,
@@ -448,16 +464,34 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: last ? GoetheColors.red : GoetheColors.ink,
+                      backgroundColor: retro
+                          ? GoetheColors.inkFaint
+                          : last
+                              ? GoetheColors.red
+                              : GoetheColors.ink,
                       disabledBackgroundColor: GoetheColors.inkFaint,
+                      disabledForegroundColor: Colors.white70,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       elevation: 0,
                     ),
-                    onPressed: s.submitting ? null : (last ? _handIn : () => _goTo(s.teilIndex + 1)),
+                    onPressed: s.submitting || retro
+                        ? null
+                        : last
+                            ? _handIn
+                            : () {
+                                setState(() => _maxVisited = s.teilIndex + 1);
+                                _goTo(s.teilIndex + 1);
+                              },
                     child: Text(
-                      s.submitting ? 'WIRD ABGEGEBEN…' : last ? 'MODUL BEENDEN / KEINE RÜCKKEHR' : 'FERTIG / NÄCHSTE AUFGABE',
+                      s.submitting
+                          ? 'WIRD ABGEGEBEN…'
+                          : retro
+                              ? 'BEREITS ABGESCHLOSSEN'
+                              : last
+                                  ? 'MODUL BEENDEN / KEINE RÜCKKEHR'
+                                  : 'FERTIG / NÄCHSTE AUFGABE',
                       style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 1.0),
                     ),
                   ),
@@ -509,7 +543,7 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
           ),
         Padding(
           padding: const EdgeInsets.only(bottom: 14),
-          child: Text('Empfohlene Zeit: ca. ${p.suggestedMin} Minuten · Ziel: ca. ${p.targetWords} Wörter',
+          child: Text('Empfohlene Zeit: ca. ${p.suggestedMin} Minuten · Ziel: ${p.targetLabel}',
               style: const TextStyle(fontSize: 12.5, color: GoetheColors.inkFaint)),
         ),
       ],
@@ -519,6 +553,10 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
   Widget _editor(SchreibenPart p, {bool wide = false}) {
     final words = s.words(p.teil);
     final below = words > 0 && words < p.minWords;
+    final text = _controllers[p.teil]!.text;
+    // As in the mobile app: the counter shows the maximum and turns red at it.
+    final atCap = words >= p.maxWords || text.length >= p.maxChars;
+    if (!atCap) _atCap.remove(p.teil);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -538,7 +576,10 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
             textCapitalization: TextCapitalization.none,
             smartDashesType: SmartDashesType.disabled,
             smartQuotesType: SmartQuotesType.disabled,
-            inputFormatters: [NoPasteFormatter(onBlocked: _pasteBlocked)],
+            inputFormatters: [
+              NoPasteFormatter(onBlocked: _pasteBlocked),
+              _CapFormatter(p, onBlocked: () => _capReached(p.teil)),
+            ],
             contextMenuBuilder: (context, state) => AdaptiveTextSelectionToolbar.buttonItems(
               anchors: state.contextMenuAnchors,
               buttonItems: state.contextMenuButtonItems.where((b) => b.type != ContextMenuButtonType.paste).toList(),
@@ -573,11 +614,11 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
             ),
             Semantics(
               liveRegion: true,
-              child: Text('$words Wörter',
+              child: Text('$words / max. ${p.maxWords} Wörter',
                   style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: below ? GoetheColors.red : GoetheColors.inkSoft)),
+                      color: below || atCap ? GoetheColors.red : GoetheColors.inkSoft)),
             ),
           ],
         ),
@@ -585,7 +626,7 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Ziel: ca. ${p.targetWords} Wörter', style: const TextStyle(fontSize: 12, color: GoetheColors.inkFaint)),
+            Text('Ziel: ${p.targetLabel}', style: const TextStyle(fontSize: 12, color: GoetheColors.inkFaint)),
             Text(
               switch (s.saveState) {
                 SaveState.saving => 'Saving…',
@@ -596,6 +637,18 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
             ),
           ],
         ),
+        if (atCap && _atCap.contains(p.teil))
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                // The mobile app's message (goethe_schreiben_page.dart).
+                'Das Wortlimit ist erreicht. Weiterer Text wird nicht übernommen.',
+                style: const TextStyle(fontSize: 12, color: GoetheColors.red, fontWeight: FontWeight.bold, height: 1.4),
+              ),
+            ),
+          ),
         if (below)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -635,3 +688,18 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
 
 String _mmss(Duration d) =>
     '${d.inMinutes.toString().padLeft(2, '0')}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+
+/// Stops input beyond the Teil's safety cap (words or characters): the edit
+/// is not taken and [onBlocked] shows the warning. Deleting always works.
+class _CapFormatter extends TextInputFormatter {
+  _CapFormatter(this.part, {required this.onBlocked});
+  final SchreibenPart part;
+  final VoidCallback onBlocked;
+
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    if (newValue.text.length <= oldValue.text.length || part.fits(newValue.text)) return newValue;
+    onBlocked();
+    return oldValue;
+  }
+}

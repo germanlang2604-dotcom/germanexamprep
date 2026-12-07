@@ -90,7 +90,7 @@ async function evaluation(callModel, content, expectations, pre, log) {
  * Returns { score, criteria, feedback, log }.
  */
 export async function evaluateSchreiben({ content, solutions, texts, callModel }) {
-  const pre = content.parts.map((p) => precheck(p, texts?.[p.teil] ?? texts?.[String(p.teil)] ?? ''));
+  const pre = content.parts.map((p) => precheck(p, texts?.[p.teil] ?? texts?.[String(p.teil)] ?? '', content.level));
   const log = { usage: [], repairs: [], discarded: 0, calls: 0 };
   const exp = solutions.expectations ?? {};
   const counted = (fn) => async (m) => { log.calls += 1; return fn(m); };

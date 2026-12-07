@@ -1,20 +1,25 @@
 // Based on the mobile app's lib/screens/goethe_horen_page.dart: app bar,
 // module name and Teil circles, notebook-lined body, the audio card and the
 // mobile Goethe task widgets (richtig/falsch, option tiles, speaker picker).
+// Navigation as in the mobile app:
+// - one recording per Teil (horen_teil1…4.m4a). The narrator, reading times,
+//   signals and the second playback of Teil 2 and 4 are inside the file; it
+//   starts when the Teil is entered and plays once to its end; nothing
+//   happens when it ends;
+// - "Restzeit" (40 minutes); when it is over the module is handed in;
+// - the Teil circles open any Teil at any time; the recording keeps playing;
+//   tasks of every Teil can be answered at any time;
+// - "FERTIG / NÄCHSTER TEIL" works at any time on the Teil reached, also
+//   while its recording plays: it stops it and starts the next Teil's; on
+//   another Teil the button reads "BEREITS ABGESCHLOSSEN"; on the last Teil
+//   "MODUL BEENDEN / KEINE RÜCKKEHR" hands in at once;
 // B2 web changes:
-// - one recording per Teil, as in the mobile app (horen_teil1…4.m4a). The
-//   narrator, reading times, signals and the second playback of Teil 2 and 4
-//   are inside the file; it plays once from start to end;
-// - Teile run in order without going back: when a Teil's recording ends,
-//   the next Teil starts; after the last one 60 s check time → automatic
-//   submit;
 // - no pause, seeking or speed; volume only; the recording is downloaded
-//   completely before the Teil starts;
-// - answers can change while listening and afterwards, within the Teil;
+//   completely before it starts;
 // - a reload plays the recording of the Teil reached again from its
 //   beginning (answers kept);
-// - a recording that is not uploaded yet: "Audio not available yet"; testers
-//   may skip it;
+// - a recording that is not uploaded yet: "Audio not available yet" and
+//   "Erneut versuchen"; the button still leads on;
 // - data: web_attempts (answers + progress) and web-submit; desktop shows the
 //   audio card left and the tasks right.
 import 'dart:async';
@@ -22,7 +27,6 @@ import 'dart:async';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../config.dart';
 import '../exams/exam_repository.dart';
 import '../exams/exam_session.dart' show SaveState;
 import '../exams/hoeren_content.dart';
@@ -92,7 +96,14 @@ class _LoaderState extends State<_Loader> {
             setState(() => _message = 'This module is coming soon.');
             return;
           }
-          setState(() => _session = HoerenSession(repo: auth.exams, content: s.hoeren!, attempt: s.inProgress!));
+          final serverNow = await auth.exams.serverNow();
+          if (!mounted) return;
+          setState(() => _session = HoerenSession(
+                repo: auth.exams,
+                content: s.hoeren!,
+                attempt: s.inProgress!,
+                clockOffset: serverNow.difference(DateTime.now()),
+              ));
       }
     } catch (_) {
       if (mounted) setState(() => _message = 'The exam could not be loaded. Please check your internet connection.');
@@ -149,7 +160,11 @@ class _HoerenScreenState extends State<_HoerenScreen> {
   final ScrollController _taskScroll = ScrollController();
   bool _started = false;
   Timer? _retry;
-  int _shownTeil = 0;
+  Timer? _clock;
+
+  /// The Teil shown (circles can open any Teil); the recording belongs to
+  /// [HoerenFlow.teil], the furthest Teil reached.
+  late int _view = s.teil;
   SaveState _lastSave = SaveState.saved;
 
   HoerenSession get s => widget.session;
@@ -158,34 +173,55 @@ class _HoerenScreenState extends State<_HoerenScreen> {
   @override
   void initState() {
     super.initState();
-    final AuthController auth = AppScope.read(context);
-    flow = HoerenFlow(
-      content: content,
-      load: loadWebAudio,
-      onTeilStart: s.enterTeil,
-      onDone: () => _submit(auto: true),
-      timeScale: AppConfig.testTimeScale,
-      canSkipMissing: auth.isTester,
-    )..addListener(_changed);
+    flow = HoerenFlow(content: content, load: loadWebAudio, onTeilStart: s.enterTeil)..addListener(_changed);
     s.addListener(_changed);
+    _clock = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
     if (widget.autoStart) _start();
+  }
+
+  void _tick() {
+    if (!mounted) return;
+    if (s.remaining == Duration.zero && !s.submitting) {
+      _finish(auto: true);
+    } else {
+      setState(() {});
+    }
   }
 
   void _start() {
     unlockWebAudio(); // inside the tap (or right after the countdown)
-    setState(() => _started = true);
-    unawaited(flow.run(fromTeil: s.teil));
+    setState(() {
+      _started = true;
+      _view = s.teil;
+    });
+    unawaited(flow.start(fromTeil: s.teil));
+  }
+
+  void _show(int teil) {
+    setState(() => _view = teil);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final c in [_scroll, _taskScroll]) {
+        if (c.hasClients) c.jumpTo(0);
+      }
+    });
+  }
+
+  /// "FERTIG / NÄCHSTER TEIL": also while the recording plays (it stops).
+  void _next() {
+    unlockWebAudio(); // inside the tap
+    if (!_started) setState(() => _started = true);
+    _show(flow.teil + 1);
+    unawaited(flow.next());
+  }
+
+  /// "MODUL BEENDEN" or time up: the recording stops, the answers are handed in.
+  void _finish({bool auto = false}) {
+    flow.stop();
+    _clock?.cancel();
+    unawaited(_submit(auto: auto));
   }
 
   void _changed() {
-    if (flow.teil != _shownTeil) {
-      _shownTeil = flow.teil;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        for (final c in [_scroll, _taskScroll]) {
-          if (c.hasClients) c.jumpTo(0);
-        }
-      });
-    }
     if (s.saveState == SaveState.failed && _lastSave != SaveState.failed) {
       _snack('Failed to save! Retrying…', GoetheColors.red);
     }
@@ -196,6 +232,7 @@ class _HoerenScreenState extends State<_HoerenScreen> {
   @override
   void dispose() {
     _retry?.cancel();
+    _clock?.cancel();
     flow.removeListener(_changed);
     s.removeListener(_changed);
     flow.dispose();
@@ -279,40 +316,16 @@ class _HoerenScreenState extends State<_HoerenScreen> {
 
   // ---------------------------------------------------------------- status
 
-  /// Short status for the app bar: what happens now and the time left.
-  String get _status {
-    String left() {
-      final rest = flow.duration - flow.position;
-      return rest.isNegative ? '0:00' : _mmss(rest.inSeconds);
-    }
-
-    return switch (flow.phase) {
-      HoerenPhase.idle => 'Hören',
-      HoerenPhase.loading => 'Loading audio…',
-      HoerenPhase.missing => 'Audio not available yet',
-      HoerenPhase.playing => flow.duration > Duration.zero ? 'Teil ${flow.teil} · ${left()}' : 'Teil ${flow.teil}',
-      HoerenPhase.skipped => 'Teil ${flow.teil} · no audio',
-      HoerenPhase.blocked => 'Start audio',
-      HoerenPhase.check => 'Kontrollzeit: ${_mmss(flow.secondsLeft)}',
-      HoerenPhase.done => 'Wird abgegeben…',
-    };
-  }
-
-  String get _buttonLabel {
-    if (s.submitting || flow.phase == HoerenPhase.done) return 'WIRD ABGEGEBEN…';
-    if (flow.phase == HoerenPhase.check) return 'MODUL BEENDEN / KEINE RÜCKKEHR';
-    return switch (flow.phase) {
-      HoerenPhase.playing => 'AUDIO LÄUFT',
-      HoerenPhase.skipped => flow.isLastTeil ? 'CONTINUE TO CHECK TIME (TESTERS)' : 'CONTINUE TO TEIL ${flow.teil + 1} (TESTERS)',
-      HoerenPhase.loading => 'LOADING AUDIO',
-      _ => 'HÖREN',
-    };
+  String get _restzeit {
+    final r = s.remaining;
+    return '${r.inMinutes.toString().padLeft(2, '0')}:${(r.inSeconds % 60).toString().padLeft(2, '0')}';
   }
 
   @override
   Widget build(BuildContext context) {
     final wide = isDesktop(context);
-    final canEnd = flow.phase == HoerenPhase.check && !s.submitting;
+    final bool isLastTeil = _view == content.parts.length;
+    final bool isRetroTeil = _view != flow.teil;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
@@ -322,14 +335,14 @@ class _HoerenScreenState extends State<_HoerenScreen> {
         backgroundColor: GoetheColors.bg,
         appBar: AppBar(
           title: Semantics(
-            label: _status,
+            label: 'Restzeit $_restzeit',
             excludeSemantics: true,
             child: Text(
-              _status,
+              'Restzeit: $_restzeit',
               style: TextStyle(
                 fontFamily: serif,
                 fontWeight: FontWeight.w900,
-                color: flow.phase == HoerenPhase.check && flow.secondsLeft <= 10 ? GoetheColors.red : GoetheColors.ink,
+                color: s.remaining.inMinutes < 5 ? GoetheColors.red : GoetheColors.ink,
                 letterSpacing: 1.0,
               ),
             ),
@@ -357,10 +370,9 @@ class _HoerenScreenState extends State<_HoerenScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 6),
                         child: _TeilCircle(
                           teil: p.teil,
-                          current: p.teil == s.teil,
-                          done: p.teil < s.teil,
-                          label: 'Teil ${p.teil}, ${s.answeredIn(p)} of ${p.itemIds.length} answered'
-                              '${p.teil < s.teil ? ', finished' : p.teil == s.teil ? ', current' : ''}',
+                          selected: p.teil == _view,
+                          onTap: _started ? () => _show(p.teil) : null,
+                          label: 'Teil ${p.teil}, ${s.answeredIn(p)} of ${p.itemIds.length} answered',
                         ),
                       ),
                   ],
@@ -389,7 +401,11 @@ class _HoerenScreenState extends State<_HoerenScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: canEnd ? GoetheColors.red : GoetheColors.ink,
+                      backgroundColor: isRetroTeil
+                          ? GoetheColors.inkFaint
+                          : isLastTeil
+                              ? GoetheColors.red
+                              : GoetheColors.ink,
                       disabledBackgroundColor: GoetheColors.inkFaint,
                       disabledForegroundColor: Colors.white70,
                       foregroundColor: Colors.white,
@@ -397,12 +413,19 @@ class _HoerenScreenState extends State<_HoerenScreen> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       elevation: 0,
                     ),
-                    onPressed: canEnd
-                        ? flow.finishNow
-                        : flow.phase == HoerenPhase.skipped
-                            ? flow.continueWithoutAudio
-                            : null,
-                    child: Text(_buttonLabel,
+                    onPressed: !_started || isRetroTeil || s.submitting
+                        ? null
+                        : isLastTeil
+                            ? _finish
+                            : _next,
+                    child: Text(
+                        s.submitting || flow.phase == HoerenPhase.done
+                            ? 'WIRD ABGEGEBEN…'
+                            : isRetroTeil
+                                ? 'BEREITS ABGESCHLOSSEN'
+                                : isLastTeil
+                                    ? 'MODUL BEENDEN / KEINE RÜCKKEHR'
+                                    : 'FERTIG / NÄCHSTER TEIL',
                         style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 1.0)),
                   ),
                 ),
@@ -503,7 +526,14 @@ class _HoerenScreenState extends State<_HoerenScreen> {
     );
   }
 
-  HoerenPart get _part => content.parts[s.teil - 1];
+  HoerenPart get _part => content.parts[_view - 1];
+
+  /// As in the mobile app: answering on a Teil other than the one reached
+  /// shows the "saved" note.
+  void _answer(String id, String? v) {
+    s.setAnswer(id, v);
+    if (_view != flow.teil) showGoetheSavedSnack(context);
+  }
 
   List<Widget> _intro() {
     final p = _part;
@@ -529,14 +559,14 @@ class _HoerenScreenState extends State<_HoerenScreen> {
         'rf' => GoetheRFTile(
             value: selected,
             semanticsPrefix: 'Aufgabe ${i.id}',
-            onChanged: (v) => s.setAnswer(i.id, v),
+            onChanged: (v) => _answer(i.id, v),
           ),
         'who' => GoetheSprecherPicker(
             // Text labels (name and role) instead of pictures; the keys a/b/c stay the answers.
             sprecher: [for (final sp in p.speakers) {'label': sp.key, 'name': sp.optionLabel}],
             value: selected,
             semanticsPrefix: 'Aufgabe ${i.id}',
-            onChanged: (v) => s.setAnswer(i.id, v),
+            onChanged: (v) => _answer(i.id, v),
           ),
         _ => Column(
             children: [
@@ -546,7 +576,7 @@ class _HoerenScreenState extends State<_HoerenScreen> {
                   text: o.text,
                   isSelected: selected == o.key,
                   semanticsLabel: 'Aufgabe ${i.id}: ${o.key}',
-                  onTap: () => s.setAnswer(i.id, o.key),
+                  onTap: () => _answer(i.id, o.key),
                 ),
             ],
           ),
@@ -576,34 +606,35 @@ class _HoerenScreenState extends State<_HoerenScreen> {
   }
 }
 
-String _mmss(int seconds) => '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
-
 class _TeilCircle extends StatelessWidget {
-  const _TeilCircle({required this.teil, required this.current, required this.done, required this.label});
+  const _TeilCircle({required this.teil, required this.selected, required this.onTap, required this.label});
   final int teil;
-  final bool current;
-  final bool done;
+  final bool selected;
+  final VoidCallback? onTap;
   final String label;
 
   @override
   Widget build(BuildContext context) => Semantics(
+        button: true,
         label: label,
-        selected: current,
+        selected: selected,
         excludeSemantics: true,
-        child: Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: current ? GoetheColors.accent : (done ? GoetheColors.inkFaint.withValues(alpha: 0.35) : Colors.transparent),
-            shape: BoxShape.circle,
-            border: Border.all(color: current ? GoetheColors.accent : GoetheColors.inkFaint, width: 1.5),
-          ),
-          child: Center(
-            child: done
-                ? const Icon(Icons.check_rounded, size: 18, color: GoetheColors.inkSoft)
-                : Text('$teil',
-                    style: TextStyle(
-                        fontWeight: FontWeight.bold, fontSize: 16, color: current ? Colors.white : GoetheColors.inkSoft)),
+        onTap: onTap,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: selected ? GoetheColors.accent : Colors.transparent,
+              shape: BoxShape.circle,
+              border: Border.all(color: selected ? GoetheColors.accent : GoetheColors.inkFaint, width: 1.5),
+            ),
+            child: Center(
+              child: Text('$teil',
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 16, color: selected ? Colors.white : GoetheColors.inkSoft)),
+            ),
           ),
         ),
       );
@@ -620,17 +651,16 @@ class _AudioCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final playing = flow.phase == HoerenPhase.playing && flow.teil == part.teil;
+    // As in the mobile app the tracker shows the one player, whichever Teil is open.
+    final playing = flow.phase == HoerenPhase.playing;
     final total = flow.duration.inMilliseconds;
     final progress = playing && total > 0 ? (flow.position.inMilliseconds / total).clamp(0.0, 1.0) : 0.0;
-    final AuthController auth = AppScope.read(context);
     final String headline = switch (flow.phase) {
       HoerenPhase.loading => 'Loading audio…',
       HoerenPhase.missing => 'Audio not available yet',
-      HoerenPhase.playing => 'Die Aufnahme läuft. Folgen Sie den Anweisungen in der Aufnahme.',
-      HoerenPhase.skipped => 'No audio (testers). Continue with the button below.',
+      HoerenPhase.playing => 'Teil ${flow.teil}: Die Aufnahme läuft. Folgen Sie den Anweisungen in der Aufnahme.',
       HoerenPhase.blocked => 'Tap “Start audio”.',
-      HoerenPhase.check => 'Kontrollzeit: Prüfen Sie Ihre Antworten. Noch ${flow.secondsLeft} Sekunden.',
+      HoerenPhase.ended => 'Teil ${flow.teil}: Die Aufnahme ist zu Ende.',
       HoerenPhase.done => 'Ihre Antworten werden abgegeben.',
       HoerenPhase.idle => '',
     };
@@ -717,15 +747,9 @@ class _AudioCard extends StatelessWidget {
               runSpacing: 8,
               children: [
                 OutlinedButton(
-                  onPressed: flow.retry,
+                  onPressed: () => unawaited(flow.retry()),
                   child: const Text('Try again', style: TextStyle(color: GoetheColors.accent)),
                 ),
-                if (auth.isTester)
-                  ElevatedButton(
-                    onPressed: flow.skipMissing,
-                    style: ElevatedButton.styleFrom(backgroundColor: GoetheColors.ink),
-                    child: const Text('Skip audio (testers only)', style: TextStyle(color: Colors.white)),
-                  ),
               ],
             ),
           ],

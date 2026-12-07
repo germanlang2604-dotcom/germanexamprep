@@ -116,3 +116,40 @@ test('precheck: counted words, 50 % rule, graded text', () => {
   const r = precheck(part, copied);
   assert.equal(r.words, 55); assert.equal(r.copied, 10); assert.equal(r.counted, 45); assert.equal(r.underHalf, true);
 });
+
+// ---------------------------------------------------------------- safety caps
+import { SCHREIBEN_LIMITS, capText, limitsFor } from '../_shared/schreiben_limits.js';
+
+test('limits per level and Teil: official targets, 50 % rule, caps about 3× the target', () => {
+  assert.deepEqual(limitsFor('b2', 1), { targetWords: 150, targetMode: 'min', minWords: 75, maxWords: 500, maxChars: 4000 });
+  assert.deepEqual(limitsFor('b2', 2), { targetWords: 100, targetMode: 'ca', minWords: 50, maxWords: 350, maxChars: 2800 });
+  assert.deepEqual([limitsFor('c1', 1).targetWords, limitsFor('c1', 1).maxWords], [230, 700]);
+  assert.deepEqual([limitsFor('c1', 2).targetWords, limitsFor('c1', 2).maxWords], [120, 400]);
+  for (const lv of Object.values(SCHREIBEN_LIMITS)) {
+    for (const l of Object.values(lv)) {
+      assert.equal(l.minWords, l.targetWords / 2);
+      assert.ok(l.maxWords >= 3 * l.targetWords - 10 && l.maxChars >= 7 * l.maxWords, JSON.stringify(l));
+    }
+  }
+  assert.equal(limitsFor('b2', 1, { maxWords: 9 }).maxWords, 9, 'content wins');
+});
+
+test('capText: words and characters, line breaks kept, nothing cut below the cap', () => {
+  const text = 'Erstens: gut.\n\nZweitens – sehr gut!  Drittens';
+  assert.deepEqual(capText(text, { maxWords: 10, maxChars: 4000 }), { text, cut: false });
+  assert.deepEqual(capText(text, { maxWords: 3, maxChars: 4000 }), { text: 'Erstens: gut.\n\nZweitens', cut: true });
+  assert.deepEqual(capText('abc def', { maxWords: 10, maxChars: 5 }), { text: 'abc d', cut: true });
+  assert.deepEqual(capText('eins zwei –', { maxWords: 2, maxChars: 100 }), { text: 'eins zwei –', cut: false }, 'a dash is no word');
+});
+
+test('precheck: a pasted book is cut to the cap before any grader', () => {
+  const part = { teil: 2, minWords: 50, situation: 'S', points: [] };
+  const book = Array.from({ length: 5000 }, (_, i) => `Wort${i}`).join(' ');
+  const r = precheck(part, book, 'b2');
+  assert.equal(r.words, 350);
+  assert.equal(r.truncated, true);
+  assert.ok(r.graded.length <= 2800);
+  assert.equal(countWords(r.graded), 350);
+  const short = precheck(part, Array.from({ length: 49 }, () => 'wort').join(' '), 'b2');
+  assert.equal(short.underHalf, true, 'under 50 words (half of ca. 100): 0 points');
+});

@@ -83,7 +83,7 @@ class WebSprechenPorts implements SprechenPorts {
       _prefetch();
       return Map<String, dynamic>.from((r['transcript'] as Map?) ?? const {});
     } on SubmitException catch (e) {
-      if (e.quotaExceeded) throw QuotaExceeded(e.limit);
+      if (e.quotaExceeded) throw QuotaExceeded(e.limit, resetsAt: e.resetsAt);
       rethrow;
     }
   }
@@ -135,18 +135,30 @@ class WebSprechenPorts implements SprechenPorts {
         throw e;
       });
 
+  /// Bumped by [stopPlayback]: a track that finishes loading afterwards is
+  /// not played.
+  int _playGen = 0;
+  String? _currentId;
+
   @override
   Future<void> play(Utterance u) async {
+    final gen = _playGen;
     AudioTrack? t;
-    var cached = false;
+    String? id;
     if (u.stage != null) {
       t = await loadPostedAudio(_tts, repo.authHeaders, jsonEncode({'attempt_id': attemptId, 'stage': u.stage}));
     } else {
-      cached = true;
-      t = await _source(u.key != null ? 'line:${u.key}' : 'asset:${u.asset}');
+      id = u.key != null ? 'line:${u.key}' : 'asset:${u.asset}';
+      t = await _source(id);
     }
     if (t == null) throw StateError('no audio');
+    final cached = id != null;
+    if (gen != _playGen) {
+      if (!cached) t.dispose();
+      return; // stopped while loading
+    }
     _current = t;
+    _currentId = id;
     try {
       await t.play();
     } on AudioBlocked {
@@ -160,8 +172,12 @@ class WebSprechenPorts implements SprechenPorts {
 
   @override
   void stopPlayback() {
+    _playGen++;
     _current?.dispose();
+    // A stopped cached track cannot be played again: load it anew next time.
+    if (_currentId != null) _cache.remove(_currentId);
     _current = null;
+    _currentId = null;
   }
 
   @override
