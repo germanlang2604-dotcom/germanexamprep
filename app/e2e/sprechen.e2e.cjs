@@ -311,14 +311,14 @@ async function step(name, fn) {
       for (const t of content.parts[0].topics) await seeText(page, t.title);
       await seeText(page, content.parts[1].question);
       for (const s of content.parts[1].stichpunkte) await seeText(page, s);
-      assert.equal(await btn(page, 'BITTE EIN THEMA WÄHLEN').isEnabled(), false);
+      assert.equal(await btn(page, 'CHOOSE A TOPIC FIRST').isEnabled(), false);
       await shot(page, 'sprechen-prep-desktop');
     });
 
     await step('microphone test: 5 s recording, played back', async () => {
-      await tap(page, 'MIKROFON TESTEN');
+      await tap(page, 'TEST MICROPHONE');
       await seeText(page, 'Aufnahme läuft');
-      await page.getByText(/Das Mikrofon funktioniert\.|Es war nichts zu hören/).first().waitFor({ timeout: 15000 });
+      await page.getByText(/The microphone works\.|Nothing could be heard/).first().waitFor({ timeout: 15000 });
     });
 
     await step('topic 2 chosen, notes typed, Bereit starts the exam (one speaking session)', async () => {
@@ -329,7 +329,7 @@ async function step(name, fn) {
       await btn(page, 'THEMA 2 GEWÄHLT').waitFor();
       await page.getByRole('textbox').first().click({ force: true });
       await page.keyboard.type('WG: billig, Streit');
-      await tap(page, 'BEREIT – PRÜFUNG BEGINNEN');
+      await tap(page, 'START EXAM');
       await page.waitForFunction(() => true);
       const t0 = Date.now();
       while (!log.partner.includes('start 2')) { if (Date.now() - t0 > 10000) throw new Error('not started'); await page.waitForTimeout(100); }
@@ -383,9 +383,9 @@ async function step(name, fn) {
       await page.reload();
       await page.waitForSelector('flutter-view', { state: 'attached' });
       await semantics(page);
-      await seeText(page, 'Sprechen wird fortgesetzt');
+      await seeText(page, 'Sprechen continues');
       const before = log.tts.filter((x) => x === 'stage:t1_pr_frage').length;
-      await tap(page, 'WEITER');
+      await tap(page, 'CONTINUE');
       await speak(page, 't1_pr_frage_a');
       assert.equal(log.tts.filter((x) => x === 'stage:t1_pr_frage').length, before + 1, 'question asked again');
       assert.ok(!log.transcribe.slice(5).includes('intro_a'), 'finished stages not repeated');
@@ -427,7 +427,7 @@ async function step(name, fn) {
       await seeText(page, 'Teil 2 · Diskussion');
       await seeText(page, 'Aussprache');
       await seeText(page, 'Nutzen Sie Konnektoren.');
-      await seeText(page, 'Ihre Beiträge (Transkript)');
+      await seeText(page, 'Your contributions (transcript)');
       await seeText(page, SAID.t2_a1);
       const a = Object.values(attempts).find((x) => x.status === 'scored');
       assert.equal(a.criteria.aussprache.source, 'audio');
@@ -440,7 +440,7 @@ async function step(name, fn) {
       await open(phone, '/app/exam/goethe/b2/1/sprechen/intro');
       await phone.waitForURL(BASE + '/app/exam/goethe/b2/1/sprechen', { timeout: 15000 });
       await semantics(phone);
-      await seeText(phone, 'MIKROFONTEST');
+      await seeText(phone, 'MICROPHONE TEST');
       await shot(phone, 'sprechen-prep-phone');
       await phone.context().close();
       // leave the new attempt as it is (in preparation) for the next steps
@@ -451,11 +451,11 @@ async function step(name, fn) {
       await open(page, '/app/exam/goethe/b2/1/sprechen');
       await semantics(page);
       await btn(page, 'DIESES THEMA WÄHLEN').first().click({ force: true });
-      await tap(page, 'BEREIT – PRÜFUNG BEGINNEN');
-      await seeText(page, 'Heute sind keine weiteren Sprechen-Prüfungen möglich');
+      await tap(page, 'START EXAM');
+      await seeText(page, 'You have reached your daily speaking exam quota.');
     });
 
-    await step('microphone refused: the exam does not start, "Kein Mikrofon"', async () => {
+    await step('microphone refused: the exam does not start, "No microphone"', async () => {
       sessionsUsed = 0;
       const denied = await newPage(browser, {}, () => {
         navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('denied', 'NotAllowedError'));
@@ -463,8 +463,8 @@ async function step(name, fn) {
       await login(denied);
       await open(denied, '/app/exam/goethe/b2/1/sprechen');
       await btn(denied, 'DIESES THEMA WÄHLEN').first().click({ force: true });
-      await tap(denied, 'BEREIT – PRÜFUNG BEGINNEN');
-      await seeText(denied, 'Kein Mikrofon');
+      await tap(denied, 'START EXAM');
+      await seeText(denied, 'No microphone');
       assert.equal(sessionsUsed, 0, 'no session taken');
       await denied.context().close();
     });

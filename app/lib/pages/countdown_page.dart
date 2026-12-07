@@ -66,8 +66,7 @@ class _CountdownState extends State<_Countdown> {
         final e = Map<String, dynamic>.from(usage['evaluations'] as Map);
         if ((e['used'] as num) >= (e['limit'] as num)) {
           if (mounted) {
-            setState(() => _error = 'Heute sind keine weiteren Schreiben-Bewertungen möglich '
-                '(${e['limit']} pro Tag). Bitte versuchen Sie es morgen wieder.');
+            setState(() => _error = 'You have reached your daily limit for Schreiben evaluations (${e['limit']} per day). Please try again tomorrow.');
           }
           return;
         }
@@ -78,8 +77,7 @@ class _CountdownState extends State<_Countdown> {
         final e = Map<String, dynamic>.from(usage['speaking_sessions'] as Map);
         if ((e['used'] as num) >= (e['limit'] as num)) {
           if (mounted) {
-            setState(() => _error = 'Heute sind keine weiteren Sprechen-Prüfungen möglich '
-                '(${e['limit']} pro Tag). Bitte versuchen Sie es morgen wieder.');
+            setState(() => _error = 'You have reached your daily speaking exam quota. You cannot start the exam.');
           }
           return;
         }
@@ -94,7 +92,7 @@ class _CountdownState extends State<_Countdown> {
         }
       });
     } catch (_) {
-      if (mounted) setState(() => _error = 'Prüfung konnte nicht geladen werden. Bitte Internetverbindung prüfen.');
+      if (mounted) setState(() => _error = 'The exam could not be loaded. Please check your internet connection.');
     }
   }
 
@@ -105,7 +103,7 @@ class _CountdownState extends State<_Countdown> {
       if (widget.ref.module == 'hoeren') HoerenPage.launchedFromCountdown = widget.ref;
       context.go(Routes.exam(widget.ref));
     } catch (_) {
-      if (mounted) setState(() => _error = 'Prüfung konnte nicht gestartet werden. Bitte Internetverbindung prüfen.');
+      if (mounted) setState(() => _error = 'The exam could not be started. Please check your internet connection.');
     }
   }
 
@@ -123,7 +121,7 @@ class _CountdownState extends State<_Countdown> {
     if (s is ModuleReady) {
       line = s.summary;
     } else if (s is ModuleUnavailable) {
-      line = 'Dieses Modul ist bald verfügbar.';
+      line = 'This module is coming soon.';
     } else {
       line = '';
     }

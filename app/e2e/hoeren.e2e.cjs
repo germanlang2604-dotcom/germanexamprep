@@ -245,10 +245,10 @@ async function step(name, fn) {
     await page.reload();
     await page.waitForSelector('flutter-view', { state: 'attached' });
     await semantics(page);
-    await seeText(page, 'Hören Teil 2 beginnt von vorne');
+    await seeText(page, 'Hören Teil 2 starts again');
     await page.getByText('Teil 2, 1 of 6 answered, current', { exact: true }).first().waitFor();
     await shot(page, 'h-03-resume');
-    await tap(page, 'TEIL 2 STARTEN');
+    await tap(page, 'START TEIL 2');
     await semantics(page);
     await status(page, /^Teil 2 · 0:1[012]$/);
     assert.ok(mediaRequests.filter((f) => f === 'horen_teil2.m4a').length > before, 'downloaded again');
@@ -287,16 +287,16 @@ async function step(name, fn) {
     const name = await scoreCard(page, want.score).ariaSnapshot();
     for (const p of want.criteria.parts) assert.match(name, new RegExp(`Teil ${p.teil}[\\s\\S]*${p.correct} / ${p.total}`));
     for (const t of ['Ihre Antwort', 'Richtig:', 'Lösungen', 'Transkript']) assert.equal(await page.getByText(t, { exact: false }).count(), 0, t);
-    await seeText(page, 'HÖREN WIEDERHOLEN');
+    await seeText(page, 'RETAKE HÖREN');
     await shot(page, 'h-07-result');
   });
 
   await step('check time can be ended with MODUL BEENDEN', async () => {
-    await tap(page, 'HÖREN WIEDERHOLEN');
+    await tap(page, 'RETAKE HÖREN');
     await page.waitForURL(BASE + '/app/exam/goethe/b2/1/hoeren', { timeout: 15000 });
     current().progress = { teil: 4 }; // jump to Teil 4 for this check
     await page.reload(); await page.waitForSelector('flutter-view', { state: 'attached' }); await semantics(page);
-    await tap(page, 'TEIL 4 STARTEN');
+    await tap(page, 'START TEIL 4');
     await status(page, /^Kontrollzeit/, 30000);
     await semantics(page);
     await tap(page, 'MODUL BEENDEN / KEINE RÜCKKEHR');
@@ -309,18 +309,18 @@ async function step(name, fn) {
     await page.waitForURL(BASE + '/app/exam/goethe/b2/1/hoeren', { timeout: 15000 });
     current().progress = { teil: 3 };
     await page.reload(); await page.waitForSelector('flutter-view', { state: 'attached' }); await semantics(page);
-    await tap(page, 'TEIL 3 STARTEN');
+    await tap(page, 'START TEIL 3');
     await status(page, /^Audio not available yet$/);
     await seeText(page, 'horen_teil3.m4a');
     await tap(page, 'Skip audio (testers only)');
-    await status(page, /^Teil 3 · ohne Audio$/);
+    await status(page, /^Teil 3 · no audio$/);
     await tap(page, 'Aufgabe 17: b');          // tasks stay open
-    await tap(page, 'WEITER ZU TEIL 4 (TESTER)');
+    await tap(page, 'CONTINUE TO TEIL 4 (TESTERS)');
     await status(page, /^Teil 4 · 0:0\d$/, 20000);
   });
 
   const phone = await newPage(browser, { ...devices['iPhone 13'] });
-  await step('non-tester: no skip button, only "Erneut versuchen"', async () => {
+  await step('non-tester: no skip button, only "Try again"', async () => {
     tester = false;
     attempts = {};
     missingMedia = new Set(['horen_teil1.m4a']);
@@ -330,9 +330,9 @@ async function step(name, fn) {
     await semantics(phone);
     await status(phone, /^Audio not available yet$/);
     assert.equal(await btn(phone, 'Skip audio (testers only)').count(), 0);
-    await btn(phone, 'Erneut versuchen').waitFor();
+    await btn(phone, 'Try again').waitFor();
     missingMedia = new Set();
-    await tap(phone, 'Erneut versuchen');
+    await tap(phone, 'Try again');
     await status(phone, /^Teil 1 · 0:0\d$/);
     await shot(phone, 'h-08-phone-teil1');
   });

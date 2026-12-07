@@ -230,7 +230,7 @@ class SprechenFlow extends ChangeNotifier {
       _notify();
       return;
     } catch (_) {
-      errorText = 'Die Prüfung konnte nicht gestartet werden. Bitte Internetverbindung prüfen.';
+      errorText = 'The exam could not be started. Please check your internet connection.';
       phase = SprechenPhase.error;
       _notify();
       return;
@@ -348,7 +348,7 @@ class SprechenFlow extends ChangeNotifier {
         return;
       } catch (_) {
         if (i >= 4) {
-          errorText = 'Abgabe fehlgeschlagen. Bitte Internetverbindung prüfen.';
+          errorText = 'Submission failed. Please check your internet connection.';
           phase = SprechenPhase.error;
           _notify();
           return;

@@ -65,7 +65,7 @@ class _LoaderState extends State<_Loader> {
       if (!mounted) return;
       switch (state) {
         case ModuleUnavailable():
-          setState(() => _message = 'Dieses Modul ist bald verfügbar.');
+          setState(() => _message = 'This module is coming soon.');
         case ModuleLocked():
           await showWebAccessSheet(context);
           if (mounted) context.go(Routes.level(widget.ref.provider, widget.ref.level));
@@ -85,7 +85,7 @@ class _LoaderState extends State<_Loader> {
           });
       }
     } catch (_) {
-      if (mounted) setState(() => _message = 'Prüfung konnte nicht geladen werden. Bitte Internetverbindung prüfen.');
+      if (mounted) setState(() => _message = 'The exam could not be loaded. Please check your internet connection.');
     }
   }
 
@@ -113,7 +113,7 @@ class _LoaderState extends State<_Loader> {
                     const SizedBox(height: 20),
                     OutlinedButton(
                       onPressed: () => context.go(Routes.level(widget.ref.provider, widget.ref.level)),
-                      child: const Text('Zurück', style: TextStyle(color: GoetheColors.accent)),
+                      child: const Text('Back', style: TextStyle(color: GoetheColors.accent)),
                     ),
                   ],
                 ),
@@ -161,7 +161,7 @@ class _LesenScreenState extends State<_LesenScreen> {
   void _changed() {
     if (s.timeUp && !s.submitting && _retry == null) _submit(auto: true);
     if (s.saveState == SaveState.failed && _lastSave != SaveState.failed) {
-      _snack('Antwort konnte nicht gespeichert werden – wird erneut versucht.', GoetheColors.red);
+      _snack('Failed to save! Retrying…', GoetheColors.red);
     }
     _lastSave = s.saveState;
     if (mounted) setState(() {});
@@ -233,7 +233,7 @@ class _LesenScreenState extends State<_LesenScreen> {
     try {
       final res = await s.submit();
       if (!mounted) return;
-      if (auto) _snack('Die Zeit ist abgelaufen. Ihre Antworten wurden abgegeben.', GoetheColors.accent);
+      if (auto) _snack('Time is up. Your answers have been submitted.', GoetheColors.accent);
       await _after(auth, res.id);
     } on SubmitException catch (e) {
       if (!mounted) return;
@@ -242,7 +242,7 @@ class _LesenScreenState extends State<_LesenScreen> {
       } else if (auto) {
         _retryLater();
       } else {
-        _snack(e.code == 'no_access' ? 'Kein Zugriff auf dieses Modul.' : 'Abgabe fehlgeschlagen. Bitte erneut versuchen.',
+        _snack(e.code == 'no_access' ? 'Kein Zugriff auf dieses Modul.' : 'Submission failed. Please try again.',
             GoetheColors.red);
       }
     } catch (_) {
@@ -250,13 +250,13 @@ class _LesenScreenState extends State<_LesenScreen> {
       if (auto) {
         _retryLater();
       } else {
-        _snack('Abgabe fehlgeschlagen. Bitte Internetverbindung prüfen.', GoetheColors.red);
+        _snack('Submission failed. Please check your internet connection.', GoetheColors.red);
       }
     }
   }
 
   void _retryLater() {
-    _snack('Die Zeit ist abgelaufen. Abgabe wird erneut versucht…', GoetheColors.red);
+    _snack('Time is up. Retrying the submission…', GoetheColors.red);
     _retry = Timer(const Duration(seconds: 10), () => _submit(auto: true));
   }
 
@@ -327,16 +327,16 @@ class _LesenScreenState extends State<_LesenScreen> {
           centerTitle: true,
           backgroundColor: GoetheColors.bgLight,
           surfaceTintColor: Colors.transparent,
-          leading: IconButton(tooltip: 'Zurück', icon: const Icon(Icons.arrow_back), onPressed: _handleBack),
+          leading: IconButton(tooltip: 'Back', icon: const Icon(Icons.arrow_back), onPressed: _handleBack),
           actions: [
             Semantics(
               button: true,
               toggled: s.highlighter,
-              label: 'Textmarker',
+              label: 'Highlighter',
               excludeSemantics: true,
               onTap: s.toggleHighlighter,
               child: IconButton(
-                tooltip: s.highlighter ? 'Textmarker an: Text markieren' : 'Textmarker',
+                tooltip: s.highlighter ? 'Highlighter on: select text' : 'Highlighter',
                 onPressed: s.toggleHighlighter,
                 style: IconButton.styleFrom(backgroundColor: s.highlighter ? markColor : Colors.transparent),
                 icon: const Icon(Icons.border_color_outlined, color: GoetheColors.ink),

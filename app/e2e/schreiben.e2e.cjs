@@ -198,9 +198,9 @@ async function step(name, fn) {
     });
 
     await step('umlaut buttons insert at the cursor', async () => {
-    await tap(page, 'ü einfügen');
-    await tap(page, 'ß einfügen');
-    await tap(page, 'Ä einfügen');
+    await tap(page, 'Insert ü');
+    await tap(page, 'Insert ß');
+    await tap(page, 'Insert Ä');
     await seeText(page, `${W1} Wörter`);
   });
 
@@ -212,7 +212,7 @@ async function step(name, fn) {
       });
       await page.keyboard.insertText(' Das ist ein langer eingefügter Absatz aus einer anderen Quelle.');
       await page.waitForTimeout(500);
-      await seeText(page, 'Einfügen ist in der Prüfung nicht möglich.');
+      await seeText(page, 'Pasting is not allowed in the exam.');
       const after = await page.evaluate(() => document.querySelector('textarea')?.value);
       assert.ok(after.endsWith('üßÄ') && !/Kopierter|eingefügter/.test(after), JSON.stringify(after.slice(-40)));
       await seeText(page, `${W1} Wörter`);
@@ -241,18 +241,18 @@ async function step(name, fn) {
       await tap(page, `Teil 2, ${W2} Wörter`);
     });
 
-    await step('hand-in under 50 %: warning "Bei dieser Textlänge wird die Aufgabenerfüllung mit 0 Punkten bewertet."', async () => {
+    await step('hand-in under 50 %: warning "With this text length, Aufgabenerfüllung is scored 0 points."', async () => {
       await tap(page, 'MODUL BEENDEN / KEINE RÜCKKEHR');
-      await seeText(page, 'Bei dieser Textlänge wird die Aufgabenerfüllung mit 0 Punkten bewertet.');
-      await seeText(page, `Teil 2: ${W2} von mindestens 50 Wörtern.`);
+      await seeText(page, 'With this text length, Aufgabenerfüllung is scored 0 points.');
+      await seeText(page, `Teil 2: ${W2} of at least 50 words.`);
       await shot(page, 's-03-warning');
-      await tap(page, 'Weiterschreiben');
+      await tap(page, 'Keep writing');
       assert.equal(submits.length, 0);
     });
 
     await step('hand in → "Ihre Leistung wird bewertet" → result with criteria and corrections', async () => {
       await tap(page, 'MODUL BEENDEN / KEINE RÜCKKEHR');
-      await tap(page, 'Trotzdem abgeben');
+      await tap(page, 'Hand in anyway');
       await page.waitForURL(/\/schreiben\/result\?attempt=/, { timeout: 15000 });
       await semantics(page);
       await seeText(page, 'Ihre Leistung wird bewertet');
@@ -260,9 +260,9 @@ async function step(name, fn) {
       await seeText(page, 'Bewertung · Schreiben', 20000);
       // T1: B (3 angemessen + 1 teilweise = 7 → B; register B) 10.5, Koh B 10.5, WS C 8, Str B 12 = 41; T2 under 50 % → 0
       await page.getByRole('progressbar', { name: /^Schreiben 41 von 100, nicht bestanden/ }).first().waitFor();
-      await seeText(page, 'Textumfang unter 50 %: Dieser Teil wurde mit 0 Punkten bewertet.');
+      await seeText(page, 'Text under 50 % of the target length: this Teil was scored 0 points.');
       await seeText(page, 'Klarer Aufbau mit Einleitung und Schluss.');
-      await seeText(page, 'Verbesserungsvorschläge');
+      await seeText(page, 'Tips for improvement');
       assert.equal(used, 1);
       await shot(page, 's-05-result');
     });
@@ -270,7 +270,7 @@ async function step(name, fn) {
     await step('daily quota used up: the countdown says so and does not start', async () => {
       used = LIMIT;
       await open(page, '/app/exam/goethe/b2/1/schreiben/intro');
-      await seeText(page, 'Heute sind keine weiteren Schreiben-Bewertungen möglich (4 pro Tag)');
+      await seeText(page, 'You have reached your daily limit for Schreiben evaluations (4 per day).');
       await page.waitForTimeout(6500);
       assert.equal(page.url(), BASE + '/app/exam/goethe/b2/1/schreiben/intro');
       assert.equal(current(), undefined);
