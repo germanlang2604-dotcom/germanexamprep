@@ -131,10 +131,13 @@ class SprechenFlow extends ChangeNotifier {
     required this.prepEndsAt,
     DateTime Function()? now,
     this.timeScale = 1.0,
-  })  : _now = now ?? DateTime.now,
-        turns = {for (final e in ((transcript['turns'] as Map?) ?? const {}).entries) e.key as String: Map<String, dynamic>.from(e.value as Map)},
-        topic = transcript['topic'] as String?,
-        started = transcript['started_at'] != null {
+  }) : _now = now ?? DateTime.now,
+       turns = {
+         for (final e in ((transcript['turns'] as Map?) ?? const {}).entries)
+           e.key as String: Map<String, dynamic>.from(e.value as Map),
+       },
+       topic = transcript['topic'] as String?,
+       started = transcript['started_at'] != null {
     phase = started ? SprechenPhase.resume : SprechenPhase.prep;
     if (!started) _prepTicker = Timer.periodic(const Duration(milliseconds: 250), (_) => _prepTick());
   }
@@ -180,6 +183,58 @@ class SprechenFlow extends ChangeNotifier {
   Completer<Recording?>? _recorded;
   Completer<void>? _unblocked;
   bool _disposed = false;
+
+  // ------------------------------------------------------------ navigation
+  // As in the mobile app (goethe_sprechen_teil*_page.dart): "Teil 2 ›" ends
+  // Teil 1 at once and "Fertig ›" ends the last Teil at once, without a
+  // question; playback stops and a recording in progress is discarded.
+
+  /// 1 in Teil 1 (with the introduction), 2 in Teil 2.
+  int section = 1;
+  int _skipTo = 0;
+  Completer<void> _cut = Completer<void>();
+
+  /// Whether "Teil 2 ›" / "Fertig ›" can be used now.
+  bool get canSkip =>
+      started &&
+      _skipTo <= section &&
+      const {
+        SprechenPhase.speaking,
+        SprechenPhase.thinking,
+        SprechenPhase.listening,
+        SprechenPhase.userTurn,
+        SprechenPhase.recording,
+        SprechenPhase.processing,
+        SprechenPhase.blocked,
+      }.contains(phase);
+
+  /// "Teil 2 ›" in Teil 1, "Fertig ›" in Teil 2.
+  Future<void> skipSection() async {
+    if (!canSkip) return;
+    _skipTo = section + 1;
+    _turnTicker?.cancel();
+    ports.stopPlayback();
+    if (phase == SprechenPhase.recording) {
+      try {
+        await ports.stopRecording();
+      } catch (_) {}
+      ports.discardRecording();
+    }
+    recordingSince = null;
+    stage = null;
+    final r = _recorded;
+    if (r != null && !r.isCompleted) r.complete(null);
+    unblock();
+    if (!_cut.isCompleted) _cut.complete();
+    _notify();
+  }
+
+  /// Waits for [f], but not past a skip.
+  Future<T> _orSkip<T>(Future<T> f) async {
+    final r = await Future.any<Object?>([f.then<Object?>((v) => _Value(v)), _cut.future.then<Object?>((_) => null)]);
+    _check();
+    return (r as _Value).v as T;
+  }
 
   // ------------------------------------------------------------ preparation
 
@@ -276,63 +331,98 @@ class SprechenFlow extends ChangeNotifier {
   Future<void> run() async {
     try {
       final p = content.partner;
-      if (!_has('intro_a')) {
-        await _lines(['begruessung', 'vorstellung_partner', 'aufwaermen']);
-        await _userTurn('intro_a', 45);
-      }
-      if (!_has('t1_vortrag')) {
-        await _say(Utterance.asset(p.introAudio, p.intro));
-        await _lines(['teil1_start']);
-        await _userTurn('t1_vortrag', content.talkSec);
-      }
-      if (!_has('t1_p_frage_a')) {
-        if (!_has('t1_p_frage')) await _lines(['danke_vortrag']);
-        await _ai('t1_p_frage', 'P');
-        await _userTurn('t1_p_frage_a', content.questionSec);
-      }
-      if (!_has('t1_pr_frage_a')) {
-        await _ai('t1_pr_frage', 'PR');
-        await _userTurn('t1_pr_frage_a', content.questionSec);
-      }
-      if (!_has('t1_a_frage')) {
-        await _lines(['partner_vortrag']);
-        await _say(Utterance.asset(p.presentationAudio, 'Vortrag: ${p.topic.title}'), listening: true);
-        await _lines(['frage_an_partner']);
-        await _userTurn('t1_a_frage', content.questionSec);
-      }
-      if (!_has('t1_p_antwort')) {
-        await _ai('t1_p_antwort', 'P');
-        await _lines(['danke_teil1']);
-      }
-      teil2Turns = _t2Count;
-      if (teil2Turns == 0) {
-        await _lines(['teil2_start']);
-        await _say(Utterance.asset(content.questionAudio, '${content.question} Was meinen Sie?', who: 'PR'));
-        teil2Start = _now();
-        await _userTurn('t2_a1', content.turnSec);
-        teil2Turns = 1;
-      } else {
-        // After a reload: Teil 2 began about when its first turn was recorded.
-        final first = turns['t2_a1']!;
-        final at = DateTime.tryParse('${first['at']}') ?? _now();
-        teil2Start = at.subtract(Duration(seconds: ((first['sec'] as num?) ?? 0).round() + 10));
-      }
-      if (!_has('t2_schluss_a')) {
-        while (!_closeNow) {
-          final n = teil2Turns;
-          await _ai('t2_p$n', 'P');
-          await _userTurn('t2_a${n + 1}', content.turnSec);
-          teil2Turns = n + 1;
+      // Teil 1 (with the introduction); after a reload in Teil 2 it is over.
+      section = 1;
+      if (!_has('t2_a1') && _skipTo < 2) {
+        try {
+          await _teil1(p);
+        } on _Skip {
+          _afterSkip();
         }
-        await _lines(['zum_schluss']);
-        await _userTurn('t2_schluss_a', content.closeSec);
       }
-      if (!_has('t2_schluss_p')) await _ai('t2_schluss_p', 'P');
-      await _lines(['ende']);
+      section = 2;
+      _notify();
+      if (_skipTo < 3) {
+        try {
+          await _teil2();
+        } on _Skip {
+          _afterSkip();
+        }
+      }
       await _submit();
     } on _Stopped {
       // disposed
     }
+  }
+
+  void _afterSkip() {
+    _cut = Completer<void>();
+    speaker = null;
+    subtitle = null;
+    stage = null;
+    log.add('skip to ${_skipTo == 2 ? 'Teil 2' : 'end'}');
+  }
+
+  /// For tests: "skip to Teil 2", "skip to end".
+  final List<String> log = [];
+
+  Future<void> _teil1(SprechenPartner p) async {
+    if (!_has('intro_a')) {
+      await _lines(['begruessung', 'vorstellung_partner', 'aufwaermen']);
+      await _userTurn('intro_a', 45);
+    }
+    if (!_has('t1_vortrag')) {
+      await _say(Utterance.asset(p.introAudio, p.intro));
+      await _lines(['teil1_start']);
+      await _userTurn('t1_vortrag', content.talkSec);
+    }
+    if (!_has('t1_p_frage_a')) {
+      if (!_has('t1_p_frage')) await _lines(['danke_vortrag']);
+      await _ai('t1_p_frage', 'P');
+      await _userTurn('t1_p_frage_a', content.questionSec);
+    }
+    if (!_has('t1_pr_frage_a')) {
+      await _ai('t1_pr_frage', 'PR');
+      await _userTurn('t1_pr_frage_a', content.questionSec);
+    }
+    if (!_has('t1_a_frage')) {
+      await _lines(['partner_vortrag']);
+      await _say(Utterance.asset(p.presentationAudio, 'Vortrag: ${p.topic.title}'), listening: true);
+      await _lines(['frage_an_partner']);
+      await _userTurn('t1_a_frage', content.questionSec);
+    }
+    if (!_has('t1_p_antwort')) {
+      await _ai('t1_p_antwort', 'P');
+      await _lines(['danke_teil1']);
+    }
+  }
+
+  Future<void> _teil2() async {
+    teil2Turns = _t2Count;
+    if (teil2Turns == 0) {
+      await _lines(['teil2_start']);
+      await _say(Utterance.asset(content.questionAudio, '${content.question} Was meinen Sie?', who: 'PR'));
+      teil2Start = _now();
+      await _userTurn('t2_a1', content.turnSec);
+      teil2Turns = 1;
+    } else {
+      // After a reload: Teil 2 began about when its first turn was recorded.
+      final first = turns['t2_a1']!;
+      final at = DateTime.tryParse('${first['at']}') ?? _now();
+      teil2Start = at.subtract(Duration(seconds: ((first['sec'] as num?) ?? 0).round() + 10));
+    }
+    if (!_has('t2_schluss_a')) {
+      while (!_closeNow) {
+        final n = teil2Turns;
+        await _ai('t2_p$n', 'P');
+        await _userTurn('t2_a${n + 1}', content.turnSec);
+        teil2Turns = n + 1;
+      }
+      await _lines(['zum_schluss']);
+      await _userTurn('t2_schluss_a', content.closeSec);
+    }
+    if (!_has('t2_schluss_p')) await _ai('t2_schluss_p', 'P');
+    await _lines(['ende']);
   }
 
   Future<void> _submit() async {
@@ -340,7 +430,7 @@ class SprechenFlow extends ChangeNotifier {
     speaker = null;
     subtitle = null;
     _notify();
-    for (var i = 0;; i++) {
+    for (var i = 0; ; i++) {
       try {
         await ports.submit();
         phase = SprechenPhase.done;
@@ -375,8 +465,12 @@ class SprechenFlow extends ChangeNotifier {
     _notify();
     for (;;) {
       try {
-        await ports.play(u);
+        await _orSkip(ports.play(u));
         break;
+      } on _Skip {
+        rethrow;
+      } on _Stopped {
+        rethrow;
       } on PlaybackBlocked {
         _check();
         phase = SprechenPhase.blocked;
@@ -391,7 +485,7 @@ class SprechenFlow extends ChangeNotifier {
         _notify();
         final words = u.text.split(RegExp(r'\s+')).length;
         // Reading time is real time (not scaled in test builds).
-        await _wait(Duration(milliseconds: (1500 + words * 400).clamp(2000, 60000)), scaled: false);
+        await _orSkip(_wait(Duration(milliseconds: (1500 + words * 400).clamp(2000, 60000)), scaled: false));
         break;
       }
     }
@@ -412,15 +506,27 @@ class SprechenFlow extends ChangeNotifier {
     _notify();
     PartnerReply reply;
     try {
-      reply = await ports.partner(stage).timeout(const Duration(seconds: 10));
+      reply = await _orSkip(ports.partner(stage).timeout(const Duration(seconds: 10)));
+    } on _Skip {
+      rethrow;
+    } on _Stopped {
+      rethrow;
     } catch (_) {
       _check();
       try {
-        reply = await ports.partner(stage, fallback: true).timeout(const Duration(seconds: 8));
+        reply = await _orSkip(ports.partner(stage, fallback: true).timeout(const Duration(seconds: 8)));
+      } on _Skip {
+        rethrow;
+      } on _Stopped {
+        rethrow;
       } catch (_) {
-        reply = PartnerReply(stage == 't2_schluss_p'
-            ? 'Ich bleibe bei meiner Meinung.'
-            : 'Können Sie das bitte noch etwas genauer erklären?', endsWithQuestion: stage != 't2_schluss_p', fallback: true);
+        reply = PartnerReply(
+          stage == 't2_schluss_p'
+              ? 'Ich bleibe bei meiner Meinung.'
+              : 'Können Sie das bitte noch etwas genauer erklären?',
+          endsWithQuestion: stage != 't2_schluss_p',
+          fallback: true,
+        );
       }
     }
     _check();
@@ -433,7 +539,7 @@ class SprechenFlow extends ChangeNotifier {
   /// maximum, transcribes. Nothing understood: the Prüferin asks once to
   /// repeat; the second time the empty turn is kept.
   Future<void> _userTurn(String stageId, int max) async {
-    for (var attempt = 1;; attempt++) {
+    for (var attempt = 1; ; attempt++) {
       _check();
       stage = stageId;
       maxSec = max;
@@ -451,7 +557,12 @@ class SprechenFlow extends ChangeNotifier {
       if (rec != null) await _snippets(stageId, rec);
       String text;
       try {
-        text = await _retry(() => ports.transcribe(stageId, finalTry: attempt >= 2));
+        text = await _orSkip(_retry(() => ports.transcribe(stageId, finalTry: attempt >= 2)));
+      } on _Skip {
+        ports.discardRecording();
+        rethrow;
+      } on _Stopped {
+        rethrow;
       } catch (_) {
         text = '';
       }
@@ -468,7 +579,7 @@ class SprechenFlow extends ChangeNotifier {
   }
 
   Future<T> _retry<T>(Future<T> Function() f) async {
-    for (var i = 0;; i++) {
+    for (var i = 0; ; i++) {
       try {
         return await f();
       } catch (_) {
@@ -567,6 +678,7 @@ class SprechenFlow extends ChangeNotifier {
 
   void _check() {
     if (_disposed) throw const _Stopped();
+    if (_skipTo > section) throw const _Skip();
   }
 
   void _notify() {
@@ -588,4 +700,14 @@ class SprechenFlow extends ChangeNotifier {
 
 class _Stopped implements Exception {
   const _Stopped();
+}
+
+/// "Teil 2 ›" / "Fertig ›": the current section ends at once.
+class _Skip implements Exception {
+  const _Skip();
+}
+
+class _Value {
+  const _Value(this.v);
+  final Object? v;
 }

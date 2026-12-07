@@ -15,14 +15,10 @@ import { MEDIA_BASE } from './lesen.mjs';
 // and 4 are all inside the file. The app plays each file once from start to
 // end; it does not run reading times, signals or repeats itself.
 //
-// Server cap for an attempt (web-submit): Hören has no module timer. The
-// four files take about 40 minutes (see HOEREN_PARTS); the cap leaves room
-// for restarting the longest Teil after a reload and the check time. After
-// the cap (+ the 2-minute grace of web-submit) only the saved answers count.
-export const HOEREN_CAP_MINUTES = 65;
-
-// Check time after the last file of the module, then automatic submit.
-export const HOEREN_CHECK_SEC = 60;
+// Module time, as in the mobile app (goetheHorenRemainingSeconds = 2400):
+// the app shows "Restzeit" and hands in when it is over; web-submit counts
+// only the saved answers after it (+ its 2-minute grace).
+export const HOEREN_MINUTES = 40;
 
 // Official timing per Teil. readSec/plays/betweenSec are not used by the app:
 // they are what the recording contains (reading time before listening,
@@ -61,7 +57,7 @@ export function convertHoeren(src, { provider = 'goethe', level = 'b2', mediaPat
 
   const content = {
     type: 'hoeren', provider, level, exam: src.exam, module: 'hoeren',
-    durationMinutes: HOEREN_CAP_MINUTES, itemCount: 30, checkSec: HOEREN_CHECK_SEC,
+    durationMinutes: HOEREN_MINUTES, itemCount: 30,
     mediaBase: MEDIA_BASE, mediaPath, commonPath,
     parts: [
       { ...base(p1),

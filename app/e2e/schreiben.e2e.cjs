@@ -229,7 +229,7 @@ async function step(name, fn) {
       await seeText(page, `${W1} Wörter`);
     });
 
-    await step('Teil 2 (free switching): recipient, register hints; short text', async () => {
+    await step('Teil 2 (free switching, BEREITS ABGESCHLOSSEN on Teil 1): recipient, register hints; short text', async () => {
       await tap(page, 'FERTIG / NÄCHSTE AUFGABE');
       await seeText(page, 'An: Herr Brandt');
       await seeText(page, 'Vergessen Sie nicht Anrede und Gruß.');
@@ -238,6 +238,8 @@ async function step(name, fn) {
       await shot(page, 's-02-teil2');
       await tap(page, `Teil 1, ${W1} Wörter`);
       await seeText(page, 'Schreiben Teil 1 — Forumsbeitrag');
+      // As in the mobile app: on a Teil other than the one reached the button is closed.
+      await btn(page, 'BEREITS ABGESCHLOSSEN').waitFor();
       await tap(page, `Teil 2, ${W2} Wörter`);
     });
 

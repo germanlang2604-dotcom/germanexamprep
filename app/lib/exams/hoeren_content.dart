@@ -81,7 +81,7 @@ class HoerenContent {
   HoerenContent(Map<String, dynamic> j)
       : exam = (j['exam'] as num?)?.toInt() ?? 0,
         itemCount = (j['itemCount'] as num?)?.toInt() ?? 30,
-        checkSec = (j['checkSec'] as num?)?.toInt() ?? 60,
+        durationMinutes = (j['durationMinutes'] as num?)?.toInt() ?? 40,
         mediaBase = j['mediaBase'] as String? ?? '',
         mediaPath = j['mediaPath'] as String? ?? '',
         commonPath = j['commonPath'] as String? ?? '',
@@ -89,7 +89,8 @@ class HoerenContent {
 
   final int exam;
   final int itemCount;
-  final int checkSec;
+  /// Module time, as in the mobile app (40 minutes); the app hands in when it is over.
+  final int durationMinutes;
   final String mediaBase;
   final String mediaPath;
   final String commonPath;
