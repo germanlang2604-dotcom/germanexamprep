@@ -1,0 +1,51 @@
+---
+// Pricing, terms, privacy, refund and imprint pages (English and German).
+import Base from '../layouts/Base.astro';
+import { LEGAL, inline } from '../data/legal';
+import { homePath, legalPath, type LegalId } from '../data/site';
+import { alternates, dict } from '../i18n';
+
+interface Props { lang: 'en' | 'de'; id: LegalId }
+const { lang, id } = Astro.props;
+const d = dict(lang);
+const doc = LEGAL[lang][id];
+---
+<Base lang={lang} title={doc.title} description={doc.description} path={legalPath(lang, id)} alternates={alternates({ kind: 'legal', id })}>
+  <section class="x-sec legal-page">
+    <div class="wrap legal-wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href={homePath(lang)}>{d.nav.home}</a></li>
+          <li aria-current="page">{doc.h1}</li>
+        </ol>
+      </nav>
+      <h1>{doc.h1}</h1>
+      <p class="updated">{doc.updated}</p>
+      {doc.intro && <p class="lede" set:html={inline(doc.intro)} />}
+      {doc.plans && (
+        <ul class="plans">
+          {doc.plans.map((p) => (
+            <li class:list={['plan', { featured: p.featured }]}>
+              <span class="plan-name">{p.name}</span>
+              <span class="plan-price">{p.price}</span>
+              <span class="plan-per">{p.per}</span>
+              <span class="plan-note">{p.note}</span>
+              <ul class="plan-features">
+                {p.features.map((f) => <li>{f}</li>)}
+                {p.excluded?.map((f) => <li class="no">{f}</li>)}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      )}
+      {doc.blocks.map((b) => (
+        <section>
+          {b.h && <h2>{b.h}</h2>}
+          {b.p?.map((x) => <p set:html={inline(x)} />)}
+          {b.ul && <ul>{b.ul.map((x) => <li set:html={inline(x)} />)}</ul>}
+        </section>
+      ))}
+      <p class="legal-note">{d.footer.disclaimer}</p>
+    </div>
+  </section>
+</Base>

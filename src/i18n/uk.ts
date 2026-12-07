@@ -164,6 +164,11 @@ export const uk: Dict = {
     disclaimer: 'German Exam Simulator — незалежний інструмент для підготовки. Він не пов’язаний з telc gGmbH, g.a.s.t. e.V. або Goethe-Institut і не схвалений та не підтримується ними.',
     languages: 'Мови',
     exams: 'Посібники з іспитів',
+    legal: "Правова інформація",
+    pricing: "Веб-ціни",
+    terms: "Умови (EN)",
+    refund: "Повернення коштів (EN)",
+    impressum: "Вихідні дані (EN)",
   },
 
   exam: {
