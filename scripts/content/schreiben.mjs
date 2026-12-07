@@ -3,13 +3,16 @@
 // with the checks that must pass before anything is uploaded. Goethe B2 uses
 // no pictures. Source and output never go into the repository.
 import { MEDIA_BASE } from './lesen.mjs';
+import { limitsFor } from '../../supabase/functions/_shared/schreiben_limits.js';
 
 export const SCHREIBEN_SECONDS = 75 * 60;
 
+// Word targets, the 50 % rule and the safety caps per level and Teil come
+// from supabase/functions/_shared/schreiben_limits.js.
 export const SCHREIBEN_PARTS = [
-  { teil: 1, kind: 'write_forum', targetWords: 150, minWords: 75, suggestedMin: 50, maxWordsGraded: 400,
+  { teil: 1, kind: 'write_forum', suggestedMin: 50,
     hints: 'Denken Sie an eine Einleitung und einen Schluss.' },
-  { teil: 2, kind: 'write_message', targetWords: 100, minWords: 50, suggestedMin: 25, maxWordsGraded: 300,
+  { teil: 2, kind: 'write_message', suggestedMin: 25,
     hints: 'Überlegen Sie sich eine passende Reihenfolge der Inhaltspunkte. Vergessen Sie nicht Anrede und Gruß.' },
 ];
 
@@ -18,10 +21,14 @@ export const FORBIDDEN_SCHREIBEN_KEYS = ['expectations', 'imageBrief', 'solution
 export function convertSchreiben(src, { provider = 'goethe', level = 'b2', mediaPath, commonPath }) {
   const [p1, p2] = SCHREIBEN_PARTS;
   const t1 = src.teil1, t2 = src.teil2;
-  const part = (p, t, rest) => ({
-    teil: p.teil, kind: p.kind, situation: t.situation, points: [...t.points], hints: p.hints,
-    targetWords: p.targetWords, minWords: p.minWords, suggestedMin: p.suggestedMin, ...rest,
-  });
+  const part = (p, t, rest) => {
+    const l = limitsFor(level, p.teil);
+    return {
+      teil: p.teil, kind: p.kind, situation: t.situation, points: [...t.points], hints: p.hints,
+      targetWords: l.targetWords, targetMode: l.targetMode, minWords: l.minWords,
+      maxWords: l.maxWords, maxChars: l.maxChars, suggestedMin: p.suggestedMin, ...rest,
+    };
+  };
   const content = {
     type: 'schreiben', provider, level, exam: src.exam, module: 'schreiben',
     durationSec: SCHREIBEN_SECONDS, durationMinutes: SCHREIBEN_SECONDS / 60,

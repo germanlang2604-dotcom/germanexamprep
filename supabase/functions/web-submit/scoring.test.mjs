@@ -55,3 +55,54 @@ test('time limit: 65 min + 2 min grace', () => {
   assert.equal(isOverdue(start, 65, new Date('2026-12-05T11:07:01Z')), true);
 });
 
+// ---------------------------------------------------------------- free text (copied from the mobile app)
+import { normalizeAnswer, normalizeZahl, akzeptiert, smartMatch, matchFreeText, freeTextIds, FREE_TEXT_MAX } from './scoring.js';
+
+test('normalizeAnswer / normalizeZahl as goetheA1Normalize / goetheA1NormalizeZahl', () => {
+  assert.equal(normalizeAnswer('  Berlin  Mitte. '), 'berlin mitte');
+  assert.equal(normalizeAnswer('Ja!?'), 'ja');
+  assert.equal(normalizeZahl('Drei Kinder'), '3 kinder');
+  assert.equal(normalizeZahl('ein Kind'), '1 kind');
+  assert.equal(normalizeZahl('zwölf'), '12');
+  assert.equal(normalizeZahl('funf'), '5');
+  assert.equal(normalizeZahl('dreizehn'), 'dreizehn', 'only 0–12, as in the mobile app');
+});
+
+test('akzeptiert: one of the accepted answers; number words; empty always wrong', () => {
+  assert.equal(akzeptiert('drei', ['3']), true);
+  assert.equal(akzeptiert('3', ['drei']), true);
+  assert.equal(akzeptiert(' Bahnhof. ', ['bahnhof', 'Hauptbahnhof']), true);
+  assert.equal(akzeptiert('Flughafen', ['bahnhof']), false);
+  assert.equal(akzeptiert('', ['']), false);
+  assert.equal(akzeptiert('   ', ['bahnhof']), false);
+});
+
+test('smartMatch as _smartMatch (telc A1/A2 gaps); empty answers are wrong (mobile counted them right)', () => {
+  assert.equal(smartMatch('47 21 93', '472193'), true, 'phone number with spaces');
+  assert.equal(smartMatch('12 €', '12 euro'), true);
+  assert.equal(smartMatch('am Montag', 'Montag'), true, 'leading preposition');
+  assert.equal(smartMatch('der Bahnhof', 'Bahnhof'), true);
+  assert.equal(smartMatch('Hauptbahnhof', 'bahnhof'), true, 'one contains the other');
+  assert.equal(smartMatch('Dienstag', 'Montag'), false);
+  assert.equal(smartMatch('', 'Montag'), false);
+  assert.equal(smartMatch('Montag', ''), false);
+});
+
+test('matchFreeText: goethe (default) = akzeptiert + phone numbers + €; telc = smartMatch', () => {
+  assert.equal(matchFreeText('0171 23 45 67', ['0171234567']), true);
+  assert.equal(matchFreeText('zehn Euro', ['10 €']), true);
+  assert.equal(matchFreeText('Hauptbahnhof', ['bahnhof']), false, 'no containment in goethe mode');
+  assert.equal(matchFreeText('Hauptbahnhof', { accept: ['bahnhof'], match: 'telc' }), true);
+  assert.equal(matchFreeText('', ['']), false);
+});
+
+test('scoring with free-text items (C1-ready): kept as written, matched flexibly; keys unchanged', () => {
+  const solutions = { answers: { 1: ['drei', '3'], 2: 'b', 3: { accept: ['0171234567'] } }, teilOf: { 1: 1, 2: 1, 3: 1 } };
+  assert.deepEqual([...freeTextIds(solutions)].sort(), ['1', '3']);
+  const r = scoreLesen({ answers: { 1: ' 3. ', 2: 'B', 3: '0171 234567' }, solutions });
+  assert.equal(r.raw, 3);
+  assert.deepEqual(r.answers, { 1: ' 3. ', 2: 'b', 3: '0171 234567' });
+  const long = scoreLesen({ answers: { 1: 'x'.repeat(FREE_TEXT_MAX + 1), 2: 'toolong' }, solutions });
+  assert.equal(long.raw, 0);
+  assert.deepEqual(long.answers, {});
+});

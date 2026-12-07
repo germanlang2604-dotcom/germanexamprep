@@ -4,6 +4,8 @@
 
 // ---------------------------------------------------------------- words
 
+import { capText, limitsFor } from '../_shared/schreiben_limits.js';
+
 /**
  * Official word count: words are separated by white space; numbers and
  * abbreviations count as one word each ("2026", "z. B." = 2, "usw." = 1).
@@ -198,18 +200,23 @@ export function validateGrader(json, teile) {
 export const taskText = (part) => [part.situation, ...(part.points ?? [])].join(' ');
 
 /**
- * Code checks before any grader: counted words (copies from the task
- * removed), the 50 % rule, and the text the graders read (cut at
- * T1 400 / T2 300 words).
+ * Code checks before any grader: the safety cap of the Teil (words and
+ * characters, _shared/schreiben_limits.js; the server never sends more to a
+ * grader, whatever the client did), counted words (copies from the task
+ * removed), the 50 % rule against the official target, and the text the
+ * graders read.
  */
-export function precheck(part, text) {
-  const words = countWords(text);
-  const copied = copiedWords(text, taskText(part));
+export function precheck(part, text, level = 'b2') {
+  const l = limitsFor(level, part.teil, part);
+  const capped = capText(text, l);
+  const words = countWords(capped.text);
+  const copied = copiedWords(capped.text, taskText(part));
   const counted = Math.max(0, words - copied);
-  const limit = part.teil === 1 ? 400 : 300;
-  const cut = truncateWords(text, limit);
-  const underHalf = counted < part.minWords;
-  return { teil: part.teil, words, copied, counted, minWords: part.minWords, underHalf, graded: cut.text, truncated: cut.truncated, limit };
+  const minWords = Number(part.minWords) > 0 ? Number(part.minWords) : l.minWords;
+  const cut = truncateWords(capped.text, l.maxWords);
+  const underHalf = counted < minWords;
+  return { teil: part.teil, words, copied, counted, minWords, underHalf, graded: cut.text,
+    truncated: capped.cut || cut.truncated, limit: l.maxWords };
 }
 
 export const PASS_MARK = 60;
