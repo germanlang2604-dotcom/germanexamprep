@@ -107,6 +107,10 @@ class ExamRepository {
     return row == null ? null : AttemptRecord.fromJson(row);
   }
 
+  /// Deletes the user's unfinished attempts (no resume, as in the mobile
+  /// app); handed-in attempts stay.
+  Future<void> abandonUnfinished() => _db.rpc('web_abandon_attempts');
+
   /// Starts an attempt; if one is already in progress, returns that one.
   Future<AttemptRecord> start(String moduleId) async {
     try {

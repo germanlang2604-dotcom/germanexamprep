@@ -266,7 +266,13 @@ async function step(name, fn) {
     await button(page, 'Log in').click();
     await waitUrl(page, '/app/');
     await open(page, '/app/goethe/b2');
-    await page.getByRole('button', { name: 'Exam 1: Free Preview', exact: true }).waitFor();
+    // No web access: the paywall opens at once (as in the mobile app).
+    await seeText(page, 'Unlock Premium Access');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+    await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
+    await page.waitForTimeout(400);
+    await page.getByRole('button', { name: 'Exam 1: Access Granted', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Exam 2: Premium Only', exact: true }).waitFor();
     await seeText(page, 'Exam 3: Coming Soon');
     await shot(page, '09b-exam-list');

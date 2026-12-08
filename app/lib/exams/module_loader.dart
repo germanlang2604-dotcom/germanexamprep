@@ -70,19 +70,3 @@ Future<ModuleState> loadModuleState(AuthController auth, ExamRef ref) async {
 }
 
 String levelLine(ExamRef r) => '${levelTitle(r.provider, r.level)} · Exam ${r.exam}';
-
-/// After [ref] is submitted: the next module of the same exam the user can
-/// take (content, not locked, not yet scored), or null when there is none.
-Future<ExamRef?> nextModuleAfter(AuthController auth, ExamRef ref) async {
-  final catalog = await auth.loadCatalog();
-  final idx = moduleOrder.indexOf(ref.module);
-  for (final m in moduleOrder.skip(idx + 1)) {
-    for (final e in catalog) {
-      if (e.provider == ref.provider && e.level == ref.level && e.examNumber == ref.exam && e.module == m &&
-          !e.locked && !e.done) {
-        return e.ref;
-      }
-    }
-  }
-  return null;
-}

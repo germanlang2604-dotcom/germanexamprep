@@ -1,14 +1,19 @@
 // Based on the mobile app's lib/screens/goethe_exam_list_page.dart: top bar
 // with back button, "Exam 1 … Exam 5" gradient cards, PremiumFooter at the
 // bottom. Web changes: exams, locks and progress come from web_catalog();
-// RevenueCat paywall → web access sheet; no cache/speaking-limit chips; a
-// card opens the next module's countdown (or the result when all available
-// modules are done). Desktop (≥ 900 px): wider and taller cards with larger
-// type, the same colours and footer.
+// RevenueCat paywall → web access sheet (opened at once for users without
+// web access, as the mobile paywall); no cache/speaking-limit chips. As in
+// the mobile app a card shows only "Access Granted" / "Premium Only" (no
+// progress, no scores) and always starts the exam from Lesen: unfinished
+// answers are thrown away (exams/exam_run.dart). Desktop (≥ 900 px): wider
+// and taller cards with larger type, the same colours and footer.
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../exams/catalog.dart';
+import '../exams/exam_run.dart';
 import '../mobile/app_dialogs.dart';
 import '../mobile/goethe_widgets.dart';
 import '../mobile/layout.dart';
@@ -41,25 +46,13 @@ class ExamCardState {
 
   bool get comingSoon => modules.isEmpty;
   bool get locked => modules.isNotEmpty && modules.every((m) => m.locked);
-  bool get free => modules.any((m) => m.isFree);
-
-  /// Module to open: one in progress, else the first not yet scored, else null.
-  CatalogEntry? get next {
-    for (final m in modules) {
-      if (!m.locked && m.inProgress) return m;
-    }
-    for (final m in modules) {
-      if (!m.locked && !m.done) return m;
-    }
-    return null;
-  }
+  /// The first module: an exam always starts here.
+  CatalogEntry get first => modules.first;
 
   String get subtitle {
     if (comingSoon) return 'Coming Soon';
     if (locked) return 'Premium Only';
-    final done = [for (final m in modules) if (m.done) '${moduleName(m.module)} ${m.lastScore!.round()}'];
-    final head = modules.any((m) => m.inProgress) ? 'In Progress' : (free ? 'Free Preview' : 'Access Granted');
-    return done.isEmpty ? head : '$head\n${done.join(' · ')}';
+    return 'Access Granted';
   }
 }
 
@@ -90,13 +83,22 @@ class _ExamListState extends State<_ExamList> with SingleTickerProviderStateMixi
   late final AnimationController _ctrl;
   final List<Animation<double>> _anims = [];
   late Future<List<CatalogEntry>> _catalog;
+  bool _starting = false;
 
   static const List<Color> _goetheColors = [Color(0xFFA86712), Color(0xFF7A4808)];
 
   @override
   void initState() {
     super.initState();
-    _catalog = AppScope.read(context).loadCatalog();
+    final auth = AppScope.read(context);
+    // Back on the list: an exam that was left is over.
+    if (auth.run != null) unawaited(endRun(auth));
+    _catalog = auth.loadCatalog();
+    // As in the mobile app: without access the paywall opens at once.
+    _catalog.then((c) {
+      final mine = c.where((e) => e.provider == widget.provider && e.level == widget.level);
+      if (mounted && mine.any((e) => e.locked)) unawaited(showWebAccessSheet(context));
+    }, onError: (Object _) {});
     _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
     for (int i = 0; i < 12; i++) {
       final start = (i * 0.06).clamp(0.0, 0.55);
@@ -127,12 +129,23 @@ class _ExamListState extends State<_ExamList> with SingleTickerProviderStateMixi
       showWebAccessSheet(context);
       return;
     }
-    final next = card.next;
-    if (next != null) {
-      context.go(Routes.examIntro(next.ref));
-    } else {
-      // Every available module is done: show the result (as after the exam).
-      context.go(Routes.examResult(card.modules.first.ref));
+    _start(card.first.ref);
+  }
+
+  Future<void> _start(ExamRef ref) async {
+    if (_starting) return;
+    _starting = true;
+    final auth = AppScope.read(context);
+    try {
+      await startRun(auth, ref);
+      if (mounted) context.go(Routes.examIntro(ref));
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('The exam could not be loaded. Please check your internet connection.')));
+      }
+    } finally {
+      _starting = false;
     }
   }
 

@@ -7,8 +7,8 @@ import 'dart:async';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../exams/sprechen_flow.dart' show quotaRenewText;
 import '../exams/catalog.dart';
+import '../exams/exam_run.dart';
 import '../exams/module_loader.dart';
 import '../mobile/app_dialogs.dart';
 import '../mobile/goethe_widgets.dart';
@@ -37,6 +37,7 @@ class _Countdown extends StatefulWidget {
 
 class _CountdownState extends State<_Countdown> {
   int _counter = 5;
+  bool _freeEnd = false;
   Timer? _timer;
   ModuleState? _state;
   String? _error;
@@ -50,10 +51,23 @@ class _CountdownState extends State<_Countdown> {
   }
 
   Future<void> _load() async {
+    final auth = AppScope.read(context);
+    if (!runMayStart(auth, widget.ref)) {
+      // Not reached from the exam list in this tab (reload, bookmark): as in
+      // the mobile app an exam always starts from its first module.
+      await endRun(auth);
+      if (mounted) context.go(_listRoute);
+      return;
+    }
     try {
-      final s = await loadModuleState(AppScope.read(context), widget.ref);
+      final s = await loadModuleState(auth, widget.ref);
       if (!mounted) return;
       setState(() => _state = s);
+      if (s is ModuleLocked && auth.run != null && widget.ref.module != 'lesen') {
+        // The free preview (Lesen and Hören) is over.
+        setState(() => _freeEnd = true);
+        return;
+      }
       if (s is ModuleLocked) {
         showWebAccessSheet(context).then((_) {
           if (mounted) context.go(_listRoute);
@@ -74,19 +88,9 @@ class _CountdownState extends State<_Countdown> {
           return;
         }
       }
-      // Sprechen: a new attempt only while today's speaking sessions are not used up.
-      if (s.sprechen != null && s.inProgress == null && mounted) {
-        final usage = await AppScope.read(context).exams.myUsage();
-        final e = Map<String, dynamic>.from(usage['speaking_sessions'] as Map);
-        if ((e['used'] as num) >= (e['limit'] as num)) {
-          if (mounted) {
-            setState(() => _error = 'LIMIT REACHED – Remaining Quota: 0 / ${e['limit']}. '
-                'You have reached your daily speaking exam quota. You cannot start the exam. '
-                '${quotaRenewText(DateTime.tryParse('${usage['resets_at']}'))}');
-          }
-          return;
-        }
-      }
+      // Sprechen: as in the mobile app the preparation page shows the
+      // remaining speaking sessions ("LIMIT REACHED" at 0); a session is
+      // taken only with START EXAM.
       if (!mounted) return;
       _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
         if (_counter > 1) {
@@ -103,7 +107,7 @@ class _CountdownState extends State<_Countdown> {
 
   Future<void> _begin(ModuleReady s) async {
     try {
-      if (s.inProgress == null) await AppScope.read(context).exams.start(s.module.id);
+      await beginModule(AppScope.read(context), widget.ref, s);
       if (!mounted) return;
       if (widget.ref.module == 'hoeren') HoerenPage.launchedFromCountdown = widget.ref;
       context.go(Routes.exam(widget.ref));
@@ -130,7 +134,7 @@ class _CountdownState extends State<_Countdown> {
     } else {
       line = '';
     }
-    final resuming = s is ModuleReady && s.inProgress != null;
+    if (_freeEnd) return _freeEndPage();
     return Scaffold(
       backgroundColor: GoetheColors.bg,
       body: Stack(
@@ -144,7 +148,7 @@ class _CountdownState extends State<_Countdown> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    resuming ? '$name wird fortgesetzt in...' : '$name beginnt in...',
+                    '$name beginnt in...',
                     style: const TextStyle(
                       fontFamily: serif,
                       fontSize: 24,
@@ -186,9 +190,10 @@ class _CountdownState extends State<_Countdown> {
                   ),
                   const SizedBox(height: 50),
                   OutlinedButton(
-                    onPressed: () {
+                    onPressed: () async {
                       _timer?.cancel();
-                      context.go(_listRoute);
+                      await endRun(AppScope.read(context));
+                      if (context.mounted) context.go(_listRoute);
                     },
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: GoetheColors.accent, width: 1.5),
@@ -201,6 +206,61 @@ class _CountdownState extends State<_Countdown> {
                     ),
                   ),
                 ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// After Hören of the free preview: the end of the free version, with the
+  /// plans (the mobile app's paywall texts), the result of Lesen and Hören
+  /// and the way back to the main menu.
+  Widget _freeEndPage() {
+    Widget button(String label, VoidCallback onTap, {bool primary = false}) => SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: onTap,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: primary ? GoetheColors.ink : GoetheColors.paper,
+              foregroundColor: primary ? Colors.white : GoetheColors.ink,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: primary ? BorderSide.none : const BorderSide(color: GoetheColors.border, width: 2),
+              ),
+            ),
+            child: Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 1.0)),
+          ),
+        );
+    return Scaffold(
+      backgroundColor: GoetheColors.bg,
+      body: Stack(
+        children: [
+          CustomPaint(painter: GoetheNotebookLinesPainter(), size: Size.infinite),
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const WebAccessPanel(
+                          lead: 'You have reached the end of the free version. Subscribe to unlock all exams.'),
+                      const SizedBox(height: 16),
+                      button('SHOW MY RESULT', () => context.go(Routes.examResult(widget.ref)), primary: true),
+                      const SizedBox(height: 12),
+                      button('BACK TO MAIN MENU', () async {
+                        await endRun(AppScope.read(context));
+                        if (mounted) context.go(Routes.home);
+                      }),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),

@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../exams/catalog.dart';
+import '../exams/exam_run.dart';
 import '../exams/exam_repository.dart';
 import '../mobile/goethe_widgets.dart';
 import '../mobile/layout.dart';
@@ -39,10 +40,20 @@ String praedikat(num score) => switch (score) {
       _ => 'nicht bestanden',
     };
 
+/// The results of the run (as on the mobile app's results page): the
+/// attempt of each module taken in this sitting, nothing older.
 class _Data {
-  _Data(this.attempt, this.catalog);
-  final AttemptRecord? attempt;
+  _Data(this.attempts, this.catalog);
+  final Map<String, AttemptRecord?> attempts;
   final List<CatalogEntry> catalog;
+
+  /// Handed in, the evaluation still running (or failed).
+  AttemptRecord? get evaluating => attempts.values.where((a) => a != null && a.evaluating).firstOrNull;
+}
+
+/// No run for this exam in this tab (reload, bookmark).
+class _NoRun implements Exception {
+  const _NoRun();
 }
 
 class _Results extends StatefulWidget {
@@ -65,16 +76,16 @@ class _ResultsState extends State<_Results> {
     super.dispose();
   }
 
-  /// Schreiben/Sprechen: while the evaluation runs, look again every 3 s.
+  /// Schreiben/Sprechen: while an evaluation runs, look again every 3 s.
   void _watch(_Data d) {
-    if (_poll != null || d.attempt == null || !d.attempt!.evaluating || d.attempt!.evaluationError != null) return;
-    final id = d.attempt!.id;
+    final e = d.evaluating;
+    if (_poll != null || e == null || e.evaluationError != null) return;
     _poll = Timer.periodic(const Duration(seconds: 3), (_) async {
-      final a = await AppScope.read(context).exams.attempt(id).catchError((Object _) => null);
+      final a = await AppScope.read(context).exams.attempt(e.id).catchError((Object _) => null);
       if (!mounted || a == null || (a.evaluating && a.evaluationError == null)) return;
       _poll?.cancel();
       _poll = null;
-      setState(() => _data = _load(attemptId: id));
+      setState(() => _data = _load());
     });
   }
 
@@ -86,28 +97,27 @@ class _ResultsState extends State<_Results> {
     if (!mounted) return;
     setState(() {
       _retrying = false;
-      _data = _load(attemptId: a.id);
+      _data = _load();
     });
   }
 
-  Future<_Data> _load({String? attemptId}) async {
+  Future<_Data> _load() async {
     final auth = AppScope.read(context);
-    final r = widget.ref;
+    final run = auth.run;
+    if (run == null || !run.isFor(widget.ref)) throw const _NoRun();
     final catalog = await auth.loadCatalog();
-    final module = await auth.exams.loadModule(r.provider, r.level, r.exam, r.module);
-    AttemptRecord? attempt;
-    final wanted = attemptId ?? widget.attemptId;
-    if (wanted != null) {
-      attempt = await auth.exams.attempt(wanted);
-    } else {
-      final id = module?.id ?? catalog.where((e) => e.ref == r).map((e) => e.moduleId).firstOrNull;
-      if (id != null) attempt = await auth.exams.latestFinished(id);
+    final attempts = <String, AttemptRecord?>{};
+    for (final e in run.attempts.entries) {
+      final a = await auth.exams.attempt(e.value);
+      attempts[e.key] = a != null && (a.scored || a.evaluating) ? a : null;
     }
-    if (attempt != null && !attempt.scored && !attempt.evaluating) attempt = null;
-    return _Data(attempt, catalog);
+    return _Data(attempts, catalog);
   }
 
-  String get _listRoute => Routes.level(widget.ref.provider, widget.ref.level);
+  Future<void> _mainMenu() async {
+    await endRun(AppScope.read(context));
+    if (mounted) context.go(Routes.home);
+  }
 
   /// Submitted, the AI evaluation runs (or failed and can be started again).
   Widget _pending(AttemptRecord a) {
@@ -150,8 +160,8 @@ class _ResultsState extends State<_Results> {
               ],
               const SizedBox(height: 24),
               TextButton(
-                onPressed: () => context.go(_listRoute),
-                child: const Text('BACK TO EXAMS', style: TextStyle(color: GoetheColors.accent, fontWeight: FontWeight.bold)),
+                onPressed: _mainMenu,
+                child: const Text('BACK TO MAIN MENU', style: TextStyle(color: GoetheColors.accent, fontWeight: FontWeight.bold)),
               ),
             ],
           ),
@@ -184,6 +194,14 @@ class _ResultsState extends State<_Results> {
                     ),
                   );
                 }
+                if (snap.error is _NoRun) {
+                  // As in the mobile app the results exist only right after
+                  // the exam.
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted) context.go(Routes.home);
+                  });
+                  return const SizedBox.shrink();
+                }
                 if (snap.hasError) {
                   return const Center(
                     child: Text('The result could not be loaded. Please check your internet connection.',
@@ -191,9 +209,10 @@ class _ResultsState extends State<_Results> {
                   );
                 }
                 final d = snap.data!;
-                if (d.attempt != null && d.attempt!.evaluating) {
+                final e = d.evaluating;
+                if (e != null) {
                   _watch(d);
-                  return _pending(d.attempt!);
+                  return _pending(e);
                 }
                 return _body(d);
               },
@@ -207,34 +226,37 @@ class _ResultsState extends State<_Results> {
   Widget _body(_Data d) {
     final r = widget.ref;
     final scores = <String, num?>{};
-    final available = <String, bool>{};
+    final label = <String, String>{};
     for (final m in moduleOrder) {
       final e = d.catalog.where((e) => e.ref == ExamRef(r.provider, r.level, r.exam, m)).firstOrNull;
-      available[m] = e != null;
-      scores[m] = m == r.module && d.attempt != null ? d.attempt!.score : e?.lastScore;
+      final a = d.attempts[m];
+      scores[m] = a != null && a.scored ? a.score : null;
+      label[m] = e == null ? 'coming soon' : (e.locked ? 'Premium Only' : 'not taken');
     }
     final allPassed = moduleOrder.every((m) => scores[m] != null && bestanden(scores[m]!));
     final open = [for (final m in moduleOrder) if (scores[m] == null || !bestanden(scores[m]!)) moduleName(m)];
-    final parts = [for (final p in (d.attempt?.criteria?['parts'] as List? ?? const [])) Map<String, dynamic>.from(p as Map)];
-    final teile = [for (final t in (d.attempt?.criteria?['teile'] as List? ?? const [])) Map<String, dynamic>.from(t as Map)];
+    final schreiben = d.attempts['schreiben'];
+    final sprechen = d.attempts['sprechen'];
+    final teile = [for (final t in (schreiben?.criteria?['teile'] as List? ?? const [])) Map<String, dynamic>.from(t as Map)];
+    List<_Detail> details(String m) {
+      final a = d.attempts[m];
+      final parts = [for (final p in (a?.criteria?['parts'] as List? ?? const [])) Map<String, dynamic>.from(p as Map)];
+      final tt = [for (final t in (a?.criteria?['teile'] as List? ?? const [])) Map<String, dynamic>.from(t as Map)];
+      return [
+        for (final p in parts) _Detail('Teil ${p['teil']}', (p['correct'] as num).toDouble(), p['total'] as int),
+        for (final t in tt) _Detail('Teil ${t['teil']}', (t['total'] as num).toDouble(), t['max'] as int),
+        ..._sprechenDetails(a?.criteria),
+      ];
+    }
+
     final wide = isDesktop(context);
     final cardWidth = wide ? 820.0 : 400.0;
     final moduleCards = [
       for (final m in moduleOrder)
         if (scores[m] != null)
-          _ModulCard(
-            title: moduleName(m),
-            score: scores[m]!.toDouble(),
-            details: m == r.module
-                ? [
-                    for (final p in parts) _Detail('Teil ${p['teil']}', (p['correct'] as num).toDouble(), p['total'] as int),
-                    for (final t in teile) _Detail('Teil ${t['teil']}', (t['total'] as num).toDouble(), t['max'] as int),
-                    ..._sprechenDetails(d.attempt?.criteria),
-                  ]
-                : null,
-          )
+          _ModulCard(title: moduleName(m), score: scores[m]!.toDouble(), details: details(m))
         else
-          _PendingCard(title: moduleName(m), available: available[m] == true),
+          _PendingCard(title: moduleName(m), label: label[m]!),
     ];
 
     final page = SingleChildScrollView(
@@ -273,26 +295,15 @@ class _ResultsState extends State<_Results> {
                               textAlign: TextAlign.center,
                               style: TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: GoetheColors.inkFaint)),
                           const SizedBox(height: 22),
-                          if (d.attempt == null && r.module == 'lesen')
-                            const Padding(
-                              padding: EdgeInsets.only(bottom: 16),
-                              child: Text('No result for this module yet.',
-                                  style: TextStyle(color: GoetheColors.inkSoft)),
-                            ),
                           if (wide)
-                            // Two columns: the module just taken (with its
-                            // Teile) next to the other modules.
+                            // Desktop: Lesen and Hören next to Schreiben and Sprechen.
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Expanded(child: moduleCards[moduleOrder.indexOf(r.module)]),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: Column(children: [
-                                    for (final (i, c) in moduleCards.indexed)
-                                      if (i != moduleOrder.indexOf(r.module)) ...[c, const SizedBox(height: 10)],
-                                  ]),
-                                ),
+                                for (final (k, col) in [moduleCards.sublist(0, 2), moduleCards.sublist(2)].indexed) ...[
+                                  if (k > 0) const SizedBox(width: 16),
+                                  Expanded(child: Column(children: [for (final c in col) ...[c, const SizedBox(height: 10)]])),
+                                ],
                               ],
                             )
                           else
@@ -341,93 +352,38 @@ class _ResultsState extends State<_Results> {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: cardWidth),
-                  child: wide
-                      ? Row(children: [
-                          Expanded(child: SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton.icon(
-                          onPressed: () => context.go(Routes.examIntro(r)),
-                          icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-                          label: Text('RETAKE ${moduleName(r.module).toUpperCase()}',
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: GoetheColors.accent,
-                            padding: const EdgeInsets.symmetric(vertical: 18),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                          ),
-                        ),
-                      )),
-                          const SizedBox(width: 16),
-                          Expanded(child: SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: () => context.go(_listRoute),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: GoetheColors.paper,
-                            foregroundColor: GoetheColors.ink,
-                            padding: const EdgeInsets.symmetric(vertical: 18),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                              side: const BorderSide(color: GoetheColors.border, width: 2),
-                            ),
-                            elevation: 0,
-                          ),
-                          child: const Text('BACK TO EXAMS',
-                              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 1.0)),
-                        ),
-                      )),
-                        ])
-                      : Column(children: [
-                          SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton.icon(
-                          onPressed: () => context.go(Routes.examIntro(r)),
-                          icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-                          label: Text('RETAKE ${moduleName(r.module).toUpperCase()}',
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: GoetheColors.accent,
-                            padding: const EdgeInsets.symmetric(vertical: 18),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                          ),
-                        ),
+                  // As in the mobile app: one way out, back to the main menu.
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: _mainMenu,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: GoetheColors.ink,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 18),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        elevation: 0,
                       ),
-                          const SizedBox(height: 12),
-                          SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: () => context.go(_listRoute),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: GoetheColors.paper,
-                            foregroundColor: GoetheColors.ink,
-                            padding: const EdgeInsets.symmetric(vertical: 18),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                              side: const BorderSide(color: GoetheColors.border, width: 2),
-                            ),
-                            elevation: 0,
-                          ),
-                          child: const Text('BACK TO EXAMS',
-                              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 1.0)),
-                        ),
-                      ),
-                        ]),
-                ),
-              ),
-              if (d.attempt?.criteria?['letters'] != null && d.attempt?.feedback != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: cardWidth),
-                    child: _SprechenReview(attempt: d.attempt!),
+                      child: const Text('BACK TO MAIN MENU',
+                          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 1.0)),
+                    ),
                   ),
                 ),
-              if (d.attempt?.feedback?['teile'] != null && teile.isNotEmpty)
+              ),
+              if (sprechen?.criteria?['letters'] != null && sprechen?.feedback != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: cardWidth),
-                    child: _SchreibenReview(teile: teile, feedback: d.attempt!.feedback!),
+                    child: _SprechenReview(attempt: sprechen!),
+                  ),
+                ),
+              if (schreiben?.feedback?['teile'] != null && teile.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: cardWidth),
+                    child: _SchreibenReview(teile: teile, feedback: schreiben!.feedback!),
                   ),
                 ),
               const SizedBox(height: 20),
@@ -562,9 +518,9 @@ class _ModulCard extends StatelessWidget {
 
 /// A module without a score: not taken yet, or no content yet.
 class _PendingCard extends StatelessWidget {
-  const _PendingCard({required this.title, required this.available});
+  const _PendingCard({required this.title, required this.label});
   final String title;
-  final bool available;
+  final String label;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -580,7 +536,7 @@ class _PendingCard extends StatelessWidget {
           children: [
             Text(title,
                 style: const TextStyle(fontFamily: serif, fontWeight: FontWeight.bold, fontSize: 17, color: GoetheColors.inkFaint)),
-            Text(available ? 'not taken yet' : 'coming soon',
+            Text(label,
                 style: const TextStyle(fontSize: 12.5, fontStyle: FontStyle.italic, color: GoetheColors.inkFaint)),
           ],
         ),
