@@ -53,8 +53,8 @@ const SD1_TIPS: ExamCopy['tips'] = [
 export const ru: Dict = {
   lang: 'ru',
   meta: {
-    homeTitle: 'German Exam Simulator | Пробные экзамены telc, Goethe и DTZ с устной частью',
-    homeDescription: 'Полные пробные экзамены telc A1, A2, B1, Goethe-Zertifikat A1, A2, B1 и DTZ. С таймером, как на настоящем экзамене, оценка как в сертификате, включая симуляцию устного экзамена. Экзамен 1 бесплатный.',
+    homeTitle: 'German Exam Simulator | Пробные экзамены telc, Goethe и DTZ: приложение и веб',
+    homeDescription: 'Полные пробные экзамены telc A1, A2, B1, Goethe-Zertifikat A1–B2 и DTZ; Goethe B2 — в браузере (веб-приложение). С таймером, как на настоящем экзамене, оценка как в сертификате, включая симуляцию устного экзамена. Экзамен 1 бесплатный.',
   },
 
   fx: {
@@ -104,11 +104,12 @@ export const ru: Dict = {
   },
   levels: { B2: 'Выше среднего', C1: 'Продвинутый', integration: 'Интеграционный курс' },
 
-  nav: { how: 'Как это работает', exams: 'Экзамены', pricing: 'Цены', download: 'Скачать', language: 'Язык', home: 'Главная', skip: 'Перейти к содержанию' },
+  nav: { webApp: 'Веб-приложение', how: 'Как это работает', exams: 'Экзамены', pricing: 'Цены', download: 'Скачать', language: 'Язык', home: 'Главная', skip: 'Перейти к содержанию' },
   store: { play: 'Google Play', apple: 'App Store', playLong: 'Скачать в Google Play', appleLong: 'Загрузить в App Store' },
 
   hero: {
-    eyebrow: 'telc · Goethe · DTZ | A1 – B1',
+    eyebrow: 'telc · Goethe · DTZ | A1 – B2',
+    web: { badge: 'Новое · Веб-приложение', text: 'Goethe B2 теперь работает в браузере, без приложения. Goethe C1, telc B2 и telc C1 — скоро.', cta: 'Открыть веб-приложение', guide: 'Goethe B2 в браузере' },
     h1a: 'Сдайте экзамен ещё до',
     h1em: 'настоящего экзамена.',
     lede: 'Полные пробные экзамены по стандартам telc, Goethe и DTZ. Lesen, Hören, Schreiben и симуляция устного экзамена в официальном формате, с таймером и оценкой, как в настоящем сертификате.',

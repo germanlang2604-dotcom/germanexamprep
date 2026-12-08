@@ -70,7 +70,7 @@ class PremiumFooter extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
           child: Semantics(
             button: true,
-            label: isPremium ? 'Web Access Active' : 'Get Web Access',
+            label: isPremium ? 'Manage Subscription' : 'Go Premium',
             excludeSemantics: true,
             onTap: onTap,
             child: GestureDetector(
@@ -121,7 +121,7 @@ class PremiumFooter extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          isPremium ? 'Web Access Active' : 'Get Web Access',
+                          isPremium ? 'Manage Subscription' : 'Go Premium',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -136,8 +136,8 @@ class PremiumFooter extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           isPremium
-                              ? 'All telc and Goethe B2/C1 exams are open'
-                              : 'Unlock all telc and Goethe B2/C1 exams',
+                              ? 'View or change your plan'
+                              : 'Unlock all exams with full access',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(

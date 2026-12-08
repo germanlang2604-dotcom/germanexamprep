@@ -7,7 +7,7 @@ import ScoreTable from './ScoreTable.astro';
 import StoreButtons from './StoreButtons.astro';
 import DtzScale from './DtzScale.astro';
 import { EXAMS, FAMILIES, type Family } from '../data/exams';
-import { SITE, STORE, homePath, examPath, legalPath, type ExamId, type Lang } from '../data/site';
+import { SITE, STORE, WEB_APP, homePath, examPath, legalPath, type ExamId, type Lang } from '../data/site';
 import { alternates, dict } from '../i18n';
 import { pickerPayload, pickerFamilies, soonLevels, storySteps } from '../lib/render';
 
@@ -49,11 +49,20 @@ const jsonLd = [
     <div class="decor pencil" data-speed="-0.3"></div>
     <div class="wrap hero-grid">
       <div>
+        <a class="hero-web-top" href="#web-app"><span class="pill-web">{d.hero.web.badge}</span><span>{d.hero.web.guide} ›</span></a>
         <div class="eyebrow">{d.hero.eyebrow}</div>
         <h1>{d.hero.h1a} <em>{d.hero.h1em}</em></h1>
         <p class="lede">{d.hero.lede}</p>
         <StoreButtons lang={lang} id="download" />
         <div class="rating"><span class="stars" aria-hidden="true">★★★★★</span><span>{d.hero.rating}</span><span class="sep" aria-hidden="true"></span><span>{d.hero.free}</span></div>
+        <div class="hero-web" id="web-app">
+          <span class="pill-web">{d.hero.web.badge}</span>
+          <p>{d.hero.web.text}</p>
+          <div class="hero-web-links">
+            <a class="btn btn-ink" href={WEB_APP}>{d.hero.web.cta}</a>
+            <a class="go" href={examPath(lang, 'goethe-b2')}>{d.hero.web.guide} ›</a>
+          </div>
+        </div>
       </div>
       <div class="hero-phone"><div class="tilt"><PhoneHome /></div></div>
     </div>

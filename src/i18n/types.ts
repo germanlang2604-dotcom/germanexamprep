@@ -54,10 +54,10 @@ export interface Dict {
   family: Record<Family, { tag: string; desc: string }>;
   levels: { B2: string; C1: string; integration: string };
 
-  nav: { how: string; exams: string; pricing: string; download: string; language: string; home: string; skip: string };
+  nav: { webApp: string; how: string; exams: string; pricing: string; download: string; language: string; home: string; skip: string };
   store: { play: string; apple: string; playLong: string; appleLong: string };
 
-  hero: { eyebrow: string; h1a: string; h1em: string; lede: string; rating: string; free: string };
+  hero: { eyebrow: string; web: { badge: string; text: string; cta: string; guide: string }; h1a: string; h1em: string; lede: string; rating: string; free: string };
   story: {
     eyebrow: string;
     h2: string;
