@@ -1,5 +1,7 @@
 // The mobile-style flow (home → format → level → exam list → countdown →
-// Lesen → result) against a stubbed Supabase (REST, RPC, web-submit).
+// Lesen → end of the free version → result) against a stubbed Supabase
+// (REST, RPC, web-submit). As in the mobile app nothing is resumed: a
+// reload or leaving ends the exam and deletes the unfinished attempt.
 // Usage: node lesen.js <dist> <shots> <repo>
 const { chromium, devices } = require('playwright');
 const { spawn } = require('child_process');
@@ -17,6 +19,11 @@ const USER = { id: 'aaaaaaaa-0000-4000-8000-000000000001', email: 'reader@exampl
 
 let attempts = {};
 let scoring;
+// Test controls of the stub: answers web-submit scores instead of the sent
+// ones (to test scoring without clicking 30 answers), and the start time of
+// the next attempt (to test the time limit).
+let forceAnswers = null;
+let nextStartedAt = null;
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 function session() {
@@ -45,6 +52,11 @@ async function supabase(route) {
   if (p === '/auth/v1/logout') return route.fulfill({ status: 204, headers: cors });
   if (p === '/rest/v1/rpc/web_my_access') return json(route, 200, { launched: false, tester: true, allowed: true });
   if (p === '/rest/v1/rpc/web_now') return json(route, 200, new Date().toISOString());
+  if (p === '/rest/v1/rpc/web_abandon_attempts') {
+    const gone = Object.values(attempts).filter((a) => a.status === 'in_progress');
+    for (const a of gone) delete attempts[a.id];
+    return json(route, 200, gone.length);
+  }
   if (p === '/rest/v1/rpc/web_catalog') {
     const mine = Object.values(attempts).filter((a) => a.module_id === MODULE_ID).sort((a, b) => b.started_at.localeCompare(a.started_at));
     const scored = mine.filter((a) => a.status === 'scored').sort((a, b) => (b.submitted_at || '').localeCompare(a.submitted_at || ''));
@@ -78,7 +90,8 @@ async function supabase(route) {
       }
       if (body.module_id !== MODULE_ID) return json(route, 403, { code: '42501', message: 'new row violates row-level security policy' });
       const a = { id: crypto.randomUUID(), user_id: USER.id, module_id: body.module_id, status: 'in_progress',
-        started_at: new Date().toISOString(), answers: {} };
+        started_at: nextStartedAt ?? new Date().toISOString(), answers: {} };
+      nextStartedAt = null;
       attempts[a.id] = a;
       return json(route, 201, shape(req, [pub(a)]));
     }
@@ -93,7 +106,9 @@ async function supabase(route) {
     if (!a) return json(route, 404, { error: 'attempt_not_found' });
     if (a.status !== 'in_progress') return json(route, 409, { error: 'already_submitted' });
     const overdue = scoring.isOverdue(a.started_at, 65);
-    const r = scoring.scoreLesen({ answers: overdue ? a.answers : body.answers, solutions });
+    const given = forceAnswers ?? (overdue ? a.answers : body.answers);
+    forceAnswers = null;
+    const r = scoring.scoreLesen({ answers: given, solutions });
     Object.assign(a, { answers: r.answers, raw_score: r.raw, score: r.score, criteria: { ...r.criteria, overdue }, feedback: null,
       status: 'scored', submitted_at: new Date().toISOString() });
     return json(route, 200, { attempt: pub(a), overdue });
@@ -154,16 +169,32 @@ async function next(page, times = 1) {
 async function finish(page) {
   await btn(page, 'MODUL BEENDEN / KEINE RÜCKKEHR').click();
 }
-async function startFromCountdown(page) {
-  await open(page, '/app/exam/goethe/b2/1/lesen/intro');
-  await seeText(page, 'Lesen beginnt in...');
-  await inLesen(page);
-  await semantics(page);
+// The exam list; the paywall sheet opens at once (as in the mobile app for
+// users without access) and is closed.
+async function toList(p) {
+  await open(p, '/app/goethe/b2');
+  await seeText(p, 'Unlock Premium Access');
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(500);
+  await semantics(p);
 }
-async function submitTo(page, score) {
-  await page.waitForURL(/\/app\/exam\/goethe\/b2\/1\/lesen\/result\?attempt=/, { timeout: 15000 });
-  await semantics(page);
-  await scoreCard(page, score).waitFor();
+// Exam 1 from the list: always from Lesen.
+async function startExam(p) {
+  await toList(p);
+  await btn(p, 'Exam 1: Access Granted').click();
+  await p.waitForURL(BASE + '/app/exam/goethe/b2/1/lesen/intro');
+  await inLesen(p);
+  await semantics(p);
+}
+// After Lesen (the stub has no Hören; Schreiben is locked): the end of the
+// free version, then the result of this exam.
+async function submitTo(p, score) {
+  await seeText(p, 'You have reached the end of the free version.', 20000);
+  await semantics(p);
+  await btn(p, 'SHOW MY RESULT').click();
+  await p.waitForURL(/\/app\/exam\/goethe\/b2\/1\/[a-z]+\/result$/, { timeout: 15000 });
+  await semantics(p);
+  await scoreCard(p, score).waitFor();
 }
 const nameOf = (l) => l.ariaSnapshot();
 // A used option stays in the menu but cannot be chosen.
@@ -229,29 +260,32 @@ async function step(name, fn) {
     await btn(page, 'Close').click();
   });
 
-  await step('exam list: Exam 1 free, Exam 2 premium (sheet), 3–5 coming soon', async () => {
+  await step('exam list as in the mobile app: paywall at once; Exam 1 Access Granted, Exam 2 Premium Only, 3–5 Coming Soon', async () => {
     await open(page, '/app/goethe/b2');
-    await btn(page, 'Exam 1: Free Preview').waitFor();
-    await seeText(page, 'Exam 3: Coming Soon');
-    await shot(page, 'p3b-03-list');
-    await btn(page, 'Exam 2: Premium Only').click();
-    await seeText(page, 'Unlock All Exams');
+    await seeText(page, 'Unlock Premium Access');
     await seeText(page, '$25');
     await seeText(page, '$40');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+    await semantics(page);
+    await btn(page, 'Exam 1: Access Granted').waitFor();
+    await seeText(page, 'Exam 3: Coming Soon');
+    for (const t of ['Free Preview', 'In Progress']) assert.equal(await page.getByText(t).count(), 0, `no "${t}"`);
+    await shot(page, 'p3b-03-list');
+    await btn(page, 'Exam 2: Premium Only').click();
+    await seeText(page, 'Unlock Premium Access');
     await page.keyboard.press('Escape');
     await page.waitForTimeout(400);
   });
 
-  await step('direct link to a locked module shows the access sheet, then the list', async () => {
+  await step('a module link without a started exam (bookmark) leads back to the exam list', async () => {
     await open(page, '/app/exam/goethe/b2/1/schreiben/intro');
-    await seeText(page, 'Unlock All Exams');
-    await page.keyboard.press('Escape');
     await page.waitForURL(BASE + '/app/goethe/b2');
   });
 
   await step('Exam 1 → countdown (Modul Lesen · 5 Teile · 65 Minuten) → Lesen Teil 1', async () => {
-    await open(page, '/app/goethe/b2');
-    await btn(page, 'Exam 1: Free Preview').click();
+    await toList(page);
+    await btn(page, 'Exam 1: Access Granted').click();
     await page.waitForURL(BASE + '/app/exam/goethe/b2/1/lesen/intro');
     await semantics(page);
     await seeText(page, 'Modul Lesen · 5 Teile · 65 Minuten');
@@ -331,18 +365,16 @@ async function step(name, fn) {
     await shot(page, 'p3b-09-teil5');
   });
 
-  await step('reload: answers and remaining time come back', async () => {
+  await step('reload: nothing is resumed (as in the mobile app): exam list, the unfinished attempt is deleted', async () => {
     await page.waitForTimeout(2200); // let autosave run
+    assert.equal(Object.keys(inProgress().answers).length, 9);
     await page.reload();
     await page.waitForSelector('flutter-view', { state: 'attached' });
-    await semantics(page);
-    await btn(page, 'Teil 1, 4 of 9 answered').waitFor();
-    await btn(page, 'Teil 2, 2 of 6 answered').waitFor();
-    await btn(page, 'Teil 5, 1 of 3 answered').waitFor();
-    const label = (await page.getByText(/Restzeit \d\d:\d\d/).first().textContent()).trim();
-    const [mm, ss] = label.replace('Restzeit ', '').split(':').map(Number);
-    assert.ok(mm * 60 + ss < 65 * 60 && mm * 60 + ss > 60 * 60, `timer continues, got ${label}`);
-    assert.equal(Object.keys(inProgress().answers).length, 9);
+    await page.waitForURL(BASE + '/app/goethe/b2', { timeout: 15000 });
+    await page.waitForTimeout(500);
+    assert.equal(inProgress(), undefined, 'unfinished attempt deleted');
+    await startExam(page);
+    await btn(page, 'Teil 1, 0 of 9 answered').waitFor();
   });
 
   await step('Textmarker: a selection becomes a highlight (kept per attempt)', async () => {
@@ -359,9 +391,10 @@ async function step(name, fn) {
     await shot(page, 'p3b-10-textmarker', { clip: { x: 0, y: 0, width: 1440, height: 600 } });
   });
 
-  await step('back button asks before leaving', async () => {
+  await step('back button asks before leaving: "Ihre Antworten gehen verloren."', async () => {
     await btn(page, 'Back').click();
     await seeText(page, 'Prüfung verlassen?');
+    await seeText(page, 'Ihre Antworten gehen verloren.');
     await btn(page, 'Abbrechen').click();
     await page.waitForTimeout(300);
   });
@@ -378,40 +411,38 @@ async function step(name, fn) {
     await seeText(page, 'Lesen Teil 1'); // the text pane did not move
   });
 
-  await step('MODUL BEENDEN submits at once; 30 correct → 100 (sehr gut), no solutions shown', async () => {
-    inProgress().answers = { ...solutions.answers }; // all correct, as if answered
-    await page.reload();
-    await page.waitForSelector('flutter-view', { state: 'attached' });
-    await semantics(page);
-    await btn(page, 'Teil 1, 9 of 9 answered').waitFor();
+  await step('MODUL BEENDEN submits at once; 30 correct → 100 (sehr gut); the free version ends; no solutions shown', async () => {
+    forceAnswers = { ...solutions.answers }; // all correct, as if answered
     await next(page, 4);
     await finish(page);
+    await page.waitForURL(BASE + '/app/exam/goethe/b2/1/schreiben/intro', { timeout: 15000 });
+    await semantics(page);
+    await seeText(page, 'You have reached the end of the free version.');
+    await seeText(page, 'Unlock Premium Access');
+    await shot(page, 'p3b-11-free-end');
     await submitTo(page, 100);
     await seeText(page, 'Prüfungsergebnis');
     assert.match(await nameOf(scoreCard(page, 100)), /sehr gut[\s\S]*Teil 2[\s\S]*6 \/ 6/);
     await seeText(page, 'This is a simulation');
-    for (const t of ['Ihre Antwort', 'Richtig:', 'Lösungen', 'Belegen']) {
+    for (const t of ['Ihre Antwort', 'Richtig:', 'Lösungen', 'Belegen', 'RETAKE']) {
       assert.equal(await page.getByText(t, { exact: false }).count(), 0, `no "${t}" on the result`);
     }
     await shot(page, 'p3b-12-result-100');
   });
 
-  await step('exam list shows the score; card opens the result', async () => {
-    await open(page, '/app/goethe/b2');
-    await btn(page, 'Exam 1: Free Preview, Lesen 100').click();
-    await page.waitForURL(/\/app\/exam\/goethe\/b2\/1\/lesen\/result/);
-    await semantics(page);
-    await scoreCard(page, 100).waitFor();
+  await step('no history (as in the mobile app): BACK TO MAIN MENU; the list shows no score; a reload of the result leads home', async () => {
+    await btn(page, 'BACK TO MAIN MENU').click();
+    await page.waitForURL(BASE + '/app/');
+    await toList(page);
+    await btn(page, 'Exam 1: Access Granted').waitFor();
+    assert.equal(await page.getByText(/Lesen 100/).count(), 0, 'no score on the card');
+    await open(page, '/app/exam/goethe/b2/1/lesen/result');
+    await page.waitForURL(BASE + '/app/', { timeout: 15000 });
   });
 
   async function runWith(answers, score) {
-    await btn(page, 'RETAKE LESEN').click();
-    await inLesen(page);
-    inProgress().answers = answers;
-    await page.reload();
-    await page.waitForSelector('flutter-view', { state: 'attached' });
-    await semantics(page);
-    await btn(page, 'Teil 1, 0 of 9 answered').or(btn(page, /^Teil 1, \d of 9 answered$/)).first().waitFor();
+    await startExam(page);
+    forceAnswers = answers;
     await next(page, 4);
     await finish(page);
     await submitTo(page, score);
@@ -425,28 +456,28 @@ async function step(name, fn) {
   });
 
   await step('nothing answered → 0 (nicht bestanden)', async () => {
-    await btn(page, 'RETAKE LESEN').click();
-    await inLesen(page);
-    await semantics(page);
-    await next(page, 4);
-    await finish(page);
-    await submitTo(page, 0);
+    await runWith({}, 0);
     assert.match(await nameOf(scoreCard(page, 0)), /Lesen 0 von 100, nicht bestanden/);
     await shot(page, 'p3b-13-result-0');
   });
 
   await step('time runs out → submitted automatically', async () => {
-    await btn(page, 'RETAKE LESEN').click();
-    await inLesen(page);
-    const a = inProgress();
-    a.started_at = new Date(Date.now() - 65 * 60_000 + 6_000).toISOString(); // 6 s left
-    a.answers = { 1: solutions.answers[1] };
-    await page.reload();
-    await page.waitForSelector('flutter-view', { state: 'attached' });
-    await semantics(page);
-    await page.waitForURL(/result\?attempt=/, { timeout: 20000 });
-    await semantics(page);
-    await scoreCard(page, 3).waitFor();
+    nextStartedAt = new Date(Date.now() - 65 * 60_000 + 8_000).toISOString(); // 8 s left
+    forceAnswers = { 1: solutions.answers[1] };
+    await startExam(page);
+    await submitTo(page, 3);
+  });
+
+  await step('Verlassen: the exam is over, main menu, the unfinished attempt is deleted', async () => {
+    await startExam(page);
+    await btn(page, 'Aufgabe 1: c').click();
+    await page.waitForTimeout(300);
+    await btn(page, 'Back').click();
+    await seeText(page, 'Ihre Antworten gehen verloren.');
+    await btn(page, 'Verlassen').click();
+    await page.waitForURL(BASE + '/app/', { timeout: 15000 });
+    await page.waitForTimeout(800);
+    assert.equal(inProgress(), undefined, 'unfinished attempt deleted');
   });
 
   const phone = await newPage(browser, { ...devices['iPhone 13'] });
@@ -457,12 +488,11 @@ async function step(name, fn) {
     await semantics(phone);
     await btn(phone, 'B2 UPPER INTERMEDIATE').click();
     await phone.waitForURL(BASE + '/app/goethe/b2');
+    await seeText(phone, 'Unlock Premium Access');
+    await phone.keyboard.press('Escape');
+    await phone.waitForTimeout(500);
     await semantics(phone);
-    // Lesen is done already (desktop run): the card opens the result.
-    await btn(phone, /^Exam 1: Free Preview, Lesen \d+/).click();
-    await phone.waitForURL(/\/app\/exam\/goethe\/b2\/1\/lesen\/result/);
-    await semantics(phone);
-    await btn(phone, 'RETAKE LESEN').click();
+    await btn(phone, 'Exam 1: Access Granted').click();
     await inLesen(phone);
     await semantics(phone);
     const head = await phone.getByText('Lesen Teil 1').first().boundingBox();

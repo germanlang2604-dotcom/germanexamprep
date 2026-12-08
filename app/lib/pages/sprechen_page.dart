@@ -17,6 +17,7 @@ import 'package:web/web.dart' as web;
 
 import '../config.dart';
 import '../exams/exam_repository.dart';
+import '../exams/exam_run.dart';
 import '../exams/module_loader.dart';
 import '../exams/sprechen_audio.dart';
 import '../exams/sprechen_content.dart';
@@ -70,8 +71,11 @@ class _LoaderState extends State<_Loader> {
         case ModuleLocked():
           await showWebAccessSheet(context);
           if (mounted) context.go(Routes.level(widget.ref.provider, widget.ref.level));
-        case ModuleReady(inProgress: null):
-          context.go(Routes.examIntro(widget.ref));
+        case ModuleReady(inProgress: final a) when !runOwns(auth, widget.ref, a?.id):
+          // Not started in this tab (reload, bookmark): as in the mobile app
+          // nothing is resumed, the exam is over.
+          await endRun(auth);
+          if (mounted) context.go(Routes.level(widget.ref.provider, widget.ref.level));
         case ModuleReady():
           final s = state;
           if (s.sprechen == null) {
@@ -207,7 +211,7 @@ class _SprechenScreenState extends State<_SprechenScreen> {
     if (f.phase == SprechenPhase.done && !_left) {
       _left = true;
       web.window.localStorage.removeItem(_notesKey);
-      context.go(Routes.examResult(widget.ref, attemptId: widget.attempt.id));
+      context.go(Routes.examResult(widget.ref));
       return;
     }
     setState(() {});
@@ -294,11 +298,8 @@ class _SprechenScreenState extends State<_SprechenScreen> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             title: const Text('Prüfung verlassen?',
                 style: TextStyle(fontFamily: serif, fontWeight: FontWeight.bold, color: GoetheColors.red)),
-            content: Text(
-                f.started
-                    ? 'Ihre bisherigen Beiträge bleiben gespeichert. Wenn Sie zurückkommen, beginnt der unterbrochene Abschnitt wieder von vorne.'
-                    : 'Die Vorbereitungszeit läuft weiter.',
-                style: const TextStyle(color: GoetheColors.inkSoft)),
+            // The mobile app's dialog: leaving ends the exam.
+            content: const Text('Ihre Antworten gehen verloren.', style: TextStyle(color: GoetheColors.inkSoft)),
             actions: [
               TextButton(
                   onPressed: () => Navigator.of(context).pop(false),
@@ -313,7 +314,10 @@ class _SprechenScreenState extends State<_SprechenScreen> {
           ),
         ) ??
         false;
-    if (leave && mounted) context.go(Routes.level(widget.ref.provider, widget.ref.level));
+    if (leave && mounted) {
+      await endRun(AppScope.read(context));
+      if (mounted) context.go(Routes.home);
+    }
   }
 
   // ---------------------------------------------------------------- texts

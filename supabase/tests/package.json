@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node web_launch_gate.test.mjs && node web_data_model.test.mjs && node web_hoeren_progress.test.mjs && node web_usage_quota.test.mjs && node web_sprechen.test.mjs && node web_schreiben_text_cap.test.mjs && node web_rls_matrix.mjs",
+    "test": "node web_launch_gate.test.mjs && node web_data_model.test.mjs && node web_hoeren_progress.test.mjs && node web_usage_quota.test.mjs && node web_sprechen.test.mjs && node web_schreiben_text_cap.test.mjs && node web_abandon_attempts.test.mjs && node web_rls_matrix.mjs",
     "test:live": "node web_rls_matrix.mjs --live",
     "test:live-submit": "NODE_USE_ENV_PROXY=1 node web_submit.live.mjs",
     "test:live-schreiben": "NODE_USE_ENV_PROXY=1 node web_schreiben.live.mjs",

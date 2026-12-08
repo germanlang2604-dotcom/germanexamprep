@@ -122,6 +122,11 @@ async function supabase(route) {
   if (p === '/auth/v1/logout') return route.fulfill({ status: 204, headers: cors });
   if (p === '/rest/v1/rpc/web_my_access') return json(route, 200, { launched: false, tester: true, allowed: true });
   if (p === '/rest/v1/rpc/web_now') return json(route, 200, new Date().toISOString());
+  if (p === '/rest/v1/rpc/web_abandon_attempts') {
+    const gone = Object.values(attempts).filter((a) => a.status === 'in_progress');
+    for (const a of gone) delete attempts[a.id];
+    return json(route, 200, gone.length);
+  }
   if (p === '/rest/v1/rpc/web_my_usage') {
     return json(route, 200, { evaluations: { used: 0, limit: 4 }, speaking_sessions: { used: sessionsUsed, limit: SESSIONS_LIMIT }, tts_chars: { used: 0, limit: 15000 }, resets_at: new Date(Date.now() + 5 * 3600e3).toISOString() });
   }
@@ -220,6 +225,21 @@ async function media(route) {
   return route.fulfill({ status: 404, headers: cors, body: '' });
 }
 
+// As in the mobile app an exam starts from the exam list (here its only
+// module is Sprechen), never from a link; leaving ends it.
+async function startExam(p) {
+  await open(p, '/app/goethe/b2');
+  await p.getByRole('button', { name: 'Exam 1: Access Granted', exact: true }).click({ force: true });
+  await p.waitForURL(BASE + '/app/exam/goethe/b2/1/sprechen', { timeout: 20000 });
+  await semantics(p);
+}
+async function leave(p) {
+  await p.getByRole('button', { name: 'Back', exact: true }).click({ force: true });
+  await p.getByText('Ihre Antworten gehen verloren.').first().waitFor({ timeout: 8000 });
+  await p.getByRole('button', { name: 'Verlassen', exact: true }).click({ force: true });
+  await p.waitForURL(BASE + '/app/', { timeout: 15000 });
+}
+
 const fakeTurnstile = `window.turnstile = { render(el, o) { setTimeout(() => o.callback('tok'), 50); return 'w'; }, reset() {}, remove() {} };`;
 // Goethe B2 shows no pictures: any picture request is a failure.
 const pictureRequests = [];
@@ -303,7 +323,8 @@ async function step(name, fn) {
   try {
     await step('countdown → preparation: timer, two topics, Teil 2 question, Bereit needs a topic', async () => {
       await login(page);
-      await open(page, '/app/exam/goethe/b2/1/sprechen/intro');
+      await open(page, '/app/goethe/b2');
+      await page.getByRole('button', { name: 'Exam 1: Access Granted', exact: true }).click({ force: true });
       await seeText(page, 'Modul Sprechen · 2 Teile');
       await page.waitForURL(BASE + '/app/exam/goethe/b2/1/sprechen', { timeout: 15000 });
       await semantics(page);
@@ -375,20 +396,9 @@ async function step(name, fn) {
       assert.ok(log.tts.includes('stage:t1_p_frage'));
     });
 
-    await step('reload in the middle: turns kept, the interrupted stage starts again with its question', async () => {
-      // wait until the Prüferin's question is there, then reload before answering
-      const t0 = Date.now();
-      while (!log.tts.includes('stage:t1_pr_frage')) { if (Date.now() - t0 > 20000) throw new Error('no Prüferin question'); await page.waitForTimeout(100); }
-      await page.waitForTimeout(800);
-      await page.reload();
-      await page.waitForSelector('flutter-view', { state: 'attached' });
-      await semantics(page);
-      await seeText(page, 'Sprechen continues');
-      const before = log.tts.filter((x) => x === 'stage:t1_pr_frage').length;
-      await tap(page, 'CONTINUE');
+    await step('the Prüferin asks; user answers', async () => {
       await speak(page, 't1_pr_frage_a');
-      assert.equal(log.tts.filter((x) => x === 'stage:t1_pr_frage').length, before + 1, 'question asked again');
-      assert.ok(!log.transcribe.slice(5).includes('intro_a'), 'finished stages not repeated');
+      assert.ok(log.tts.includes('stage:t1_pr_frage'));
     });
 
     await step('partner presentation from the file (no TTS), partner topic card; question to the partner; TTS error → subtitle', async () => {
@@ -437,9 +447,7 @@ async function step(name, fn) {
     await step('phone layout: preparation and exam in one column', async () => {
       const phone = await newPage(browser, { ...devices['iPhone 13'] });
       await login(phone);
-      await open(phone, '/app/exam/goethe/b2/1/sprechen/intro');
-      await phone.waitForURL(BASE + '/app/exam/goethe/b2/1/sprechen', { timeout: 15000 });
-      await semantics(phone);
+      await startExam(phone);
       await seeText(phone, 'MICROPHONE TEST');
       await shot(phone, 'sprechen-prep-phone');
       await phone.context().close();
@@ -448,18 +456,20 @@ async function step(name, fn) {
 
     await step('daily limit: remaining sessions shown; at 0 "LIMIT REACHED" and when it starts again; a 429 shows the same', async () => {
       sessionsUsed = SESSIONS_LIMIT - 1;
-      await open(page, '/app/exam/goethe/b2/1/sprechen');
-      await semantics(page);
+      await startExam(page);
       await seeText(page, `Remaining Quota: 1 / ${SESSIONS_LIMIT}`);
+      assert.equal(sessionsUsed, SESSIONS_LIMIT - 1, 'opening the preparation takes no session (mobile: only START EXAM)');
+      await leave(page);
       sessionsUsed = SESSIONS_LIMIT;
-      await page.reload(); await page.waitForSelector('flutter-view', { state: 'attached' }); await semantics(page);
+      await startExam(page);
       await seeText(page, `Remaining Quota: 0 / ${SESSIONS_LIMIT}`);
       await btn(page, 'LIMIT REACHED').waitFor();
       await seeText(page, 'Your quota renews');
       await shot(page, 'sprechen-limit');
       // Used up in another tab meanwhile: the server refuses the start (429).
+      await leave(page);
       sessionsUsed = SESSIONS_LIMIT - 1;
-      await page.reload(); await page.waitForSelector('flutter-view', { state: 'attached' }); await semantics(page);
+      await startExam(page);
       await btn(page, 'DIESES THEMA WÄHLEN').first().click({ force: true });
       sessionsUsed = SESSIONS_LIMIT;
       await tap(page, 'START EXAM');
@@ -473,7 +483,7 @@ async function step(name, fn) {
         navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('denied', 'NotAllowedError'));
       });
       await login(denied);
-      await open(denied, '/app/exam/goethe/b2/1/sprechen');
+      await startExam(denied);
       await btn(denied, 'DIESES THEMA WÄHLEN').first().click({ force: true });
       await tap(denied, 'START EXAM');
       await seeText(denied, 'No microphone');
@@ -482,8 +492,9 @@ async function step(name, fn) {
     });
 
     await step('as in the mobile app: "Teil 2 ›" while Teil 1 runs, "Fertig ›" in Teil 2 → hand-in at once', async () => {
-      await open(page, '/app/exam/goethe/b2/1/sprechen');
-      await semantics(page);
+      await leave(page);
+      sessionsUsed = 0;
+      await startExam(page);
       await btn(page, 'DIESES THEMA WÄHLEN').first().click({ force: true });
       await tap(page, 'START EXAM');
       await btn(page, 'Teil 2 ›').waitFor({ timeout: 20000 });
@@ -499,6 +510,23 @@ async function step(name, fn) {
       await semantics(page);
       await seeText(page, 'Bewertung · Sprechen', 30000);
       await shot(page, 'sprechen-nav-result');
+    });
+
+    await step('reload during the exam: nothing is resumed (as in the mobile app): exam list; the session stays used', async () => {
+      await page.getByRole('button', { name: 'BACK TO MAIN MENU', exact: true }).click({ force: true });
+      await page.waitForURL(BASE + '/app/');
+      const used = sessionsUsed;
+      await startExam(page);
+      await btn(page, 'DIESES THEMA WÄHLEN').first().click({ force: true });
+      await tap(page, 'START EXAM');
+      await btn(page, 'Teil 2 ›').waitFor({ timeout: 20000 });
+      assert.equal(sessionsUsed, used + 1);
+      await page.reload();
+      await page.waitForSelector('flutter-view', { state: 'attached' });
+      await page.waitForURL(BASE + '/app/goethe/b2', { timeout: 15000 });
+      await page.waitForTimeout(500);
+      assert.equal(current(), undefined, 'unfinished attempt deleted');
+      assert.equal(sessionsUsed, used + 1, 'the session is not given back');
     });
   } finally {
     await browser.close();

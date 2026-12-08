@@ -105,8 +105,11 @@ Future<void> showWebAccessSheet(BuildContext context) => showModalBottomSheet<vo
     );
 
 class WebAccessPanel extends StatelessWidget {
-  const WebAccessPanel({super.key, this.sheet = false});
+  const WebAccessPanel({super.key, this.sheet = false, this.lead});
   final bool sheet;
+
+  /// A line above the panel's title (end of the free version).
+  final String? lead;
 
   @override
   Widget build(BuildContext context) {
@@ -156,14 +159,21 @@ class WebAccessPanel extends StatelessWidget {
                 decoration: BoxDecoration(color: GoetheColors.border, borderRadius: BorderRadius.circular(2)),
               ),
             ),
+          if (lead != null) ...[
+            const SizedBox(height: 8),
+            Text(lead!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontFamily: serif, fontSize: 18, fontWeight: FontWeight.w800, color: GoetheColors.red, height: 1.35)),
+          ],
           const SizedBox(height: 18),
           const Icon(Icons.workspace_premium_rounded, color: GoetheColors.accent, size: 40),
           const SizedBox(height: 10),
-          const Text('Unlock All Exams',
+          // The mobile app's paywall title and line.
+          const Text('Unlock Premium Access',
               textAlign: TextAlign.center,
               style: TextStyle(fontFamily: serif, fontSize: 24, fontWeight: FontWeight.w900, color: GoetheColors.ink)),
           const SizedBox(height: 6),
-          const Text('One web subscription opens every telc and Goethe B2 and C1 exam on the web.',
+          const Text('Get full access to all current and upcoming exams.',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: GoetheColors.inkSoft, height: 1.45)),
           const SizedBox(height: 20),
           plan('Weekly Pass', '\$25', ' / week',

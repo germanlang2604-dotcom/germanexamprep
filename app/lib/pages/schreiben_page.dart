@@ -21,6 +21,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../exams/exam_repository.dart';
 import '../exams/exam_session.dart' show SaveState;
+import '../exams/exam_run.dart';
 import '../exams/module_loader.dart';
 import '../exams/schreiben_content.dart';
 import '../exams/schreiben_session.dart';
@@ -71,8 +72,11 @@ class _LoaderState extends State<_Loader> {
         case ModuleLocked():
           await showWebAccessSheet(context);
           if (mounted) context.go(Routes.level(widget.ref.provider, widget.ref.level));
-        case ModuleReady(inProgress: null):
-          context.go(Routes.examIntro(widget.ref));
+        case ModuleReady(inProgress: final a) when !runOwns(auth, widget.ref, a?.id):
+          // Not started in this tab (reload, bookmark): as in the mobile app
+          // nothing is resumed, the exam is over.
+          await endRun(auth);
+          if (mounted) context.go(Routes.level(widget.ref.provider, widget.ref.level));
         case ModuleReady():
           final s = state;
           if (s.schreiben == null) {
@@ -274,16 +278,38 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
     await _submit();
   }
 
+  /// As in the mobile app: Schreiben leads straight to the Sprechen
+  /// preparation (no countdown); the evaluation runs on the server
+  /// meanwhile and is shown with the result at the end.
+  Future<void> _after(String attemptId) async {
+    final auth = AppScope.read(context);
+    ExamRef? next;
+    ModuleState? state;
+    try {
+      next = await nextModule(auth, widget.ref);
+      if (next != null) state = await loadModuleState(auth, next);
+      if (next != null && state is ModuleReady && runMayStart(auth, next)) await beginModule(auth, next, state);
+    } catch (_) {}
+    if (!mounted) return;
+    if (next == null) {
+      context.go(Routes.examResult(widget.ref));
+    } else if (state is ModuleReady && runOwns(auth, next, auth.run?.attempts[next.module])) {
+      context.go(Routes.exam(next));
+    } else {
+      context.go(Routes.examIntro(next));
+    }
+  }
+
   Future<void> _submit({bool auto = false}) async {
     try {
       final res = await s.submit();
       if (!mounted) return;
       if (auto) _snack('Time is up. Your texts have been submitted.', GoetheColors.accent);
-      context.go(Routes.examResult(widget.ref, attemptId: res.id));
+      await _after(res.id);
     } on SubmitException catch (e) {
       if (!mounted) return;
       if (e.alreadySubmitted) {
-        context.go(Routes.examResult(widget.ref, attemptId: s.attempt.id));
+        await _after(s.attempt.id);
       } else if (e.quotaExceeded) {
         await showDialog<void>(
           context: context,
@@ -313,8 +339,8 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             title: const Text('Prüfung verlassen?',
                 style: TextStyle(fontFamily: serif, fontWeight: FontWeight.bold, color: GoetheColors.red)),
-            content: const Text('Die Zeit läuft weiter. Ihre Texte bleiben gespeichert.',
-                style: TextStyle(color: GoetheColors.inkSoft)),
+            // The mobile app's dialog: leaving ends the exam.
+            content: const Text('Ihre Antworten gehen verloren.', style: TextStyle(color: GoetheColors.inkSoft)),
             actions: [
               TextButton(
                   onPressed: () => Navigator.of(context).pop(false),
@@ -330,8 +356,8 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
         ) ??
         false;
     if (leave && mounted) {
-      await s.flush().catchError((Object _) {});
-      if (mounted) context.go(Routes.level(widget.ref.provider, widget.ref.level));
+      await endRun(AppScope.read(context));
+      if (mounted) context.go(Routes.home);
     }
   }
 

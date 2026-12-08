@@ -68,6 +68,11 @@ async function supabase(route) {
   if (p === '/auth/v1/logout') return route.fulfill({ status: 204, headers: cors });
   if (p === '/rest/v1/rpc/web_my_access') return json(route, 200, { launched: false, tester: true, allowed: true });
   if (p === '/rest/v1/rpc/web_now') return json(route, 200, new Date().toISOString());
+  if (p === '/rest/v1/rpc/web_abandon_attempts') {
+    const gone = Object.values(attempts).filter((a) => a.status === 'in_progress');
+    for (const a of gone) delete attempts[a.id];
+    return json(route, 200, gone.length);
+  }
   if (p === '/rest/v1/rpc/web_my_usage') return json(route, 200, { evaluations: { used, limit: LIMIT }, speaking_sessions: { used: 0, limit: 3 } });
   if (p === '/rest/v1/rpc/web_catalog') {
     const mine = Object.values(attempts).sort((a, b) => b.started_at.localeCompare(a.started_at));
@@ -92,7 +97,8 @@ async function supabase(route) {
     }
     if (req.method() === 'POST') {
       if (Object.values(attempts).some((a) => a.status === 'in_progress')) return json(route, 409, { code: '23505' });
-      const a = { id: crypto.randomUUID(), module_id: MODULE_ID, status: 'in_progress', started_at: new Date().toISOString(), texts: null };
+      const a = { id: crypto.randomUUID(), module_id: MODULE_ID, status: 'in_progress', started_at: nextStartedAt ?? new Date().toISOString(), texts: null };
+      nextStartedAt = null;
       attempts[a.id] = a;
       return json(route, 201, shape(req, [pub(a)]));
     }
@@ -118,6 +124,16 @@ async function supabase(route) {
     return json(route, 202, { attempt: pub(a), pending: true });
   }
   return json(route, 404, { message: 'stub: ' + req.method() + ' ' + p });
+}
+
+// Start time of the next attempt (test of the time limit).
+let nextStartedAt = null;
+// As in the mobile app an exam starts from the exam list (here its only
+// module is Schreiben), never from a link.
+async function startExam(p) {
+  await open(p, '/app/goethe/b2');
+  await p.getByRole('button', { name: 'Exam 1: Access Granted', exact: true }).click({ force: true });
+  await p.waitForURL(BASE + '/app/exam/goethe/b2/1/schreiben/intro', { timeout: 15000 });
 }
 
 const fakeTurnstile = `window.turnstile = { render(el, o) { setTimeout(() => o.callback('tok'), 50); return 'w'; }, reset() {}, remove() {} };`;
@@ -183,7 +199,7 @@ async function step(name, fn) {
   try {
     await step('countdown: Modul Schreiben · 2 Teile · 75 Minuten', async () => {
       await login(page);
-      await open(page, '/app/exam/goethe/b2/1/schreiben/intro');
+      await startExam(page);
       await seeText(page, 'Modul Schreiben · 2 Teile · 75 Minuten');
       await page.waitForURL(BASE + '/app/exam/goethe/b2/1/schreiben', { timeout: 15000 });
       await semantics(page);
@@ -222,11 +238,9 @@ async function step(name, fn) {
       await shot(page, 's-01-teil1');
     });
 
-    await step('draft saved within 10 s; reload brings it back', async () => {
+    await step('draft saved within 10 s (the hand-in uses it if the browser is slow)', async () => {
       await page.waitForTimeout(11000);
       assert.ok(current().texts?.['1']?.startsWith('Ich finde privates Feuerwerk'), 'saved: ' + JSON.stringify(current().texts).slice(0, 80));
-      await page.reload(); await page.waitForSelector('flutter-view', { state: 'attached' }); await semantics(page);
-      await seeText(page, 'Schreiben Teil 1 — Forumsbeitrag');
       await seeText(page, `${W1} / max. 500 Wörter`);
     });
 
@@ -256,7 +270,7 @@ async function step(name, fn) {
     await step('hand in → "Ihre Leistung wird bewertet" → result with criteria and corrections', async () => {
       await tap(page, 'MODUL BEENDEN / KEINE RÜCKKEHR');
       await tap(page, 'Hand in anyway');
-      await page.waitForURL(/\/schreiben\/result\?attempt=/, { timeout: 15000 });
+      await page.waitForURL(/\/schreiben\/result$/, { timeout: 15000 });
       await semantics(page);
       await seeText(page, 'Ihre Leistung wird bewertet');
       await shot(page, 's-04-pending');
@@ -272,7 +286,7 @@ async function step(name, fn) {
 
     await step('hidden safety cap reached: the countdown says so (no number) and does not start', async () => {
       used = LIMIT;
-      await open(page, '/app/exam/goethe/b2/1/schreiben/intro');
+      await startExam(page);
       await seeText(page, 'No more Schreiben evaluations are possible right now.');
       await page.waitForTimeout(6500);
       assert.equal(page.url(), BASE + '/app/exam/goethe/b2/1/schreiben/intro');
@@ -281,19 +295,18 @@ async function step(name, fn) {
     });
 
     await step('time up: texts handed in automatically', async () => {
-      await open(page, '/app/exam/goethe/b2/1/schreiben/intro');
+      nextStartedAt = new Date(Date.now() - 75 * 60_000 + 20_000).toISOString(); // 20 s left
+      await startExam(page);
       await page.waitForURL(BASE + '/app/exam/goethe/b2/1/schreiben', { timeout: 15000 });
-      const a = current();
-      a.texts = { 1: T1, 2: T2 };
-      a.started_at = new Date(Date.now() - 75 * 60_000 + 5_000).toISOString();
-      await page.reload(); await page.waitForSelector('flutter-view', { state: 'attached' }); await semantics(page);
-      await page.waitForURL(/\/schreiben\/result\?attempt=/, { timeout: 30000 });
+      await semantics(page);
+      await write(page, 1, T1);
+      await page.waitForURL(/\/schreiben\/result$/, { timeout: 40000 });
       assert.equal(submits.at(-1).texts['1'], T1);
     });
 
     await step('safety cap (B2 Teil 2: 350 words): typing stops there, red counter and warning', async () => {
       attempts = {}; used = 0;
-      await open(page, '/app/exam/goethe/b2/1/schreiben/intro');
+      await startExam(page);
       await page.waitForURL(BASE + '/app/exam/goethe/b2/1/schreiben', { timeout: 15000 });
       await semantics(page);
       await tap(page, 'FERTIG / NÄCHSTE AUFGABE');
@@ -312,7 +325,7 @@ async function step(name, fn) {
     await step('phone: mobile layout', async () => {
       await login(phone);
       attempts = {}; used = 0;
-      await open(phone, '/app/exam/goethe/b2/1/schreiben/intro');
+      await startExam(phone);
       await phone.waitForURL(BASE + '/app/exam/goethe/b2/1/schreiben', { timeout: 15000 });
       await semantics(phone);
       await write(phone, 1, 'Ich finde Feuerwerk schön. ');

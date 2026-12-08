@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../exams/catalog.dart';
 import '../exams/exam_repository.dart';
+import '../exams/exam_run.dart';
 import '../web/browser.dart';
 import 'auth_errors.dart';
 
@@ -30,6 +31,9 @@ class AuthController extends ChangeNotifier {
 
   /// Exam data (modules, attempts, submit) for the signed-in user.
   late final ExamRepository exams = ExamRepository(_client);
+
+  /// The exam being taken in this tab (see exams/exam_run.dart).
+  ExamRun? run;
   late final StreamSubscription<AuthState> _sub;
 
   /// Error from a failed email link, shown once on the page it lands on.
@@ -195,6 +199,7 @@ class AuthController extends ChangeNotifier {
       // Local session is cleared even if the server call fails.
     }
     pendingEmail = null;
+    run = null;
     access = AccessStatus.unknown;
     notifyListeners();
   }

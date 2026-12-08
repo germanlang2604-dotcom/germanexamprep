@@ -76,6 +76,11 @@ async function supabase(route) {
   if (p === '/auth/v1/logout') return route.fulfill({ status: 204, headers: cors });
   if (p === '/rest/v1/rpc/web_my_access') return json(route, 200, { launched: !tester, tester, allowed: true });
   if (p === '/rest/v1/rpc/web_now') return json(route, 200, new Date().toISOString());
+  if (p === '/rest/v1/rpc/web_abandon_attempts') {
+    const gone = Object.values(attempts).filter((a) => a.status === 'in_progress');
+    for (const a of gone) delete attempts[a.id];
+    return json(route, 200, gone.length);
+  }
   if (p === '/rest/v1/rpc/web_catalog') {
     const mine = Object.values(attempts).sort((a, b) => b.started_at.localeCompare(a.started_at));
     const scored = mine.filter((a) => a.status === 'scored');
@@ -178,6 +183,13 @@ async function login(page) {
   await semantics(page);
 }
 const current = () => Object.values(attempts).find((a) => a.status === 'in_progress');
+// As in the mobile app an exam starts from the exam list (here its only
+// module is Hören), never from a link.
+async function startExam(p) {
+  await open(p, '/app/goethe/b2');
+  await tap(p, 'Exam 1: Access Granted');
+  await p.waitForURL(BASE + '/app/exam/goethe/b2/1/hoeren/intro', { timeout: 15000 });
+}
 const scoreCard = (page, score) => page.getByRole('progressbar', { name: new RegExp(`^Hören ${score} von 100,`) }).first();
 const key = solutions.answers;
 
@@ -198,7 +210,7 @@ async function step(name, fn) {
 
   await step('countdown: "Hören beginnt in...", Modul Hören · 4 Teile · ca. 40 Minuten; Restzeit 40 minutes', async () => {
     await login(page);
-    await open(page, '/app/exam/goethe/b2/1/hoeren/intro');
+    await startExam(page);
     await seeText(page, 'Hören beginnt in...');
     await seeText(page, 'Modul Hören · 4 Teile · ca. 40 Minuten');
     await page.waitForURL(BASE + '/app/exam/goethe/b2/1/hoeren', { timeout: 15000 });
@@ -252,20 +264,6 @@ async function step(name, fn) {
     await tap(page, 'Aufgabe 11: ' + key[11]);
   });
 
-  await step('reload: the recording of the Teil reached starts again; answers kept', async () => {
-    for (let i = 0; i < 40 && current().answers['11'] !== key[11]; i++) await page.waitForTimeout(100);
-    const before = mediaRequests.filter((f) => f === 'horen_teil2.m4a').length;
-    await page.reload();
-    await page.waitForSelector('flutter-view', { state: 'attached' });
-    await semantics(page);
-    await seeText(page, 'Hören Teil 2 starts again');
-    await tap(page, 'START TEIL 2');
-    await semantics(page);
-    await seeText(page, 'Teil 2: Die Aufnahme läuft.');
-    assert.ok(mediaRequests.filter((f) => f === 'horen_teil2.m4a').length > before, 'downloaded again');
-    assert.equal(current().answers['3'], 'f');
-  });
-
   await step('Teil 3: speakers (name, role); when its recording ends nothing happens', async () => {
     await tap(page, 'FERTIG / NÄCHSTER TEIL');
     await seeText(page, 'Personalberater');
@@ -284,10 +282,10 @@ async function step(name, fn) {
     await btn(page, 'MODUL BEENDEN / KEINE RÜCKKEHR').waitFor();
     await shot(page, 'h-05-teil4');
     await tap(page, 'MODUL BEENDEN / KEINE RÜCKKEHR');
-    await page.waitForURL(/\/app\/exam\/goethe\/b2\/1\/hoeren\/result\?attempt=/, { timeout: 30000 });
+    await page.waitForURL(/\/app\/exam\/goethe\/b2\/1\/hoeren\/result$/, { timeout: 30000 });
     await semantics(page);
     const counts = Object.fromEntries([1, 2, 3, 4].map((n) => [n, mediaRequests.filter((f) => f === `horen_teil${n}.m4a`).length]));
-    assert.deepEqual(counts, { 1: 1, 2: 2, 3: 1, 4: 1 });
+    assert.deepEqual(counts, { 1: 1, 2: 1, 3: 1, 4: 1 });
   });
 
   await step('result: Hören score from web-submit with the answers of every Teil, no solutions', async () => {
@@ -297,13 +295,29 @@ async function step(name, fn) {
     const name = await scoreCard(page, want.score).ariaSnapshot();
     for (const p of want.criteria.parts) assert.match(name, new RegExp(`Teil ${p.teil}[\\s\\S]*${p.correct} / ${p.total}`));
     for (const t of ['Ihre Antwort', 'Richtig:', 'Lösungen', 'Transkript']) assert.equal(await page.getByText(t, { exact: false }).count(), 0, t);
-    await seeText(page, 'RETAKE HÖREN');
+    assert.equal(await page.getByText('RETAKE', { exact: false }).count(), 0, 'no per-module retake (mobile)');
+    await btn(page, 'BACK TO MAIN MENU').waitFor();
     await shot(page, 'h-07-result');
+  });
+
+  await step('reload: nothing is resumed (as in the mobile app): exam list, the unfinished attempt is deleted', async () => {
+    await tap(page, 'BACK TO MAIN MENU');
+    await page.waitForURL(BASE + '/app/');
+    await startExam(page);
+    await page.waitForURL(BASE + '/app/exam/goethe/b2/1/hoeren', { timeout: 15000 });
+    await semantics(page);
+    await tap(page, 'Aufgabe 1: falsch');
+    for (let i = 0; i < 40 && current()?.answers['1'] !== 'f'; i++) await page.waitForTimeout(100);
+    await page.reload();
+    await page.waitForSelector('flutter-view', { state: 'attached' });
+    await page.waitForURL(BASE + '/app/goethe/b2', { timeout: 15000 });
+    await page.waitForTimeout(500);
+    assert.equal(current(), undefined, 'unfinished attempt deleted');
   });
 
   await step('missing recording: "Audio not available yet" and "Try again"; FERTIG still leads on', async () => {
     missingMedia = new Set(['horen_teil1.m4a']);
-    await tap(page, 'RETAKE HÖREN');
+    await startExam(page);
     await page.waitForURL(BASE + '/app/exam/goethe/b2/1/hoeren', { timeout: 15000 });
     await semantics(page);
     await seeText(page, 'Audio not available yet');
@@ -319,7 +333,7 @@ async function step(name, fn) {
     attempts = {};
     missingMedia = new Set(['horen_teil1.m4a']);
     await login(phone);
-    await open(phone, '/app/exam/goethe/b2/1/hoeren/intro');
+    await startExam(phone);
     await phone.waitForURL(BASE + '/app/exam/goethe/b2/1/hoeren', { timeout: 15000 });
     await semantics(phone);
     await seeText(phone, 'Audio not available yet');

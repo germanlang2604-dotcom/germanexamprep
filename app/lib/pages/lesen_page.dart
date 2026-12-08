@@ -21,6 +21,7 @@ import '../exams/catalog.dart';
 import '../exams/exam_repository.dart';
 import '../exams/exam_session.dart';
 import '../exams/lesen_content.dart';
+import '../exams/exam_run.dart';
 import '../exams/module_loader.dart';
 import '../mobile/app_dialogs.dart';
 import '../mobile/goethe_widgets.dart';
@@ -69,8 +70,11 @@ class _LoaderState extends State<_Loader> {
         case ModuleLocked():
           await showWebAccessSheet(context);
           if (mounted) context.go(Routes.level(widget.ref.provider, widget.ref.level));
-        case ModuleReady(inProgress: null):
-          context.go(Routes.examIntro(widget.ref)); // start from the countdown
+        case ModuleReady(inProgress: final a) when !runOwns(auth, widget.ref, a?.id):
+          // Not started in this tab (reload, bookmark): as in the mobile app
+          // nothing is resumed, the exam is over.
+          await endRun(auth);
+          if (mounted) context.go(Routes.level(widget.ref.provider, widget.ref.level));
         case ModuleReady():
           final s = state;
           final serverNow = await auth.exams.serverNow();
@@ -202,8 +206,8 @@ class _LesenScreenState extends State<_LesenScreen> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             title: const Text('Prüfung verlassen?',
                 style: TextStyle(fontFamily: serif, fontWeight: FontWeight.bold, color: GoetheColors.red)),
-            content: const Text('Die Zeit läuft weiter. Ihre Antworten bleiben gespeichert.',
-                style: TextStyle(color: GoetheColors.inkSoft)),
+            // The mobile app's dialog: leaving ends the exam.
+            content: const Text('Ihre Antworten gehen verloren.', style: TextStyle(color: GoetheColors.inkSoft)),
             actions: [
               TextButton(
                   onPressed: () => Navigator.of(context).pop(false),
@@ -219,8 +223,8 @@ class _LesenScreenState extends State<_LesenScreen> {
         ) ??
         false;
     if (leave && mounted) {
-      await s.flush();
-      if (mounted) context.go(Routes.level(widget.ref.provider, widget.ref.level));
+      await endRun(AppScope.read(context));
+      if (mounted) context.go(Routes.home);
     }
   }
 
@@ -263,10 +267,12 @@ class _LesenScreenState extends State<_LesenScreen> {
   Future<void> _after(AuthController auth, String attemptId) async {
     ExamRef? next;
     try {
-      next = await nextModuleAfter(auth, widget.ref);
+      next = await nextModule(auth, widget.ref);
     } catch (_) {}
     if (!mounted) return;
-    context.go(next != null ? Routes.examIntro(next) : Routes.examResult(widget.ref, attemptId: attemptId));
+    // As in the mobile app: straight on to the next module's countdown
+    // (a locked one shows the end of the free preview there).
+    context.go(next != null ? Routes.examIntro(next) : Routes.examResult(widget.ref));
   }
 
   /// Desktop: texts left, tasks right, each with its own scrolling.
