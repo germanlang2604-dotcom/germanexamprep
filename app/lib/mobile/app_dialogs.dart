@@ -180,7 +180,7 @@ class WebAccessPanel extends StatelessWidget {
               'Auto-renews weekly. Cancel anytime. Speaking section available 2 times per day. Schreiben: unlimited automatic scoring against the official criteria.'),
           plan('Monthly Premium', '\$40', ' / month',
               'Auto-renews at \$40. Cancel anytime. Speaking section available 3 times per day. Schreiben: unlimited automatic scoring against the official criteria.'),
-          const Text('Free preview: Goethe B2 Exam 1 Lesen and Hören.',
+          const Text('Free preview: Exam 1 Lesen, Hören and Schreiben (with automatic scoring).',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: GoetheColors.inkSoft, height: 1.45)),
           const SizedBox(height: 6),
           const Text('Subscriptions open soon.',

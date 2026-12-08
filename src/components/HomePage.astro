@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import PhoneHome from './PhoneHome.astro';
 import PhoneStory from './PhoneStory.astro';
 import Picker from './Picker.astro';
+import PricingSegments from './PricingSegments.astro';
 import ScoreTable from './ScoreTable.astro';
 import StoreButtons from './StoreButtons.astro';
 import DtzScale from './DtzScale.astro';
@@ -148,32 +149,7 @@ const jsonLd = [
         <div class="eyebrow">{d.pricing.eyebrow}</div>
         <h2>{d.pricing.h2}</h2>
       </div>
-      <div class="plans">
-        <div class="plan free">
-          <h3>{d.pricing.free}</h3>
-          <div class="price" dir="ltr">$0</div>
-          <div class="per">{d.pricing.freePer}</div>
-          <ul>{d.pricing.freeList.map((x) => <li>{x}</li>)}</ul>
-          <a class="btn btn-line" href="#download">{d.pricing.freeBtn}</a>
-        </div>
-        <div class="plan">
-          <h3>{d.pricing.week}</h3>
-          <div class="price" dir="ltr">$9.99</div>
-          <div class="per">{d.pricing.weekPer}</div>
-          <ul>{d.pricing.weekList.map((x) => <li>{x}</li>)}</ul>
-          <a class="btn btn-ink" href="#download">{d.pricing.weekBtn}</a>
-        </div>
-        <div class="plan best">
-          <span class="flag">{d.pricing.best}</span>
-          <h3>{d.pricing.month}</h3>
-          <div class="price" dir="ltr">$24.99</div>
-          <div class="per">{d.pricing.monthPer}</div>
-          <ul>{d.pricing.monthList.map((x) => <li>{x}</li>)}</ul>
-          <a class="btn" href="#download">{d.pricing.monthBtn}</a>
-        </div>
-      </div>
-      <p class="fine">{d.pricing.fine}</p>
-      <p class="fine web-note">{d.pricing.webNote} <a href={legalPath(lang === 'de' ? 'de' : 'en', 'pricing')}>{d.pricing.webLink} ›</a></p>
+      <PricingSegments lang={lang} />
     </div>
   </section>
 

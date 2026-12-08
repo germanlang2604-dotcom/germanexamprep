@@ -76,8 +76,15 @@ export interface Dict {
     week: string; weekPer: string; weekList: string[]; weekBtn: string;
     month: string; monthPer: string; monthList: string[]; monthBtn: string;
     best: string; fine: string;
-    /** Line under the app plans about the web exams and their own plans. */
-    webNote: string; webLink: string;
+    /** The two segments of the prices: the mobile app and the web app. */
+    app: { title: string; sub: string };
+    web: {
+      title: string; sub: string;
+      freePer: string; freeList: string[]; freeBtn: string;
+      weekPer: string; weekList: string[];
+      monthPer: string; monthList: string[];
+      openBtn: string; fine: string; details: string;
+    };
   };
   final: { h2a: string; h2em: string; p: string };
   footer: { privacy: string; contact: string; disclaimer: string; languages: string; exams: string;

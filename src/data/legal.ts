@@ -24,36 +24,19 @@ const ADDRESS_LINE = ADDRESS.join(', ');
 
 const en: Record<LegalId, LegalDoc> = {
   pricing: {
-    title: 'Web Prices: Goethe B2 Mock Exams in Your Browser',
-    description: `Web subscription for the online German exams: $${W.week} per week or $${W.month} per month, cancel anytime. Exam 1 Lesen and Hören free with an account.`,
-    h1: 'Prices for the web exams',
+    title: 'Prices: Mobile App and Web App · German Exam Simulator',
+    description: `Web subscription for the online German exams: $${W.week} per week or $${W.month} per month, cancel anytime. Exam 1 Lesen, Hören and Schreiben free with an account. Mobile app plans in the App Store and on Google Play.`,
+    h1: 'Prices',
     updated: UPDATED.en,
-    intro: 'The web exams of German Exam Simulator run in your browser, with no app to install. They have their own plans, separate from the mobile app.',
-    plans: [
-      { name: 'Weekly Pass', price: `$${W.week}`, per: 'per week', note: 'Auto-renews weekly. Cancel anytime.', features: [
-        `Sprechen (speaking exam simulation with a simulated examiner and exam partner, official exam format): ${FAIR.sprechenWeekly} times per day`,
-        'Schreiben: unlimited automatic scoring against the official criteria, with feedback',
-        'All web exams: Goethe B2 now; Goethe C1, telc B2 and telc C1 as they are added',
-        'Lesen and Hören: no daily limit',
-      ] },
-      { name: 'Monthly Premium', price: `$${W.month}`, per: 'per month', note: 'Auto-renews monthly. Cancel anytime.', featured: true, features: [
-        `Sprechen (speaking exam simulation with a simulated examiner and exam partner, official exam format): ${FAIR.sprechenMonthly} times per day`,
-        'Schreiben: unlimited automatic scoring against the official criteria, with feedback',
-        'All web exams: Goethe B2 now; Goethe C1, telc B2 and telc C1 as they are added',
-        'Lesen and Hören: no daily limit',
-      ] },
-      { name: 'Free preview', price: '$0', per: 'with an account', note: 'No payment, no time limit.', features: [
-        'Goethe B2 Exam 1: Lesen and Hören',
-      ], excluded: ['Schreiben and Sprechen (their automatic scoring uses paid third-party services)', 'Exams 2–5 and the other exams'] },
-    ],
+    intro: 'German Exam Simulator comes as a mobile app and as a web app in your browser. Each has its own plans: one web subscription opens every web exam, telc and Goethe together.',
     blocks: [
-      { h: 'Plans', ul: [
-        'Free: create an account and take Exam 1 Lesen and Hören of Goethe B2.',
+      { h: 'Web App plans', ul: [
+        'Free: create an account and take Exam 1 Lesen, Hören and Schreiben (with automatic scoring). Sprechen needs a plan.',
         `Weekly Pass: $${W.week} per week. Renews every 7 days until you cancel.`,
         `Monthly Premium: $${W.month} per month. Renews every month until you cancel.`,
       ] },
-      { h: 'What is included', ul: [
-        'All exams in the web app: Goethe B2 now; Goethe C1, telc B2 and telc C1 as they are added, at no extra cost.',
+      { h: 'What the web subscription includes', ul: [
+        'All web exams, telc and Goethe: Goethe B2 now; Goethe C1, telc B2 and telc C1 as they are added, at no extra cost.',
         'All four modules with the official timings: Lesen, Hören, Schreiben and Sprechen.',
         'Automatic scoring of Schreiben and Sprechen against the official exam criteria, with feedback, and a Sprechen exam simulation with a simulated examiner and exam partner (official exam format).',
         `Daily limits: the speaking exam (Sprechen) can be started ${FAIR.sprechenWeekly} times per day with the Weekly Pass and ${FAIR.sprechenMonthly} times per day with Monthly Premium; the count starts again every day at midnight (UTC+1). Schreiben has unlimited automatic scoring; Lesen and Hören have no limit.`,
@@ -94,7 +77,7 @@ const en: Record<LegalId, LegalDoc> = {
         'You must be at least 16 years old, or have the consent of a parent or guardian.',
       ] },
       { h: '5. Free preview and subscription', p: [
-        `With a free account you can take the free preview (Goethe B2 Exam 1 Lesen and Hören). A subscription ($${W.week} per week or $${W.month} per month) unlocks all web exams. It renews automatically until you cancel; you can cancel at any time and keep access until the end of the paid period.`,
+        `With a free account you can take the free preview (Exam 1 Lesen, Hören and Schreiben, with automatic scoring). A subscription ($${W.week} per week or $${W.month} per month) unlocks all web exams. It renews automatically until you cancel; you can cancel at any time and keep access until the end of the paid period.`,
       ] },
       { h: '6. Fair use', p: [
         `The speaking exam can be started a limited number of times per day, as shown on the [prices](${legalPath('en', 'pricing')}) page (currently ${FAIR.sprechenWeekly} times with the Weekly Pass and ${FAIR.sprechenMonthly} with Monthly Premium). Do not share your account, automate the service or try to copy the exam content. To protect the service against abuse, unusually heavy automated use may be slowed down or stopped.`,
@@ -202,36 +185,19 @@ const en: Record<LegalId, LegalDoc> = {
 
 const de: Record<LegalId, LegalDoc> = {
   pricing: {
-    title: 'Web-Preise: Goethe B2 Probeprüfungen im Browser',
-    description: `Web-Abo für die Online-Deutschprüfungen: ${W.week} $ pro Woche oder ${W.month} $ pro Monat, jederzeit kündbar. Exam 1 Lesen und Hören gratis mit Konto.`,
-    h1: 'Preise der Web-Prüfungen',
+    title: 'Preise: Mobile App und Web-App · German Exam Simulator',
+    description: `Web-Abo für die Online-Deutschprüfungen: ${W.week} $ pro Woche oder ${W.month} $ pro Monat, jederzeit kündbar. Exam 1 Lesen, Hören und Schreiben gratis mit Konto. Tarife der mobilen App im App Store und bei Google Play.`,
+    h1: 'Preise',
     updated: UPDATED.de,
-    intro: 'Die Web-Prüfungen von German Exam Simulator laufen im Browser, ohne App-Installation. Sie haben eigene Tarife, getrennt von der mobilen App.',
-    plans: [
-      { name: 'Weekly Pass', price: `${W.week} $`, per: 'pro Woche', note: 'Verlängert sich wöchentlich. Jederzeit kündbar.', features: [
-        `Sprechen (Simulation der mündlichen Prüfung mit simulierter Prüferin und Prüfungspartnerin, offizielles Prüfungsformat): ${FAIR.sprechenWeekly}-mal pro Tag`,
-        'Schreiben: automatische Bewertung nach den offiziellen Kriterien mit Rückmeldung, unbegrenzt',
-        'Alle Web-Prüfungen: jetzt Goethe B2; Goethe C1, telc B2 und telc C1, sobald sie hinzukommen',
-        'Lesen und Hören: ohne Tageslimit',
-      ] },
-      { name: 'Monthly Premium', price: `${W.month} $`, per: 'pro Monat', note: 'Verlängert sich monatlich. Jederzeit kündbar.', featured: true, features: [
-        `Sprechen (Simulation der mündlichen Prüfung mit simulierter Prüferin und Prüfungspartnerin, offizielles Prüfungsformat): ${FAIR.sprechenMonthly}-mal pro Tag`,
-        'Schreiben: automatische Bewertung nach den offiziellen Kriterien mit Rückmeldung, unbegrenzt',
-        'Alle Web-Prüfungen: jetzt Goethe B2; Goethe C1, telc B2 und telc C1, sobald sie hinzukommen',
-        'Lesen und Hören: ohne Tageslimit',
-      ] },
-      { name: 'Kostenlose Vorschau', price: '0 $', per: 'mit Konto', note: 'Ohne Zahlung, ohne Zeitlimit.', features: [
-        'Goethe B2 Exam 1: Lesen und Hören',
-      ], excluded: ['Schreiben und Sprechen (die automatische Bewertung nutzt kostenpflichtige externe Dienste)', 'Exams 2–5 und die übrigen Prüfungen'] },
-    ],
+    intro: 'German Exam Simulator gibt es als mobile App und als Web-App im Browser, jeweils mit eigenen Tarifen: Ein Web-Abo öffnet alle Web-Prüfungen, telc und Goethe zusammen.',
     blocks: [
-      { h: 'Tarife', ul: [
-        'Kostenlos: Konto anlegen und Exam 1 Lesen und Hören des Goethe B2 machen.',
+      { h: 'Tarife der Web-App', ul: [
+        'Kostenlos: Konto anlegen und Exam 1 Lesen, Hören und Schreiben (mit automatischer Bewertung) machen. Für Sprechen braucht es einen Tarif.',
         `Weekly Pass: ${W.week} $ pro Woche. Verlängert sich alle 7 Tage, bis Sie kündigen.`,
         `Monthly Premium: ${W.month} $ pro Monat. Verlängert sich monatlich, bis Sie kündigen.`,
       ] },
-      { h: 'Was enthalten ist', ul: [
-        'Alle Prüfungen der Web-App: jetzt Goethe B2; Goethe C1, telc B2 und telc C1, sobald sie hinzukommen, ohne Aufpreis.',
+      { h: 'Was das Web-Abo enthält', ul: [
+        'Alle Web-Prüfungen, telc und Goethe: jetzt Goethe B2; Goethe C1, telc B2 und telc C1, sobald sie hinzukommen, ohne Aufpreis.',
         'Alle vier Module mit den offiziellen Zeiten: Lesen, Hören, Schreiben und Sprechen.',
         'Automatische Bewertung von Schreiben und Sprechen nach den offiziellen Prüfungskriterien, mit Rückmeldung, und eine Simulation der Sprechen-Prüfung mit simulierter Prüferin und Prüfungspartnerin (offizielles Prüfungsformat).',
         `Tageslimits: Die mündliche Prüfung (Sprechen) kann mit dem Weekly Pass ${FAIR.sprechenWeekly}-mal und mit Monthly Premium ${FAIR.sprechenMonthly}-mal pro Tag begonnen werden; die Zählung beginnt jeden Tag um Mitternacht (UTC+1) neu. Schreiben: automatische Bewertung unbegrenzt; Lesen und Hören ohne Limit.`,
@@ -272,7 +238,7 @@ const de: Record<LegalId, LegalDoc> = {
         'Sie müssen mindestens 16 Jahre alt sein oder die Zustimmung eines Erziehungsberechtigten haben.',
       ] },
       { h: '5. Kostenlose Vorschau und Abo', p: [
-        `Mit einem kostenlosen Konto können Sie die kostenlose Vorschau nutzen (Goethe B2 Exam 1 Lesen und Hören). Ein Abo (${W.week} $ pro Woche oder ${W.month} $ pro Monat) schaltet alle Web-Prüfungen frei. Es verlängert sich automatisch, bis Sie kündigen; Sie können jederzeit kündigen und behalten den Zugang bis zum Ende des bezahlten Zeitraums.`,
+        `Mit einem kostenlosen Konto können Sie die kostenlose Vorschau nutzen (Exam 1 Lesen, Hören und Schreiben, mit automatischer Bewertung). Ein Abo (${W.week} $ pro Woche oder ${W.month} $ pro Monat) schaltet alle Web-Prüfungen frei. Es verlängert sich automatisch, bis Sie kündigen; Sie können jederzeit kündigen und behalten den Zugang bis zum Ende des bezahlten Zeitraums.`,
       ] },
       { h: '6. Faire Nutzung', p: [
         `Die mündliche Prüfung kann pro Tag begrenzt oft begonnen werden, wie auf der Seite [Preise](${legalPath('de', 'pricing')}) angegeben (derzeit ${FAIR.sprechenWeekly}-mal mit dem Weekly Pass und ${FAIR.sprechenMonthly}-mal mit Monthly Premium). Teilen Sie Ihr Konto nicht, automatisieren Sie den Dienst nicht und kopieren Sie keine Prüfungsinhalte. Zum Schutz vor Missbrauch kann ungewöhnlich starke automatisierte Nutzung gebremst oder gestoppt werden.`,

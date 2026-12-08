@@ -1,0 +1,84 @@
+---
+// Prices in two equal segments: the mobile app (store plans, store buttons)
+// and the web app (one web subscription for every web exam, telc and
+// Goethe). Used on the home page and on the prices page.
+import StoreButtons from './StoreButtons.astro';
+import { WEB_APP, WEB_PRICES, homePath, legalPath, type Lang } from '../data/site';
+import { dict } from '../i18n';
+
+interface Props { lang: Lang; webFirst?: boolean; level?: 2 | 3; details?: boolean }
+const { lang, webFirst = false, level = 3, details = true } = Astro.props;
+const d = dict(lang);
+const p = d.pricing;
+const H = level === 2 ? 'h2' : 'h3';
+const download = `${homePath(lang)}#download`;
+const order = webFirst ? ['web', 'app'] : ['app', 'web'];
+---
+<div class="price-segs">
+  {order.map((seg) => seg === 'app' ? (
+    <section class="price-seg" id="pricing-app">
+      <div class="seg-head">
+        <H class="seg-title">{p.app.title}</H>
+        <p>{p.app.sub}</p>
+      </div>
+      <div class="plans">
+        <div class="plan free">
+          <h4>{p.free}</h4>
+          <div class="price" dir="ltr">$0</div>
+          <div class="per">{p.freePer}</div>
+          <ul>{p.freeList.map((x) => <li>{x}</li>)}</ul>
+          <a class="btn btn-line" href={download}>{p.freeBtn}</a>
+        </div>
+        <div class="plan">
+          <h4>{p.week}</h4>
+          <div class="price" dir="ltr">$9.99</div>
+          <div class="per">{p.weekPer}</div>
+          <ul>{p.weekList.map((x) => <li>{x}</li>)}</ul>
+          <a class="btn btn-ink" href={download}>{p.weekBtn}</a>
+        </div>
+        <div class="plan best">
+          <span class="flag">{p.best}</span>
+          <h4>{p.month}</h4>
+          <div class="price" dir="ltr">$24.99</div>
+          <div class="per">{p.monthPer}</div>
+          <ul>{p.monthList.map((x) => <li>{x}</li>)}</ul>
+          <a class="btn" href={download}>{p.monthBtn}</a>
+        </div>
+      </div>
+      <p class="fine">{p.fine}</p>
+      <StoreButtons lang={lang} />
+    </section>
+  ) : (
+    <section class="price-seg web" id="pricing-web">
+      <div class="seg-head">
+        <H class="seg-title">{p.web.title}</H>
+        <p>{p.web.sub}</p>
+      </div>
+      <div class="plans">
+        <div class="plan free">
+          <h4>{p.free}</h4>
+          <div class="price" dir="ltr">$0</div>
+          <div class="per">{p.web.freePer}</div>
+          <ul>{p.web.freeList.map((x) => <li>{x}</li>)}</ul>
+          <a class="btn btn-line" href={WEB_APP}>{p.web.freeBtn}</a>
+        </div>
+        <div class="plan">
+          <h4>{p.week}</h4>
+          <div class="price" dir="ltr">${WEB_PRICES.week}</div>
+          <div class="per">{p.web.weekPer}</div>
+          <ul>{p.web.weekList.map((x) => <li>{x}</li>)}</ul>
+          <a class="btn btn-ink" href={WEB_APP}>{p.web.openBtn}</a>
+        </div>
+        <div class="plan best">
+          <span class="flag">{p.best}</span>
+          <h4>{p.month}</h4>
+          <div class="price" dir="ltr">${WEB_PRICES.month}</div>
+          <div class="per">{p.web.monthPer}</div>
+          <ul>{p.web.monthList.map((x) => <li>{x}</li>)}</ul>
+          <a class="btn" href={WEB_APP}>{p.web.openBtn}</a>
+        </div>
+      </div>
+      <p class="fine">{p.web.fine}{details && <> <a href={legalPath(lang === 'de' ? 'de' : 'en', 'pricing')}>{p.web.details} ›</a></>}</p>
+    </section>
+  ))}
+</div>
