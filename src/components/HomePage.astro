@@ -7,9 +7,9 @@ import ScoreTable from './ScoreTable.astro';
 import StoreButtons from './StoreButtons.astro';
 import DtzScale from './DtzScale.astro';
 import { EXAMS, FAMILIES, type Family } from '../data/exams';
-import { SITE, STORE, homePath, examPath, type ExamId, type Lang } from '../data/site';
+import { SITE, STORE, homePath, examPath, legalPath, type ExamId, type Lang } from '../data/site';
 import { alternates, dict } from '../i18n';
-import { pickerPayload, storySteps } from '../lib/render';
+import { pickerPayload, pickerFamilies, soonLevels, storySteps } from '../lib/render';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -20,12 +20,13 @@ const steps = storySteps(def, d);
 const stepOrder = [
   ['lesen', 'Lesen'], ['hoeren', 'Hören'], ['schreiben', 'Schreiben'], ['sprechen', 'Sprechen'], ['result', 'Ergebnis'],
 ] as const;
-const payload = { i18n: { exam: d.picker.exam, level: d.picker.level, soon: d.picker.soon }, exams: pickerPayload(d) };
+const payload = { i18n: { exam: d.picker.exam, level: d.picker.level, soon: d.picker.soon, web: d.picker.web }, fams: pickerFamilies(), exams: pickerPayload(d) };
 
 const levelSub: Record<ExamId, string> = {
   'telc-a1': 'Start Deutsch 1', 'telc-a2': 'Start Deutsch 2', 'telc-b1': 'Zertifikat Deutsch',
   dtz: d.levels.integration,
   'goethe-a1': 'Start Deutsch 1', 'goethe-a2': 'Goethe-Zertifikat A2', 'goethe-b1': 'Goethe-Zertifikat B1',
+  'goethe-b2': 'Goethe-Zertifikat B2',
 };
 const fams = Object.keys(FAMILIES) as Family[];
 
@@ -104,11 +105,11 @@ const jsonLd = [
             <p>{d.family[f].desc}</p>
             <div class="lvls">
               {FAMILIES[f].levels.map((id) => (
-                <a class="lvl" href={examPath(lang, id)}>
-                  <b dir="ltr">{EXAMS[id].level}</b><span>{levelSub[id]}</span><span class="go">{d.formats.guide} ›</span>
+                <a class:list={['lvl', { web: EXAMS[id].web }]} href={examPath(lang, id)}>
+                  <b dir="ltr">{EXAMS[id].level}</b><span>{levelSub[id]}{EXAMS[id].web && <span class="pill-web">{d.picker.web}</span>}</span><span class="go">{d.formats.guide} ›</span>
                 </a>
               ))}
-              {f !== 'dtz' && (['B2', 'C1'] as const).map((l) => (
+              {soonLevels(f).map((l) => (
                 <div class="lvl soon"><b dir="ltr">{l}</b><span>{d.levels[l]}</span><span class="go pill-soon">{d.formats.soon}</span></div>
               ))}
               {f === 'dtz' && <DtzScale lang={lang} />}
@@ -163,6 +164,7 @@ const jsonLd = [
         </div>
       </div>
       <p class="fine">{d.pricing.fine}</p>
+      <p class="fine web-note">{d.pricing.webNote} <a href={legalPath(lang === 'de' ? 'de' : 'en', 'pricing')}>{d.pricing.webLink} ›</a></p>
     </div>
   </section>
 

@@ -14,9 +14,14 @@ export const LANG_META: Record<Lang, { name: string; dir: 'ltr' | 'rtl'; ogLocal
   ru: { name: 'Русский', dir: 'ltr', ogLocale: 'ru_RU' },
 };
 
-export const EXAM_IDS = ['telc-a1', 'telc-a2', 'telc-b1', 'dtz', 'goethe-a1', 'goethe-a2', 'goethe-b1'] as const;
+export const EXAM_IDS = ['telc-a1', 'telc-a2', 'telc-b1', 'dtz', 'goethe-a1', 'goethe-a2', 'goethe-b1', 'goethe-b2'] as const;
 export type ExamId = (typeof EXAM_IDS)[number];
 
+/** Exams taken in the browser (germanexamprep.org/app/), not in the mobile app. */
+export const WEB_EXAMS: readonly ExamId[] = ['goethe-b2'];
+export const isWeb = (id: ExamId) => WEB_EXAMS.includes(id);
+/** The web app (sign-in and sign-up). */
+export const WEB_APP = 'https://germanexamprep.org/app/';
 /** Web subscription prices in US dollars (Paddle). */
 export const WEB_PRICES = { week: 25, month: 40 };
 

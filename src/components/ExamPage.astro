@@ -5,7 +5,7 @@ import ScoreTable from './ScoreTable.astro';
 import StoreButtons from './StoreButtons.astro';
 import DtzScale from './DtzScale.astro';
 import { EXAMS, relatedExams, timeline, type Module } from '../data/exams';
-import { SITE, examPath, homePath, type ExamId, type Lang } from '../data/site';
+import { SITE, WEB_PRICES, WEB_APP, examPath, homePath, legalPath, type ExamId, type Lang } from '../data/site';
 import { alternates, dict } from '../i18n';
 import { moduleTime } from '../lib/render';
 
@@ -21,7 +21,9 @@ const oralTotal = t.oral.reduce((s, b) => s + b.minutes, 0);
 const oralPct = Math.round((oralTotal / e.written) * 100);
 const maxW = Math.max(...t.written.map((b) => b.minutes));
 const maxO = Math.max(...t.oral.map((b) => b.minutes));
-const faqs = [d.exam.faqDuration(e, d), d.exam.faqPass(e, c), ...c.faq, d.exam.faqApp(e)];
+const web = e.web === true;
+const faqs = [d.exam.faqDuration(e, d), d.exam.faqPass(e, c), ...c.faq, web ? d.exam.web.faq(e) : d.exam.faqApp(e)];
+const pricingHref = legalPath(lang === 'de' ? 'de' : 'en', 'pricing');
 
 function stats(m: Module): { text: string; pts?: boolean }[] {
   const out: { text: string; pts?: boolean }[] = [];
@@ -56,7 +58,7 @@ const jsonLd = [
   },
 ];
 ---
-<Base lang={lang} title={c.title} description={c.description} path={path} alternates={alternates({ kind: 'exam', id })} ogType="article" jsonLd={jsonLd}>
+<Base lang={lang} title={c.title} description={c.description} path={path} alternates={alternates({ kind: 'exam', id })} ogType="article" jsonLd={jsonLd} navCta={web ? { href: WEB_APP, label: d.exam.web.start } : undefined}>
   <section class={`x-hero ruled fam-${e.family}`}>
     <div class="wrap x-hero-grid">
       <div>
@@ -67,7 +69,7 @@ const jsonLd = [
             <li aria-current="page"><bdi>{e.short}</bdi></li>
           </ol>
         </nav>
-        <div class="eyebrow x-eyebrow"><span class="fam-dot" aria-hidden="true"></span>{d.family[e.family].tag} · {e.level}</div>
+        <div class="eyebrow x-eyebrow"><span class="fam-dot" aria-hidden="true"></span>{d.family[e.family].tag} · {e.level}{web && <span class="pill-web">{d.exam.web.badge}</span>}</div>
         <h1>{c.h1}</h1>
         <p class="lede">{c.lede}</p>
         <ul class="keyfacts">
@@ -75,7 +77,12 @@ const jsonLd = [
           <li><span>{d.exam.oral}</span><b>{d.fx.min(e.oral, true)}</b></li>
           <li><span>{d.exam.passMark}</span><b>{d.fx.passShort(e)}</b></li>
         </ul>
-        <StoreButtons lang={lang} />
+        {web ? (
+          <div class="web-start">
+            <a class="btn btn-ink btn-lg" href={WEB_APP}>{d.exam.web.start}</a>
+            <p>{d.exam.web.startNote}</p>
+          </div>
+        ) : <StoreButtons lang={lang} />}
       </div>
       <div class="x-phone">
         <div class="phone" role="img" aria-label={`${e.short}: Prüfungsergebnis`}>
@@ -164,6 +171,35 @@ const jsonLd = [
     </div>
   </section>
 
+  {web && (
+    <section class="x-sec web-plans" id="web-plans">
+      <div class="wrap">
+        <h2>{d.exam.web.priceTitle}</h2>
+        <div class="plans">
+          <div class="plan free">
+            <h3>{d.pricing.free}</h3>
+            <div class="price" dir="ltr">$0</div>
+            <p class="per">{d.exam.web.free}</p>
+            <a class="btn btn-line" href={WEB_APP}>{d.exam.web.start}</a>
+          </div>
+          <div class="plan">
+            <h3>{d.exam.web.week}</h3>
+            <div class="price" dir="ltr">${WEB_PRICES.week}</div>
+            <div class="per">{d.exam.web.perWeek}</div>
+            <ul><li>{d.exam.web.limitWeek}</li>{d.exam.web.includes.map((x) => <li>{x}</li>)}</ul>
+          </div>
+          <div class="plan best">
+            <h3>{d.exam.web.month}</h3>
+            <div class="price" dir="ltr">${WEB_PRICES.month}</div>
+            <div class="per">{d.exam.web.perMonth}</div>
+            <ul><li>{d.exam.web.limitMonth}</li>{d.exam.web.includes.map((x) => <li>{x}</li>)}</ul>
+          </div>
+        </div>
+        <p class="fine"><a href={pricingHref}>{d.exam.web.details} ›</a></p>
+      </div>
+    </section>
+  )}
+
   <section class="x-sec">
     <div class="wrap">
       <h2>{d.exam.tipsTitle}</h2>
@@ -185,10 +221,10 @@ const jsonLd = [
   <section class="x-cta" id="download">
     <div class="wrap">
       <div>
-        <h2>{d.exam.ctaTitle(e)}</h2>
-        <p>{d.exam.ctaText}</p>
+        <h2>{web ? d.exam.web.ctaTitle(e) : d.exam.ctaTitle(e)}</h2>
+        <p>{web ? d.exam.web.ctaText : d.exam.ctaText}</p>
       </div>
-      <StoreButtons lang={lang} long />
+      {web ? <a class="btn btn-lg" href={WEB_APP}>{d.exam.web.start}</a> : <StoreButtons lang={lang} long />}
     </div>
   </section>
 

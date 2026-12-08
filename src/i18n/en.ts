@@ -124,7 +124,7 @@ export const en: Dict = {
     },
     sprechenLead: 'Most apps skip the oral exam. Here a simulated exam partner takes the other candidate’s seat.',
   },
-  picker: { exam: 'Exam', level: 'Level', soon: 'soon' },
+  picker: { exam: 'Exam', level: 'Level', soon: 'soon', web: "Web" },
   formats: {
     eyebrow: 'Choose your format',
     h2: 'Three exam formats. One simulator.',
@@ -151,6 +151,8 @@ export const en: Dict = {
     month: 'Monthly Premium', monthPer: 'per month · cancel anytime', monthList: ['All exams unlocked', 'Speaking 3× per day', 'Auto-renews monthly'], monthBtn: 'Go monthly',
     best: 'BEST VALUE',
     fine: 'Prices vary by region and are shown in your local currency in the app.',
+    webNote: "Goethe B2 runs in your browser and has its own web plans: $25 per week or $40 per month.",
+    webLink: "Web prices",
   },
   final: { h2a: 'Walk in having done it', h2em: 'before.', p: 'Download the app and take your first full mock exam today. Exam 1 is free, no account required.' },
   footer: {
@@ -201,6 +203,20 @@ export const en: Dict = {
       q: `How can I practise for ${e.short} at home?`,
       a: `German Exam Simulator has complete ${e.short} mock exams with the same parts and timings as the real exam, including a simulated Sprechen exam, and scores them the way the certificate does. Exam 1 is free and needs no account.`,
     }),
+    web: {
+      badge: "Web exam · in your browser",
+      start: "Start free",
+      startNote: "Free account. Exam 1 Lesen and Hören are free. No app needed.",
+      ctaTitle: (e) => `Take the full ${e.short} mock exam in your browser`,
+      ctaText: "Four modules with the official timings. Lesen and Hören are scored at once; Schreiben and Sprechen are scored automatically against the official criteria, with feedback. Sprechen is a simulation of the pair exam, with a simulated examiner and exam partner.",
+      priceTitle: "Web plans",
+      week: "Week", month: "Month", perWeek: "per week", perMonth: "per month",
+      limitWeek: "Sprechen exam simulation: 2 times per day; Schreiben: unlimited", limitMonth: "Sprechen exam simulation: 3 times per day; Schreiben: unlimited",
+      includes: ["All web exams: Goethe B2 now, Goethe C1, telc B2 and telc C1 as they are added", "Automatic scoring of Schreiben and Sprechen against the official criteria, with feedback", "Cancel anytime"],
+      free: "Free with an account: Exam 1 Lesen and Hören.",
+      details: "Prices, renewal and cancellation",
+      faq: (e) => ({ q: `Can I practise ${e.short} online?`, a: `Yes. ${e.short} runs in your browser at germanexamprep.org/app/, so you need no app. With a free account you can take Exam 1 Lesen and Hören. A web subscription ($25 per week or $40 per month, cancel anytime) unlocks every mock exam, including Schreiben and Sprechen with automatic scoring against the official criteria.` }),
+    },
   },
 
   exams: {
@@ -478,6 +494,59 @@ export const en: Dict = {
       faq: [
         { q: 'Can I take the Goethe B1 modules separately?', a: 'Yes. The exam is modular: you can take all four modules on one day or one at a time, and each module you pass is certified on its own.' },
         { q: 'Do I need all four modules for citizenship?', a: 'Yes. For naturalisation or permanent residence the authorities expect B1 in all four skills, so you need a pass in every module.' },
+      ],
+    },
+    'goethe-b2': {
+      title: "Goethe B2 Exam: Structure, Scoring & Online Mock Test",
+      description: "Goethe-Zertifikat B2 explained: four modules, each passed from 60 of 100 points. Lesen 65 min, Hören 40, Schreiben 75, Sprechen 15. Practise online.",
+      h1: "Goethe B2 exam: structure, scoring and online practice",
+      lede: "The Goethe-Zertifikat B2 shows that you can follow complex texts and discussions, argue your point of view in writing and hold your own in a discussion. Practise every module in your browser, including a simulated Sprechen exam.",
+      purpose: "B2 is asked for by many universities, employers and professional bodies, for example for nursing and other regulated professions, and for jobs where German is the working language. The Goethe B2 is modular: you can take the four modules together or one at a time.",
+      modules: {
+        lesen: {
+          summary: "Five parts with 30 tasks: opinions, press articles, readers’ comments and rules.",
+          teile: [
+            "Four short texts with opinions, for example forum posts: match nine statements to the authors.",
+            "A press article with six gaps: put the missing sentences back, choosing from eight.",
+            "An article with six questions (a, b or c).",
+            "Readers’ comments: match six statements to the comments.",
+            "Rules or guidelines, for example at work: match three headings to the sections.",
+          ],
+        },
+        hoeren: {
+          summary: "Four parts with 30 tasks: everyday texts, a radio interview, a discussion and a talk.",
+          teile: [
+            "Five short texts from everyday life and the radio, with two tasks each. Played once.",
+            "A radio interview with six questions (a, b or c). Played twice.",
+            "A discussion with several speakers: who says what? Six tasks. Played once.",
+            "A talk or lecture with eight questions (a, b or c). Played twice.",
+          ],
+        },
+        schreiben: {
+          summary: "A forum post and a formal message in 75 minutes.",
+          teile: [
+            "A forum post on a social topic: give and support your opinion on four points, about 150 words.",
+            "A formal message in a work context, for example to a manager or a colleague, about 100 words.",
+          ],
+        },
+        sprechen: {
+          summary: "A pair exam after 15 minutes of preparation. In the web exam it is simulated: the examiner and your exam partner are simulated, with synthetic voices.",
+          teile: [
+            "Give a talk of about four minutes on one of two topics, then answer questions. Listen to your partner’s talk and ask a question about it.",
+            "Discuss a question with your partner, exchange arguments and sum up your position at the end.",
+          ],
+        },
+      },
+      scoring: "Each module is scored on its own, out of 100, and you pass it from 60 points. You can take and pass the modules separately. In Sprechen, Teil 1 is worth 44 points (talk 32, questions 12), the discussion 40 and pronunciation 16.",
+      tips: [
+        { t: "Keep moving in Lesen", d: "65 minutes for 30 tasks and long texts is tight. Do not get stuck on the gaps in Teil 2: come back to them at the end." },
+        { t: "Read ahead in Hören", d: "Teil 1 and Teil 3 are played only once. Use the reading time to underline what each task asks for." },
+        { t: "Cover every point in Schreiben", d: "Teil 1 needs your opinion on four points in about 150 words. Teil 2 is formal: greeting, Sie, a clear request and a closing." },
+        { t: "Structure your talk", d: "In Sprechen Teil 1 you talk for about four minutes: introduction, main part with examples, and a short conclusion. In the discussion, react to your partner’s arguments and sum up your view at the end." },
+      ],
+      faq: [
+        { q: "Can I take the Goethe B2 modules separately?", a: "Yes. The exam is modular: you can take all four modules on one day or one at a time, and each module you pass is certified on its own." },
+        { q: "Who asks for a B2 certificate?", a: "Many universities, employers and professional bodies, for example for nursing and other recognised professions. Check with the institution which certificates and modules it accepts." },
       ],
     },
   },

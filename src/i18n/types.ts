@@ -66,7 +66,8 @@ export interface Dict {
     heads: { lesen: string; hoeren: string; schreiben: string; sprechen: string; result: string };
     sprechenLead: string;
   };
-  picker: { exam: string; level: string; soon: string };
+  /** web: badge for exams taken in the browser. */
+  picker: { exam: string; level: string; soon: string; web: string };
   formats: { eyebrow: string; h2: string; p: string; guide: string; soon: string; dtzScale: string; below: string; dtzFoot: string };
   scoring: { eyebrow: string; h2: string; colModule: string; colMax: string; colPass: string; source: string };
   pricing: {
@@ -75,6 +76,8 @@ export interface Dict {
     week: string; weekPer: string; weekList: string[]; weekBtn: string;
     month: string; monthPer: string; monthList: string[]; monthBtn: string;
     best: string; fine: string;
+    /** Line under the app plans about the web exams and their own plans. */
+    webNote: string; webLink: string;
   };
   final: { h2a: string; h2em: string; p: string };
   footer: { privacy: string; contact: string; disclaimer: string; languages: string; exams: string;
@@ -101,6 +104,25 @@ export interface Dict {
     faqDuration(e: Exam, d: Dict): QA;
     faqPass(e: Exam, copy: ExamCopy): QA;
     faqApp(e: Exam): QA;
+    /** Web exams (taken in the browser): hero, call to action and price box. */
+    web: {
+      badge: string;
+      start: string;
+      startNote: string;
+      ctaTitle(e: Exam): string;
+      ctaText: string;
+      priceTitle: string;
+      week: string;
+      month: string;
+      perWeek: string;
+      perMonth: string;
+      limitWeek: string;
+      limitMonth: string;
+      includes: string[];
+      free: string;
+      details: string;
+      faq(e: Exam): QA;
+    };
   };
 
   exams: Record<ExamId, ExamCopy>;

@@ -13,8 +13,10 @@ interface Props {
   alternates: Partial<Record<Lang, string>>;
   ogType?: 'website' | 'article';
   jsonLd?: object[];
+  /** Replaces the nav's download button (web exams: sign up). */
+  navCta?: { href: string; label: string };
 }
-const { lang, title, description, path, alternates, ogType = 'website', jsonLd = [] } = Astro.props;
+const { lang, title, description, path, alternates, ogType = 'website', jsonLd = [], navCta } = Astro.props;
 const meta = LANG_META[lang];
 const canonical = SITE + path;
 const fonts = [
@@ -53,7 +55,7 @@ const fonts = [
     {jsonLd.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
   </head>
   <body>
-    <Nav lang={lang} alternates={alternates} />
+    <Nav lang={lang} alternates={alternates} cta={navCta} />
     <main id="main">
       <slot />
     </main>

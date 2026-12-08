@@ -1,7 +1,7 @@
 // Small HTML builders shared by the server-rendered pages and the home page picker,
 // so the first paint and the client-side exam switch produce identical markup.
 
-import { EXAMS, mod, phoneConfig, type Exam, type Module } from '../data/exams';
+import { EXAMS, FAMILIES, mod, phoneConfig, type Exam, type Family, type Module } from '../data/exams';
 import type { ExamId } from '../data/site';
 import type { Dict } from '../i18n/types';
 
@@ -80,4 +80,20 @@ export function pickerPayload(d: Dict) {
 
 export function factsHtml(facts: string[]): string {
   return facts.map((f) => `<li>${esc(f)}</li>`).join('');
+}
+
+/** Levels a family will offer later (B2 and C1, except those already on the site; DTZ has none). */
+export function soonLevels(f: Family): ('B2' | 'C1')[] {
+  if (f === 'dtz') return [];
+  return (['B2', 'C1'] as const).filter((l) => !FAMILIES[f].levels.some((id) => EXAMS[id].level === l));
+}
+
+/** Families for the home page picker: levels on the site, levels coming soon, web levels. */
+export function pickerFamilies() {
+  return Object.fromEntries((Object.keys(FAMILIES) as Family[]).map((f) => [f, {
+    name: FAMILIES[f].name,
+    lv: FAMILIES[f].levels.map((id) => EXAMS[id].level),
+    soon: soonLevels(f),
+    web: FAMILIES[f].levels.filter((id) => EXAMS[id].web).map((id) => EXAMS[id].level),
+  }]));
 }
