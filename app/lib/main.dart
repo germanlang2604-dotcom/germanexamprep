@@ -8,11 +8,14 @@ import 'services/auth_controller.dart';
 import 'services/link_errors.dart';
 import 'theme.dart';
 import 'web/browser.dart';
+import 'web/paddle.dart';
 import 'widgets/app_scope.dart';
 import 'widgets/shell.dart';
 
 Future<void> main() async {
   usePathUrlStrategy();
+  // Paddle.js: payment links (?_ptxn=…) open their checkout on any page.
+  paddleInit();
   WidgetsFlutterBinding.ensureInitialized();
 
   if (!AppConfig.isConfigured) {

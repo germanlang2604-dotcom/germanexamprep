@@ -32,6 +32,14 @@ class AppConfig {
 
   static const minPasswordLength = 8;
 
+  /// Paddle Billing (web subscriptions). The client-side token and price ids
+  /// are public (they are used by Paddle.js in the browser). Defaults: the
+  /// sandbox; the launch build passes the live values with --dart-define.
+  static const paddleEnv = String.fromEnvironment('PADDLE_ENV', defaultValue: 'sandbox');
+  static const paddleClientToken = String.fromEnvironment('PADDLE_CLIENT_TOKEN', defaultValue: 'test_7b7ea9ff1e0017cf40ec64381f1');
+  static const paddlePriceWeekly = String.fromEnvironment('PADDLE_PRICE_WEEKLY', defaultValue: 'pri_01m9bacggqttx5bmqshzcdta14');
+  static const paddlePriceMonthly = String.fromEnvironment('PADDLE_PRICE_MONTHLY', defaultValue: 'pri_01m9bacgspqygefekpn7tyvgvz');
+
   /// Scales the Hören reading, pause and check times. Only test builds set
   /// it (e.g. 0.05); the deploy build leaves it at 1 (official times).
   static final testTimeScale = double.tryParse(const String.fromEnvironment('TEST_TIME_SCALE')) ?? 1.0;

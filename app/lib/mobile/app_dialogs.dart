@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../config.dart';
+import 'checkout.dart';
 import '../theme.dart' show serif;
 import '../web/browser.dart';
 import 'goethe_widgets.dart';
@@ -116,29 +117,44 @@ class WebAccessPanel extends StatelessWidget {
     // As in the mobile app's paywall: plan name, price and one line each
     // (renewal, cancel anytime, speaking section per day); Schreiben has no
     // daily limit.
-    Widget plan(String title, String price, String per, String note) => Container(
+    // As in the mobile paywall a tap on a plan starts the purchase (Paddle
+    // overlay checkout; access opens through the server's webhook).
+    Widget plan(String title, String price, String per, String note, {required bool monthly}) => Container(
           margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
           decoration: BoxDecoration(
             gradient: const LinearGradient(colors: GoetheColors.gradient),
             borderRadius: BorderRadius.circular(18),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(title,
-                        style: const TextStyle(fontFamily: serif, fontSize: 19, fontWeight: FontWeight.w900, color: Colors.white)),
-                  ),
-                  Text(price, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
-                  Text(per, style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: .85))),
-                ],
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(18),
+              onTap: () => startCheckout(context, monthly: monthly),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(title,
+                              style: const TextStyle(fontFamily: serif, fontSize: 19, fontWeight: FontWeight.w900, color: Colors.white)),
+                        ),
+                        Text(price, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
+                        Text(per, style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: .85))),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(note, style: TextStyle(fontSize: 12.5, height: 1.4, color: Colors.white.withValues(alpha: .85))),
+                    const SizedBox(height: 10),
+                    Text('SUBSCRIBE ›',
+                        semanticsLabel: 'Subscribe: $title',
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 1.0, color: Colors.white)),
+                  ],
+                ),
               ),
-              const SizedBox(height: 6),
-              Text(note, style: TextStyle(fontSize: 12.5, height: 1.4, color: Colors.white.withValues(alpha: .85))),
-            ],
+            ),
           ),
         );
     return Container(
@@ -177,15 +193,13 @@ class WebAccessPanel extends StatelessWidget {
               textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: GoetheColors.inkSoft, height: 1.45)),
           const SizedBox(height: 20),
           plan('Weekly Pass', '\$25', ' / week',
-              'Auto-renews weekly. Cancel anytime. Speaking section available 2 times per day. Schreiben: unlimited automatic scoring against the official criteria.'),
+              'Auto-renews weekly. Cancel anytime. Speaking section available 2 times per day. Schreiben: unlimited automatic scoring against the official criteria.',
+              monthly: false),
           plan('Monthly Premium', '\$40', ' / month',
-              'Auto-renews at \$40. Cancel anytime. Speaking section available 3 times per day. Schreiben: unlimited automatic scoring against the official criteria.'),
+              'Auto-renews at \$40. Cancel anytime. Speaking section available 3 times per day. Schreiben: unlimited automatic scoring against the official criteria.',
+              monthly: true),
           const Text('Free preview: Exam 1 Lesen, Hören and Schreiben (with automatic scoring).',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: GoetheColors.inkSoft, height: 1.45)),
-          const SizedBox(height: 6),
-          const Text('Subscriptions open soon.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: GoetheColors.accentDark)),
         ],
       ),
     );
