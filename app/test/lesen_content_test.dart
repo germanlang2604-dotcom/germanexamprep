@@ -38,7 +38,7 @@ void main() {
 
   test('media URLs, and none when a file is missing', () {
     final c = LesenContent(sample());
-    expect(c.mediaUrl('lesen_teil2_image.jpg'), 'https://media.example/goethe/b2/exam1/lesen_teil2_image.jpg');
+    expect(c.mediaUrl('lesen_teil2.m4a'), 'https://media.example/goethe/b2/exam1/lesen_teil2.m4a');
     expect(c.mediaUrl(null), isNull);
     expect(c.mediaUrl(''), isNull);
   });

@@ -22,6 +22,22 @@ const doc = LEGAL[lang][id];
       <h1>{doc.h1}</h1>
       <p class="updated">{doc.updated}</p>
       {doc.intro && <p class="lede" set:html={inline(doc.intro)} />}
+      {doc.plans && (
+        <ul class="plans">
+          {doc.plans.map((p) => (
+            <li class:list={['plan', { featured: p.featured }]}>
+              <span class="plan-name">{p.name}</span>
+              <span class="plan-price">{p.price}</span>
+              <span class="plan-per">{p.per}</span>
+              <span class="plan-note">{p.note}</span>
+              <ul class="plan-features">
+                {p.features.map((f) => <li>{f}</li>)}
+                {p.excluded?.map((f) => <li class="no">{f}</li>)}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      )}
       {doc.blocks.map((b) => (
         <section>
           {b.h && <h2>{b.h}</h2>}

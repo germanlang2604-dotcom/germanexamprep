@@ -6,12 +6,26 @@
 // - The caller must pass the launch gate and have access to the module.
 // - Time: if the attempt is past started_at + duration + 2 min, the answers
 //   sent with the request are ignored and the saved answers are scored.
+//   Lesen: 65 minutes; Hören: 40 minutes (the module time, as in the mobile
+//   app). Hören answers of every Teil come from the request (they may change
+//   at any time, as in the mobile app).
 // - Answers come from web_solutions, which only the service role can read.
+// - Schreiben: the texts are saved, one evaluation is taken from the daily
+//   quota (web_usage), the attempt becomes "submitted" and web-evaluate
+//   scores it in the background (answer 202; the result page waits).
+//   { retry: true } starts a failed evaluation again.
+// - Sprechen: { attempt_id, snippets } (up to 3 short WAV snippets for
+//   Aussprache, passed on and never stored). The transcript was stored turn
+//   by turn by web-transcribe / web-partner; the attempt becomes "submitted"
+//   and web-evaluate scores it in the background. No evaluation quota (the
+//   speaking session was counted at its start). A retry has no snippets:
+//   Aussprache is then estimated.
 // Returns the score, Prädikat, passed and the right answers per Teil. The
 // right answers and the evidence are never returned or stored on the
 // attempt (as in the real exam).
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { cleanAnswers, isOverdue, scoreLesen } from './scoring.js';
+import { cleanAnswers, freeTextIds, isOverdue, scoreLesen } from './scoring.js';
+import { capText, limitsFor } from '../_shared/schreiben_limits.js';
 
 const ALLOWED_ORIGINS = ['https://germanexamprep.org'];
 const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
@@ -50,7 +64,7 @@ Deno.serve(async (req) => {
   const user = userData?.user;
   if (!user) return reply(401, { error: 'not_signed_in' }, cors);
 
-  let body: { attempt_id?: string; answers?: Record<string, unknown> };
+  let body: { attempt_id?: string; answers?: Record<string, unknown>; texts?: Record<string, unknown>; retry?: boolean; snippets?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -60,12 +74,14 @@ Deno.serve(async (req) => {
 
   const { data: attempt } = await admin
     .from('web_attempts')
-    .select('id, user_id, module_id, started_at, status, answers')
+    .select('id, user_id, module_id, started_at, status, answers, progress, texts, criteria')
     .eq('id', body.attempt_id)
     .maybeSingle();
   // Someone else's attempt looks the same as a missing one.
   if (!attempt || attempt.user_id !== user.id) return reply(404, { error: 'attempt_not_found' }, cors);
-  if (attempt.status !== 'in_progress') return reply(409, { error: 'already_submitted' }, cors);
+  // Schreiben: a failed evaluation can be started again.
+  const retrying = body.retry === true && attempt.status === 'submitted' && attempt.criteria?.evaluationError;
+  if (attempt.status !== 'in_progress' && !retrying) return reply(409, { error: 'already_submitted' }, cors);
 
   const { data: mod } = await admin
     .from('web_exam_modules')
@@ -79,7 +95,9 @@ Deno.serve(async (req) => {
   if (!mod || !mod.published || gate?.allowed !== true || !(mod.is_free || hasAccess === true)) {
     return reply(403, { error: 'no_access' }, cors);
   }
-  if (mod.module !== 'lesen') return reply(400, { error: 'module_not_supported_yet' }, cors);
+  if (mod.module === 'schreiben') return submitSchreiben(admin, user.id, attempt, mod, body, cors, Boolean(retrying));
+  if (mod.module === 'sprechen') return submitSprechen(admin, attempt, body, cors, Boolean(retrying));
+  if (mod.module !== 'lesen' && mod.module !== 'hoeren') return reply(400, { error: 'module_not_supported_yet' }, cors);
 
   const { data: sol } = await admin.from('web_solutions').select('solutions').eq('module_id', mod.id).single();
   if (!sol) return reply(500, { error: 'solutions_missing' }, cors);
@@ -88,9 +106,9 @@ Deno.serve(async (req) => {
   const duration = Number(mod.content?.durationMinutes ?? 65);
   const overdue = isOverdue(attempt.started_at, duration);
   const ids = Object.keys(solutions.answers);
-  const answers = overdue || body.answers == null
-    ? cleanAnswers(attempt.answers, ids)
-    : cleanAnswers(body.answers, ids);
+  const free = freeTextIds(solutions);
+  const savedAnswers = cleanAnswers(attempt.answers, ids, free);
+  const answers = overdue || body.answers == null ? savedAnswers : cleanAnswers(body.answers, ids, free);
 
   const result = scoreLesen({ answers, solutions });
   const { data: saved } = await admin
@@ -113,3 +131,92 @@ Deno.serve(async (req) => {
 
   return reply(200, { attempt: saved, overdue }, cors);
 });
+
+/**
+ * Keeps the two Schreiben texts, each cut to its Teil's safety cap (words and
+ * characters, _shared/schreiben_limits.js; the app stops typing there too).
+ */
+// deno-lint-ignore no-explicit-any
+function cleanTexts(texts: unknown, content: any): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!texts || typeof texts !== 'object' || Array.isArray(texts)) return out;
+  for (const k of ['1', '2']) {
+    const v = (texts as Record<string, unknown>)[k];
+    // deno-lint-ignore no-explicit-any
+    const part = (content?.parts ?? []).find((p: any) => String(p.teil) === k);
+    if (typeof v === 'string') out[k] = capText(v, limitsFor(content?.level, k, part)).text;
+  }
+  return out;
+}
+
+/**
+ * Schreiben: saves the texts (after the time limit only the saved ones),
+ * takes one evaluation from today's quota, marks the attempt "submitted"
+ * and starts web-evaluate, which scores it in the background.
+ */
+async function submitSchreiben(
+  // deno-lint-ignore no-explicit-any
+  admin: any, userId: string, attempt: any, mod: any,
+  body: { texts?: Record<string, unknown> }, cors: Record<string, string>, retrying: boolean,
+) {
+  const duration = Number(mod.content?.durationMinutes ?? 75);
+  const overdue = isOverdue(attempt.started_at, duration);
+  const texts = retrying || overdue || body.texts == null ? cleanTexts(attempt.texts, mod.content) : cleanTexts(body.texts, mod.content);
+
+  const { data: ok } = await admin.rpc('web_take_usage', { p_user_id: userId, p_kind: 'evaluations' });
+  if (ok !== true) {
+    const { data: limit } = await admin.rpc('web_usage_limit', { p_user_id: userId, p_kind: 'evaluations' });
+    if (!retrying) await admin.from('web_attempts').update({ texts }).eq('id', attempt.id).eq('status', 'in_progress');
+    return reply(429, { error: 'quota_exceeded', limit }, cors);
+  }
+  const from = retrying ? 'submitted' : 'in_progress';
+  const { data: saved } = await admin.from('web_attempts')
+    .update({ texts, status: 'submitted', submitted_at: new Date().toISOString(), criteria: { overdue, pending: true }, feedback: null })
+    .eq('id', attempt.id).eq('status', from)
+    .select('id, status, score, raw_score, criteria, started_at, submitted_at')
+    .maybeSingle();
+  if (!saved) {
+    await admin.rpc('web_give_back_usage', { p_user_id: userId, p_kind: 'evaluations' });
+    return reply(409, { error: 'already_submitted' }, cors);
+  }
+  const res = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/web-evaluate`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ attempt_id: attempt.id }),
+  }).catch(() => null);
+  if (!res || res.status !== 202) {
+    await admin.from('web_attempts').update({ criteria: { evaluationError: 'evaluation_not_started', overdue } })
+      .eq('id', attempt.id).eq('status', 'submitted');
+    await admin.rpc('web_give_back_usage', { p_user_id: userId, p_kind: 'evaluations' });
+    return reply(502, { error: 'evaluation_not_started', attempt: saved }, cors);
+  }
+  return reply(202, { attempt: saved, overdue, pending: true }, cors);
+}
+
+/**
+ * Sprechen: marks the attempt "submitted" and starts web-evaluate with the
+ * Aussprache snippets (sent on, not stored).
+ */
+async function submitSprechen(
+  // deno-lint-ignore no-explicit-any
+  admin: any, attempt: any, body: { snippets?: unknown }, cors: Record<string, string>, retrying: boolean,
+) {
+  const from = retrying ? 'submitted' : 'in_progress';
+  const { data: saved } = await admin.from('web_attempts')
+    .update({ status: 'submitted', submitted_at: new Date().toISOString(), criteria: { pending: true }, feedback: null })
+    .eq('id', attempt.id).eq('status', from)
+    .select('id, status, score, raw_score, criteria, started_at, submitted_at')
+    .maybeSingle();
+  if (!saved) return reply(409, { error: 'already_submitted' }, cors);
+  const res = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/web-evaluate`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ attempt_id: attempt.id, snippets: retrying ? [] : (Array.isArray(body.snippets) ? body.snippets.slice(0, 3) : []) }),
+  }).catch(() => null);
+  if (!res || res.status !== 202) {
+    await admin.from('web_attempts').update({ criteria: { evaluationError: 'evaluation_not_started' } })
+      .eq('id', attempt.id).eq('status', 'submitted');
+    return reply(502, { error: 'evaluation_not_started', attempt: saved }, cors);
+  }
+  return reply(202, { attempt: saved, pending: true }, cors);
+}

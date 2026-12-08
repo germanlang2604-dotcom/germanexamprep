@@ -54,7 +54,10 @@ class CatalogEntry {
   String get levelId => '$provider-$level';
   ExamRef get ref => ExamRef(provider, level, examNumber, module);
   bool get inProgress => attemptStatus == 'in_progress';
-  bool get done => lastScore != null;
+
+  /// Submitted and waiting for the AI evaluation (Schreiben, Sprechen).
+  bool get evaluating => attemptStatus == 'submitted';
+  bool get done => lastScore != null || evaluating;
 }
 
 /// A level card in the panel and the catalog rows that belong to it.

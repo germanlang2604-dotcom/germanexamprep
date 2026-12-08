@@ -1,0 +1,154 @@
+// Sprechen: the stages of the exam and the stored transcript
+// (web_attempts.transcript). Shared by web-transcribe, web-partner, web-tts
+// and web-evaluate; plain JS so node tests can use it.
+//
+// transcript = {
+//   v: 1, topic: '1' | '2', started_at, partner_stance: 'dafür' | 'dagegen' | null,
+//   fallback_side,             // the partner's side if the user is undecided
+//   covered: [1..4],           // Teil 2 Stichpunkte talked about so far
+//   used_args: { pro: [i], contra: [i] },
+//   turns: { [stage]: { who: 'A' | 'P' | 'PR', text, sec?, words, pauses?, wpm?, at, fallback? } }
+// }
+
+/** Every speaking stage in order. who: A user, P partner, PR Prüferin (dynamic). */
+export const STAGES = [
+  { id: 'intro_a', who: 'A', teil: 0, maxSec: 45 },
+  { id: 't1_vortrag', who: 'A', teil: 1, maxSec: 240 },
+  { id: 't1_p_frage', who: 'P', teil: 1 },
+  { id: 't1_p_frage_a', who: 'A', teil: 1, maxSec: 60 },
+  { id: 't1_pr_frage', who: 'PR', teil: 1 },
+  { id: 't1_pr_frage_a', who: 'A', teil: 1, maxSec: 60 },
+  { id: 't1_a_frage', who: 'A', teil: 1, maxSec: 60 },
+  { id: 't1_p_antwort', who: 'P', teil: 1 },
+  { id: 't2_a1', who: 'A', teil: 2, maxSec: 60 },
+  { id: 't2_p1', who: 'P', teil: 2 },
+  { id: 't2_a2', who: 'A', teil: 2, maxSec: 60 },
+  { id: 't2_p2', who: 'P', teil: 2 },
+  { id: 't2_a3', who: 'A', teil: 2, maxSec: 60 },
+  { id: 't2_p3', who: 'P', teil: 2 },
+  { id: 't2_a4', who: 'A', teil: 2, maxSec: 60 },
+  { id: 't2_p4', who: 'P', teil: 2 },
+  { id: 't2_a5', who: 'A', teil: 2, maxSec: 60 },
+  { id: 't2_p5', who: 'P', teil: 2 },
+  { id: 't2_a6', who: 'A', teil: 2, maxSec: 60 },
+  { id: 't2_schluss_a', who: 'A', teil: 2, maxSec: 45 },
+  { id: 't2_schluss_p', who: 'P', teil: 2 },
+];
+export const STAGE = Object.fromEntries(STAGES.map((s, i) => [s.id, { ...s, index: i }]));
+export const USER_STAGES = STAGES.filter((s) => s.who === 'A').map((s) => s.id);
+export const AI_STAGES = STAGES.filter((s) => s.who !== 'A').map((s) => s.id);
+export const MAX_AUDIO_SEC = 240;
+
+/**
+ * What is said right before a stage (fixed Prüferin lines by key; '#...'
+ * are the pre-voiced partner intro, partner presentation and Teil 2
+ * question). The app plays them in this order; the graders read them.
+ */
+export const LINE_BEFORE = {
+  intro_a: ['begruessung', 'vorstellung_partner', 'aufwaermen'],
+  t1_vortrag: ['#partner_intro', 'teil1_start'],
+  t1_p_frage: ['danke_vortrag'],
+  t1_a_frage: ['partner_vortrag', '#partner_vortrag', 'frage_an_partner'],
+  t2_a1: ['danke_teil1', 'teil2_start', '#teil2_frage'],
+  t2_schluss_a: ['zum_schluss'],
+};
+
+export const countWords = (t) => (String(t ?? '').match(/[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/gu) || []).length;
+
+export function emptyTranscript(topic) {
+  return { v: 1, topic, started_at: new Date().toISOString(), partner_stance: null,
+    fallback_side: Math.random() < 0.5 ? 'dafür' : 'dagegen', covered: [], used_args: { pro: [], contra: [] }, turns: {} };
+}
+
+/** Returns a copy with the turn of `stage` set (a repeated stage replaces the old turn). */
+export function putTurn(transcript, stage, turn) {
+  const t = structuredClone(transcript ?? {});
+  t.turns = { ...(t.turns ?? {}), [stage]: { who: STAGE[stage].who, ...turn, at: new Date().toISOString() } };
+  return t;
+}
+
+/** Turns in exam order: [{ stage, who, teil, text, sec, words, ... }]. */
+export function orderedTurns(transcript) {
+  const turns = transcript?.turns ?? {};
+  return STAGES.filter((s) => turns[s.id]).map((s) => ({ stage: s.id, teil: s.teil, ...turns[s.id], who: s.who }));
+}
+
+const fmt = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
+
+/**
+ * The conversation as lines for the models: [A] user, [P] partner,
+ * [PR] Prüferin. withMeta adds duration and word count to [A] lines.
+ * Fixed Prüferin lines are included where they were said.
+ */
+export function transcriptLines(transcript, content, { upTo = null, withMeta = false, partnerVortrag = null } = {}) {
+  const lines = [];
+  const pl = content?.pruefer?.lines ?? {};
+  const turns = transcript?.turns ?? {};
+  for (const s of STAGES) {
+    if (upTo && s.id === upTo) break;
+    for (const key of LINE_BEFORE[s.id] ?? []) {
+      if (!turns[s.id]) continue;
+      if (key === '#partner_intro') {
+        if (content?.parts?.[0]?.partner?.intro) lines.push(`[P] ${content.parts[0].partner.intro}`);
+      } else if (key === '#partner_vortrag') {
+        lines.push(`[P] ${partnerVortrag ?? '(hält den vorbereiteten Vortrag zum Thema „' + (content?.parts?.[0]?.partner?.topic?.title ?? '') + '“)'}`);
+      } else if (key === '#teil2_frage') {
+        lines.push(`[PR] ${content?.parts?.[1]?.question ?? ''} Was meinen Sie?`);
+      } else if (pl[key]) {
+        lines.push(`[PR] ${pl[key].text}`);
+      }
+    }
+    const t = turns[s.id];
+    if (!t) continue;
+    if (s.who === 'A') {
+      const meta = withMeta ? ` (${fmt(t.sec ?? 0)}, ${t.words ?? countWords(t.text)} Wörter)` : '';
+      lines.push(`[A]${meta} ${t.text?.trim() ? t.text.trim() : '(keine Antwort)'}`);
+    } else {
+      lines.push(`[${s.who}] ${t.text}`);
+    }
+  }
+  return lines;
+}
+
+/** Fluency signals of the user's turns of one Teil (computed by code). */
+export function fluency(transcript, teil) {
+  const turns = orderedTurns(transcript).filter((t) => t.who === 'A' && t.teil === teil);
+  const words = turns.reduce((s, t) => s + (t.words ?? countWords(t.text)), 0);
+  const sec = turns.reduce((s, t) => s + (t.sec ?? 0), 0);
+  const fillers = turns.reduce((s, t) => s + ((t.text ?? '').match(/(?<![\p{L}])(äh+m*|ähm+|öh+m*|hm+|ehm+|em+)(?![\p{L}])/giu) || []).length, 0);
+  const pauses = turns.reduce((s, t) => s + (Number.isFinite(t.pauses) ? t.pauses : 0), 0);
+  return {
+    words, sec: Math.round(sec),
+    wpm: sec > 0 ? Math.round((words / sec) * 60) : 0,
+    pausesOver2s: pauses,
+    fillerRatio: words ? Number((fillers / words).toFixed(3)) : 0,
+  };
+}
+
+// ---------------------------------------------------------------- language
+
+// Common German function words. A German sentence of four or more words
+// nearly always has some; other languages have (almost) none.
+const GERMAN_WORDS = new Set(('der die das den dem des ein eine einen einem einer eines und oder aber denn weil dass ob wenn als wie '
+  + 'ich du er sie es wir ihr mich mir dich dir sich uns euch ihn ihm ihnen mein meine meinen meiner dein sein seine ihre unser '
+  + 'ist sind war waren bin bist hat habe haben hatte hatten wird werden wurde kann können muss müssen soll sollte sollten möchte '
+  + 'würde würden nicht kein keine keinen auch noch schon nur sehr mehr viel viele so dann da hier dort jetzt heute immer '
+  + 'zu zum zur mit von vom bei beim aus auf für über unter nach vor durch gegen ohne um an am im in ins bis seit '
+  + 'was wer wo warum weil also ja nein doch mal gut finde denke glaube meiner meinung zum beispiel man alle etwas dafür dagegen').split(' '));
+
+/** True when a turn is clearly not German (needs at least 4 words to decide). */
+export function notGerman(text) {
+  const tokens = (String(text ?? '').toLowerCase().match(/[\p{L}]+/gu) || []);
+  if (tokens.length < 4) return false;
+  const hits = tokens.filter((t) => GERMAN_WORDS.has(t)).length;
+  return hits / tokens.length < 0.1;
+}
+
+/** Share of the user's words (in a Teil) that are in clearly non-German turns. */
+export function nonGermanShare(transcript, teil) {
+  const turns = orderedTurns(transcript).filter((t) => t.who === 'A' && t.teil === teil);
+  const total = turns.reduce((s, t) => s + (t.words ?? countWords(t.text)), 0);
+  if (!total) return 0;
+  const off = turns.filter((t) => notGerman(t.text)).reduce((s, t) => s + (t.words ?? countWords(t.text)), 0);
+  return off / total;
+}

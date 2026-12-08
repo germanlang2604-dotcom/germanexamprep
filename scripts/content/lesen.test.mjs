@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { convertLesen, validateLesen, gapParagraphs, answerKey, FORBIDDEN_CONTENT_KEYS } from './lesen.mjs';
-import { convertModule } from './modules.mjs';
+import { convertModule, newMediaFolder, isMediaFolder } from './modules.mjs';
 
 const letters = (n) => 'abcdefgh'.slice(0, n).split('');
 const say = (k, n) => `Satz ${k}${n} steht hier.`;
@@ -53,12 +53,13 @@ test('a valid source converts without errors', () => {
   assert.equal(content.mediaPath, 'goethe/b2/exam7/');
   assert.deepEqual(content.parts.map((p) => p.recommendedMinutes), [18, 12, 12, 12, 6]);
   assert.equal(content.parts[0].task, 'Zu welcher Person passen die Aussagen? Die Personen können mehrmals gewählt werden.');
-  assert.equal(content.parts[0].persons[2].image, 'lesen_teil1_imagec.jpg');
-  assert.equal(content.parts[1].image, 'lesen_teil2_image.jpg');
+  assert.deepEqual(Object.keys(content.parts[0].persons[2]), ['key', 'name', 'text']);
+  // Goethe B2 uses no pictures: briefs in the source are ignored, content names no image file.
+  assert.ok(!/"image|\.jpg"/.test(JSON.stringify(content)) && !JSON.stringify(solutions).includes('.jpg'));
   assert.deepEqual(content.parts[1].sentences[0], { key: 'a', text: 'Satz a.' });
   assert.equal(answerKey(solutions), 'abcdabcda abcdeh abcabc abcdeg ace');
   assert.equal(solutions.teilOf['22'], 4);
-  assert.equal(solutions.media.length, 6);
+  assert.deepEqual(solutions.media, []);
 });
 
 test('content carries no answer data anywhere', () => {
@@ -96,7 +97,19 @@ for (const [name, mutate] of Object.entries(broken)) {
 
 test('module table: exam 1 lesen is free, others not; unknown modules refused', () => {
   const s1 = source(); s1.exam = 1;
-  assert.equal(convertModule(s1).meta.is_free, true);
-  assert.equal(convertModule(source()).meta.is_free, false);
-  assert.match(convertModule({ ...source(), module: 'hoeren' }).errors[0], /no converter/);
+  const mediaPath = newMediaFolder('goethe', 'b2');
+  assert.equal(convertModule(s1, '', { mediaPath }).meta.is_free, true);
+  assert.equal(convertModule(source(), '', { mediaPath }).meta.is_free, false);
+  assert.match(convertModule({ ...source(), module: 'unknown' }, '', { mediaPath }).errors[0], /no converter/);
+});
+
+test('media folder: random, URL-safe, 32+ characters, no exam number', () => {
+  const a = newMediaFolder('goethe', 'b2'), b = newMediaFolder('goethe', 'b2');
+  assert.notEqual(a, b);
+  assert.match(a, /^goethe\/b2\/[A-Za-z0-9_-]{32}\/$/);
+  assert.ok(isMediaFolder(a, 'goethe', 'b2'));
+  for (const bad of ['goethe/b2/exam1/', 'goethe/b2/', 'telc/b2/' + 'x'.repeat(32) + '/', undefined]) {
+    assert.equal(isMediaFolder(bad, 'goethe', 'b2'), false, String(bad));
+  }
+  assert.match(convertModule(source(), '', { mediaPath: 'goethe/b2/exam7/' }).errors[0], /media folder/);
 });

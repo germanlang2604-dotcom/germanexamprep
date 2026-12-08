@@ -103,10 +103,13 @@ async function supabase(route) {
 
 const fakeTurnstile = `window.turnstile = { render(el, o) { setTimeout(() => o.callback('tok'), 50); return 'w'; }, reset() {}, remove() {} };`;
 
+// Goethe B2 shows no pictures: any picture request is a failure.
+const pictureRequests = [];
 async function newPage(browser, opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, ...opts });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.log('pageerror:', e.message));
+  page.on('request', (r) => { if (r.url().startsWith('https://media.germanexamprep.org/') && /\.(jpe?g|png|webp)(\?|$)/i.test(r.url())) pictureRequests.push(r.url()); });
   await page.route('https://stub.supabase.test/**', supabase);
   await page.route('https://challenges.cloudflare.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: fakeTurnstile }));
   await page.route('https://media.germanexamprep.org/**', (r) => r.fulfill({ status: 404, body: '' }));
@@ -343,7 +346,7 @@ async function step(name, fn) {
   });
 
   await step('Textmarker: a selection becomes a highlight (kept per attempt)', async () => {
-    await page.getByRole('switch', { name: 'Textmarker' }).click();
+    await page.getByRole('switch', { name: 'Highlighter' }).click();
     await page.waitForTimeout(400);
     // Drag across the first line of the first forum post (left pane).
     await page.mouse.move(70, 431);
@@ -357,7 +360,7 @@ async function step(name, fn) {
   });
 
   await step('back button asks before leaving', async () => {
-    await btn(page, 'Zurück').click();
+    await btn(page, 'Back').click();
     await seeText(page, 'Prüfung verlassen?');
     await btn(page, 'Abbrechen').click();
     await page.waitForTimeout(300);
@@ -386,7 +389,7 @@ async function step(name, fn) {
     await submitTo(page, 100);
     await seeText(page, 'Prüfungsergebnis');
     assert.match(await nameOf(scoreCard(page, 100)), /sehr gut[\s\S]*Teil 2[\s\S]*6 \/ 6/);
-    await seeText(page, 'Dies ist eine Simulation');
+    await seeText(page, 'This is a simulation');
     for (const t of ['Ihre Antwort', 'Richtig:', 'Lösungen', 'Belegen']) {
       assert.equal(await page.getByText(t, { exact: false }).count(), 0, `no "${t}" on the result`);
     }
@@ -402,7 +405,7 @@ async function step(name, fn) {
   });
 
   async function runWith(answers, score) {
-    await btn(page, 'LESEN WIEDERHOLEN').click();
+    await btn(page, 'RETAKE LESEN').click();
     await inLesen(page);
     inProgress().answers = answers;
     await page.reload();
@@ -422,7 +425,7 @@ async function step(name, fn) {
   });
 
   await step('nothing answered → 0 (nicht bestanden)', async () => {
-    await btn(page, 'LESEN WIEDERHOLEN').click();
+    await btn(page, 'RETAKE LESEN').click();
     await inLesen(page);
     await semantics(page);
     await next(page, 4);
@@ -433,7 +436,7 @@ async function step(name, fn) {
   });
 
   await step('time runs out → submitted automatically', async () => {
-    await btn(page, 'LESEN WIEDERHOLEN').click();
+    await btn(page, 'RETAKE LESEN').click();
     await inLesen(page);
     const a = inProgress();
     a.started_at = new Date(Date.now() - 65 * 60_000 + 6_000).toISOString(); // 6 s left
@@ -459,7 +462,7 @@ async function step(name, fn) {
     await btn(phone, /^Exam 1: Free Preview, Lesen \d+/).click();
     await phone.waitForURL(/\/app\/exam\/goethe\/b2\/1\/lesen\/result/);
     await semantics(phone);
-    await btn(phone, 'LESEN WIEDERHOLEN').click();
+    await btn(phone, 'RETAKE LESEN').click();
     await inLesen(phone);
     await semantics(phone);
     const head = await phone.getByText('Lesen Teil 1').first().boundingBox();
@@ -474,6 +477,7 @@ async function step(name, fn) {
 
   await browser.close();
   srv.kill();
+  results.push([pictureRequests.length ? 'FAIL' : 'PASS', `no picture requests (${pictureRequests.length})`]);
   for (const [s, n] of results) console.log(s, n);
   console.log(results.filter((r) => r[0] === 'PASS').length + '/' + results.length + ' passed');
   process.exit(results.every((r) => r[0] === 'PASS') ? 0 : 1);

@@ -1,0 +1,73 @@
+// Typed view of a Schreiben module's `content`: tasks only (the graders'
+// expectations stay on the server).
+
+class SchreibenPart {
+  SchreibenPart(Map j)
+      : teil = (j['teil'] as num).toInt(),
+        kind = j['kind'] as String,
+        situation = j['situation'] as String? ?? '',
+        points = [for (final p in (j['points'] as List? ?? const [])) p as String],
+        hints = j['hints'] as String? ?? '',
+        targetWords = (j['targetWords'] as num?)?.toInt() ?? 0,
+        targetMode = j['targetMode'] as String? ?? 'ca',
+        minWords = (j['minWords'] as num?)?.toInt() ?? 0,
+        // Safety caps (supabase/functions/_shared/schreiben_limits.js); the
+        // fallbacks are the B2 values for content uploaded before them.
+        maxWords = (j['maxWords'] as num?)?.toInt() ?? ((j['teil'] as num).toInt() == 1 ? 500 : 350),
+        maxChars = (j['maxChars'] as num?)?.toInt() ?? ((j['teil'] as num).toInt() == 1 ? 4000 : 2800),
+        suggestedMin = (j['suggestedMin'] as num?)?.toInt() ?? 0,
+        recipient = j['recipient'] as String?,
+        register = j['register'] as String?;
+
+  final int teil;
+  final String kind;
+  final String situation;
+  final List<String> points;
+  final String hints;
+  final int targetWords;
+
+  /// 'min' ("mindestens 150 Wörter", B2 Teil 1) or 'ca' ("ca. 100 Wörter").
+  final String targetMode;
+
+  /// Safety cap against abuse (about 3× the target): typing stops there.
+  final int maxWords;
+  final int maxChars;
+
+  String get targetLabel => targetMode == 'min' ? 'mindestens $targetWords Wörter' : 'ca. $targetWords Wörter';
+
+  /// Whether [text] stays within the safety cap.
+  bool fits(String text) => text.length <= maxChars && countWords(text) <= maxWords;
+
+  /// Half of the target: below it, Aufgabenerfüllung is scored 0.
+  final int minWords;
+  final int suggestedMin;
+  final String? recipient;
+  final String? register;
+
+  String get typeLabel => kind == 'write_forum' ? 'Forumsbeitrag' : 'Nachricht';
+}
+
+class SchreibenContent {
+  SchreibenContent(Map<String, dynamic> j)
+      : durationMinutes = (j['durationMinutes'] as num?)?.toInt() ?? 75,
+        mediaBase = j['mediaBase'] as String? ?? '',
+        mediaPath = j['mediaPath'] as String? ?? '',
+        parts = [for (final p in j['parts'] as List) SchreibenPart(p as Map)];
+
+  final int durationMinutes;
+  final String mediaBase;
+  final String mediaPath;
+  final List<SchreibenPart> parts;
+
+  String? mediaUrl(String? file) => file == null || mediaPath.isEmpty ? null : '$mediaBase$mediaPath$file';
+}
+
+/// Official word count (same rule as the server): words are separated by
+/// white space; numbers and abbreviations are one word each; tokens without
+/// a letter or digit ("–", "…") are not words.
+int countWords(String text) {
+  final t = text.trim();
+  if (t.isEmpty) return 0;
+  final word = RegExp(r'[\p{L}\p{N}]', unicode: true);
+  return t.split(RegExp(r'\s+')).where(word.hasMatch).length;
+}

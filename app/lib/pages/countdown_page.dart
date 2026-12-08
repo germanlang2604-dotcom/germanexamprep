@@ -7,10 +7,12 @@ import 'dart:async';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../exams/sprechen_flow.dart' show quotaRenewText;
 import '../exams/catalog.dart';
 import '../exams/module_loader.dart';
 import '../mobile/app_dialogs.dart';
 import '../mobile/goethe_widgets.dart';
+import 'hoeren_page.dart';
 import '../mobile/layout.dart';
 import '../router.dart';
 import '../theme.dart' show serif;
@@ -59,6 +61,33 @@ class _CountdownState extends State<_Countdown> {
         return;
       }
       if (s is! ModuleReady) return;
+      // Schreiben has no daily limit (as in the mobile app); only a hidden
+      // safety cap against abuse, which normal use never reaches.
+      if (s.schreiben != null && s.inProgress == null) {
+        final usage = await AppScope.read(context).exams.myUsage();
+        final e = Map<String, dynamic>.from(usage['evaluations'] as Map);
+        if ((e['used'] as num) >= (e['limit'] as num)) {
+          if (mounted) {
+            setState(() => _error = 'No more Schreiben evaluations are possible right now. '
+                'Please try again later.');
+          }
+          return;
+        }
+      }
+      // Sprechen: a new attempt only while today's speaking sessions are not used up.
+      if (s.sprechen != null && s.inProgress == null && mounted) {
+        final usage = await AppScope.read(context).exams.myUsage();
+        final e = Map<String, dynamic>.from(usage['speaking_sessions'] as Map);
+        if ((e['used'] as num) >= (e['limit'] as num)) {
+          if (mounted) {
+            setState(() => _error = 'LIMIT REACHED – Remaining Quota: 0 / ${e['limit']}. '
+                'You have reached your daily speaking exam quota. You cannot start the exam. '
+                '${quotaRenewText(DateTime.tryParse('${usage['resets_at']}'))}');
+          }
+          return;
+        }
+      }
+      if (!mounted) return;
       _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
         if (_counter > 1) {
           setState(() => _counter -= 1);
@@ -68,16 +97,18 @@ class _CountdownState extends State<_Countdown> {
         }
       });
     } catch (_) {
-      if (mounted) setState(() => _error = 'Prüfung konnte nicht geladen werden. Bitte Internetverbindung prüfen.');
+      if (mounted) setState(() => _error = 'The exam could not be loaded. Please check your internet connection.');
     }
   }
 
   Future<void> _begin(ModuleReady s) async {
     try {
       if (s.inProgress == null) await AppScope.read(context).exams.start(s.module.id);
-      if (mounted) context.go(Routes.exam(widget.ref));
+      if (!mounted) return;
+      if (widget.ref.module == 'hoeren') HoerenPage.launchedFromCountdown = widget.ref;
+      context.go(Routes.exam(widget.ref));
     } catch (_) {
-      if (mounted) setState(() => _error = 'Prüfung konnte nicht gestartet werden. Bitte Internetverbindung prüfen.');
+      if (mounted) setState(() => _error = 'The exam could not be started. Please check your internet connection.');
     }
   }
 
@@ -93,9 +124,9 @@ class _CountdownState extends State<_Countdown> {
     final name = moduleName(widget.ref.module);
     final String line;
     if (s is ModuleReady) {
-      line = 'Modul $name · ${s.content.parts.length} Teile · ${s.content.durationMinutes} Minuten';
+      line = s.summary;
     } else if (s is ModuleUnavailable) {
-      line = 'Dieses Modul ist bald verfügbar.';
+      line = 'This module is coming soon.';
     } else {
       line = '';
     }

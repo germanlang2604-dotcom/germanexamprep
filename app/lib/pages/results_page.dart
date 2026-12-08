@@ -6,6 +6,8 @@
 // are no solutions (score, Prädikat, bestanden and right answers per Teil
 // only); no gallery/share (mobile-only); "Try again" and back to the list.
 // Desktop (≥ 900 px): a wider card with the module cards in two columns.
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -53,25 +55,110 @@ class _Results extends StatefulWidget {
 }
 
 class _ResultsState extends State<_Results> {
-  late final Future<_Data> _data = _load();
+  late Future<_Data> _data = _load();
+  Timer? _poll;
+  bool _retrying = false;
 
-  Future<_Data> _load() async {
+  @override
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
+  }
+
+  /// Schreiben/Sprechen: while the evaluation runs, look again every 3 s.
+  void _watch(_Data d) {
+    if (_poll != null || d.attempt == null || !d.attempt!.evaluating || d.attempt!.evaluationError != null) return;
+    final id = d.attempt!.id;
+    _poll = Timer.periodic(const Duration(seconds: 3), (_) async {
+      final a = await AppScope.read(context).exams.attempt(id).catchError((Object _) => null);
+      if (!mounted || a == null || (a.evaluating && a.evaluationError == null)) return;
+      _poll?.cancel();
+      _poll = null;
+      setState(() => _data = _load(attemptId: id));
+    });
+  }
+
+  Future<void> _retryEvaluation(AttemptRecord a) async {
+    setState(() => _retrying = true);
+    try {
+      await AppScope.read(context).exams.submitSchreiben(a.id, const {}, retry: true);
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() {
+      _retrying = false;
+      _data = _load(attemptId: a.id);
+    });
+  }
+
+  Future<_Data> _load({String? attemptId}) async {
     final auth = AppScope.read(context);
     final r = widget.ref;
     final catalog = await auth.loadCatalog();
     final module = await auth.exams.loadModule(r.provider, r.level, r.exam, r.module);
     AttemptRecord? attempt;
-    if (widget.attemptId != null) {
-      attempt = await auth.exams.attempt(widget.attemptId!);
+    final wanted = attemptId ?? widget.attemptId;
+    if (wanted != null) {
+      attempt = await auth.exams.attempt(wanted);
     } else {
       final id = module?.id ?? catalog.where((e) => e.ref == r).map((e) => e.moduleId).firstOrNull;
-      if (id != null) attempt = await auth.exams.latestScored(id);
+      if (id != null) attempt = await auth.exams.latestFinished(id);
     }
-    if (attempt != null && !attempt.scored) attempt = null;
+    if (attempt != null && !attempt.scored && !attempt.evaluating) attempt = null;
     return _Data(attempt, catalog);
   }
 
   String get _listRoute => Routes.level(widget.ref.provider, widget.ref.level);
+
+  /// Submitted, the AI evaluation runs (or failed and can be started again).
+  Widget _pending(AttemptRecord a) {
+    final failed = a.evaluationError != null;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (!failed) ...[
+                const CircularProgressIndicator(strokeWidth: 6, color: GoetheColors.accent),
+                const SizedBox(height: 24),
+                Semantics(
+                  liveRegion: true,
+                  child: const Text('Ihre Leistung wird bewertet',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontFamily: serif, fontSize: 22, fontWeight: FontWeight.bold, color: GoetheColors.ink)),
+                ),
+                const SizedBox(height: 10),
+                const Text('This usually takes less than a minute. You can leave this page open.',
+                    textAlign: TextAlign.center, style: TextStyle(color: GoetheColors.inkSoft, height: 1.5)),
+              ] else ...[
+                const Icon(Icons.error_outline_rounded, size: 48, color: GoetheColors.red),
+                const SizedBox(height: 16),
+                const Text('Scoring failed.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontFamily: serif, fontSize: 20, fontWeight: FontWeight.bold, color: GoetheColors.ink)),
+                const SizedBox(height: 10),
+                const Text('Your texts are saved. This evaluation was not counted towards your daily limit.',
+                    textAlign: TextAlign.center, style: TextStyle(color: GoetheColors.inkSoft, height: 1.5)),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: _retrying ? null : () => _retryEvaluation(a),
+                  style: ElevatedButton.styleFrom(backgroundColor: GoetheColors.accent, foregroundColor: Colors.white),
+                  child: Text(_retrying ? 'PLEASE WAIT…' : 'TRY AGAIN'),
+                ),
+              ],
+              const SizedBox(height: 24),
+              TextButton(
+                onPressed: () => context.go(_listRoute),
+                child: const Text('BACK TO EXAMS', style: TextStyle(color: GoetheColors.accent, fontWeight: FontWeight.bold)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -99,11 +186,16 @@ class _ResultsState extends State<_Results> {
                 }
                 if (snap.hasError) {
                   return const Center(
-                    child: Text('Ergebnis konnte nicht geladen werden. Bitte Internetverbindung prüfen.',
+                    child: Text('The result could not be loaded. Please check your internet connection.',
                         textAlign: TextAlign.center, style: TextStyle(color: GoetheColors.red)),
                   );
                 }
-                return _body(snap.data!);
+                final d = snap.data!;
+                if (d.attempt != null && d.attempt!.evaluating) {
+                  _watch(d);
+                  return _pending(d.attempt!);
+                }
+                return _body(d);
               },
             ),
           ),
@@ -124,6 +216,7 @@ class _ResultsState extends State<_Results> {
     final allPassed = moduleOrder.every((m) => scores[m] != null && bestanden(scores[m]!));
     final open = [for (final m in moduleOrder) if (scores[m] == null || !bestanden(scores[m]!)) moduleName(m)];
     final parts = [for (final p in (d.attempt?.criteria?['parts'] as List? ?? const [])) Map<String, dynamic>.from(p as Map)];
+    final teile = [for (final t in (d.attempt?.criteria?['teile'] as List? ?? const [])) Map<String, dynamic>.from(t as Map)];
     final wide = isDesktop(context);
     final cardWidth = wide ? 820.0 : 400.0;
     final moduleCards = [
@@ -133,7 +226,11 @@ class _ResultsState extends State<_Results> {
             title: moduleName(m),
             score: scores[m]!.toDouble(),
             details: m == r.module
-                ? [for (final p in parts) _Detail('Teil ${p['teil']}', (p['correct'] as num).toDouble(), p['total'] as int)]
+                ? [
+                    for (final p in parts) _Detail('Teil ${p['teil']}', (p['correct'] as num).toDouble(), p['total'] as int),
+                    for (final t in teile) _Detail('Teil ${t['teil']}', (t['total'] as num).toDouble(), t['max'] as int),
+                    ..._sprechenDetails(d.attempt?.criteria),
+                  ]
                 : null,
           )
         else
@@ -179,7 +276,7 @@ class _ResultsState extends State<_Results> {
                           if (d.attempt == null && r.module == 'lesen')
                             const Padding(
                               padding: EdgeInsets.only(bottom: 16),
-                              child: Text('Noch kein Ergebnis für dieses Modul.',
+                              child: Text('No result for this module yet.',
                                   style: TextStyle(color: GoetheColors.inkSoft)),
                             ),
                           if (wide)
@@ -251,7 +348,7 @@ class _ResultsState extends State<_Results> {
                         child: ElevatedButton.icon(
                           onPressed: () => context.go(Routes.examIntro(r)),
                           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-                          label: Text('${moduleName(r.module).toUpperCase()} WIEDERHOLEN',
+                          label: Text('RETAKE ${moduleName(r.module).toUpperCase()}',
                               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: GoetheColors.accent,
@@ -286,7 +383,7 @@ class _ResultsState extends State<_Results> {
                         child: ElevatedButton.icon(
                           onPressed: () => context.go(Routes.examIntro(r)),
                           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-                          label: Text('${moduleName(r.module).toUpperCase()} WIEDERHOLEN',
+                          label: Text('RETAKE ${moduleName(r.module).toUpperCase()}',
                               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: GoetheColors.accent,
@@ -317,11 +414,27 @@ class _ResultsState extends State<_Results> {
                         ]),
                 ),
               ),
+              if (d.attempt?.criteria?['letters'] != null && d.attempt?.feedback != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: cardWidth),
+                    child: _SprechenReview(attempt: d.attempt!),
+                  ),
+                ),
+              if (d.attempt?.feedback?['teile'] != null && teile.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: cardWidth),
+                    child: _SchreibenReview(teile: teile, feedback: d.attempt!.feedback!),
+                  ),
+                ),
               const SizedBox(height: 20),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 28),
                 child: Text(
-                  'Dies ist eine Simulation. Das Ergebnis ist eine Einschätzung und kein offizielles Goethe-Ergebnis.',
+                  'This is a simulation. The result is an estimate, not an official Goethe result.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 11, color: GoetheColors.inkFaint, height: 1.4),
                 ),
@@ -339,6 +452,18 @@ class _ResultsState extends State<_Results> {
       child: page,
     );
   }
+}
+
+/// Sprechen: Teil 1 (Vortrag 32 + Fragen 12), Teil 2 (40), Aussprache (16).
+List<_Detail> _sprechenDetails(Map<String, dynamic>? criteria) {
+  final p = criteria?['points'];
+  if (p is! Map || criteria?['letters'] == null) return const [];
+  num v(String k) => (p[k] as num?) ?? 0;
+  return [
+    _Detail('Teil 1', (v('vortrag') + v('fragen')).toDouble(), 44),
+    _Detail('Teil 2', v('diskussion').toDouble(), 40),
+    _Detail('Aussprache', v('aussprache').toDouble(), 16),
+  ];
 }
 
 class _Detail {
@@ -422,7 +547,7 @@ class _ModulCard extends StatelessWidget {
                               style: const TextStyle(fontSize: 12.5, color: GoetheColors.inkSoft)),
                         ),
                         const SizedBox(width: 8),
-                        Text('${d.score.toStringAsFixed(0)} / ${d.max}',
+                        Text('${_fmt(d.score)} / ${d.max}',
                             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5, color: GoetheColors.ink)),
                       ],
                     ),
@@ -455,7 +580,7 @@ class _PendingCard extends StatelessWidget {
           children: [
             Text(title,
                 style: const TextStyle(fontFamily: serif, fontWeight: FontWeight.bold, fontSize: 17, color: GoetheColors.inkFaint)),
-            Text(available ? 'noch nicht abgelegt' : 'bald verfügbar',
+            Text(available ? 'not taken yet' : 'coming soon',
                 style: const TextStyle(fontSize: 12.5, fontStyle: FontStyle.italic, color: GoetheColors.inkFaint)),
           ],
         ),
@@ -464,3 +589,241 @@ class _PendingCard extends StatelessWidget {
 
 /// Answers per item: your answer, the right answer, the evidence; the texts
 /// with the evidence marked. In the mobile question-box style.
+
+String _fmt(num n) => n == n.roundToDouble() ? n.toStringAsFixed(0) : n.toStringAsFixed(1).replaceAll('.', ',');
+
+const _criterionNames = {
+  'erfuellung': 'Aufgabenerfüllung',
+  'kohaerenz': 'Kohärenz',
+  'wortschatz': 'Wortschatz',
+  'strukturen': 'Strukturen',
+};
+
+/// Schreiben feedback per Teil: letters and points per criterion, the
+/// graders' reasons, up to three corrections and the word count.
+class _SchreibenReview extends StatelessWidget {
+  const _SchreibenReview({required this.teile, required this.feedback});
+  final List<Map<String, dynamic>> teile;
+  final Map<String, dynamic> feedback;
+
+  @override
+  Widget build(BuildContext context) {
+    final fb = {for (final t in (feedback['teile'] as List)) (t as Map)['teil']: Map<String, dynamic>.from(t)};
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Bewertung · Schreiben',
+            style: TextStyle(fontFamily: serif, fontSize: 20, fontWeight: FontWeight.bold, color: GoetheColors.ink)),
+        const SizedBox(height: 12),
+        for (final t in teile) _teil(t, fb[t['teil']] ?? const {}),
+      ],
+    );
+  }
+
+  Widget _teil(Map<String, dynamic> t, Map<String, dynamic> f) {
+    final letters = Map<String, dynamic>.from(t['letters'] as Map? ?? const {});
+    final points = Map<String, dynamic>.from(t['points'] as Map? ?? const {});
+    final reasons = Map<String, dynamic>.from(f['begruendung'] as Map? ?? const {});
+    final fixes = [for (final k in (f['korrekturen'] as List? ?? const [])) Map<String, dynamic>.from(k as Map)];
+    final words = 'Words: ${t['counted']}${(t['copied'] ?? 0) > 0 ? ' (${t['copied']} words copied from the task not counted)' : ''}'
+        '${t['truncated'] == true ? ' · only the first ${t['teil'] == 1 ? 400 : 300} words were graded' : ''}';
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: GoetheColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          GoetheSectionHeader(title: 'Schreiben Teil ${t['teil']}', subtitle: '${_fmt(t['total'] as num)} von ${t['max']} Punkten · $words'),
+          if (f['reason'] != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Text(
+                  f['reason'] == 'Textumfang unter 50 %'
+                      ? 'Text under 50 % of the target length: this Teil was scored 0 points.'
+                      : 'This Teil was scored 0 points (${f['reason']}).',
+                  style: const TextStyle(color: GoetheColors.red, fontWeight: FontWeight.w700)),
+            ),
+          for (final c in _criterionNames.keys)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(children: [
+                    Expanded(
+                        child: Text(_criterionNames[c]!,
+                            style: const TextStyle(fontWeight: FontWeight.w700, color: GoetheColors.ink))),
+                    Text('${letters[c] ?? '–'} · ${_fmt((points[c] as num?) ?? 0)} P.',
+                        style: const TextStyle(fontWeight: FontWeight.bold, color: GoetheColors.accentDark)),
+                  ]),
+                  if (reasons[c] != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 3),
+                      child: Text('${reasons[c]}', style: const TextStyle(fontSize: 13.5, color: GoetheColors.inkSoft, height: 1.45)),
+                    ),
+                ],
+              ),
+            ),
+          if (fixes.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            const Text('Tips for improvement', style: TextStyle(fontWeight: FontWeight.w700, color: GoetheColors.ink)),
+            const SizedBox(height: 6),
+            for (final k in fixes)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text.rich(TextSpan(children: [
+                  TextSpan(
+                      text: '${k['original']}',
+                      style: const TextStyle(color: GoetheColors.red, decoration: TextDecoration.lineThrough)),
+                  const TextSpan(text: '  →  '),
+                  TextSpan(text: '${k['korrigiert']}', style: const TextStyle(color: GoetheColors.green, fontWeight: FontWeight.w600)),
+                ]), style: const TextStyle(fontSize: 13.5, height: 1.45)),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SprechenReview extends StatelessWidget {
+  const _SprechenReview({required this.attempt});
+  final AttemptRecord attempt;
+
+  static const _t1 = {'erfuellung': 'Aufgabenerfüllung', 'kohaerenz': 'Kohärenz und Flüssigkeit', 'wortschatz': 'Wortschatz', 'strukturen': 'Strukturen'};
+  static const _t2 = {'erfuellung': 'Aufgabenerfüllung', 'interaktion': 'Interaktion', 'wortschatz': 'Wortschatz', 'strukturen': 'Strukturen'};
+  static const _zero = {
+    'vortrag_zu_kurz': 'The presentation was too short (under 60 words or 45 seconds): 0 points.',
+    'keine_antworten': 'No answers to the questions: 0 points.',
+    'zu_wenig_beitraege': 'Too few contributions to the discussion (under 40 words): 0 points.',
+    'nicht_deutsch': 'Mostly not in German: 0 points.',
+  };
+  static const _stageNames = {
+    'intro_a': 'Begrüßung (not graded)',
+    't1_vortrag': 'Teil 1 · Vortrag',
+    't1_p_frage_a': 'Teil 1 · Antwort an die Partnerin / den Partner',
+    't1_pr_frage_a': 'Teil 1 · Antwort an die Prüferin',
+    't1_a_frage': 'Teil 1 · Rückmeldung und Frage',
+    't2_schluss_a': 'Teil 2 · Zusammenfassung',
+  };
+  static const _order = ['intro_a', 't1_vortrag', 't1_p_frage_a', 't1_pr_frage_a', 't1_a_frage', 't2_a1', 't2_a2', 't2_a3', 't2_a4',
+    't2_a5', 't2_a6', 't2_schluss_a'];
+
+  Map<String, dynamic> _map(Object? v) => v is Map ? Map<String, dynamic>.from(v) : <String, dynamic>{};
+
+  Widget _card(List<Widget> children) => Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.6),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: GoetheColors.border),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+      );
+
+  Widget _row(String name, String letter, num? points, Object? reason) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(child: Text(name, style: const TextStyle(fontWeight: FontWeight.w700, color: GoetheColors.ink))),
+            Text(points == null ? letter : '$letter · ${_fmt(points)} P.',
+                style: const TextStyle(fontWeight: FontWeight.bold, color: GoetheColors.accentDark)),
+          ]),
+          if (reason != null && '$reason'.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Text('$reason', style: const TextStyle(fontSize: 13.5, color: GoetheColors.inkSoft, height: 1.45)),
+            ),
+        ]),
+      );
+
+  Widget _zeroNote(Object? code) => code == null || _zero[code] == null
+      ? const SizedBox.shrink()
+      : Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Text(_zero[code]!, style: const TextStyle(color: GoetheColors.red, fontWeight: FontWeight.w700)),
+        );
+
+  @override
+  Widget build(BuildContext context) {
+    final c = attempt.criteria!;
+    final f = attempt.feedback!;
+    final letters = _map(c['letters']);
+    final zero = _map(c['zero']);
+    final points = _map(c['points']);
+    final vortrag = _map(letters['vortrag']);
+    final disk = _map(letters['diskussion']);
+    final r1 = _map(f['teil1']);
+    final r2 = _map(f['teil2']);
+    final aus = _map(c['aussprache']);
+    final tipps = [for (final t in (f['tipps'] as List? ?? const [])) '$t'];
+    final turns = _map(attempt.transcript?['turns']);
+    final estimated = aus['source'] == 'geschätzt';
+    // Per-criterion points (shown evaluation): Vortrag A8…, Diskussion A10…
+    const factor = {'A': 1.0, 'B': 0.75, 'C': 0.5, 'D': 0.25};
+    num pts(String l, num a) => a * (factor[l] ?? 0);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Text('Bewertung · Sprechen',
+          style: TextStyle(fontFamily: serif, fontSize: 20, fontWeight: FontWeight.bold, color: GoetheColors.ink)),
+      const SizedBox(height: 12),
+      _card([
+        GoetheSectionHeader(title: 'Teil 1 · Vortrag', subtitle: '${_fmt((points['vortrag'] as num?) ?? 0)} von 32 Punkten'),
+        _zeroNote(zero['vortrag']),
+        for (final e in _t1.entries) _row(e.value, '${vortrag[e.key] ?? '–'}', pts('${vortrag[e.key]}', 8), zero['vortrag'] == null ? r1[e.key] : null),
+      ]),
+      _card([
+        GoetheSectionHeader(title: 'Teil 1 · Fragen und Antworten', subtitle: '${_fmt((points['fragen'] as num?) ?? 0)} von 12 Punkten'),
+        _zeroNote(zero['fragen']),
+        _row('Fragen beantworten und stellen', '${letters['fragen'] ?? '–'}', null, zero['fragen'] == null ? r1['fragenAntworten'] : null),
+      ]),
+      _card([
+        GoetheSectionHeader(title: 'Teil 2 · Diskussion', subtitle: '${_fmt((points['diskussion'] as num?) ?? 0)} von 40 Punkten'),
+        _zeroNote(zero['diskussion']),
+        for (final e in _t2.entries) _row(e.value, '${disk[e.key] ?? '–'}', pts('${disk[e.key]}', 10), zero['diskussion'] == null ? r2[e.key] : null),
+      ]),
+      _card([
+        GoetheSectionHeader(
+            title: 'Aussprache', subtitle: '${_fmt((points['aussprache'] as num?) ?? 0)} von 16 Punkten${estimated ? ' · estimated' : ''}'),
+        _row('Satzmelodie, Wortakzent, Laute', '${letters['aussprache'] ?? '–'}${estimated ? ' (estimated)' : ''}', null,
+            estimated ? 'Estimated from the transcript, without audio analysis.' : f['aussprache']),
+      ]),
+      if (tipps.isNotEmpty)
+        _card([
+          const Text('Tips for improvement', style: TextStyle(fontWeight: FontWeight.w700, color: GoetheColors.ink)),
+          const SizedBox(height: 8),
+          for (final t in tipps)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text('• $t', style: const TextStyle(fontSize: 13.5, color: GoetheColors.inkSoft, height: 1.45)),
+            ),
+        ]),
+      if (turns.isNotEmpty)
+        _card([
+          const Text('Your contributions (transcript)', style: TextStyle(fontWeight: FontWeight.w700, color: GoetheColors.ink)),
+          const SizedBox(height: 4),
+          const Text('Recognised automatically; single words may be wrong.',
+              style: TextStyle(fontSize: 12, color: GoetheColors.inkFaint)),
+          const SizedBox(height: 10),
+          for (final k in _order)
+            if (turns[k] is Map)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(_stageNames[k] ?? 'Teil 2 · Diskussion, Beitrag ${k.substring(4)}',
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: GoetheColors.accent, letterSpacing: 0.5)),
+                  const SizedBox(height: 2),
+                  Text(('${(turns[k] as Map)['text'] ?? ''}').trim().isEmpty ? '(keine Antwort)' : '${(turns[k] as Map)['text']}',
+                      style: const TextStyle(fontSize: 14, color: GoetheColors.ink, height: 1.5)),
+                ]),
+              ),
+        ]),
+    ]);
+  }
+}

@@ -47,8 +47,8 @@ const SD1_TIPS: ExamCopy['tips'] = [
 export const tr: Dict = {
   lang: 'tr',
   meta: {
-    homeTitle: 'German Exam Simulator | telc, Goethe ve DTZ Deneme Sınavları, Yapay Zekâ ile Konuşma',
-    homeDescription: 'telc A1, A2, B1, Goethe-Zertifikat A1, A2, B1 ve DTZ için tam deneme sınavları. Gerçek sınav gibi süreli, sertifika gibi puanlanır, yapay zekâ konuşma partneriyle. Sınav 1 ücretsiz.',
+    homeTitle: 'German Exam Simulator | telc, Goethe ve DTZ Deneme Sınavları, Sözlü Sınav Dahil',
+    homeDescription: 'telc A1, A2, B1, Goethe-Zertifikat A1, A2, B1 ve DTZ için tam deneme sınavları. Gerçek sınav gibi süreli, sertifika gibi puanlanır, simüle edilmiş sözlü sınav dahil. Sınav 1 ücretsiz.',
   },
 
   fx: {
@@ -105,7 +105,7 @@ export const tr: Dict = {
     eyebrow: 'telc · Goethe · DTZ | A1 – B1',
     h1a: 'Asıl sınavdan önce',
     h1em: 'sınava girin.',
-    lede: 'telc, Goethe ve DTZ standartlarına uygun tam deneme sınavları. Lesen, Hören, Schreiben ve yapay zekâ partnerle sözlü sınav; süresi ve puanlaması gerçek sertifikadaki gibi.',
+    lede: 'telc, Goethe ve DTZ standartlarına uygun tam deneme sınavları. Lesen, Hören, Schreiben ve resmî formatta simüle edilmiş sözlü sınav; süresi ve puanlaması gerçek sertifikadaki gibi.',
     rating: 'App Store ve Google Play’de 5,0',
     free: 'Sınav 1 ücretsiz',
   },
@@ -118,10 +118,10 @@ export const tr: Dict = {
       lesen: 'Saate karşı okuyun.',
       hoeren: 'Sınav hızında dinleyin.',
       schreiben: 'İstenen mektubu yazın.',
-      sprechen: 'Size cevap veren bir partnerle konuşun.',
+      sprechen: 'Sözlü sınava simüle edilmiş bir partnerle girin.',
       result: 'Sertifika gibi puanlanır.',
     },
-    sprechenLead: 'Çoğu uygulama sözlü sınavı atlar. Burada diğer adayın yerini yapay zekâ partner alır.',
+    sprechenLead: 'Çoğu uygulama sözlü sınavı atlar. Burada diğer adayın yerini simüle edilmiş bir sınav partneri alır.',
   },
   picker: { exam: 'Sınav', level: 'Seviye', soon: 'yakında', web: "Web" },
   formats: {
@@ -182,7 +182,7 @@ export const tr: Dict = {
     tipsTitle: 'Nasıl hazırlanılır?',
     faqTitle: 'Sorular ve cevaplar',
     ctaTitle: (e) => `${e.short} sınavının tamamını deneyin`,
-    ctaText: 'Tüm bölümleriyle süreli deneme sınavları; yapay zekâ partnerle Sprechen dahil, sertifika gibi puanlanır. Sınav 1 ücretsiz, hesap gerekmez.',
+    ctaText: 'Tüm bölümleriyle süreli deneme sınavları; simüle edilmiş Sprechen sınavı dahil, sertifika gibi puanlanır. Sınav 1 ücretsiz, hesap gerekmez.',
     relatedTitle: 'Diğer sınavlar',
     checked: 'Eylül 2026’da resmî sınav formatıyla karşılaştırıldı.',
     faqDuration: (e, d) => {
@@ -200,7 +200,7 @@ export const tr: Dict = {
     }),
     faqApp: (e) => ({
       q: `${e.short} sınavına evde nasıl hazırlanabilirim?`,
-      a: `German Exam Simulator’da gerçek sınavla aynı bölümlere ve sürelere sahip tam ${e.short} deneme sınavları var; yapay zekâ partnerle Sprechen de dahil. Sonuçlar sertifikadaki gibi puanlanır. Sınav 1 ücretsizdir ve hesap gerektirmez.`,
+      a: `German Exam Simulator’da gerçek sınavla aynı bölümlere ve sürelere sahip tam ${e.short} deneme sınavları var; simüle edilmiş Sprechen sınavı da dahil. Sonuçlar sertifikadaki gibi puanlanır. Sınav 1 ücretsizdir ve hesap gerektirmez.`,
     }),
     web: {
       badge: "Web sınavı · tarayıcıda",
