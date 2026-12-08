@@ -64,7 +64,7 @@ class _CountdownState extends State<_Countdown> {
       if (!mounted) return;
       setState(() => _state = s);
       if (s is ModuleLocked && auth.run != null && widget.ref.module != 'lesen') {
-        // The free preview (Lesen and Hören) is over.
+        // The free version (Lesen, Hören and Schreiben) is over.
         setState(() => _freeEnd = true);
         return;
       }
@@ -215,7 +215,7 @@ class _CountdownState extends State<_Countdown> {
   }
 
   /// After Hören of the free preview: the end of the free version, with the
-  /// plans (the mobile app's paywall texts), the result of Lesen and Hören
+  /// plans (the mobile app's paywall texts), the result of the free modules
   /// and the way back to the main menu.
   Widget _freeEndPage() {
     Widget button(String label, VoidCallback onTap, {bool primary = false}) => SizedBox(

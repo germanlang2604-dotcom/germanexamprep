@@ -6,8 +6,9 @@ import { convertSchreiben, validateSchreiben, schreibenKey } from './schreiben.m
 import { convertSprechen, validateSprechen, sprechenKey } from './sprechen.mjs';
 
 // Free previews: is_free is the only source of truth in the database; this
-// table is where it is set when content is uploaded.
-const FREE = { 'goethe-b2-1-lesen': true, 'goethe-b2-1-hoeren': true };
+// table is where it is set when content is uploaded. Free version: Exam 1
+// Lesen, Hören and Schreiben (Sprechen needs a plan).
+const FREE = { 'goethe-b2-1-lesen': true, 'goethe-b2-1-hoeren': true, 'goethe-b2-1-schreiben': true };
 
 const CONVERTERS = {
   lesen: { convert: convertLesen, validate: validateLesen, key: answerKey },

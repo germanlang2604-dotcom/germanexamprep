@@ -562,3 +562,21 @@ mark.ph { background: #F3D9A4; color: var(--ink); border-radius: 4px; padding: 0
 .hero-web-top { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 18px; font: 600 14px/1.2 var(--sans); color: #2E6B4F; text-decoration: none; }
 .hero-web-top .pill-web { margin-inline-start: 0; }
 .hero-web-top:hover span:last-child { text-decoration: underline; }
+
+/* Prices: two equal segments, mobile app and web app (same cards). */
+.price-segs { display: grid; gap: 56px; }
+.price-seg .seg-head { margin-bottom: 20px; }
+.price-seg .seg-title { font: 800 clamp(24px, 2.6vw, 32px)/1.2 var(--serif); margin: 0 0 6px; }
+.price-seg .seg-head p { margin: 0; color: var(--ink-2); max-width: 46em; }
+.price-seg .plan h4 { font: 700 22px/1.2 var(--serif); margin: 0; }
+.price-seg .plan ul { list-style: none; padding: 0; margin: 4px 0 8px; display: grid; gap: 8px; }
+.price-seg .plan li { color: inherit; }
+.price-seg .fine { margin-top: 16px; }
+.price-seg .store { margin-top: 18px; }
+.legal-page .price-segs { margin: 26px 0 10px; }
+/* Buttons keep their own colours on the prices page (legal links are ink). */
+.legal-page .price-seg .btn-ink, .legal-page .hero-cta .btn-ink { color: var(--paper-2); }
+.legal-page .price-seg .btn-line, .legal-page .hero-cta .btn-line { color: var(--ink); }
+.legal-page .price-seg .plan.best .btn { color: var(--ink); }
+.legal-page .price-seg a.btn { text-decoration: none; }
+.legal-page .price-segs { width: min(1120px, calc(100vw - 40px)); margin-inline: calc((100% - min(1120px, calc(100vw - 40px))) / 2); }
