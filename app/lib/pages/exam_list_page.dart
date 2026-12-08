@@ -15,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 import '../exams/catalog.dart';
 import '../exams/exam_run.dart';
 import '../mobile/app_dialogs.dart';
+import '../mobile/checkout.dart';
 import '../mobile/goethe_widgets.dart';
 import '../mobile/layout.dart';
 import '../mobile/premium_footer.dart';
@@ -206,7 +207,7 @@ class _ExamListState extends State<_ExamList> with SingleTickerProviderStateMixi
                         PremiumFooter(
                           colors: _goetheColors,
                           isPremium: premium,
-                          onTap: () => showWebAccessSheet(context),
+                          onTap: () => premium ? openManageSubscription(context) : showWebAccessSheet(context),
                         ),
                       ],
                     );
