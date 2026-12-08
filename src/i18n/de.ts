@@ -208,13 +208,14 @@ export const de: Dict = {
       start: "Kostenlos starten",
       startNote: "Kostenloses Konto. Exam 1 Lesen und Hören sind gratis. Keine App nötig.",
       ctaTitle: (e) => `Die komplette ${e.short}-Probeprüfung im Browser`,
-      ctaText: "Vier Module mit den offiziellen Zeiten. Lesen und Hören werden sofort ausgewertet; Schreiben und Sprechen bewertet eine KI nach den offiziellen Kriterien, und in Sprechen sprechen Sie mit einer KI-Partnerin und einer KI-Prüferin.",
+      ctaText: "Vier Module mit den offiziellen Zeiten. Lesen und Hören werden sofort ausgewertet; Schreiben und Sprechen werden automatisch nach den offiziellen Kriterien bewertet, mit Rückmeldung. Sprechen ist eine Simulation der Paarprüfung mit simulierter Prüferin und Prüfungspartnerin.",
       priceTitle: "Web-Tarife",
       week: "Woche", month: "Monat", perWeek: "pro Woche", perMonth: "pro Monat",
-      includes: ["Alle Web-Prüfungen: jetzt Goethe B2, später Goethe C1, telc B2 und telc C1", "KI-Bewertung von Schreiben und Sprechen", "Jederzeit kündbar"],
+      limitWeek: "Simulation der Sprechen-Prüfung: 2-mal pro Tag; Schreiben: unbegrenzt", limitMonth: "Simulation der Sprechen-Prüfung: 3-mal pro Tag; Schreiben: unbegrenzt",
+      includes: ["Alle Web-Prüfungen: jetzt Goethe B2, später Goethe C1, telc B2 und telc C1", "Automatische Bewertung von Schreiben und Sprechen nach den offiziellen Kriterien, mit Rückmeldung", "Jederzeit kündbar"],
       free: "Kostenlos mit Konto: Exam 1 Lesen und Hören.",
       details: "Preise, Verlängerung und Kündigung",
-      faq: (e) => ({ q: `Kann ich ${e.short} online üben?`, a: `Ja. ${e.short} läuft im Browser unter germanexamprep.org/app/, eine App brauchen Sie nicht. Mit einem kostenlosen Konto können Sie Exam 1 Lesen und Hören machen. Ein Web-Abo (25 $ pro Woche oder 40 $ pro Monat, jederzeit kündbar) schaltet alle Probeprüfungen frei, auch Schreiben und Sprechen mit KI-Bewertung.` }),
+      faq: (e) => ({ q: `Kann ich ${e.short} online üben?`, a: `Ja. ${e.short} läuft im Browser unter germanexamprep.org/app/, eine App brauchen Sie nicht. Mit einem kostenlosen Konto können Sie Exam 1 Lesen und Hören machen. Ein Web-Abo (25 $ pro Woche oder 40 $ pro Monat, jederzeit kündbar) schaltet alle Probeprüfungen frei, auch Schreiben und Sprechen mit automatischer Bewertung nach den offiziellen Kriterien.` }),
     },
   },
 
@@ -499,7 +500,7 @@ export const de: Dict = {
       title: "Goethe B2 Prüfung: Aufbau, Bewertung & Online-Probetest",
       description: "Goethe-Zertifikat B2 erklärt: vier Module, jedes ab 60 von 100 Punkten bestanden. Lesen 65 Min., Hören 40, Schreiben 75, Sprechen 15. Online üben.",
       h1: "Goethe B2 Prüfung: Aufbau, Bewertung und Online-Training",
-      lede: "Das Goethe-Zertifikat B2 zeigt, dass Sie anspruchsvollen Texten und Diskussionen folgen, Ihren Standpunkt schriftlich begründen und in einer Diskussion bestehen können. Üben Sie jedes Modul im Browser, in Sprechen mit einer KI-Partnerin.",
+      lede: "Das Goethe-Zertifikat B2 zeigt, dass Sie anspruchsvollen Texten und Diskussionen folgen, Ihren Standpunkt schriftlich begründen und in einer Diskussion bestehen können. Üben Sie jedes Modul im Browser, auch eine simulierte Sprechen-Prüfung.",
       purpose: "B2 verlangen viele Hochschulen, Arbeitgeber und Berufsverbände, zum Beispiel in der Pflege und in anderen reglementierten Berufen, und oft dort, wo Deutsch Arbeitssprache ist. Das Goethe-Zertifikat B2 ist modular: Sie können die vier Module zusammen oder einzeln ablegen.",
       modules: {
         lesen: {
@@ -529,7 +530,7 @@ export const de: Dict = {
           ],
         },
         sprechen: {
-          summary: "Eine Paarprüfung nach 15 Minuten Vorbereitung. In der Web-Prüfung sind Partnerin und Prüferin KI-Stimmen.",
+          summary: "Eine Paarprüfung nach 15 Minuten Vorbereitung. In der Web-Prüfung wird sie simuliert: Prüferin und Prüfungspartnerin sind simuliert, mit synthetischen Stimmen.",
           teile: [
             "Ein Vortrag von etwa vier Minuten zu einem von zwei Themen, danach Fragen. Sie hören den Vortrag Ihrer Partnerin und stellen eine Frage dazu.",
             "Eine Diskussion mit Ihrer Partnerin: Argumente austauschen und am Ende den eigenen Standpunkt zusammenfassen.",

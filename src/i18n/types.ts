@@ -116,6 +116,8 @@ export interface Dict {
       month: string;
       perWeek: string;
       perMonth: string;
+      limitWeek: string;
+      limitMonth: string;
       includes: string[];
       free: string;
       details: string;

@@ -5,7 +5,7 @@ import ScoreTable from './ScoreTable.astro';
 import StoreButtons from './StoreButtons.astro';
 import DtzScale from './DtzScale.astro';
 import { EXAMS, relatedExams, timeline, type Module } from '../data/exams';
-import { SITE, WEB_PRICES, WEB_SIGNUP, examPath, homePath, legalPath, type ExamId, type Lang } from '../data/site';
+import { SITE, WEB_PRICES, WEB_APP, examPath, homePath, legalPath, type ExamId, type Lang } from '../data/site';
 import { alternates, dict } from '../i18n';
 import { moduleTime } from '../lib/render';
 
@@ -58,7 +58,7 @@ const jsonLd = [
   },
 ];
 ---
-<Base lang={lang} title={c.title} description={c.description} path={path} alternates={alternates({ kind: 'exam', id })} ogType="article" jsonLd={jsonLd} navCta={web ? { href: WEB_SIGNUP, label: d.exam.web.start } : undefined}>
+<Base lang={lang} title={c.title} description={c.description} path={path} alternates={alternates({ kind: 'exam', id })} ogType="article" jsonLd={jsonLd} navCta={web ? { href: WEB_APP, label: d.exam.web.start } : undefined}>
   <section class={`x-hero ruled fam-${e.family}`}>
     <div class="wrap x-hero-grid">
       <div>
@@ -79,7 +79,7 @@ const jsonLd = [
         </ul>
         {web ? (
           <div class="web-start">
-            <a class="btn btn-ink btn-lg" href={WEB_SIGNUP}>{d.exam.web.start}</a>
+            <a class="btn btn-ink btn-lg" href={WEB_APP}>{d.exam.web.start}</a>
             <p>{d.exam.web.startNote}</p>
           </div>
         ) : <StoreButtons lang={lang} />}
@@ -180,19 +180,19 @@ const jsonLd = [
             <h3>{d.pricing.free}</h3>
             <div class="price" dir="ltr">$0</div>
             <p class="per">{d.exam.web.free}</p>
-            <a class="btn btn-line" href={WEB_SIGNUP}>{d.exam.web.start}</a>
+            <a class="btn btn-line" href={WEB_APP}>{d.exam.web.start}</a>
           </div>
           <div class="plan">
             <h3>{d.exam.web.week}</h3>
             <div class="price" dir="ltr">${WEB_PRICES.week}</div>
             <div class="per">{d.exam.web.perWeek}</div>
-            <ul>{d.exam.web.includes.map((x) => <li>{x}</li>)}</ul>
+            <ul><li>{d.exam.web.limitWeek}</li>{d.exam.web.includes.map((x) => <li>{x}</li>)}</ul>
           </div>
           <div class="plan best">
             <h3>{d.exam.web.month}</h3>
             <div class="price" dir="ltr">${WEB_PRICES.month}</div>
             <div class="per">{d.exam.web.perMonth}</div>
-            <ul>{d.exam.web.includes.map((x) => <li>{x}</li>)}</ul>
+            <ul><li>{d.exam.web.limitMonth}</li>{d.exam.web.includes.map((x) => <li>{x}</li>)}</ul>
           </div>
         </div>
         <p class="fine"><a href={pricingHref}>{d.exam.web.details} ›</a></p>
@@ -224,7 +224,7 @@ const jsonLd = [
         <h2>{web ? d.exam.web.ctaTitle(e) : d.exam.ctaTitle(e)}</h2>
         <p>{web ? d.exam.web.ctaText : d.exam.ctaText}</p>
       </div>
-      {web ? <a class="btn btn-lg" href={WEB_SIGNUP}>{d.exam.web.start}</a> : <StoreButtons lang={lang} long />}
+      {web ? <a class="btn btn-lg" href={WEB_APP}>{d.exam.web.start}</a> : <StoreButtons lang={lang} long />}
     </div>
   </section>
 

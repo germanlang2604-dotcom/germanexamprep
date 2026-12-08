@@ -19,7 +19,7 @@ The site has 6 languages × 8 pages (home + 7 exams) = 48 pages. English and Ger
 - **Change a sentence**: edit it in the language file, for example `src/i18n/tr.ts`. TypeScript checks that every language has every text, so a missing translation fails the build instead of showing an empty spot.
 - **An exam changes its format**: update the numbers once in `src/data/exams.ts`; the timeline, module cards, scoring tables, FAQ answers and the home page picker all follow.
 - **Add B2 or C1 later**: add the exam to `EXAM_IDS` in `src/data/site.ts`, its facts to `src/data/exams.ts`, its level to `FAMILIES`, and its text to each language file.
-- **Web exams** (taken in the browser, e.g. Goethe B2): also list the id in `WEB_EXAMS` and set `web: true` in `exams.ts`. The page then shows "Start free" (sign-up of the web app), the web price box and the web FAQ instead of the store buttons; the home picker shows a "Web" badge.
+- **Web exams** (taken in the browser, e.g. Goethe B2): also list the id in `WEB_EXAMS` and set `web: true` in `exams.ts`. The page then shows "Start free" (link to the web app), the web price box and the web FAQ instead of the store buttons; the home picker shows a "Web" badge.
 - **Pricing, terms, privacy, refund, imprint**: text in `src/data/legal.ts` (English and German; the other languages link to English). `{{...}}` marks details the operator fills in (shown highlighted). Web prices are `WEB_PRICES` in `site.ts`.
 
 ## Run locally

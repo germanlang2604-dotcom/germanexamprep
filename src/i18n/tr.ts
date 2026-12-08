@@ -207,13 +207,14 @@ export const tr: Dict = {
       start: "Ücretsiz başla",
       startNote: "Ücretsiz hesap. Exam 1 Lesen ve Hören ücretsiz. Uygulama gerekmez.",
       ctaTitle: (e) => `Tam ${e.short} deneme sınavı tarayıcınızda`,
-      ctaText: "Resmî sürelerle dört modül. Lesen ve Hören hemen puanlanır; Schreiben ve Sprechen resmî kriterlere göre yapay zekâ ile değerlendirilir, Sprechen’de yapay zekâ partner ve sınav görevlisiyle konuşursunuz.",
+      ctaText: "Resmî sürelerle dört modül. Lesen ve Hören hemen puanlanır; Schreiben ve Sprechen resmî kriterlere göre otomatik puanlanır ve geri bildirim verilir. Sprechen, simüle edilmiş bir sınav görevlisi ve sınav partneriyle ikili sınavın simülasyonudur.",
       priceTitle: "Web planları",
       week: "Hafta", month: "Ay", perWeek: "haftalık", perMonth: "aylık",
-      includes: ["Tüm web sınavları: şimdi Goethe B2, eklendikçe Goethe C1, telc B2 ve telc C1", "Schreiben ve Sprechen için yapay zekâ değerlendirmesi", "İstediğiniz zaman iptal"],
+      limitWeek: "Sprechen sınav simülasyonu: günde 2 kez; Schreiben: sınırsız", limitMonth: "Sprechen sınav simülasyonu: günde 3 kez; Schreiben: sınırsız",
+      includes: ["Tüm web sınavları: şimdi Goethe B2, eklendikçe Goethe C1, telc B2 ve telc C1", "Schreiben ve Sprechen için resmî kriterlere göre otomatik puanlama ve geri bildirim", "İstediğiniz zaman iptal"],
       free: "Hesapla ücretsiz: Exam 1 Lesen ve Hören.",
       details: "Fiyatlar, yenileme ve iptal",
-      faq: (e) => ({ q: `${e.short} için online çalışabilir miyim?`, a: `Evet. ${e.short} tarayıcıda germanexamprep.org/app/ adresinde çalışır, uygulama gerekmez. Ücretsiz bir hesapla Exam 1 Lesen ve Hören’i çözebilirsiniz. Web aboneliği (haftalık 25 $ veya aylık 40 $, istediğiniz zaman iptal) yapay zekâ değerlendirmeli Schreiben ve Sprechen dahil tüm deneme sınavlarını açar.` }),
+      faq: (e) => ({ q: `${e.short} için online çalışabilir miyim?`, a: `Evet. ${e.short} tarayıcıda germanexamprep.org/app/ adresinde çalışır, uygulama gerekmez. Ücretsiz bir hesapla Exam 1 Lesen ve Hören’i çözebilirsiniz. Web aboneliği (haftalık 25 $ veya aylık 40 $, istediğiniz zaman iptal) resmî kriterlere göre otomatik puanlanan Schreiben ve Sprechen dahil tüm deneme sınavlarını açar.` }),
     },
   },
 
@@ -498,7 +499,7 @@ export const tr: Dict = {
       title: "Goethe B2 Sınavı: Yapı, Puanlama ve Online Deneme",
       description: "Goethe-Zertifikat B2: dört modül, her biri 100 üzerinden 60 puanla geçilir. Lesen 65 dk, Hören 40, Schreiben 75, Sprechen 15. Online çalışın.",
       h1: "Goethe B2 sınavı: yapı, puanlama ve online çalışma",
-      lede: "Goethe-Zertifikat B2, karmaşık metinleri ve tartışmaları takip edebildiğinizi, görüşünüzü yazılı olarak savunabildiğinizi ve bir tartışmada kendinizi ifade edebildiğinizi gösterir. Her modülü tarayıcıda çalışın; Sprechen’de yapay zekâ partneriyle.",
+      lede: "Goethe-Zertifikat B2, karmaşık metinleri ve tartışmaları takip edebildiğinizi, görüşünüzü yazılı olarak savunabildiğinizi ve bir tartışmada kendinizi ifade edebildiğinizi gösterir. Her modülü tarayıcıda çalışın; simüle edilmiş Sprechen sınavı dahil.",
       purpose: "B2’yi birçok üniversite, işveren ve meslek kuruluşu ister; örneğin hemşirelik ve diğer denklik gerektiren meslekler ile Almancanın iş dili olduğu işler için. Goethe B2 moduler bir sınavdır: dört modülü birlikte veya tek tek alabilirsiniz.",
       modules: {
         lesen: {
@@ -528,7 +529,7 @@ export const tr: Dict = {
           ],
         },
         sprechen: {
-          summary: "15 dakika hazırlıktan sonra ikili sınav. Web sınavında partner ve sınav görevlisi yapay zekâ sesleridir.",
+          summary: "15 dakika hazırlıktan sonra ikili sınav. Web sınavında simüle edilir: sınav görevlisi ve sınav partneri simüle edilmiştir, sentetik seslerle.",
           teile: [
             "İki konudan biri hakkında yaklaşık dört dakikalık bir sunum, ardından sorular. Partnerinizin sunumunu dinleyip bir soru sorarsınız.",
             "Partnerinizle bir soruyu tartışın, argüman alışverişi yapın ve sonunda görüşünüzü özetleyin.",

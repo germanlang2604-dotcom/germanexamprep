@@ -20,8 +20,8 @@ export type ExamId = (typeof EXAM_IDS)[number];
 /** Exams taken in the browser (germanexamprep.org/app/), not in the mobile app. */
 export const WEB_EXAMS: readonly ExamId[] = ['goethe-b2'];
 export const isWeb = (id: ExamId) => WEB_EXAMS.includes(id);
-/** Sign-up page of the web app. */
-export const WEB_SIGNUP = 'https://germanexamprep.org/app/signup/';
+/** The web app (sign-in and sign-up). */
+export const WEB_APP = 'https://germanexamprep.org/app/';
 /** Web subscription prices in US dollars (Paddle). */
 export const WEB_PRICES = { week: 25, month: 40 };
 

@@ -208,13 +208,14 @@ export const en: Dict = {
       start: "Start free",
       startNote: "Free account. Exam 1 Lesen and Hören are free. No app needed.",
       ctaTitle: (e) => `Take the full ${e.short} mock exam in your browser`,
-      ctaText: "Four modules with the official timings. Lesen and Hören are scored at once; Schreiben and Sprechen are evaluated by AI with the official criteria, and in Sprechen you talk to an AI partner and examiner.",
+      ctaText: "Four modules with the official timings. Lesen and Hören are scored at once; Schreiben and Sprechen are scored automatically against the official criteria, with feedback. Sprechen is a simulation of the pair exam, with a simulated examiner and exam partner.",
       priceTitle: "Web plans",
       week: "Week", month: "Month", perWeek: "per week", perMonth: "per month",
-      includes: ["All web exams: Goethe B2 now, Goethe C1, telc B2 and telc C1 as they are added", "AI evaluation of Schreiben and Sprechen", "Cancel anytime"],
+      limitWeek: "Sprechen exam simulation: 2 times per day; Schreiben: unlimited", limitMonth: "Sprechen exam simulation: 3 times per day; Schreiben: unlimited",
+      includes: ["All web exams: Goethe B2 now, Goethe C1, telc B2 and telc C1 as they are added", "Automatic scoring of Schreiben and Sprechen against the official criteria, with feedback", "Cancel anytime"],
       free: "Free with an account: Exam 1 Lesen and Hören.",
       details: "Prices, renewal and cancellation",
-      faq: (e) => ({ q: `Can I practise ${e.short} online?`, a: `Yes. ${e.short} runs in your browser at germanexamprep.org/app/, so you need no app. With a free account you can take Exam 1 Lesen and Hören. A web subscription ($25 per week or $40 per month, cancel anytime) unlocks every mock exam, including Schreiben and Sprechen with AI evaluation.` }),
+      faq: (e) => ({ q: `Can I practise ${e.short} online?`, a: `Yes. ${e.short} runs in your browser at germanexamprep.org/app/, so you need no app. With a free account you can take Exam 1 Lesen and Hören. A web subscription ($25 per week or $40 per month, cancel anytime) unlocks every mock exam, including Schreiben and Sprechen with automatic scoring against the official criteria.` }),
     },
   },
 
@@ -499,7 +500,7 @@ export const en: Dict = {
       title: "Goethe B2 Exam: Structure, Scoring & Online Mock Test",
       description: "Goethe-Zertifikat B2 explained: four modules, each passed from 60 of 100 points. Lesen 65 min, Hören 40, Schreiben 75, Sprechen 15. Practise online.",
       h1: "Goethe B2 exam: structure, scoring and online practice",
-      lede: "The Goethe-Zertifikat B2 shows that you can follow complex texts and discussions, argue your point of view in writing and hold your own in a discussion. Practise every module in your browser, with an AI partner for Sprechen.",
+      lede: "The Goethe-Zertifikat B2 shows that you can follow complex texts and discussions, argue your point of view in writing and hold your own in a discussion. Practise every module in your browser, including a simulated Sprechen exam.",
       purpose: "B2 is asked for by many universities, employers and professional bodies, for example for nursing and other regulated professions, and for jobs where German is the working language. The Goethe B2 is modular: you can take the four modules together or one at a time.",
       modules: {
         lesen: {
@@ -529,7 +530,7 @@ export const en: Dict = {
           ],
         },
         sprechen: {
-          summary: "A pair exam after 15 minutes of preparation. In the web exam your partner and the examiner are AI voices.",
+          summary: "A pair exam after 15 minutes of preparation. In the web exam it is simulated: the examiner and your exam partner are simulated, with synthetic voices.",
           teile: [
             "Give a talk of about four minutes on one of two topics, then answer questions. Listen to your partner’s talk and ask a question about it.",
             "Discuss a question with your partner, exchange arguments and sum up your position at the end.",
