@@ -53,8 +53,8 @@ const SD1_TIPS: ExamCopy['tips'] = [
 export const ar: Dict = {
   lang: 'ar',
   meta: {
-    homeTitle: 'German Exam Simulator | امتحانات تجريبية لـ telc و Goethe و DTZ مع الامتحان الشفهي',
-    homeDescription: 'امتحانات تجريبية كاملة لـ telc A1 و A2 و B1 و Goethe-Zertifikat A1 و A2 و B1 و DTZ. بتوقيت الامتحان الحقيقي وتقييم مثل الشهادة، بما في ذلك محاكاة للامتحان الشفهي. الامتحان 1 مجاني.',
+    homeTitle: 'German Exam Simulator | امتحانات تجريبية لـ telc و Goethe و DTZ في التطبيق والويب',
+    homeDescription: 'امتحانات تجريبية كاملة لـ telc A1 و A2 و B1 و Goethe-Zertifikat من A1 إلى B2 و DTZ؛ ويعمل Goethe B2 في المتصفح (تطبيق الويب). بتوقيت الامتحان الحقيقي وتقييم مثل الشهادة، بما في ذلك محاكاة للامتحان الشفهي. الامتحان 1 مجاني.',
   },
 
   fx: {
@@ -104,11 +104,12 @@ export const ar: Dict = {
   },
   levels: { B2: 'فوق المتوسط', C1: 'متقدم', integration: 'دورة الاندماج' },
 
-  nav: { how: 'كيف يعمل', exams: 'الامتحانات', pricing: 'الأسعار', download: 'تنزيل', language: 'اللغة', home: 'الرئيسية', skip: 'انتقل إلى المحتوى' },
+  nav: { webApp: 'تطبيق الويب', how: 'كيف يعمل', exams: 'الامتحانات', pricing: 'الأسعار', download: 'تنزيل', language: 'اللغة', home: 'الرئيسية', skip: 'انتقل إلى المحتوى' },
   store: { play: 'Google Play', apple: 'App Store', playLong: 'حمّله من Google Play', appleLong: 'نزّله من App Store' },
 
   hero: {
-    eyebrow: 'telc · Goethe · DTZ | A1 – B1',
+    eyebrow: 'telc · Goethe · DTZ | A1 – B2',
+    web: { badge: 'جديد · تطبيق الويب', text: 'يعمل Goethe B2 الآن في المتصفح دون تطبيق. وGoethe C1 وtelc B2 وtelc C1 قريبًا.', cta: 'افتح تطبيق الويب', guide: 'Goethe B2 في المتصفح' },
     h1a: 'خُض الامتحان قبل',
     h1em: 'الامتحان الحقيقي.',
     lede: 'امتحانات تجريبية كاملة متوافقة مع معايير telc و Goethe و DTZ: القراءة والاستماع والكتابة ومحاكاة للامتحان الشفهي بالصيغة الرسمية، بتوقيت وتقييم كما في الشهادة الحقيقية.',

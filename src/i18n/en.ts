@@ -48,8 +48,8 @@ const SD1_TIPS: ExamCopy['tips'] = [
 export const en: Dict = {
   lang: 'en',
   meta: {
-    homeTitle: 'German Exam Simulator | telc, Goethe & DTZ Mock Exams, Speaking Included',
-    homeDescription: 'Full mock exams for telc A1, A2, B1, Goethe-Zertifikat A1, A2, B1 and the DTZ. Timed like the real exam, scored like the certificate, including a simulated speaking exam. Exam 1 is free.',
+    homeTitle: 'German Exam Simulator | telc, Goethe & DTZ Mock Exams, App and Web',
+    homeDescription: 'Full mock exams for telc A1, A2, B1, Goethe-Zertifikat A1 to B2 and the DTZ; Goethe B2 runs in your browser (Web App). Timed like the real exam, scored like the certificate, including a simulated speaking exam. Exam 1 is free.',
   },
 
   fx: {
@@ -99,11 +99,12 @@ export const en: Dict = {
   },
   levels: { B2: 'Upper intermediate', C1: 'Advanced', integration: 'Integration course' },
 
-  nav: { how: 'How it works', exams: 'Exams', pricing: 'Pricing', download: 'Download', language: 'Language', home: 'Home', skip: 'Skip to content' },
+  nav: { webApp: 'Web App', how: 'How it works', exams: 'Exams', pricing: 'Pricing', download: 'Download', language: 'Language', home: 'Home', skip: 'Skip to content' },
   store: { play: 'Google Play', apple: 'App Store', playLong: 'Get it on Google Play', appleLong: 'Download on the App Store' },
 
   hero: {
-    eyebrow: 'telc · Goethe · DTZ | A1 – B1',
+    eyebrow: 'telc · Goethe · DTZ | A1 – B2',
+    web: { badge: 'New · Web App', text: 'Goethe B2 now runs in your browser, no app needed. Goethe C1, telc B2 and telc C1 are coming soon.', cta: 'Open the Web App', guide: 'Goethe B2 in the browser' },
     h1a: 'Sit the exam before the',
     h1em: 'real exam.',
     lede: 'Full mock exams compatible with telc, Goethe and DTZ standards. Lesen, Hören, Schreiben and a simulated spoken exam in the official format, timed and scored the way the real certificate is.',

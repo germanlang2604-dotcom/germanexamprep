@@ -47,8 +47,8 @@ const SD1_TIPS: ExamCopy['tips'] = [
 export const tr: Dict = {
   lang: 'tr',
   meta: {
-    homeTitle: 'German Exam Simulator | telc, Goethe ve DTZ Deneme Sınavları, Sözlü Sınav Dahil',
-    homeDescription: 'telc A1, A2, B1, Goethe-Zertifikat A1, A2, B1 ve DTZ için tam deneme sınavları. Gerçek sınav gibi süreli, sertifika gibi puanlanır, simüle edilmiş sözlü sınav dahil. Sınav 1 ücretsiz.',
+    homeTitle: 'German Exam Simulator | telc, Goethe ve DTZ Deneme Sınavları, Uygulama ve Web',
+    homeDescription: 'telc A1, A2, B1, Goethe-Zertifikat A1–B2 ve DTZ için tam deneme sınavları; Goethe B2 tarayıcıda (Web Uygulaması). Gerçek sınav gibi süreli, sertifika gibi puanlanır, simüle edilmiş sözlü sınav dahil. Sınav 1 ücretsiz.',
   },
 
   fx: {
@@ -98,11 +98,12 @@ export const tr: Dict = {
   },
   levels: { B2: 'Orta üstü', C1: 'İleri', integration: 'Uyum kursu' },
 
-  nav: { how: 'Nasıl çalışır', exams: 'Sınavlar', pricing: 'Fiyatlar', download: 'İndir', language: 'Dil', home: 'Ana sayfa', skip: 'İçeriğe geç' },
+  nav: { webApp: 'Web Uygulaması', how: 'Nasıl çalışır', exams: 'Sınavlar', pricing: 'Fiyatlar', download: 'İndir', language: 'Dil', home: 'Ana sayfa', skip: 'İçeriğe geç' },
   store: { play: 'Google Play', apple: 'App Store', playLong: 'Google Play’den indirin', appleLong: 'App Store’dan indirin' },
 
   hero: {
-    eyebrow: 'telc · Goethe · DTZ | A1 – B1',
+    eyebrow: 'telc · Goethe · DTZ | A1 – B2',
+    web: { badge: 'Yeni · Web Uygulaması', text: 'Goethe B2 artık tarayıcıda, uygulama gerekmez. Goethe C1, telc B2 ve telc C1 yakında.', cta: 'Web Uygulamasını Aç', guide: 'Tarayıcıda Goethe B2' },
     h1a: 'Asıl sınavdan önce',
     h1em: 'sınava girin.',
     lede: 'telc, Goethe ve DTZ standartlarına uygun tam deneme sınavları. Lesen, Hören, Schreiben ve resmî formatta simüle edilmiş sözlü sınav; süresi ve puanlaması gerçek sertifikadaki gibi.',

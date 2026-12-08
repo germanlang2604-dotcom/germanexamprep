@@ -1,5 +1,5 @@
 ---
-import { LANG_META, homePath, type Lang } from '../data/site';
+import { LANG_META, WEB_APP, homePath, type Lang } from '../data/site';
 import { ACTIVE_LANGS, dict } from '../i18n';
 
 interface Props { lang: Lang; alternates: Partial<Record<Lang, string>>; cta?: { href: string; label: string } }
@@ -12,6 +12,7 @@ const home = homePath(lang);
   <div class="wrap">
     <a class="brand" href={home} dir="ltr">German Exam <b>Simulator</b></a>
     <nav class="nav-links" aria-label="Main">
+      <a class="nav-web" href={WEB_APP}>{d.nav.webApp}</a>
       <a href={`${home}#how`}>{d.nav.how}</a>
       <a href={`${home}#exams`}>{d.nav.exams}</a>
       <a href={`${home}#pricing`}>{d.nav.pricing}</a>
