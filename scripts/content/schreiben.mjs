@@ -1,7 +1,9 @@
-// Goethe B2 Schreiben: source JSON -> content (tasks shown to users) +
+// Goethe B2 and C1 Schreiben: source JSON -> content (tasks shown to users) +
 // solutions (server only: expectations per Inhaltspunkt for the graders),
-// with the checks that must pass before anything is uploaded. Goethe B2 uses
-// no pictures. Source and output never go into the repository.
+// with the checks that must pass before anything is uploaded. No pictures.
+// C1 (format since 2024): Teil 1 forum post with a title and a question
+// (ca. 230 words), Teil 2 message, also "halbformell" (ca. 120 words).
+// Source and output never go into the repository.
 import { MEDIA_BASE } from './lesen.mjs';
 import { limitsFor } from '../../supabase/functions/_shared/schreiben_limits.js';
 
@@ -25,6 +27,7 @@ export function convertSchreiben(src, { provider = 'goethe', level = 'b2', media
     const l = limitsFor(level, p.teil);
     return {
       teil: p.teil, kind: p.kind, situation: t.situation, points: [...t.points], hints: p.hints,
+      ...(t.title ? { title: t.title } : {}), ...(t.question ? { question: t.question } : {}),
       targetWords: l.targetWords, targetMode: l.targetMode, minWords: l.minWords,
       maxWords: l.maxWords, maxChars: l.maxChars, suggestedMin: p.suggestedMin, ...rest,
     };
@@ -67,7 +70,12 @@ export function validateSchreiben(src, { content, solutions }) {
     for (const [i, e] of (t.expectations ?? []).entries()) if (!e?.trim()) fail(`Teil ${n}: expectation ${i + 1} empty`);
   }
   if (!src.teil2.recipient?.trim()) fail('Teil 2: recipient missing');
-  if (!['formell', 'informell'].includes(src.teil2.register)) fail(`Teil 2: register must be formell or informell, got ${src.teil2.register}`);
+  const registers = content.level === 'c1' ? ['formell', 'halbformell', 'informell'] : ['formell', 'informell'];
+  if (!registers.includes(src.teil2.register)) fail(`Teil 2: register must be ${registers.join(' or ')}, got ${src.teil2.register}`);
+  for (const [n, t] of [[1, src.teil1], [2, src.teil2]]) {
+    const l = limitsFor(content.level, n);
+    if (t.targetWords && Number(t.targetWords) !== l.targetWords) fail(`Teil ${n}: targetWords ${t.targetWords} differs from the ${content.level} table (${l.targetWords})`);
+  }
   for (const p of findForbidden(content)) fail(`content contains forbidden key ${p}`);
   const cj = JSON.stringify(content);
   for (const e of [...src.teil1.expectations ?? [], ...src.teil2.expectations ?? []]) if (cj.includes(e)) fail('content contains an expectation');

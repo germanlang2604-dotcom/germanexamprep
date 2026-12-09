@@ -62,3 +62,54 @@ test('pictures are optional: a source without images is valid', () => {
   const s = source(); delete s.teil2.images;
   assert.deepEqual(run(s).errors, []);
 });
+
+function sourceC1() {
+  const s = source();
+  const long = Array.from({ length: 560 }, (_, i) => `Wort${i}`).join(' ');
+  s.teil1.situation = 'Seminar.';
+  s.teil1.topics = s.teil1.topics.map((t) => ({ ...t, input: `Kurzer Text ${t.key}.`, bullets: ['a', 'b', 'c', 'd'] }));
+  s.teil1.partner = { ...s.teil1.partner, gender: 'm', age: 'mittel', name: 'Jonas', presentation: long,
+    topic: { title: 'P', input: 'Input P.', bullets: ['w', 'x', 'y', 'z'] } };
+  s.teil2 = { situation: 'Sie diskutieren.', input: { headline: 'Schulpflicht', subheadline: 'Lernen zu Hause?', text: 'Ein Text.' },
+    bullets: ['A', 'B', 'C', 'Einigen Sie sich.'], partnerArguments: { pro: ['p1', 'p2', 'p3'], contra: ['c1', 'c2', 'c3'] } };
+  return s;
+}
+const runC1 = (s) => {
+  const o = convertSprechen(s, { level: 'c1', mediaPath: 'goethe/c1/' + 'Z'.repeat(32) + '/', commonPath: 'goethe/c1/common/' });
+  return { ...o, errors: validateSprechen(s, o) };
+};
+
+test('C1: input texts, 4 points, question from the input headline, agree, longer discussion, C1 lines', () => {
+  const { content, solutions, errors } = runC1(sourceC1());
+  assert.deepEqual(errors, []);
+  assert.equal(content.parts[0].topics[0].input, 'Kurzer Text 1.');
+  assert.equal(content.parts[0].topics[0].bullets.length, 4);
+  assert.equal(content.parts[0].partner.topic.input, 'Input P.');
+  const t2 = content.parts[1];
+  assert.equal(t2.question, 'Schulpflicht: Lernen zu Hause?');
+  assert.deepEqual(t2.stichpunkte, ['A', 'B', 'C', 'Einigen Sie sich.']);
+  assert.deepEqual(t2.input, { headline: 'Schulpflicht', subheadline: 'Lernen zu Hause?', text: 'Ein Text.' });
+  assert.equal(t2.agree, true);
+  assert.equal(t2.maxSec, 330);
+  assert.match(content.pruefer.lines.zum_schluss.text, /einigen/);
+  assert.equal(solutions.media[2].text, 'Schulpflicht: Lernen zu Hause? Was meinen Sie?');
+  assert.ok(!JSON.stringify(content).includes('Wort300'));
+});
+
+test('C1 rules: 4 bullets, input texts and a 400–700 word partner presentation', () => {
+  const s = sourceC1(); s.teil1.topics[0].bullets.pop(); delete s.teil1.topics[1].input;
+  s.teil1.partner.presentation = 'zu kurz';
+  delete s.teil2.input.text;
+  const e = runC1(s).errors.join('\n');
+  assert.match(e, /topic 1: 4 bullets/);
+  assert.match(e, /topic 2: input text missing/);
+  assert.match(e, /400–700 words/);
+  assert.match(e, /Teil 2: input text missing/);
+});
+
+test('B2 content has no C1 fields (agree, input)', () => {
+  const { content } = run(source());
+  assert.equal(content.parts[1].agree, undefined);
+  assert.equal(content.parts[1].input, undefined);
+  assert.equal(content.parts[1].maxSec, 255);
+});
