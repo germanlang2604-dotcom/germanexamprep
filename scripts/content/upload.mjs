@@ -1,19 +1,23 @@
 #!/usr/bin/env node
 // Converts, checks and uploads one exam module (upsert: safe to run again).
 // Then reads it back and compares. Nothing is written if a check fails.
-//   SUPABASE_PROJECT_REF=<ref> node scripts/content/upload.mjs content-src/<file>.json [--dry-run]
+//   SUPABASE_PROJECT_REF=<ref> node scripts/content/upload.mjs content-src/<file>.json [--dry-run] [--media-folder-file=<path>]
+// The level comes from the file name (goethe-<level>-exam<n>-<module>.json).
 // The Management API token comes from SUPABASE_ACCESS_TOKEN or is added by
 // the session's network proxy.
 //
 // Media folder: all modules of an exam share one unguessable folder
 // (<provider>/<level>/<random>/). The first upload of an exam creates it;
 // later uploads reuse it. It is kept only in the modules' content and is
-// never printed or written to a file.
+// never printed or written to a file. When the recordings already exist
+// (their folders chosen when they were made), --media-folder-file names a
+// file outside the repository with one line "<exam number> <folder>" per
+// exam; it is used for the first upload of that exam.
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { execFileSync } from 'child_process';
-import { convertModule, newMediaFolder, isMediaFolder, answerKeyOf } from './modules.mjs';
+import { convertModule, newMediaFolder, isMediaFolder, answerKeyOf, levelOfFile } from './modules.mjs';
 
 const [file] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const dry = process.argv.includes('--dry-run');
@@ -44,13 +48,19 @@ function lit(value) {
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
 
 const src = JSON.parse(fs.readFileSync(file, 'utf8'));
-const provider = 'goethe', level = 'b2';
+const provider = 'goethe', level = levelOfFile(file);
+const folderFile = process.argv.find((a) => a.startsWith('--media-folder-file='))?.split('=')[1];
+const givenFolder = folderFile ? fs.readFileSync(folderFile, 'utf8').split('\n').map((l) => l.trim().split(/\s+/))
+  .find(([n]) => Number(n) === Number(src.exam))?.[1] : undefined;
 const folders = sql(`select distinct content->>'mediaPath' as p from public.web_exam_modules
   where provider = ${q(provider)} and level = ${q(level)} and exam_number = ${Number(src.exam)}`, true)
   .map((r) => r.p).filter((p) => isMediaFolder(p, provider, level));
 if (folders.length > 1) { console.error('not uploaded: the exam has more than one media folder'); process.exit(1); }
-const mediaPath = folders[0] ?? newMediaFolder(provider, level);
-console.log(`media folder: ${folders.length ? 'existing' : 'new'}`);
+const given = givenFolder ? `${provider}/${level}/${givenFolder}/` : undefined;
+if (given && !isMediaFolder(given, provider, level)) { console.error('not uploaded: the given media folder is not valid'); process.exit(1); }
+if (given && folders.length && folders[0] !== given) { console.error('not uploaded: the exam already has another media folder'); process.exit(1); }
+const mediaPath = folders[0] ?? given ?? newMediaFolder(provider, level);
+console.log(`media folder: ${folders.length ? 'existing' : given ? 'given' : 'new'}`);
 
 const { meta, content, solutions, errors, summary } = convertModule(src, path.basename(file), { provider, level, mediaPath });
 if (errors.length) {
@@ -87,6 +97,6 @@ const ok = row && row.content_same && row.solutions_same && row.is_free === meta
   && row.published === meta.published && row.rows === 1;
 console.log(`read back: content ${row?.content_same ? 'same' : 'DIFFERENT'}, solutions ${row?.solutions_same ? 'same' : 'DIFFERENT'}, `
   + `is_free=${row?.is_free}, published=${row?.published}, rows=${row?.rows}, stored ${row?.stored_bytes} bytes`);
-const fp = crypto.createHash('sha256').update(answerKeyOf(meta.module, solutions)).digest('hex').slice(0, 12);
+const fp = crypto.createHash('sha256').update(answerKeyOf(meta.module, solutions, meta.level)).digest('hex').slice(0, 12);
 console.log(`answer key fingerprint (sha256, first 12): ${fp}`);
 process.exit(ok ? 0 : 1);

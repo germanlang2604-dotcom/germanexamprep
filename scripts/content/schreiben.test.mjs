@@ -31,3 +31,24 @@ test('an old imageBrief in the source is ignored', () => {
   assert.deepEqual(errors, []);
   assert.ok(!JSON.stringify(content).includes('Bild'));
 });
+
+test('C1: ca. 230 / ca. 120 words, caps 700/5600 and 400/3200; title, question and "halbformell"', () => {
+  const s = source();
+  Object.assign(s.teil1, { title: 'Für immer?', question: 'Was meinen Sie?', targetWords: 230 });
+  Object.assign(s.teil2, { register: 'halbformell', targetWords: 120 });
+  const o = convertSchreiben(s, { level: 'c1', mediaPath: 'goethe/c1/' + 'Z'.repeat(32) + '/', commonPath: 'goethe/c1/common/' });
+  assert.deepEqual(validateSchreiben(s, o), []);
+  assert.deepEqual(o.content.parts.map((p) => [p.targetWords, p.targetMode, p.minWords, p.maxWords, p.maxChars]),
+    [[230, 'ca', 115, 700, 5600], [120, 'ca', 60, 400, 3200]]);
+  assert.equal(o.content.parts[0].title, 'Für immer?');
+  assert.equal(o.content.parts[0].question, 'Was meinen Sie?');
+  assert.equal(o.content.parts[1].register, 'halbformell');
+});
+
+test('B2 does not accept "halbformell"; a targetWords that differs from the table is an error', () => {
+  const s = source(); s.teil2.register = 'halbformell';
+  assert.match(run(s).errors.join(), /register/);
+  const c = source(); c.teil1.targetWords = 200;
+  const o = convertSchreiben(c, { level: 'c1', mediaPath: 'goethe/c1/' + 'Z'.repeat(32) + '/', commonPath: 'x' });
+  assert.match(validateSchreiben(c, o).join(), /targetWords 200/);
+});
