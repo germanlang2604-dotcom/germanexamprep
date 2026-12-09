@@ -49,12 +49,12 @@ export const PRUEFER_LINES_C1 = {
 };
 
 // Timing and size rules per level. C1: Vortrag ca. 4 minutes, discussion
-// ca. 5 minutes.
+// ca. 5 minutes (at most 6 turns of the user: the stages of _shared/sprechen.js).
 export const SPRECHEN_LEVELS = {
   b2: { bullets: 3, t2Points: 4, words: [150, 450], talkSec: 240, questionSec: 60, turnSec: 60, closeSec: 45,
     minTurns: 4, maxTurns: 6, maxSec: 255, lines: PRUEFER_LINES },
   c1: { bullets: 4, t2Points: 4, words: [400, 700], talkSec: 240, questionSec: 60, turnSec: 60, closeSec: 45,
-    minTurns: 4, maxTurns: 7, maxSec: 330, lines: PRUEFER_LINES_C1 },
+    minTurns: 4, maxTurns: 6, maxSec: 330, lines: PRUEFER_LINES_C1 },
 };
 const rulesOf = (level) => SPRECHEN_LEVELS[level] ?? SPRECHEN_LEVELS.b2;
 
