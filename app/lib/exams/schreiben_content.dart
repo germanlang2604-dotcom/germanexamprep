@@ -17,7 +17,9 @@ class SchreibenPart {
         maxChars = (j['maxChars'] as num?)?.toInt() ?? ((j['teil'] as num).toInt() == 1 ? 4000 : 2800),
         suggestedMin = (j['suggestedMin'] as num?)?.toInt() ?? 0,
         recipient = j['recipient'] as String?,
-        register = j['register'] as String?;
+        register = j['register'] as String?,
+        title = j['title'] as String? ?? '',
+        question = j['question'] as String? ?? '';
 
   final int teil;
   final String kind;
@@ -43,6 +45,10 @@ class SchreibenPart {
   final int suggestedMin;
   final String? recipient;
   final String? register;
+
+  /// Goethe C1 Teil 1: the forum topic ("Für immer ins Ausland?") and its question.
+  final String title;
+  final String question;
 
   String get typeLabel => kind == 'write_forum' ? 'Forumsbeitrag' : 'Nachricht';
 }

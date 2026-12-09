@@ -31,14 +31,16 @@ void main() {
   final exams = expanded.where((r) => r.startsWith('/exam/')).toList();
   final levels = expanded.where((r) => !r.startsWith('/exam/')).toList();
 
-  test('exam patterns expand to 5 exams x 4 modules x 3 pages, all valid', () {
-    expect(exams.length, 60);
-    expect(exams.toSet().length, 60);
+  test('exam patterns expand to 2 levels x 5 exams x 4 modules x 3 pages, all valid', () {
+    expect(exams.length, 120);
+    expect(exams.toSet().length, 120);
     for (final r in exams) {
       expect(Routes.examPattern.hasMatch(r), isTrue, reason: r);
     }
     expect(expanded, contains('/exam/goethe/b2/1/lesen'));
     expect(expanded, contains('/exam/goethe/b2/5/sprechen/result'));
+    expect(expanded, contains('/exam/goethe/c1/1/lesen'));
+    expect(expanded, contains('/exam/goethe/c1/5/sprechen/result'));
   });
 
   test('level patterns expand to the format and level pages', () {

@@ -97,8 +97,8 @@ class LevelSummary {
 
 /// Levels shown even before they have content, in this order, with the
 /// number of exams planned for each.
-const announcedLevels = [('goethe', 'b2')];
-const plannedExams = {'goethe-b2': 5};
+const announcedLevels = [('goethe', 'b2'), ('goethe', 'c1')];
+const plannedExams = {'goethe-b2': 5, 'goethe-c1': 5};
 
 const moduleOrder = ['lesen', 'hoeren', 'schreiben', 'sprechen'];
 

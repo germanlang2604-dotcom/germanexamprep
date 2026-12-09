@@ -7,9 +7,13 @@ class SprechenTopic {
   SprechenTopic(Map j)
       : key = j['key'] as String,
         title = j['title'] as String? ?? '',
+        input = j['input'] as String? ?? '',
         bullets = [for (final b in (j['bullets'] as List? ?? const [])) b as String];
   final String key;
   final String title;
+
+  /// Goethe C1: a short text about the topic (empty for B2).
+  final String input;
   final List<String> bullets;
 }
 
@@ -68,7 +72,12 @@ class SprechenContent {
         closeSec = (_part(j, 1)['closeSec'] as num?)?.toInt() ?? 45,
         minTurns = (_part(j, 1)['minTurns'] as num?)?.toInt() ?? 4,
         maxTurns = (_part(j, 1)['maxTurns'] as num?)?.toInt() ?? 6,
-        maxSec = (_part(j, 1)['maxSec'] as num?)?.toInt() ?? 255;
+        maxSec = (_part(j, 1)['maxSec'] as num?)?.toInt() ?? 255,
+        teil2Situation = _part(j, 1)['situation'] as String? ?? '',
+        teil2Input = {
+          for (final e in ((_part(j, 1)['input'] as Map?) ?? const {}).entries) '${e.key}': '${e.value ?? ''}',
+        },
+        agree = _part(j, 1)['agree'] == true;
 
   static Map _part(Map j, int i) {
     final parts = j['parts'] as List? ?? const [];
@@ -95,6 +104,12 @@ class SprechenContent {
   /// Teil 2: after this many seconds (and [minTurns] user turns) the
   /// Prüferin asks for the summary.
   final int maxSec;
+
+  /// Goethe C1 Teil 2: the situation, a short newspaper text (headline,
+  /// subheadline, text) and that the two have to agree at the end.
+  final String teil2Situation;
+  final Map<String, String> teil2Input;
+  final bool agree;
 
   SprechenTopic topic(String key) => topics.firstWhere((t) => t.key == key, orElse: () => topics.first);
 

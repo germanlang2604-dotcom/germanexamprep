@@ -509,7 +509,70 @@ class LesenTeil extends StatelessWidget {
 
   Widget _header() => GoetheSectionHeader(
         title: 'Lesen Teil ${part.teil}',
-        subtitle: '${part.situation} ${part.task}\nAufgaben ${part.range} · ca. ${part.recommendedMinutes} Minuten',
+        subtitle: '${part.instructions}\nAufgaben ${part.range} · ca. ${part.recommendedMinutes} Minuten',
+      );
+
+  String _titled(String title) => part.overline.isEmpty ? title : '${part.overline}  ·  $title';
+
+  /// The solved example (Goethe C1), shown like the printed exam: not a task.
+  Widget _example(String text, String solution) => Container(
+        key: const ValueKey('lesen-example'),
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: GoetheColors.border.withValues(alpha: .25),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: GoetheColors.border),
+        ),
+        child: Semantics(
+          label: 'Beispiel: $text Lösung: $solution',
+          child: ExcludeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Beispiel',
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: GoetheColors.inkSoft)),
+                const SizedBox(height: 4),
+                Text(text, style: const TextStyle(fontSize: 14, color: GoetheColors.ink, height: 1.4)),
+                const SizedBox(height: 4),
+                Text('Lösung: $solution',
+                    style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: GoetheColors.accentDark)),
+              ],
+            ),
+          ),
+        ),
+      );
+
+  /// A text with gaps: each gap shows its number and the chosen answer.
+  Widget _gapText(String block, List<List<Segment>> paragraphs, String Function(String gap) shown) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (i, para) in paragraphs.indexed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: MarkedText(
+                key: ValueKey('mt-$block-p$i'),
+                segments: [
+                  for (final seg in para)
+                    if (seg.gap == null)
+                      Seg(seg.text ?? '')
+                    else
+                      Seg(' (${seg.gap}: ${shown(seg.gap!)}) ',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: s.answers[seg.gap!] == null && seg.gap != part.example?.id
+                                ? GoetheColors.accent
+                                : GoetheColors.accentDark,
+                            backgroundColor: GoetheColors.accent.withValues(alpha: .12),
+                          )),
+                ],
+                marks: s.marks['$block-p$i'] ?? const [],
+                highlighter: s.highlighter,
+                onMark: (a, b) => s.addMark('$block-p$i', a, b),
+                style: GoetheInfoCard.textStyle,
+              ),
+            ),
+        ],
       );
 
   /// Mobile Teil 3/4 situation box: numbered prompt + Zuordnung dropdown.
@@ -579,13 +642,30 @@ class LesenTeil extends StatelessWidget {
     final tasks = <Widget>[];
     switch (p) {
       case PersonsPart():
-        for (final person in p.persons) {
-          texts.add(GoetheInfoCard(
-            title: '${person.key.toUpperCase()}  ·  ${person.name}',
-            body: _marked('t1-${person.key}', person.text),
+        if (p.title.isNotEmpty) {
+          texts.add(Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(_titled(p.title),
+                style: const TextStyle(fontFamily: serif, fontSize: 17, fontWeight: FontWeight.bold, color: GoetheColors.ink)),
           ));
         }
-        final sprecher = [for (final person in p.persons) {'label': person.key, 'name': person.name}];
+        for (final person in p.persons) {
+          texts.add(GoetheInfoCard(
+            title: '${person.key.toUpperCase()}  ·  ${person.name}${person.role.isEmpty ? '' : ', ${person.role}'}',
+            body: _marked('t${p.teil}-${person.key}', person.text),
+          ));
+        }
+        final sprecher = [
+          for (final person in p.persons) {'label': person.key, 'name': person.name},
+          if (p.nobodyKey != null) {'label': p.nobodyKey!, 'name': 'niemand'},
+        ];
+        final ex = p.example;
+        if (ex != null) {
+          final who = ex.key == p.nobodyKey
+              ? '0 · niemand'
+              : '${ex.key.toUpperCase()} · ${p.persons.firstWhere((x) => x.key == ex.key, orElse: () => Person(key: ex.key, name: '', text: '')).name}';
+          tasks.add(_example('${ex.id}. ${ex.text}', who));
+        }
         for (final item in p.items) {
           tasks.add(GoetheQuestionBox(
             id: item.id,
@@ -599,45 +679,52 @@ class LesenTeil extends StatelessWidget {
           ));
         }
       case GapPart():
+        final ex = p.example;
         texts.add(GoetheInfoCard(
-          title: p.title,
+          title: _titled(p.title),
           source: p.lead,
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final (i, para) in p.paragraphs.indexed)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: MarkedText(
-                    key: ValueKey('mt-t2-p$i'),
-                    segments: [
-                      for (final seg in para)
-                        if (seg.gap == null)
-                          Seg(seg.text ?? '')
-                        else
-                          Seg(' (${seg.gap}: ${(s.answers[seg.gap!] ?? '…').toUpperCase()}) ',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: s.answers[seg.gap!] == null ? GoetheColors.accent : GoetheColors.accentDark,
-                                backgroundColor: GoetheColors.accent.withValues(alpha: .12),
-                              )),
-                    ],
-                    marks: s.marks['t2-p$i'] ?? const [],
-                    highlighter: s.highlighter,
-                    onMark: (a, b) => s.addMark('t2-p$i', a, b),
-                    style: GoetheInfoCard.textStyle,
-                  ),
-                ),
-            ],
-          ),
+          body: _gapText('t${p.teil}', p.paragraphs,
+              (gap) => gap == ex?.id ? 'Beispiel' : (s.answers[gap] ?? '…').toUpperCase()),
         ));
+        if (ex != null) (split ? tasks : texts).add(_example(ex.text, 'Lücke ${ex.id}'));
         (split ? tasks : texts).add(GoetheInfoCard(title: 'Sätze', body: _choiceList(p.sentences)));
         for (final id in p.ids) {
           tasks.add(_zuordnung(id, 'Welcher Satz passt in Lücke $id?', p.sentences, semantics: 'Lücke $id'));
         }
+      case GapOptionsPart():
+        final ex = p.example;
+        texts.add(GoetheInfoCard(
+          title: _titled(p.title),
+          source: p.lead,
+          body: _gapText('t${p.teil}', p.paragraphs, (gap) {
+            if (gap == ex?.id) return ex!.keyText;
+            final a = s.answers[gap];
+            if (a == null) return '…';
+            return p.item(gap)?.options.firstWhere((o) => o.key == a, orElse: () => Choice(a, a)).text ?? a;
+          }),
+        ));
+        if (ex != null) tasks.add(_example('Lücke ${ex.id}', '${ex.key}) ${ex.keyText}'));
+        for (final item in p.items) {
+          tasks.add(GoetheQuestionBox(
+            id: item.id,
+            question: 'Lücke ${item.id}',
+            child: Column(
+              children: [
+                for (final o in item.options)
+                  GoetheOptionTile(
+                    label: o.key,
+                    text: o.text,
+                    isSelected: s.answers[item.id] == o.key,
+                    semanticsLabel: 'Lücke ${item.id}: ${o.key}',
+                    onTap: () => onAnswer(item.id, o.key),
+                  ),
+              ],
+            ),
+          ));
+        }
       case McPart():
         texts.add(GoetheInfoCard(
-          title: p.title,
+          title: _titled(p.title),
           source: p.lead,
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -756,7 +843,7 @@ class LesenTeil extends StatelessWidget {
       LesenPane.all => [_header(), ...texts, ...tasks],
       LesenPane.texts => [_header(), ...texts],
       LesenPane.tasks => [
-          GoetheSectionHeader(title: 'Aufgaben ${p.range}', subtitle: p.task),
+          GoetheSectionHeader(title: 'Aufgaben ${p.range}', subtitle: p.task.isEmpty ? null : p.task),
           ...tasks,
         ],
     };

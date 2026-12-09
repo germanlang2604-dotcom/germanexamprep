@@ -538,6 +538,26 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
           title: 'Schreiben Teil ${p.teil} — ${p.typeLabel}',
           subtitle: '${p.situation}${p.recipient != null ? '\nAn: ${p.recipient}' : ''}',
         ),
+        if (p.title.isNotEmpty)
+          Container(
+            key: const ValueKey('schreiben-topic'),
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            margin: const EdgeInsets.only(bottom: 14),
+            decoration: BoxDecoration(
+              color: GoetheColors.accent.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: GoetheColors.accent.withValues(alpha: 0.35)),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(p.title,
+                  style: const TextStyle(fontFamily: serif, fontSize: 17, fontWeight: FontWeight.bold, color: GoetheColors.ink)),
+              if (p.question.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(p.question, style: const TextStyle(fontSize: 14, color: GoetheColors.inkSoft, height: 1.4)),
+              ],
+            ]),
+          ),
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(14),

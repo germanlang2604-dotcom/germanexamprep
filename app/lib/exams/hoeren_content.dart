@@ -11,11 +11,26 @@ class HoerenItem {
       : id = j['id'] as String,
         kind = j['kind'] as String,
         text = (j['statement'] ?? j['stem'] ?? '') as String,
+        section = (j['section'] as num?)?.toInt(),
         options = [for (final o in (j['options'] as List? ?? const [])) Choice.fromJson(o as Map)];
   final String id;
   final String kind;
   final String text;
+
+  /// Goethe C1 Teil 3: the Abschnitt the task belongs to.
+  final int? section;
   final List<Choice> options;
+}
+
+/// The solved example of a Teil (Goethe C1 Teil 1), shown as in the printed exam.
+class HoerenExample {
+  HoerenExample(Map j)
+      : id = '${j['id'] ?? '0'}',
+        text = (j['statement'] ?? j['text'] ?? '') as String,
+        key = '${j['key'] ?? ''}';
+  final String id;
+  final String text;
+  final String key;
 }
 
 /// Teil 1: one short text with its two tasks.
@@ -51,6 +66,7 @@ class HoerenPart {
         audio = j['audio'] as String? ?? 'horen_teil${(j['teil'] as num).toInt()}.m4a',
         texts = [for (final t in (j['texts'] as List? ?? const [])) HoerenText(t as Map)],
         speakers = [for (final s in (j['speakers'] as List? ?? const [])) HoerenSpeaker(s as Map)],
+        example = j['example'] is Map ? HoerenExample(j['example'] as Map) : null,
         ownItems = [for (final i in (j['items'] as List? ?? const [])) HoerenItem(i as Map)];
 
   final int teil;
@@ -65,6 +81,7 @@ class HoerenPart {
   final String audio;
   final List<HoerenText> texts;
   final List<HoerenSpeaker> speakers;
+  final HoerenExample? example;
   final List<HoerenItem> ownItems;
 
   List<HoerenItem> get items => texts.isEmpty ? ownItems : [for (final t in texts) ...t.items];
