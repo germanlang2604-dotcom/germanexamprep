@@ -198,3 +198,19 @@ test('broken grader answer: one repair, then a new grader; never invents a score
   const m2 = fake(Array(20).fill('nope'));
   await assert.rejects(() => evaluateSprechen({ content, transcript: full(), snippets: [], callModel: m2, callAudio: null }), /grader_failed/);
 });
+
+test('C1 grader: four points per topic, C1 named, agreement asked for; B2 prompt unchanged', async () => {
+  const g = await import('./sprechen_grader.js');
+  const { validateGrader } = await import('./sprechen.js');
+  assert.equal(g.systemPrompt('b2', 3), g.SYSTEM_PROMPT);
+  const c1 = g.systemPrompt('c1', 4);
+  assert.ok(!c1.includes('B2') && c1.includes('Goethe-Zertifikat C1') && c1.includes('der 4 Punkte') && /einigen/.test(c1));
+  assert.equal(g.folienCount({ parts: [{ topics: [{ bullets: ['a', 'b', 'c', 'd'] }] }] }), 4);
+  const t1 = { folien: ['angemessen', 'angemessen', 'teilweise'], struktur: { einleitung: true, hauptteil: true, schluss: true },
+    erfuellung: 'B', kohaerenz: 'B', wortschatz: 'B', strukturen: 'B', fragenAntworten: 'B',
+    begruendung: { erfuellung: 'x', kohaerenz: 'x', wortschatz: 'x', strukturen: 'x', fragenAntworten: 'x' } };
+  const json = { teil1: t1, tipps: ['a', 'b', 'c'], ausspracheSchaetzung: 'B' };
+  assert.deepEqual(validateGrader(json, [1]), []);
+  assert.match(validateGrader(json, [1], 4).join(), /must be 4/);
+  assert.deepEqual(validateGrader({ ...json, teil1: { ...t1, folien: [...t1.folien, 'fehlt'] } }, [1], 4), []);
+});

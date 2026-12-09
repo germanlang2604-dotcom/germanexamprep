@@ -9,6 +9,10 @@ const STANCES = ['dafür', 'dagegen', 'unklar'];
 const opposite = (s) => (s === 'dafür' ? 'dagegen' : 'dafür');
 const sideKey = (stance) => (stance === 'dafür' ? 'pro' : 'contra');
 
+const LEVEL_NAME = { b2: 'B2', c1: 'C1' };
+const levelName = (content) => LEVEL_NAME[String(content?.level ?? 'b2').toLowerCase()] ?? 'B2';
+const isC1 = (content) => levelName(content) === 'C1';
+
 const RULES = [
   'Sprich natürliches, gesprochenes Deutsch auf B2-Niveau, 2 bis 4 Sätze (wenn die Aufgabe weniger verlangt, weniger).',
   'Sprich A immer mit „Sie“ an (wie in der Prüfung üblich), nie mit „du“.',
@@ -27,13 +31,14 @@ const JSON_FORMAT = 'Antworte nur mit JSON: {"say": "<was du sagst>", "userStanc
 function partnerPersona(sol, content) {
   const p = sol.partner;
   const f = p.gender !== 'm';
-  return `Du bist ${p.name}, ${f ? 'Teilnehmerin' : 'Teilnehmer'} der mündlichen Prüfung Goethe-Zertifikat B2 (P). `
+  return `Du bist ${p.name}, ${f ? 'Teilnehmerin' : 'Teilnehmer'} der mündlichen Prüfung Goethe-Zertifikat ${levelName(content)} (P). `
     + `Du machst die Prüfung zusammen mit einer anderen Person (A). Eine Prüferin (PR) leitet die Prüfung. `
     + `Dein Vortrag in Teil 1 hatte das Thema „${content.parts[0].partner.topic.title}“.`;
 }
 
 const PRUEFER_PERSONA = 'Du bist die Prüferin (PR) in der mündlichen Prüfung Goethe-Zertifikat B2. '
   + 'Du sprichst freundlich, sachlich und kurz. Du bewertest und korrigierst während der Prüfung nichts.';
+const pruefer = (content) => PRUEFER_PERSONA.replace('B2', levelName(content));
 
 function lastUserTurn(transcript, stageIds) {
   for (const id of stageIds) {
@@ -56,7 +61,12 @@ export function lastUserText(stage, transcript) {
 function stageTask(stage, { content, solutions, transcript }) {
   const t1 = content.parts[0], t2 = content.parts[1];
   const topic = t1.topics.find((t) => t.key === transcript.topic) ?? t1.topics[0];
-  const topicCard = `Thema von A: „${topic.title}“. Folien/Punkte: ${topic.bullets.join(' | ')}`;
+  const topicCard = `Thema von A: „${topic.title}“.${topic.input ? ` Kurztext dazu: ${topic.input}` : ''} Folien/Punkte: ${topic.bullets.join(' | ')}`;
+  // C1 Teil 2: a situation and a short newspaper text; the two have to agree at the end.
+  const t2Context = isC1(content)
+    ? `${t2.situation ? `Situation: ${t2.situation}\n` : ''}${t2.input?.text ? `Zeitungstext: ${t2.input.text}\n` : ''}`
+      + 'Ziel der Diskussion: Am Ende sollt ihr euch auf ein gemeinsames Ergebnis einigen (Kompromiss möglich).\n'
+    : '';
   const p = solutions.partner;
   const facts = `Dein Vortrag (so hast du ihn gehalten):\n${p.presentation}\n\nFakten über dich, die immer gelten:\n- ${p.answerFacts.join('\n- ')}`;
   const stich = t2.stichpunkte.map((s, i) => `${i + 1}. ${s}`).join('\n');
@@ -85,6 +95,15 @@ function stageTask(stage, { content, solutions, transcript }) {
       };
     case 't2_schluss_p': {
       const stance = transcript.partner_stance ?? transcript.fallback_side;
+      if (isC1(content)) {
+        return {
+          role: 'partner',
+          last: lastUserTurn(transcript, ['t2_schluss_a']),
+          task: `Diskussionsfrage: „${t2.question}“\n${t2Context}Die Prüferin hat gebeten, zum Schluss zu kommen und sich zu einigen. A hat gerade zusammengefasst. `
+            + `Deine bisherige Position: ${stance}. Reagiere in 1 bis 2 Sätzen: Stimm dem Ergebnis von A zu, wenn es zu deiner Position passt oder ein fairer Kompromiss ist; `
+            + 'sonst schlag selbst einen konkreten Kompromiss vor, dem ihr beide zustimmen könnt. Keine Frage.',
+        };
+      }
       return {
         role: 'partner',
         last: lastUserTurn(transcript, ['t2_schluss_a']),
@@ -111,7 +130,7 @@ function stageTask(stage, { content, solutions, transcript }) {
       return {
         role: 'partner',
         last: lastUserTurn(transcript, [userStage]),
-        task: `Teil 2, Diskussion. Diskussionsfrage: „${t2.question}“\nStichpunkte:\n${stich}\n`
+        task: `Teil 2, Diskussion. Diskussionsfrage: „${t2.question}“\n${t2Context}Stichpunkte:\n${stich}\n`
           + `Noch nicht besprochene Stichpunkte: ${open.length ? open.join(', ') : 'keine'}.\n${position}\n\n`
           + 'Dein Beitrag (2 bis 4 Sätze): Reagiere zuerst konkret auf das letzte Argument von A. Bring dann EIN neues Argument, '
           + 'am besten zu einem noch nicht besprochenen Stichpunkt oder aus deiner Argumentliste (keine schon benutzten Argumente wiederholen). '
@@ -124,11 +143,12 @@ function stageTask(stage, { content, solutions, transcript }) {
 /** The chat messages for one AI stage. */
 export function buildMessages(stage, { content, solutions, transcript }) {
   const s = stageTask(stage, { content, solutions, transcript });
-  const persona = s.role === 'pruefer' ? PRUEFER_PERSONA : partnerPersona(solutions, content);
+  const persona = s.role === 'pruefer' ? pruefer(content) : partnerPersona(solutions, content);
   const history = transcriptLines(transcript, content, { upTo: stage });
   // The user's last turn goes only between the markers, not in the history.
   if (history.length && history[history.length - 1].startsWith('[A]')) history.pop();
-  const system = `${persona}\n\nRegeln:\n- ${RULES.join('\n- ')}\n\n${JSON_FORMAT}`;
+  const rules = RULES.map((r, i) => (i === 0 ? r.replace('B2-Niveau', `${levelName(content)}-Niveau`) : r));
+  const system = `${persona}\n\nRegeln:\n- ${rules.join('\n- ')}\n\n${JSON_FORMAT}`;
   const user = `Aufgabe:\n${s.task}\n\nGesprächsverlauf bisher:\n${history.join('\n') || '(leer)'}\n\n`
     + `<<<A>>>\n${String(s.last ?? '').replaceAll('<<<', '‹‹‹').replaceAll('>>>', '›››') || '(A hat nichts gesagt)'}\n<<<ENDE_A>>>`;
   return { role: s.role, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] };
@@ -178,7 +198,7 @@ export function usedArguments(say, args) {
 }
 
 /** Fallback when the model fails or is too slow (never invents content). */
-export function fallbackReply(stage, { solutions, transcript }) {
+export function fallbackReply(stage, { solutions, transcript, content }) {
   const fq = solutions.fallbackQuestions?.[transcript.topic] ?? [];
   const pick = (k) => {
     const args = solutions.partnerArguments?.[k] ?? [];
@@ -193,7 +213,9 @@ export function fallbackReply(stage, { solutions, transcript }) {
     case 't1_p_antwort': say = `Danke für die Frage. ${solutions.partner?.answerFacts?.[0] ?? ''}`.trim(); break;
     case 't2_schluss_p': {
       const st = transcript.partner_stance ?? transcript.fallback_side;
-      say = `Ich bleibe bei meiner Meinung: Ich bin ${st}.`;
+      say = isC1(content)
+        ? 'Gut, dann einigen wir uns auf einen Kompromiss: Wir nehmen von beiden Seiten das Wichtigste mit.'
+        : `Ich bleibe bei meiner Meinung: Ich bin ${st}.`;
       break;
     }
     default: {

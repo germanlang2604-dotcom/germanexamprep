@@ -7,7 +7,17 @@ import {
 
 export const MODEL = 'gpt-6-luna';
 
+const LEVEL_NAME = { b2: 'B2', c1: 'C1' };
+const levelName = (level) => LEVEL_NAME[String(level ?? 'b2').toLowerCase()] ?? 'B2';
+
 const LETTER_SCALE = `A = voll erfüllt (B2 sicher), B = überwiegend erfüllt, C = teilweise erfüllt (gerade noch B2), D = kaum erfüllt, E = nicht erfüllt / nicht bewertbar.`;
+
+/** The grader's instructions for a level (the B2 text with the level named). */
+export function systemPrompt(level = 'b2') {
+  const n = levelName(level);
+  const reg = n === 'C1' ? ' (Teil 2: Anrede, Gruß, durchgehend Sie-Form bei formellem und halbformellem Register)' : ' (Teil 2: Anrede, Gruß, durchgehend Sie-Form bei formellem Register)';
+  return SYSTEM_PROMPT.replaceAll('B2', n).replace(' (Teil 2: Anrede, Gruß, durchgehend Sie-Form bei formellem Register)', reg);
+}
 
 export const SYSTEM_PROMPT = `Du bist erfahrene Prüferin für das Goethe-Zertifikat B2, Modul Schreiben, und bewertest unabhängig und streng nach den offiziellen Kriterien.
 
@@ -29,14 +39,19 @@ Gib KEINE Punkte und KEINE Zahlen an. Antworte NUR mit einem JSON-Objekt in gena
 {"teile": {"<n>": {"inhaltspunkte": [{"bewertung": "angemessen|teilweise|fehlt", "zitat": "..."}, … genau 4], "register": "A|B|C|D", "themaVerfehlt": true|false, "sprache": "deutsch|überwiegend nicht deutsch|unsinnig", "kohaerenz": "A|B|C|D|E", "wortschatz": "A|B|C|D|E", "strukturen": "A|B|C|D|E", "begruendung": {"erfuellung": "...", "kohaerenz": "...", "wortschatz": "...", "strukturen": "..."}, "korrekturen": [{"original": "...", "korrigiert": "..."}]}}}`;
 
 const KIND = { write_forum: 'Forumsbeitrag (Meinung äußern, ca. 150 Wörter)', write_message: 'Nachricht / E-Mail (ca. 100 Wörter)' };
+// B2 keeps the wording it was calibrated with; other levels name their own targets.
+const kindOf = (p, level) => (levelName(level) !== 'B2' && p.targetWords && KIND[p.kind]
+  ? KIND[p.kind].replace(/ca\. \d+ Wörter/, `${p.targetMode === 'min' ? 'mindestens' : 'ca.'} ${p.targetWords} Wörter`)
+  : KIND[p.kind] ?? p.kind);
 
-export function userPrompt(parts, expectations, pre) {
+export function userPrompt(parts, expectations, pre, level = 'b2') {
   return parts.map((p) => {
+    const topic = p.title ? `\nThema: ${p.title}${p.question ? ` – ${p.question}` : ''}` : '';
     const exp = expectations[p.teil] ?? expectations[String(p.teil)] ?? [];
     const points = p.points.map((pt, i) => `  ${i + 1}. ${pt}\n     Erwartung: ${exp[i] ?? ''}`).join('\n');
     const reg = p.teil === 2 ? `\nEmpfänger: ${p.recipient}\nRegister: ${p.register}` : '';
     const text = pre.find((x) => x.teil === p.teil).graded;
-    return `TEIL ${p.teil} – ${KIND[p.kind] ?? p.kind}\nSituation: ${p.situation}${reg}\nInhaltspunkte:\n${points}\n\n<<<TEXT_TEIL_${p.teil}>>>\n${text}\n<<<ENDE_TEXT_TEIL_${p.teil}>>>`;
+    return `TEIL ${p.teil} – ${kindOf(p, level)}\nSituation: ${p.situation}${topic}${reg}\nInhaltspunkte:\n${points}\n\n<<<TEXT_TEIL_${p.teil}>>>\n${text}\n<<<ENDE_TEXT_TEIL_${p.teil}>>>`;
   }).join('\n\n') + `\n\nBewerte ${parts.map((p) => `Teil ${p.teil}`).join(' und ')}. Antworte nur mit dem JSON-Objekt.`;
 }
 
@@ -44,9 +59,9 @@ export function userPrompt(parts, expectations, pre) {
  * One independent grader: asks the model; an answer that breaks the schema
  * is sent back once with the problems; still broken -> null (discarded).
  */
-export async function gradeOnce(callModel, parts, expectations, pre, log) {
+export async function gradeOnce(callModel, parts, expectations, pre, log, level = 'b2') {
   const teile = parts.map((p) => p.teil);
-  const messages = [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: userPrompt(parts, expectations, pre) }];
+  const messages = [{ role: 'system', content: systemPrompt(level) }, { role: 'user', content: userPrompt(parts, expectations, pre, level) }];
   for (let round = 0; round < 2; round++) {
     const { content, usage } = await callModel(messages);
     log.usage.push(usage ?? null);
@@ -72,7 +87,7 @@ async function evaluation(callModel, content, expectations, pre, log) {
   let ai = null;
   if (graded.length) {
     for (let tries = 0; tries < 3 && !ai; tries++) {
-      ai = await gradeOnce(callModel, graded, expectations, pre, log);
+      ai = await gradeOnce(callModel, graded, expectations, pre, log, content.level);
       if (!ai) log.discarded += 1;
     }
     if (!ai) throw new Error('grader_failed');

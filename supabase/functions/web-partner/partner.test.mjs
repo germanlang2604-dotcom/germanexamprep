@@ -151,3 +151,34 @@ test('language check: clearly non-German turns (4+ words) are found; short or Ge
   assert.equal(lastUserText('t1_pr_frage', t), 'Vortrag');
   assert.equal(lastUserText('t2_p2', t), 'Antwort');
 });
+
+// Goethe C1: level in the persona and rules, input texts, agreement at the end.
+const contentC1 = structuredClone(content);
+contentC1.level = 'c1';
+contentC1.parts[0].topics[0].input = 'Ein kurzer Text über Mobilität.';
+Object.assign(contentC1.parts[1], { situation: 'Sie diskutieren mit einer Kollegin.', input: { headline: 'Museen', subheadline: 'Gratis?', text: 'Ein Zeitungstext.' }, agree: true });
+
+test('C1: persona, rules and tasks name C1, the input texts and the agreement', () => {
+  const t = putTurn(putTurn(base(), 't1_vortrag', { text: 'Mein Vortrag über Mobilität.' }), 't2_a1', { text: 'Ich bin dafür.' });
+  const m1 = buildMessages('t1_p_frage', { content: contentC1, solutions, transcript: t });
+  assert.match(m1.messages[0].content, /Goethe-Zertifikat C1/);
+  assert.match(m1.messages[0].content, /C1-Niveau/);
+  assert.doesNotMatch(m1.messages[0].content, /B2/);
+  assert.match(m1.messages[1].content, /Kurztext dazu: Ein kurzer Text über Mobilität\./);
+  const m2 = buildMessages('t2_p1', { content: contentC1, solutions, transcript: t });
+  assert.match(m2.messages[1].content, /Zeitungstext: Ein Zeitungstext\./);
+  assert.match(m2.messages[1].content, /einigen/);
+  const pr = buildMessages('t1_pr_frage', { content: contentC1, solutions, transcript: putTurn(t, 't1_p_frage_a', { text: 'Antwort.' }) });
+  assert.match(pr.messages[0].content, /Prüferin \(PR\) in der mündlichen Prüfung Goethe-Zertifikat C1/);
+});
+
+test('C1: the partner closes with an agreement; B2 keeps its own closing', () => {
+  const t = putTurn(base(), 't2_schluss_a', { text: 'Wir einigen uns auf einen Kompromiss.' });
+  const m = buildMessages('t2_schluss_p', { content: contentC1, solutions, transcript: t });
+  assert.match(m.messages[1].content, /Kompromiss/);
+  assert.match(fallbackReply('t2_schluss_p', { content: contentC1, solutions, transcript: t }).say, /einigen/);
+  assert.equal(fallbackReply('t2_schluss_p', { content, solutions, transcript: t }).say, 'Ich bleibe bei meiner Meinung: Ich bin dagegen.');
+  const b2 = buildMessages('t1_p_frage', { content, solutions, transcript: putTurn(base(), 't1_vortrag', { text: 'x' }) });
+  assert.match(b2.messages[0].content, /Goethe-Zertifikat B2/);
+  assert.doesNotMatch(b2.messages[0].content, /C1/);
+});

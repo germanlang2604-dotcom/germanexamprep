@@ -107,3 +107,17 @@ test('graders keep failing: the evaluation fails (no score invented)', async () 
   const m = fake(Array(20).fill('nope'));
   await assert.rejects(() => evaluateSchreiben({ content, solutions, texts, callModel: m }), /grader_failed/);
 });
+
+test('C1 Schreiben prompt: C1 named, halbformell, targets and title; B2 prompt unchanged', async () => {
+  const g = await import('./grader.js');
+  assert.equal(g.systemPrompt('b2'), g.SYSTEM_PROMPT);
+  const c1 = g.systemPrompt('c1');
+  assert.ok(!c1.includes('B2') && c1.includes('Goethe-Zertifikat C1') && c1.includes('halbformell'));
+  const parts = [{ teil: 1, kind: 'write_forum', title: 'Für immer?', question: 'Was meinen Sie?', points: ['a', 'b', 'c', 'd'], situation: 'Forum.', targetWords: 230, targetMode: 'ca' }];
+  const pre = [{ teil: 1, graded: 'Text' }];
+  const u = g.userPrompt(parts, { 1: ['e', 'e', 'e', 'e'] }, pre, 'c1');
+  assert.match(u, /Forumsbeitrag \(Meinung äußern, ca\. 230 Wörter\)/);
+  assert.match(u, /Thema: Für immer\? – Was meinen Sie\?/);
+  const b2 = g.userPrompt([{ ...parts[0], title: undefined, question: undefined, targetWords: 150, targetMode: 'min' }], { 1: [] }, pre, 'b2');
+  assert.match(b2, /Forumsbeitrag \(Meinung äußern, ca\. 150 Wörter\)/);
+});
