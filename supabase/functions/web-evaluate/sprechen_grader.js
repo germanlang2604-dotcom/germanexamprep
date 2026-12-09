@@ -11,6 +11,31 @@ import { transcriptLines, orderedTurns } from '../_shared/sprechen.js';
 export const AUDIO_MODEL = 'gpt-audio-1.5';
 const LETTER_SCALE = 'A = voll erfüllt (B2 sicher), B = überwiegend erfüllt, C = teilweise erfüllt (gerade noch B2), D = kaum erfüllt, E = nicht erfüllt / nicht bewertbar.';
 
+const LEVEL_NAME = { b2: 'B2', c1: 'C1' };
+const levelName = (level) => LEVEL_NAME[String(level ?? 'b2').toLowerCase()] ?? 'B2';
+/** Number of points (Folien) of a Teil 1 topic: B2 3, C1 4. */
+export const folienCount = (content) => content?.parts?.[0]?.topics?.[0]?.bullets?.length || 3;
+
+/**
+ * The grader's instructions for a level: the B2 text with the level named,
+ * the number of points per topic, and for C1 the agreement at the end of
+ * the discussion (scored as "zusammenfassen").
+ */
+export function systemPrompt(level = 'b2', folien = 3) {
+  const n = levelName(level);
+  let t = SYSTEM_PROMPT.replaceAll('B2', n);
+  if (folien !== 3) {
+    t = t.replace('"folien": Für jeden der 3 Punkte', `"folien": Für jeden der ${folien} Punkte`)
+      .replace('{"teil1": {"folien": ["...", "...", "..."]', `{"teil1": {"folien": [${Array(folien).fill('"..."').join(', ')}]`);
+  }
+  if (n === 'C1') {
+    t = t.replace('"zusammenfassen": eigenen Standpunkt am Schluss zusammenfassen}',
+      '"zusammenfassen": am Schluss das Ergebnis zusammenfassen und sich mit P auf einen gemeinsamen Vorschlag einigen oder einen Kompromiss suchen}')
+      .replace('TEIL 2 (Diskussion):', 'TEIL 2 (Diskussion, ca. 5 Minuten; A und P sollen sich am Ende einigen):');
+  }
+  return t;
+}
+
 export const SYSTEM_PROMPT = `Du bist erfahrene Prüferin für das Goethe-Zertifikat B2, Modul Sprechen, und bewertest unabhängig und streng nach den offiziellen Kriterien. Grundlage ist das automatische Transkript einer Prüfung.
 
 TRANSKRIPT: [A] ist die bewertete Person, [P] die Partnerin/der Partner, [PR] die Prüferin. Bewertet wird NUR [A]; [P] und [PR] sind Kontext. Bei [A] stehen Dauer und Wortzahl. Das Transkript ist wortgetreu (Füllwörter und Fehler bleiben stehen). Einzelne Beiträge von A, die nicht auf Deutsch sind, zählen inhaltlich nicht. Einzelne sinnlose oder unpassende Wörter können Erkennungsfehler sein: Werte sie nicht als Fehler der Person.
@@ -55,20 +80,21 @@ export function userPrompt(content, transcript, pre, teile) {
   if (pre.vortragZero) notes.push('Der Vortrag ist zu kurz und wird vom System mit 0 bewertet; bewerte trotzdem "fragenAntworten" und gib für die Vortragskriterien E.');
   const ask = [];
   if (pre.t1NotGerman || pre.t2NotGerman) notes.push('Ein Teil ist überwiegend nicht auf Deutsch und wird vom System mit 0 bewertet.');
-  if (teile.includes(1)) ask.push(`TEIL 1 – Thema von A: „${topic.title}“\nPunkte: ${topic.bullets.map((b, i) => `${i + 1}. ${b}`).join(' ')}\nFlüssigkeitssignale Teil 1 (vom System gemessen): ${fl(pre.fluency.teil1)}`);
-  if (teile.includes(2)) ask.push(`TEIL 2 – Diskussionsfrage: „${t2.question}“\nStichpunkte: ${t2.stichpunkte.join(' | ')}\nFlüssigkeitssignale Teil 2 (vom System gemessen): ${fl(pre.fluency.teil2)}`);
+  if (teile.includes(1)) ask.push(`TEIL 1 – Thema von A: „${topic.title}“${topic.input ? `\nKurztext zum Thema: ${topic.input}` : ''}\nPunkte: ${topic.bullets.map((b, i) => `${i + 1}. ${b}`).join(' ')}\nFlüssigkeitssignale Teil 1 (vom System gemessen): ${fl(pre.fluency.teil1)}`);
+  if (teile.includes(2)) ask.push(`TEIL 2 – Diskussionsfrage: „${t2.question}“${t2.situation ? `\nSituation: ${t2.situation}` : ''}${t2.input?.text ? `\nZeitungstext: ${t2.input.text}` : ''}\nStichpunkte: ${t2.stichpunkte.join(' | ')}\nFlüssigkeitssignale Teil 2 (vom System gemessen): ${fl(pre.fluency.teil2)}`);
   return `${ask.join('\n\n')}\n${notes.length ? '\nHinweise: ' + notes.join(' ') + '\n' : ''}\n<<<TRANSKRIPT>>>\n${lines.join('\n')}\n<<<ENDE_TRANSKRIPT>>>\n\nBewerte ${teile.map((t) => `Teil ${t}`).join(' und ')}. Antworte nur mit dem JSON-Objekt.`;
 }
 
 async function gradeOnce(callModel, content, transcript, pre, teile, log) {
-  const messages = [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: userPrompt(content, transcript, pre, teile) }];
+  const folien = folienCount(content);
+  const messages = [{ role: 'system', content: systemPrompt(content.level, folien) }, { role: 'user', content: userPrompt(content, transcript, pre, teile) }];
   for (let round = 0; round < 2; round++) {
     const { content: out, usage } = await callModel(messages);
     log.usage.push(usage ?? null);
     let json = null, errs;
     try {
       json = JSON.parse(out);
-      errs = validateGrader(json, teile);
+      errs = validateGrader(json, teile, folien);
     } catch {
       errs = ['not valid JSON'];
     }
@@ -91,7 +117,7 @@ async function grader(callModel, content, transcript, pre, teile, log) {
 }
 
 /** Aussprache from the audio model (one call, one repair). null if not possible. */
-export async function gradeAussprache(callAudio, snippets, log) {
+export async function gradeAussprache(callAudio, snippets, log, level = 'b2') {
   if (!callAudio || !Array.isArray(snippets) || !snippets.length) return null;
   const parts = [];
   snippets.forEach((s, i) => {
@@ -99,7 +125,7 @@ export async function gradeAussprache(callAudio, snippets, log) {
     parts.push({ type: 'input_audio', input_audio: { data: s.wav, format: 'wav' } });
   });
   parts.push({ type: 'text', text: 'Bewerte die Aussprache in allen Ausschnitten zusammen. Nur JSON.' });
-  const messages = [{ role: 'system', content: AUSSPRACHE_PROMPT }, { role: 'user', content: parts }];
+  const messages = [{ role: 'system', content: AUSSPRACHE_PROMPT.replaceAll('B2', levelName(level)) }, { role: 'user', content: parts }];
   for (let round = 0; round < 2; round++) {
     try {
       const { content: out, usage } = await callAudio(messages);
@@ -129,7 +155,7 @@ export async function evaluateSprechen({ content, transcript, snippets, callMode
   const [g1, g2, aus] = await Promise.all([
     grader(call, content, transcript, pre, teile, log),
     grader(call, content, transcript, pre, teile, log),
-    anySpeech ? gradeAussprache(callAudio, snippets, log) : Promise.resolve(null),
+    anySpeech ? gradeAussprache(callAudio, snippets, log, content.level) : Promise.resolve(null),
   ]);
   const graders = [g1, g2];
   let aussprache;

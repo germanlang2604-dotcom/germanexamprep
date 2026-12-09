@@ -143,7 +143,7 @@ const isRating = (v) => typeof v === 'string' && RATINGS.includes(v);
 const str = (v) => typeof v === 'string' && v.trim().length > 0;
 
 /** Checks one grader answer. teile: which of 1, 2 were asked for. */
-export function validateGrader(json, teile) {
+export function validateGrader(json, teile, folien = 3) {
   const errs = [];
   if (!json || typeof json !== 'object') return ['not an object'];
   const extra = Object.keys(json).filter((k) => !['teil1', 'teil2', 'tipps', 'ausspracheSchaetzung'].includes(k));
@@ -152,7 +152,7 @@ export function validateGrader(json, teile) {
     const t = json.teil1;
     if (!t || typeof t !== 'object') errs.push('teil1 missing');
     else {
-      if (!Array.isArray(t.folien) || t.folien.length !== 3 || !t.folien.every(isRating)) errs.push('teil1.folien must be 3 of angemessen|teilweise|fehlt');
+      if (!Array.isArray(t.folien) || t.folien.length !== folien || !t.folien.every(isRating)) errs.push(`teil1.folien must be ${folien} of angemessen|teilweise|fehlt`);
       if (!t.struktur || ['einleitung', 'hauptteil', 'schluss'].some((k) => typeof t.struktur[k] !== 'boolean')) errs.push('teil1.struktur needs einleitung/hauptteil/schluss true|false');
       for (const c of [...T1_CRITERIA, 'fragenAntworten']) if (!isLetter(t[c])) errs.push(`teil1.${c} must be A–E`);
       if (!t.begruendung || [...T1_CRITERIA, 'fragenAntworten'].some((c) => !str(t.begruendung[c]))) errs.push('teil1.begruendung needs a text for each criterion');
