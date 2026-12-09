@@ -49,7 +49,7 @@ export const en: Dict = {
   lang: 'en',
   meta: {
     homeTitle: 'German Exam Simulator | telc, Goethe & DTZ Mock Exams, App and Web',
-    homeDescription: 'Full mock exams for telc A1, A2, B1, Goethe-Zertifikat A1 to B2 and the DTZ; Goethe B2 runs in your browser (Web App). Timed like the real exam, scored like the certificate, including a simulated speaking exam. Exam 1 is free.',
+    homeDescription: 'Full mock exams for telc A1, A2, B1, Goethe-Zertifikat A1 to C1 and the DTZ; Goethe B2 and C1 run in your browser (Web App). Timed like the real exam, scored like the certificate, including a simulated speaking exam. Exam 1 is free.',
   },
 
   fx: {
@@ -103,8 +103,8 @@ export const en: Dict = {
   store: { play: 'Google Play', apple: 'App Store', playLong: 'Get it on Google Play', appleLong: 'Download on the App Store' },
 
   hero: {
-    eyebrow: 'telc · Goethe · DTZ | A1 – B2',
-    web: { badge: 'New · Web App', text: 'Goethe B2 now runs in your browser, no app needed. Goethe C1, telc B2 and telc C1 are coming soon.', cta: 'Open the Web App', guide: 'Goethe B2 in the browser' },
+    eyebrow: 'telc · Goethe · DTZ | A1 – C1',
+    web: { badge: 'New · Web App', text: 'Goethe B2 and C1 now run in your browser, no app needed. telc B2 and telc C1 are coming soon.', cta: 'Open the Web App', guide: 'Goethe B2 in the browser' },
     h1a: 'Sit the exam before the',
     h1em: 'real exam.',
     lede: 'Full mock exams compatible with telc, Goethe and DTZ standards. Lesen, Hören, Schreiben and a simulated spoken exam in the official format, timed and scored the way the real certificate is.',
@@ -155,7 +155,7 @@ export const en: Dict = {
     app: { title: 'Mobile App', sub: 'telc, Goethe and DTZ from A1 to B1 on your phone, bought in the App Store or on Google Play.' },
     web: {
       title: 'Web App',
-      sub: 'One web subscription opens every web exam, telc and Goethe together: Goethe B2 now; Goethe C1, telc B2 and telc C1 as they are added. In your browser, no app needed.',
+      sub: 'One web subscription opens every web exam, telc and Goethe together: Goethe B2 and C1 now; telc B2 and telc C1 as they are added. In your browser, no app needed.',
       freePer: 'with a free account', freeList: ['Exam 1: Lesen, Hören and Schreiben', 'Schreiben with automatic scoring against the official criteria', 'No time limit'], freeBtn: 'Start free',
       weekPer: 'per week · cancel anytime', weekList: ['All web exams, telc and Goethe', 'Sprechen exam simulation 2× per day', 'Schreiben: unlimited automatic scoring'],
       monthPer: 'per month · cancel anytime', monthList: ['All web exams, telc and Goethe', 'Sprechen exam simulation 3× per day', 'Schreiben: unlimited automatic scoring'],
@@ -222,7 +222,7 @@ export const en: Dict = {
       priceTitle: "Web plans",
       week: "Week", month: "Month", perWeek: "per week", perMonth: "per month",
       limitWeek: "Sprechen exam simulation: 2 times per day; Schreiben: unlimited", limitMonth: "Sprechen exam simulation: 3 times per day; Schreiben: unlimited",
-      includes: ["All web exams, telc and Goethe: Goethe B2 now; Goethe C1, telc B2 and telc C1 as they are added", "Automatic scoring of Schreiben and Sprechen against the official criteria, with feedback", "Cancel anytime"],
+      includes: ["All web exams, telc and Goethe: Goethe B2 and C1 now; telc B2 and telc C1 as they are added", "Automatic scoring of Schreiben and Sprechen against the official criteria, with feedback", "Cancel anytime"],
       free: "Free with an account: Exam 1 Lesen, Hören and Schreiben (with automatic scoring).",
       details: "Prices, renewal and cancellation",
       faq: (e) => ({ q: `Can I practise ${e.short} online?`, a: `Yes. ${e.short} runs in your browser at germanexamprep.org/app/, so you need no app. With a free account you can take Exam 1 Lesen, Hören and Schreiben (with automatic scoring). A web subscription ($25 per week or $40 per month, cancel anytime) unlocks every web exam, telc and Goethe, including the Sprechen exam simulation.` }),
@@ -557,6 +557,58 @@ export const en: Dict = {
       faq: [
         { q: "Can I take the Goethe B2 modules separately?", a: "Yes. The exam is modular: you can take all four modules on one day or one at a time, and each module you pass is certified on its own." },
         { q: "Who asks for a B2 certificate?", a: "Many universities, employers and professional bodies, for example for nursing and other recognised professions. Check with the institution which certificates and modules it accepts." },
+      ],
+    },
+    'goethe-c1': {
+      title: "Goethe C1 Exam: Structure, Scoring & Online Mock Test",
+      description: "Goethe-Zertifikat C1 explained: four modules, each passed from 60 of 100 points. Lesen 65 min, Hören 40, Schreiben 75, Sprechen 15. Practise online.",
+      h1: "Goethe C1 exam: structure, scoring and online practice",
+      lede: "The Goethe-Zertifikat C1 shows that you can understand demanding, longer texts, express yourself fluently and precisely, and argue in a structured way in writing and in discussion. Practise every module in your browser, including a simulated Sprechen exam.",
+      purpose: "C1 is asked for by many universities and employers, for example for degree programmes taught in German and for jobs with high language demands. The Goethe C1 is modular: you can take the four modules together or one at a time.",
+      modules: {
+        lesen: {
+          summary: "Four parts with 30 tasks: a gap text, a long article, a commentary and expert statements.",
+          teile: [
+            "A magazine article with eight gaps: choose the right word or phrase for each gap (a, b, c or d).",
+            "A long article with seven questions (a, b or c).",
+            "A commentary with eight gaps: put the missing sentences back, choosing from ten.",
+            "Contributions by three experts: who says what? Seven statements; two of them fit no one (0).",
+          ],
+        },
+        hoeren: {
+          summary: "Four parts with 30 tasks: a podcast, an interview, a discussion and a lecture.",
+          teile: [
+            "A podcast about three films, projects or places: match six statements. Played once.",
+            "An interview with nine statements: stimmt, stimmt nicht or dazu wird nichts gesagt. Played twice.",
+            "A discussion with several speakers in four sections, with eight questions (a, b or c). Played once.",
+            "A lecture with seven questions (a, b or c). Played twice.",
+          ],
+        },
+        schreiben: {
+          summary: "A forum post and a semi-formal message in 75 minutes.",
+          teile: [
+            "A forum post on a social topic: discuss four points and support your opinion, about 230 words.",
+            "A message in a semi-formal or formal register, for example a request or a complaint, about 120 words.",
+          ],
+        },
+        sprechen: {
+          summary: "A pair exam after 15 minutes of preparation. In the web exam it is simulated: the examiner and your exam partner are simulated, with synthetic voices.",
+          teile: [
+            "Give a talk of about four minutes on one of two topics, each with a short text and four points, then answer questions. Listen to your partner’s talk and ask a question about it.",
+            "Discuss a topic from a short newspaper text with your partner, exchange arguments and agree on a result at the end.",
+          ],
+        },
+      },
+      scoring: "Each module is scored on its own, out of 100, and you pass it from 60 points. You can take and pass the modules separately. In Sprechen, Teil 1 is worth 44 points (talk 32, questions 12), the discussion 40 and pronunciation 16.",
+      tips: [
+        { t: "Watch the small words in Lesen", d: "In Teil 1 every gap tests grammar or fine shades of meaning: connectors, prepositions, fixed phrases. Read the whole sentence before you choose." },
+        { t: "Separate “stimmt nicht” from “nichts gesagt”", d: "In Hören Teil 2, “stimmt nicht” means the interview says the opposite; “dazu wird nichts gesagt” means it does not cover the point at all." },
+        { t: "Write about 230 words in Teil 1", d: "Cover all four points with arguments and examples, and link your ideas clearly. Teil 2 needs the right register: greeting, Sie, a clear request and a closing." },
+        { t: "Aim for an agreement", d: "In Sprechen Teil 2 you are expected to reach a joint result: react to your partner’s arguments, weigh them and propose a compromise if you disagree." },
+      ],
+      faq: [
+        { q: "Can I take the Goethe C1 modules separately?", a: "Yes. The exam is modular: you can take all four modules on one day or one at a time, and each module you pass is certified on its own." },
+        { q: "Who asks for a C1 certificate?", a: "Many universities and employers, for example for degree programmes taught in German and for jobs with high language demands. Check with the institution which certificates and modules it accepts." },
       ],
     },
   },
