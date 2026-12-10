@@ -31,7 +31,7 @@ const en: Record<LegalId, LegalDoc> = {
     intro: 'German Exam Simulator comes as a mobile app and as a web app in your browser. Each has its own plans: one web subscription opens every web exam, telc and Goethe together.',
     blocks: [
       { h: 'Web App plans', ul: [
-        'Free: create an account and take Exam 1 Lesen, Hören and Schreiben (with automatic scoring). Sprechen needs a plan.',
+        'Free: create an account and take Exam 1 Lesen, Hören and Schreiben (with automatic scoring, 2 Schreiben evaluations per day). Sprechen needs a plan.',
         `Weekly Pass: $${W.week} per week. Renews every 7 days until you cancel.`,
         `Monthly Premium: $${W.month} per month. Renews every month until you cancel.`,
       ] },
@@ -39,7 +39,7 @@ const en: Record<LegalId, LegalDoc> = {
         'All web exams, telc and Goethe: Goethe B2 and C1 now; telc B2 and telc C1 as they are added, at no extra cost.',
         'All four modules with the official timings: Lesen, Hören, Schreiben and Sprechen.',
         'Automatic scoring of Schreiben and Sprechen against the official exam criteria, with feedback, and a Sprechen exam simulation with a simulated examiner and exam partner (official exam format).',
-        `Daily limits: the speaking exam (Sprechen) can be started ${FAIR.sprechenWeekly} times per day with the Weekly Pass and ${FAIR.sprechenMonthly} times per day with Monthly Premium; the count starts again every day at midnight (UTC+1). Schreiben has unlimited automatic scoring; Lesen and Hören have no limit.`,
+        `Daily limits: the speaking exam (Sprechen) can be started ${FAIR.sprechenWeekly} times per day with the Weekly Pass and ${FAIR.sprechenMonthly} times per day with Monthly Premium; the count starts again every day at midnight (UTC+1). Schreiben: automatic scoring for all exams with a plan, 2 Schreiben evaluations per day with a free account; Lesen and Hören have no limit.`,
       ] },
       { h: 'Payment, taxes and renewal', p: [
         'Payments are handled by Paddle.com Market Limited (“Paddle”), our online reseller and Merchant of Record. Paddle charges your card or other payment method, collects any VAT or sales tax and issues the invoice; “GermanLang” or “Paddle.net” may appear on your statement.',
@@ -77,7 +77,7 @@ const en: Record<LegalId, LegalDoc> = {
         'You must be at least 16 years old, or have the consent of a parent or guardian.',
       ] },
       { h: '5. Free preview and subscription', p: [
-        `With a free account you can take the free preview (Exam 1 Lesen, Hören and Schreiben, with automatic scoring). A subscription ($${W.week} per week or $${W.month} per month) unlocks all web exams. It renews automatically until you cancel; you can cancel at any time and keep access until the end of the paid period.`,
+        `With a free account you can take the free preview (Exam 1 Lesen, Hören and Schreiben, with automatic scoring of up to 2 Schreiben texts per day). A subscription ($${W.week} per week or $${W.month} per month) unlocks all web exams. It renews automatically until you cancel; you can cancel at any time and keep access until the end of the paid period.`,
       ] },
       { h: '6. Fair use', p: [
         `The speaking exam can be started a limited number of times per day, as shown on the [prices](${legalPath('en', 'pricing')}) page (currently ${FAIR.sprechenWeekly} times with the Weekly Pass and ${FAIR.sprechenMonthly} with Monthly Premium). Do not share your account, automate the service or try to copy the exam content. To protect the service against abuse, unusually heavy automated use may be slowed down or stopped.`,
@@ -192,7 +192,7 @@ const de: Record<LegalId, LegalDoc> = {
     intro: 'German Exam Simulator gibt es als mobile App und als Web-App im Browser, jeweils mit eigenen Tarifen: Ein Web-Abo öffnet alle Web-Prüfungen, telc und Goethe zusammen.',
     blocks: [
       { h: 'Tarife der Web-App', ul: [
-        'Kostenlos: Konto anlegen und Exam 1 Lesen, Hören und Schreiben (mit automatischer Bewertung) machen. Für Sprechen braucht es einen Tarif.',
+        'Kostenlos: Konto anlegen und Exam 1 Lesen, Hören und Schreiben (mit automatischer Bewertung, 2 Schreiben-Bewertungen pro Tag) machen. Für Sprechen braucht es einen Tarif.',
         `Weekly Pass: ${W.week} $ pro Woche. Verlängert sich alle 7 Tage, bis Sie kündigen.`,
         `Monthly Premium: ${W.month} $ pro Monat. Verlängert sich monatlich, bis Sie kündigen.`,
       ] },
@@ -200,7 +200,7 @@ const de: Record<LegalId, LegalDoc> = {
         'Alle Web-Prüfungen, telc und Goethe: jetzt Goethe B2 und C1; telc B2 und telc C1, sobald sie hinzukommen, ohne Aufpreis.',
         'Alle vier Module mit den offiziellen Zeiten: Lesen, Hören, Schreiben und Sprechen.',
         'Automatische Bewertung von Schreiben und Sprechen nach den offiziellen Prüfungskriterien, mit Rückmeldung, und eine Simulation der Sprechen-Prüfung mit simulierter Prüferin und Prüfungspartnerin (offizielles Prüfungsformat).',
-        `Tageslimits: Die mündliche Prüfung (Sprechen) kann mit dem Weekly Pass ${FAIR.sprechenWeekly}-mal und mit Monthly Premium ${FAIR.sprechenMonthly}-mal pro Tag begonnen werden; die Zählung beginnt jeden Tag um Mitternacht (UTC+1) neu. Schreiben: automatische Bewertung unbegrenzt; Lesen und Hören ohne Limit.`,
+        `Tageslimits: Die mündliche Prüfung (Sprechen) kann mit dem Weekly Pass ${FAIR.sprechenWeekly}-mal und mit Monthly Premium ${FAIR.sprechenMonthly}-mal pro Tag begonnen werden; die Zählung beginnt jeden Tag um Mitternacht (UTC+1) neu. Schreiben: automatische Bewertung für alle Prüfungen mit einem Tarif, mit einem kostenlosen Konto 2 Schreiben-Bewertungen pro Tag; Lesen und Hören ohne Limit.`,
       ] },
       { h: 'Zahlung, Steuern und Verlängerung', p: [
         'Die Zahlung übernimmt Paddle.com Market Limited („Paddle“) als unser Online-Wiederverkäufer und Merchant of Record. Paddle belastet Ihre Karte oder andere Zahlungsart, führt gegebenenfalls Mehrwert- oder Umsatzsteuer ab und stellt die Rechnung aus; auf Ihrem Kontoauszug kann „GermanLang“ oder „Paddle.net“ erscheinen.',
@@ -238,7 +238,7 @@ const de: Record<LegalId, LegalDoc> = {
         'Sie müssen mindestens 16 Jahre alt sein oder die Zustimmung eines Erziehungsberechtigten haben.',
       ] },
       { h: '5. Kostenlose Vorschau und Abo', p: [
-        `Mit einem kostenlosen Konto können Sie die kostenlose Vorschau nutzen (Exam 1 Lesen, Hören und Schreiben, mit automatischer Bewertung). Ein Abo (${W.week} $ pro Woche oder ${W.month} $ pro Monat) schaltet alle Web-Prüfungen frei. Es verlängert sich automatisch, bis Sie kündigen; Sie können jederzeit kündigen und behalten den Zugang bis zum Ende des bezahlten Zeitraums.`,
+        `Mit einem kostenlosen Konto können Sie die kostenlose Vorschau nutzen (Exam 1 Lesen, Hören und Schreiben, mit automatischer Bewertung von bis zu 2 Schreiben-Texten pro Tag). Ein Abo (${W.week} $ pro Woche oder ${W.month} $ pro Monat) schaltet alle Web-Prüfungen frei. Es verlängert sich automatisch, bis Sie kündigen; Sie können jederzeit kündigen und behalten den Zugang bis zum Ende des bezahlten Zeitraums.`,
       ] },
       { h: '6. Faire Nutzung', p: [
         `Die mündliche Prüfung kann pro Tag begrenzt oft begonnen werden, wie auf der Seite [Preise](${legalPath('de', 'pricing')}) angegeben (derzeit ${FAIR.sprechenWeekly}-mal mit dem Weekly Pass und ${FAIR.sprechenMonthly}-mal mit Monthly Premium). Teilen Sie Ihr Konto nicht, automatisieren Sie den Dienst nicht und kopieren Sie keine Prüfungsinhalte. Zum Schutz vor Missbrauch kann ungewöhnlich starke automatisierte Nutzung gebremst oder gestoppt werden.`,
