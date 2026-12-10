@@ -42,12 +42,12 @@ const en: Record<LegalId, LegalDoc> = {
         `Daily limits: the speaking exam (Sprechen) can be started ${FAIR.sprechenWeekly} times per day with the Weekly Pass and ${FAIR.sprechenMonthly} times per day with Monthly Premium; the count starts again every day at midnight (UTC+1). Schreiben: automatic scoring for all exams with a plan, 2 Schreiben evaluations per day with a free account; Lesen and Hören have no limit.`,
       ] },
       { h: 'Payment, taxes and renewal', p: [
-        'Payments are handled by Paddle.com Market Limited (“Paddle”), our online reseller and Merchant of Record. Paddle charges your card or other payment method, collects any VAT or sales tax and issues the invoice; “GermanLang” or “Paddle.net” may appear on your statement.',
-        'Prices are in US dollars. Depending on where you live, Paddle adds VAT or sales tax at checkout and may show the price in your local currency.',
+        'Payments are handled by Creem (creem.io), our reseller and Merchant of Record. Creem charges your card or other payment method, collects any VAT or sales tax and issues the invoice; “CREEM.IO* STORE” may appear on your statement.',
+        'Prices are in US dollars. Depending on where you live, Creem adds VAT or sales tax at checkout.',
         'A subscription renews automatically at the end of each period until you cancel it.',
       ] },
       { h: 'Cancel anytime', p: [
-        'You can cancel at any time via the link in your Paddle receipt or by writing to us. You keep access until the end of the period you have paid for; there is no further charge.',
+        'You can cancel at any time with “Manage Subscription” in the web app, via the link in your Creem receipt (or at creem.io/my-orders/login) or by writing to us. You keep access until the end of the period you have paid for; there is no further charge.',
         `Refunds: see the [refund policy](${legalPath('en', 'refund')}).`,
       ] },
       { h: 'Mobile app', p: [
@@ -57,15 +57,15 @@ const en: Record<LegalId, LegalDoc> = {
   },
   terms: {
     title: 'Terms of Service · German Exam Simulator (web)',
-    description: 'Terms of service for the web exams of German Exam Simulator: account, subscription, payment through Paddle, cancellation and automatic scoring.',
+    description: 'Terms of service for the web exams of German Exam Simulator: account, subscription, payment through Creem, cancellation and automatic scoring.',
     h1: 'Terms of service',
     updated: UPDATED.en,
     intro: 'These terms apply to the web exams of German Exam Simulator at germanexamprep.org/app/ (the “service”). The mobile app has its own store terms.',
     blocks: [
       { h: '1. Who we are', p: [`The service German Exam Simulator is provided by ${OPERATOR}, trading as ${TRADING}, ${ADDRESS_LINE} (“we”), a private individual. Contact: ${mail}. Full details: [Imprint](${legalPath('en', 'impressum')}).`] },
       { h: '2. Merchant of Record', p: [
-        'Our order process is conducted by our online reseller Paddle.com Market Limited (“Paddle”). Paddle is the Merchant of Record for all our orders: you buy the subscription from Paddle, which charges you, issues the invoice, collects taxes and handles payment questions, cancellations of payments and refunds.',
-        'When you buy a subscription you also accept the Paddle buyer terms shown at checkout.',
+        'Our order process is conducted by our reseller Creem (creem.io). Creem is the Merchant of Record for all our orders: you buy the subscription from Creem, which charges you, issues the invoice, collects taxes and handles payment questions, chargebacks and the payout of refunds.',
+        'When you buy a subscription you also accept the Creem terms shown at checkout.',
       ] },
       { h: '3. The service', p: [
         `The service is learning software for German exam preparation: it simulates exams in the format of German language exams, for example the Goethe-Zertifikat B2. Lesen and Hören are scored automatically with the answer key. Schreiben and Sprechen are scored automatically against the published exam criteria, with feedback; this scoring uses AI language models (see the [privacy policy](${legalPath('en', 'privacy')})).`,
@@ -116,7 +116,7 @@ const en: Record<LegalId, LegalDoc> = {
         'Exam attempts: your answers, scores, results and the time of each attempt.',
         'Schreiben: the texts you write, with their evaluation.',
         'Sprechen: the written transcript of what you said, the partner’s and examiner’s turns, and the evaluation.',
-        'Usage counters for the daily limits, and your subscription status (from Paddle).',
+        'Usage counters for the daily limits, and your subscription status (from Creem).',
       ] },
       { h: 'Your texts and transcripts are private', p: [
         'Your written texts and Sprechen transcripts are stored in your account and shown only to you. We do not publish or sell them and do not use them to train AI models. We look at them only when needed to help you, to fix errors or when the law requires it.',
@@ -127,14 +127,14 @@ const en: Record<LegalId, LegalDoc> = {
       { h: 'Service providers', ul: [
         'Supabase (database, login and server functions), hosted in the EU (Stockholm, Sweden).',
         'OpenAI (speech-to-text transcription of spoken answers, the voices of the simulated examiner and exam partner, and the automatic scoring of written and spoken answers). According to OpenAI’s API terms, data sent through the API is not used to train models and may be kept for up to 30 days to detect abuse.',
-        'Paddle.com Market Limited (payments, as Merchant of Record). Paddle collects your payment and billing data itself and is responsible for it under its own privacy policy; we receive your email address, subscription status and order details from Paddle.',
+        'Creem (creem.io; payments, as Merchant of Record). Creem collects your payment and billing data itself and is responsible for it under its own privacy policy; we receive your email address, subscription status and order details from Creem.',
         'Cloudflare (Turnstile protection against bots at sign-up, and storage of the exam audio files).',
       ] },
       { h: 'Legal basis', p: [
-        'We process your data to provide the service you signed up for (Art. 6(1)(b) GDPR), to keep it secure and prevent abuse (Art. 6(1)(f) GDPR) and to meet legal obligations such as tax records kept by Paddle (Art. 6(1)(c) GDPR). Some providers are outside the EU (USA); transfers rely on the EU–US Data Privacy Framework or standard contractual clauses.',
+        'We process your data to provide the service you signed up for (Art. 6(1)(b) GDPR), to keep it secure and prevent abuse (Art. 6(1)(f) GDPR) and to meet legal obligations such as tax records kept by Creem (Art. 6(1)(c) GDPR). Some providers are outside the EU (USA); transfers rely on the EU–US Data Privacy Framework or standard contractual clauses.',
       ] },
       { h: 'How long we keep data', p: [
-        'We keep your account data, attempts, texts and transcripts until you delete your account. When the account is deleted, all of them are deleted with it. Paddle keeps payment records as required by tax law.',
+        'We keep your account data, attempts, texts and transcripts until you delete your account. When the account is deleted, all of them are deleted with it. Creem keeps payment records as required by tax law.',
       ] },
       { h: 'Your rights', p: [
         `You can ask for access, correction, deletion, restriction, data portability and object to processing. To delete your account or use your rights, write to ${mail}. You can also complain to a data protection authority.`,
@@ -149,7 +149,7 @@ const en: Record<LegalId, LegalDoc> = {
   },
   refund: {
     title: 'Refund Policy · German Exam Simulator (web)',
-    description: 'Refunds for web subscriptions of German Exam Simulator: full refund on request within 14 days, handled by Paddle, our Merchant of Record.',
+    description: 'Refunds for web subscriptions of German Exam Simulator: full refund on request within 14 days, paid out by Creem, our Merchant of Record.',
     h1: 'Refund policy',
     updated: UPDATED.en,
     blocks: [
@@ -157,7 +157,7 @@ const en: Record<LegalId, LegalDoc> = {
         'If you are not happy with your subscription, you can ask for a full refund within 14 days of the payment. This applies to the first payment and to each renewal.',
       ] },
       { h: 'How to ask for a refund', p: [
-        `Payments are handled by Paddle.com Market Limited, our Merchant of Record, which issues refunds. Use the link in your Paddle receipt or visit paddle.net to find your order, or write to us at ${mail} with the email address you used to pay. Refunds go back to the original payment method.`,
+        `Payments are handled by Creem (creem.io), our Merchant of Record, which pays out refunds. Write to us at ${mail} with the email address you used to pay (you find your order in your Creem receipt or at creem.io/my-orders/login). Refunds go back to the original payment method.`,
       ] },
       { h: 'After a refund', p: [
         'When a payment is refunded, the subscription for that period ends and the paid exams are locked again. Your account, results and the free preview stay available.',
@@ -203,12 +203,12 @@ const de: Record<LegalId, LegalDoc> = {
         `Tageslimits: Die mündliche Prüfung (Sprechen) kann mit dem Weekly Pass ${FAIR.sprechenWeekly}-mal und mit Monthly Premium ${FAIR.sprechenMonthly}-mal pro Tag begonnen werden; die Zählung beginnt jeden Tag um Mitternacht (UTC+1) neu. Schreiben: automatische Bewertung für alle Prüfungen mit einem Tarif, mit einem kostenlosen Konto 2 Schreiben-Bewertungen pro Tag; Lesen und Hören ohne Limit.`,
       ] },
       { h: 'Zahlung, Steuern und Verlängerung', p: [
-        'Die Zahlung übernimmt Paddle.com Market Limited („Paddle“) als unser Online-Wiederverkäufer und Merchant of Record. Paddle belastet Ihre Karte oder andere Zahlungsart, führt gegebenenfalls Mehrwert- oder Umsatzsteuer ab und stellt die Rechnung aus; auf Ihrem Kontoauszug kann „GermanLang“ oder „Paddle.net“ erscheinen.',
-        'Die Preise sind in US-Dollar. Je nach Wohnort schlägt Paddle an der Kasse Mehrwertsteuer oder Umsatzsteuer auf und zeigt den Preis eventuell in Ihrer Währung.',
+        'Die Zahlung übernimmt Creem (creem.io) als unser Wiederverkäufer und Merchant of Record. Creem belastet Ihre Karte oder andere Zahlungsart, führt gegebenenfalls Mehrwert- oder Umsatzsteuer ab und stellt die Rechnung aus; auf Ihrem Kontoauszug kann „CREEM.IO* STORE“ erscheinen.',
+        'Die Preise sind in US-Dollar. Je nach Wohnort schlägt Creem an der Kasse Mehrwertsteuer oder Umsatzsteuer auf.',
         'Ein Abo verlängert sich am Ende jedes Zeitraums automatisch, bis Sie es kündigen.',
       ] },
       { h: 'Jederzeit kündbar', p: [
-        'Sie können jederzeit über den Link in Ihrer Paddle-Rechnung oder per E-Mail an uns kündigen. Der Zugang bleibt bis zum Ende des bezahlten Zeitraums; danach wird nichts mehr abgebucht.',
+        'Sie können jederzeit über „Manage Subscription“ in der Web-App, über den Link in Ihrer Creem-Rechnung (oder unter creem.io/my-orders/login) oder per E-Mail an uns kündigen. Der Zugang bleibt bis zum Ende des bezahlten Zeitraums; danach wird nichts mehr abgebucht.',
         `Erstattungen: siehe [Erstattungsrichtlinie](${legalPath('de', 'refund')}).`,
       ] },
       { h: 'Mobile App', p: [
@@ -218,15 +218,15 @@ const de: Record<LegalId, LegalDoc> = {
   },
   terms: {
     title: 'AGB · German Exam Simulator (Web)',
-    description: 'Allgemeine Geschäftsbedingungen für die Web-Prüfungen von German Exam Simulator: Konto, Abo, Zahlung über Paddle, Kündigung und automatische Bewertung.',
+    description: 'Allgemeine Geschäftsbedingungen für die Web-Prüfungen von German Exam Simulator: Konto, Abo, Zahlung über Creem, Kündigung und automatische Bewertung.',
     h1: 'Allgemeine Geschäftsbedingungen',
     updated: UPDATED.de,
     intro: 'Diese Bedingungen gelten für die Web-Prüfungen von German Exam Simulator unter germanexamprep.org/app/ (der „Dienst“). Für die mobile App gelten die Bedingungen der Stores.',
     blocks: [
       { h: '1. Anbieter', p: [`Anbieter des Dienstes German Exam Simulator ist ${OPERATOR} (${TRADING}), ${ADDRESS_LINE} („wir“), eine Privatperson. Kontakt: ${mail}. Vollständige Angaben: [Impressum](${legalPath('de', 'impressum')}).`] },
       { h: '2. Merchant of Record', p: [
-        'Der Bestellvorgang wird von unserem Online-Wiederverkäufer Paddle.com Market Limited („Paddle“) abgewickelt. Paddle ist der Merchant of Record für alle unsere Bestellungen: Sie kaufen das Abo bei Paddle, das die Zahlung einzieht, die Rechnung ausstellt, Steuern abführt und Fragen zu Zahlungen, Rückbuchungen und Erstattungen bearbeitet.',
-        'Beim Kauf eines Abos akzeptieren Sie zusätzlich die an der Kasse angezeigten Käuferbedingungen von Paddle.',
+        'Der Bestellvorgang wird von unserem Wiederverkäufer Creem (creem.io) abgewickelt. Creem ist der Merchant of Record für alle unsere Bestellungen: Sie kaufen das Abo bei Creem, das die Zahlung einzieht, die Rechnung ausstellt, Steuern abführt und Fragen zu Zahlungen und Rückbuchungen bearbeitet sowie Erstattungen auszahlt.',
+        'Beim Kauf eines Abos akzeptieren Sie zusätzlich die an der Kasse angezeigten Bedingungen von Creem.',
       ] },
       { h: '3. Der Dienst', p: [
         `Der Dienst ist eine Lernsoftware zur Vorbereitung auf Deutschprüfungen: Er simuliert Prüfungen im Format von Deutschprüfungen, zum Beispiel des Goethe-Zertifikats B2. Lesen und Hören werden automatisch mit dem Lösungsschlüssel ausgewertet. Schreiben und Sprechen werden automatisch nach den veröffentlichten Prüfungskriterien bewertet, mit Rückmeldung; dafür werden KI-Sprachmodelle eingesetzt (siehe [Datenschutzerklärung](${legalPath('de', 'privacy')})).`,
@@ -277,7 +277,7 @@ const de: Record<LegalId, LegalDoc> = {
         'Prüfungsversuche: Ihre Antworten, Punkte, Ergebnisse und den Zeitpunkt jedes Versuchs.',
         'Schreiben: Ihre Texte mit ihrer Bewertung.',
         'Sprechen: das schriftliche Transkript Ihrer Beiträge, die Beiträge von Partnerin und Prüferin und die Bewertung.',
-        'Nutzungszähler für die Tageslimits und Ihren Abo-Status (von Paddle).',
+        'Nutzungszähler für die Tageslimits und Ihren Abo-Status (von Creem).',
       ] },
       { h: 'Ihre Texte und Transkripte sind privat', p: [
         'Ihre Texte und Sprechen-Transkripte werden in Ihrem Konto gespeichert und nur Ihnen angezeigt. Wir veröffentlichen oder verkaufen sie nicht und nutzen sie nicht zum Training von KI-Modellen. Wir sehen sie nur ein, wenn es nötig ist, um Ihnen zu helfen, Fehler zu beheben, oder wenn das Gesetz es verlangt.',
@@ -288,14 +288,14 @@ const de: Record<LegalId, LegalDoc> = {
       { h: 'Dienstleister', ul: [
         'Supabase (Datenbank, Anmeldung und Serverfunktionen), Hosting in der EU (Stockholm, Schweden).',
         'OpenAI (Transkription der mündlichen Antworten, Stimmen der simulierten Prüferin und Prüfungspartnerin sowie automatische Bewertung der schriftlichen und mündlichen Antworten). Nach den API-Bedingungen von OpenAI werden über die API gesendete Daten nicht zum Training verwendet und können bis zu 30 Tage zur Missbrauchserkennung aufbewahrt werden.',
-        'Paddle.com Market Limited (Zahlung als Merchant of Record). Paddle erhebt Ihre Zahlungs- und Rechnungsdaten selbst und ist dafür nach seiner eigenen Datenschutzerklärung verantwortlich; wir erhalten von Paddle Ihre E-Mail-Adresse, Ihren Abo-Status und Bestelldaten.',
+        'Creem (creem.io; Zahlung als Merchant of Record). Creem erhebt Ihre Zahlungs- und Rechnungsdaten selbst und ist dafür nach seiner eigenen Datenschutzerklärung verantwortlich; wir erhalten von Creem Ihre E-Mail-Adresse, Ihren Abo-Status und Bestelldaten.',
         'Cloudflare (Turnstile-Schutz vor Bots bei der Registrierung und Speicherung der Audiodateien der Prüfungen).',
       ] },
       { h: 'Rechtsgrundlagen', p: [
-        'Wir verarbeiten Ihre Daten, um den von Ihnen gewählten Dienst zu erbringen (Art. 6 Abs. 1 lit. b DSGVO), um ihn sicher zu halten und Missbrauch zu verhindern (Art. 6 Abs. 1 lit. f DSGVO) und um gesetzliche Pflichten zu erfüllen, etwa steuerliche Aufzeichnungen bei Paddle (Art. 6 Abs. 1 lit. c DSGVO). Einige Anbieter sitzen außerhalb der EU (USA); Übermittlungen stützen sich auf das EU-US Data Privacy Framework oder Standardvertragsklauseln.',
+        'Wir verarbeiten Ihre Daten, um den von Ihnen gewählten Dienst zu erbringen (Art. 6 Abs. 1 lit. b DSGVO), um ihn sicher zu halten und Missbrauch zu verhindern (Art. 6 Abs. 1 lit. f DSGVO) und um gesetzliche Pflichten zu erfüllen, etwa steuerliche Aufzeichnungen bei Creem (Art. 6 Abs. 1 lit. c DSGVO). Einige Anbieter sitzen außerhalb der EU (USA); Übermittlungen stützen sich auf das EU-US Data Privacy Framework oder Standardvertragsklauseln.',
       ] },
       { h: 'Speicherdauer', p: [
-        'Wir speichern Kontodaten, Versuche, Texte und Transkripte, bis Sie Ihr Konto löschen. Mit dem Konto werden alle diese Daten gelöscht. Paddle bewahrt Zahlungsbelege nach steuerrechtlichen Vorgaben auf.',
+        'Wir speichern Kontodaten, Versuche, Texte und Transkripte, bis Sie Ihr Konto löschen. Mit dem Konto werden alle diese Daten gelöscht. Creem bewahrt Zahlungsbelege nach steuerrechtlichen Vorgaben auf.',
       ] },
       { h: 'Ihre Rechte', p: [
         `Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Um Ihr Konto zu löschen oder Ihre Rechte auszuüben, schreiben Sie an ${mail}. Sie können sich außerdem bei einer Datenschutzaufsichtsbehörde beschweren.`,
@@ -310,7 +310,7 @@ const de: Record<LegalId, LegalDoc> = {
   },
   refund: {
     title: 'Erstattung · German Exam Simulator (Web)',
-    description: 'Erstattungen für Web-Abos von German Exam Simulator: volle Erstattung auf Anfrage innerhalb von 14 Tagen, abgewickelt von Paddle als Merchant of Record.',
+    description: 'Erstattungen für Web-Abos von German Exam Simulator: volle Erstattung auf Anfrage innerhalb von 14 Tagen, ausgezahlt von Creem als Merchant of Record.',
     h1: 'Erstattungsrichtlinie',
     updated: UPDATED.de,
     blocks: [
@@ -318,7 +318,7 @@ const de: Record<LegalId, LegalDoc> = {
         'Wenn Sie mit Ihrem Abo nicht zufrieden sind, können Sie innerhalb von 14 Tagen nach der Zahlung eine volle Erstattung verlangen. Das gilt für die erste Zahlung und für jede Verlängerung.',
       ] },
       { h: 'So beantragen Sie eine Erstattung', p: [
-        `Die Zahlung wickelt Paddle.com Market Limited als unser Merchant of Record ab; Paddle führt auch die Erstattung durch. Nutzen Sie den Link in Ihrer Paddle-Rechnung oder paddle.net, um Ihre Bestellung zu finden, oder schreiben Sie uns an ${mail} mit der E-Mail-Adresse, mit der Sie bezahlt haben. Die Erstattung geht an die ursprüngliche Zahlungsart zurück.`,
+        `Die Zahlung wickelt Creem (creem.io) als unser Merchant of Record ab; Creem zahlt auch die Erstattung aus. Schreiben Sie uns an ${mail} mit der E-Mail-Adresse, mit der Sie bezahlt haben (Ihre Bestellung finden Sie in Ihrer Creem-Rechnung oder unter creem.io/my-orders/login). Die Erstattung geht an die ursprüngliche Zahlungsart zurück.`,
       ] },
       { h: 'Nach einer Erstattung', p: [
         'Wird eine Zahlung erstattet, endet das Abo für diesen Zeitraum und die bezahlten Prüfungen werden wieder gesperrt. Ihr Konto, Ihre Ergebnisse und die kostenlose Vorschau bleiben erhalten.',
