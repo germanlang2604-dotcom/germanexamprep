@@ -76,6 +76,8 @@ export interface Dict {
     week: string; weekPer: string; weekList: string[]; weekBtn: string;
     month: string; monthPer: string; monthList: string[]; monthBtn: string;
     best: string; fine: string;
+    /** Under the price cards: web plans and app plans are separate. */
+    scope: string;
     /** The two segments of the prices: the mobile app and the web app. */
     app: { title: string; sub: string };
     web: {
@@ -129,6 +131,8 @@ export interface Dict {
       free: string;
       details: string;
       faq(e: Exam): QA;
+      /** Web and app subscriptions are separate. */
+      faqApp: QA;
     };
   };
 

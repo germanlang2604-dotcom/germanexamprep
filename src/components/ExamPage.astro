@@ -22,7 +22,7 @@ const oralPct = Math.round((oralTotal / e.written) * 100);
 const maxW = Math.max(...t.written.map((b) => b.minutes));
 const maxO = Math.max(...t.oral.map((b) => b.minutes));
 const web = e.web === true;
-const faqs = [d.exam.faqDuration(e, d), d.exam.faqPass(e, c), ...c.faq, web ? d.exam.web.faq(e) : d.exam.faqApp(e)];
+const faqs = [d.exam.faqDuration(e, d), d.exam.faqPass(e, c), ...c.faq, web ? d.exam.web.faq(e) : d.exam.faqApp(e), d.exam.web.faqApp];
 const pricingHref = legalPath(lang === 'de' ? 'de' : 'en', 'pricing');
 
 function stats(m: Module): { text: string; pts?: boolean }[] {
@@ -195,6 +195,7 @@ const jsonLd = [
             <ul><li>{d.exam.web.limitMonth}</li>{d.exam.web.includes.map((x) => <li>{x}</li>)}</ul>
           </div>
         </div>
+        <p class="scope-note">{d.pricing.scope}</p>
         <p class="fine"><a href={pricingHref}>{d.exam.web.details} ›</a></p>
       </div>
     </section>

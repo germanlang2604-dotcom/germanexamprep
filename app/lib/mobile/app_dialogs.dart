@@ -190,7 +190,7 @@ class WebAccessPanel extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(fontFamily: serif, fontSize: 24, fontWeight: FontWeight.w900, color: GoetheColors.ink)),
           const SizedBox(height: 6),
-          const Text('Get full access to all current and upcoming exams.',
+          const Text('Get full access to all current and upcoming web exams.',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: GoetheColors.inkSoft, height: 1.45)),
           const SizedBox(height: 20),
           plan('Weekly Pass', '\$25', ' / week',
@@ -201,6 +201,10 @@ class WebAccessPanel extends StatelessWidget {
               monthly: true),
           const Text('Free preview: Exam 1 Lesen, Hören and Schreiben (with automatic scoring, 2 Schreiben evaluations per day).',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: GoetheColors.inkSoft, height: 1.45)),
+          const SizedBox(height: 8),
+          // Canberk, December 2026: web and app subscriptions are separate products.
+          const Text('Web plans cover the web exams (B2 & C1) only. A mobile app subscription (App Store / Google Play) does not unlock them.',
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: GoetheColors.ink, fontWeight: FontWeight.w600, height: 1.45)),
         ],
       ),
     );

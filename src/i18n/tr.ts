@@ -151,6 +151,7 @@ export const tr: Dict = {
     month: 'Aylık Premium', monthPer: 'aylık · istediğiniz zaman iptal', monthList: ['Tüm sınavlar açık', 'Günde 3 kez Sprechen', 'Her ay otomatik yenilenir'], monthBtn: 'Aylığı seç',
     best: 'EN AVANTAJLI',
     fine: 'Fiyatlar bölgeye göre değişir ve uygulamada yerel para biriminizle gösterilir.',
+    scope: "Web planları yalnızca web sınavlarını kapsar (Goethe B2 ve C1; telc B2 ve C1 eklendikçe). Mobil uygulamanın (A1–B1 ve DTZ) App Store / Google Play'de ayrı bir aboneliği vardır; uygulama aboneliği web sınavlarını açmaz.",
     app: { title: 'Mobil Uygulama', sub: 'Telefonda telc, Goethe ve DTZ, A1–B1; App Store veya Google Play üzerinden satın alınır.' },
     web: {
       title: 'Web Uygulaması',
@@ -224,6 +225,7 @@ export const tr: Dict = {
       includes: ["Tüm web sınavları, telc ve Goethe: şimdi Goethe B2 ve C1; eklendikçe telc B2 ve telc C1", "Schreiben ve Sprechen için resmî kriterlere göre otomatik puanlama ve geri bildirim", "İstediğiniz zaman iptal"],
       free: "Hesapla ücretsiz: Exam 1 Lesen, Hören ve Schreiben (otomatik puanlamayla, günde 2 Schreiben değerlendirmesi).",
       details: "Fiyatlar, yenileme ve iptal",
+      faqApp: { q: "Uygulama aboneliğim web'de geçerli mi?", a: "Hayır. Web uygulaması ve mobil uygulama, ayrı abonelikleri olan ayrı ürünlerdir. App Store veya Google Play'den alınan abonelik uygulamadaki sınavları (A1–B1 ve DTZ) açar, web sınavlarını açmaz; web aboneliği web sınavlarını (Goethe B2 ve C1; telc B2 ve C1 eklendikçe) açar, uygulamayı açmaz." },
       faq: (e) => ({ q: `${e.short} için online çalışabilir miyim?`, a: `Evet. ${e.short} tarayıcıda germanexamprep.org/app/ adresinde çalışır, uygulama gerekmez. Ücretsiz bir hesapla Exam 1 Lesen, Hören ve Schreiben’i (otomatik puanlamayla, günde 2 Schreiben değerlendirmesi) çözebilirsiniz. Web aboneliği (haftalık 25 $ veya aylık 40 $, istediğiniz zaman iptal) Sprechen sınav simülasyonu dahil tüm web sınavlarını, telc ve Goethe, açar.` }),
     },
   },
