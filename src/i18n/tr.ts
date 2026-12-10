@@ -48,7 +48,7 @@ export const tr: Dict = {
   lang: 'tr',
   meta: {
     homeTitle: 'German Exam Simulator | telc, Goethe ve DTZ Deneme Sınavları, Uygulama ve Web',
-    homeDescription: 'telc A1, A2, B1, Goethe-Zertifikat A1–B2 ve DTZ için tam deneme sınavları; Goethe B2 tarayıcıda (Web Uygulaması). Gerçek sınav gibi süreli, sertifika gibi puanlanır, simüle edilmiş sözlü sınav dahil. Sınav 1 ücretsiz.',
+    homeDescription: 'telc A1, A2, B1, Goethe-Zertifikat A1–C1 ve DTZ için tam deneme sınavları; Goethe B2 ve C1 tarayıcıda (Web Uygulaması). Gerçek sınav gibi süreli, sertifika gibi puanlanır, simüle edilmiş sözlü sınav dahil. Sınav 1 ücretsiz.',
   },
 
   fx: {
@@ -102,8 +102,8 @@ export const tr: Dict = {
   store: { play: 'Google Play', apple: 'App Store', playLong: 'Google Play’den indirin', appleLong: 'App Store’dan indirin' },
 
   hero: {
-    eyebrow: 'telc · Goethe · DTZ | A1 – B2',
-    web: { badge: 'Yeni · Web Uygulaması', text: 'Goethe B2 artık tarayıcıda, uygulama gerekmez. Goethe C1, telc B2 ve telc C1 yakında.', cta: 'Web Uygulamasını Aç', guide: 'Tarayıcıda Goethe B2' },
+    eyebrow: 'telc · Goethe · DTZ | A1 – C1',
+    web: { badge: 'Yeni · Web Uygulaması', text: 'Goethe B2 ve C1 artık tarayıcıda, uygulama gerekmez. telc B2 ve telc C1 yakında.', cta: 'Web Uygulamasını Aç', guide: 'Tarayıcıda Goethe B2' },
     h1a: 'Asıl sınavdan önce',
     h1em: 'sınava girin.',
     lede: 'telc, Goethe ve DTZ standartlarına uygun tam deneme sınavları. Lesen, Hören, Schreiben ve resmî formatta simüle edilmiş sözlü sınav; süresi ve puanlaması gerçek sertifikadaki gibi.',
@@ -154,7 +154,7 @@ export const tr: Dict = {
     app: { title: 'Mobil Uygulama', sub: 'Telefonda telc, Goethe ve DTZ, A1–B1; App Store veya Google Play üzerinden satın alınır.' },
     web: {
       title: 'Web Uygulaması',
-      sub: 'Tek bir web aboneliği tüm web sınavlarını açar, telc ve Goethe birlikte: şimdi Goethe B2; Goethe C1, telc B2 ve telc C1 eklendikçe. Tarayıcıda, uygulama gerekmez.',
+      sub: 'Tek bir web aboneliği tüm web sınavlarını açar, telc ve Goethe birlikte: şimdi Goethe B2 ve C1; telc B2 ve telc C1 eklendikçe. Tarayıcıda, uygulama gerekmez.',
       freePer: 'ücretsiz hesapla', freeList: ['Exam 1: Lesen, Hören ve Schreiben', 'Schreiben resmî kriterlere göre otomatik puanlanır', 'Süre sınırı yok'], freeBtn: 'Ücretsiz başla',
       weekPer: 'haftalık · istediğiniz zaman iptal', weekList: ['Tüm web sınavları, telc ve Goethe', 'Sprechen sınav simülasyonu günde 2 kez', 'Schreiben: sınırsız otomatik puanlama'],
       monthPer: 'aylık · istediğiniz zaman iptal', monthList: ['Tüm web sınavları, telc ve Goethe', 'Sprechen sınav simülasyonu günde 3 kez', 'Schreiben: sınırsız otomatik puanlama'],
@@ -221,7 +221,7 @@ export const tr: Dict = {
       priceTitle: "Web planları",
       week: "Hafta", month: "Ay", perWeek: "haftalık", perMonth: "aylık",
       limitWeek: "Sprechen sınav simülasyonu: günde 2 kez; Schreiben: sınırsız", limitMonth: "Sprechen sınav simülasyonu: günde 3 kez; Schreiben: sınırsız",
-      includes: ["Tüm web sınavları, telc ve Goethe: şimdi Goethe B2; eklendikçe Goethe C1, telc B2 ve telc C1", "Schreiben ve Sprechen için resmî kriterlere göre otomatik puanlama ve geri bildirim", "İstediğiniz zaman iptal"],
+      includes: ["Tüm web sınavları, telc ve Goethe: şimdi Goethe B2 ve C1; eklendikçe telc B2 ve telc C1", "Schreiben ve Sprechen için resmî kriterlere göre otomatik puanlama ve geri bildirim", "İstediğiniz zaman iptal"],
       free: "Hesapla ücretsiz: Exam 1 Lesen, Hören ve Schreiben (otomatik puanlamayla).",
       details: "Fiyatlar, yenileme ve iptal",
       faq: (e) => ({ q: `${e.short} için online çalışabilir miyim?`, a: `Evet. ${e.short} tarayıcıda germanexamprep.org/app/ adresinde çalışır, uygulama gerekmez. Ücretsiz bir hesapla Exam 1 Lesen, Hören ve Schreiben’i (otomatik puanlamayla) çözebilirsiniz. Web aboneliği (haftalık 25 $ veya aylık 40 $, istediğiniz zaman iptal) Sprechen sınav simülasyonu dahil tüm web sınavlarını, telc ve Goethe, açar.` }),
@@ -556,6 +556,58 @@ export const tr: Dict = {
       faq: [
         { q: "Goethe B2 modüllerini ayrı ayrı alabilir miyim?", a: "Evet. Sınav moduler: dört modülü aynı gün veya tek tek alabilirsiniz, geçtiğiniz her modül ayrı belgelenir." },
         { q: "B2 sertifikasını kimler ister?", a: "Birçok üniversite, işveren ve meslek kuruluşu; örneğin hemşirelik ve denklik gerektiren diğer meslekler. Hangi sertifika ve modülleri kabul ettiğini ilgili kuruma sorun." },
+      ],
+    },
+    'goethe-c1': {
+      title: "Goethe C1 Sınavı: Yapı, Puanlama ve Online Deneme",
+      description: "Goethe-Zertifikat C1: dört modül, her biri 100 üzerinden 60 puanla geçilir. Lesen 65 dk, Hören 40, Schreiben 75, Sprechen 20. Online çalışın.",
+      h1: "Goethe C1 sınavı: yapı, puanlama ve online çalışma",
+      lede: "Goethe-Zertifikat C1, zorlu ve uzun metinleri anlayabildiğinizi, akıcı ve kesin biçimde ifade edebildiğinizi, yazılı ve sözlü olarak düzenli bir şekilde savunabildiğinizi gösterir. Her modülü tarayıcıda çalışın; simüle edilmiş Sprechen sınavı dahil.",
+      purpose: "C1’i birçok üniversite ve işveren ister; örneğin Almanca eğitim veren bölümler ve dil gereksinimi yüksek işler için. Goethe C1 moduler bir sınavdır: dört modülü birlikte veya tek tek alabilirsiniz.",
+      modules: {
+        lesen: {
+          summary: "30 görevli dört bölüm: boşluklu bir metin, uzun bir makale, bir yorum yazısı ve uzman görüşleri.",
+          teile: [
+            "Sekiz boşluklu bir dergi makalesi: her boşluk için doğru kelimeyi veya kalıbı seçin (a, b, c veya d).",
+            "Yedi soruluk uzun bir makale (a, b veya c).",
+            "Sekiz boşluklu bir yorum yazısı: eksik cümleleri on cümle arasından yerleştirin.",
+            "Üç uzmanın yazıları: kim ne diyor? Yedi ifade; ikisi hiçbirine uymaz (0).",
+          ],
+        },
+        hoeren: {
+          summary: "30 görevli dört bölüm: bir podcast, bir röportaj, bir tartışma ve bir sunum.",
+          teile: [
+            "Üç film, proje veya yer hakkında bir podcast: altı ifadeyi eşleştirin. Bir kez dinletilir.",
+            "Dokuz ifadeli bir röportaj: stimmt, stimmt nicht veya dazu wird nichts gesagt. İki kez dinletilir.",
+            "Dört bölümde birkaç kişinin katıldığı bir tartışma, sekiz soru (a, b veya c). Bir kez dinletilir.",
+            "Yedi soruluk bir sunum (a, b veya c). İki kez dinletilir.",
+          ],
+        },
+        schreiben: {
+          summary: "75 dakikada bir forum yazısı ve yarı resmî bir mesaj.",
+          teile: [
+            "Toplumsal bir konuda forum yazısı: dört noktayı işleyin ve görüşünüzü gerekçelendirin, yaklaşık 230 kelime.",
+            "Yarı resmî veya resmî üslupta bir mesaj, örneğin bir talep veya şikâyet, yaklaşık 120 kelime.",
+          ],
+        },
+        sprechen: {
+          summary: "15 dakika hazırlıktan sonra ikili sınav. Web sınavında simüle edilir: sınav görevlisi ve sınav partneri simüle edilmiştir, sentetik seslerle.",
+          teile: [
+            "İki konudan biri hakkında yaklaşık beş dakikalık bir sunum; her konunun kısa bir metni ve dört noktası vardır, ardından yaklaşık iki dakika sorular gelir. Partnerinizin sunumunu dinleyip bir soru sorarsınız.",
+            "Kısa bir gazete metnindeki konuyu partnerinizle tartışın, argüman alışverişi yapın ve sonunda ortak bir sonuçta uzlaşın.",
+          ],
+        },
+      },
+      scoring: "Her modül ayrı ayrı 100 üzerinden puanlanır ve 60 puanla geçilir. Modülleri ayrı ayrı alıp geçebilirsiniz. Sprechen’de Teil 1 52 puan (sunum 40, sorular 12), tartışma 32 ve telaffuz 16 puandır.",
+      tips: [
+        { t: "Lesen’de küçük kelimelere dikkat edin", d: "Teil 1’de her boşluk dilbilgisini veya ince anlam farklarını ölçer: bağlaçlar, edatlar, kalıp ifadeler. Seçmeden önce cümlenin tamamını okuyun." },
+        { t: "“stimmt nicht” ile “nichts gesagt”ı ayırın", d: "Hören Teil 2’de “stimmt nicht”, röportajda tersinin söylendiği anlamına gelir; “dazu wird nichts gesagt” ise konunun hiç geçmediği anlamına gelir." },
+        { t: "Teil 1’de yaklaşık 230 kelime yazın", d: "Dört noktanın hepsini argüman ve örneklerle işleyin, düşüncelerinizi açıkça bağlayın. Teil 2 doğru üslup ister: hitap, Sie, açık bir talep ve kapanış." },
+        { t: "Uzlaşmayı hedefleyin", d: "Sprechen Teil 2’de ortak bir sonuca varmanız beklenir: partnerinizin argümanlarına cevap verin, tartın ve anlaşamazsanız bir orta yol önerin." },
+      ],
+      faq: [
+        { q: "Goethe C1 modüllerini ayrı ayrı alabilir miyim?", a: "Evet. Sınav moduler: dört modülü aynı gün veya tek tek alabilirsiniz, geçtiğiniz her modül ayrı belgelenir." },
+        { q: "C1 sertifikasını kimler ister?", a: "Birçok üniversite ve işveren; örneğin Almanca eğitim veren bölümler ve dil gereksinimi yüksek işler için. Hangi sertifika ve modülleri kabul ettiğini ilgili kuruma sorun." },
       ],
     },
   },

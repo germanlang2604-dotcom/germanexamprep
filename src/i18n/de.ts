@@ -49,7 +49,7 @@ export const de: Dict = {
   lang: 'de',
   meta: {
     homeTitle: 'German Exam Simulator | Übungsprüfungen für telc, Goethe & DTZ, App und Web',
-    homeDescription: 'Komplette Übungsprüfungen für telc A1, A2, B1, Goethe-Zertifikat A1 bis B2 und den DTZ; Goethe B2 läuft im Browser (Web-App). Mit Zeitlimit wie in der echten Prüfung, bewertet wie das Zertifikat, mit simulierter mündlicher Prüfung. Prüfung 1 ist kostenlos.',
+    homeDescription: 'Komplette Übungsprüfungen für telc A1, A2, B1, Goethe-Zertifikat A1 bis C1 und den DTZ; Goethe B2 und C1 laufen im Browser (Web-App). Mit Zeitlimit wie in der echten Prüfung, bewertet wie das Zertifikat, mit simulierter mündlicher Prüfung. Prüfung 1 ist kostenlos.',
   },
 
   fx: {
@@ -103,8 +103,8 @@ export const de: Dict = {
   store: { play: 'Google Play', apple: 'App Store', playLong: 'Jetzt bei Google Play', appleLong: 'Laden im App Store' },
 
   hero: {
-    eyebrow: 'telc · Goethe · DTZ | A1 – B2',
-    web: { badge: 'Neu · Web-App', text: 'Goethe B2 läuft jetzt im Browser, ohne App. Goethe C1, telc B2 und telc C1 folgen bald.', cta: 'Web-App öffnen', guide: 'Goethe B2 im Browser' },
+    eyebrow: 'telc · Goethe · DTZ | A1 – C1',
+    web: { badge: 'Neu · Web-App', text: 'Goethe B2 und C1 laufen jetzt im Browser, ohne App. telc B2 und telc C1 folgen bald.', cta: 'Web-App öffnen', guide: 'Goethe B2 im Browser' },
     h1a: 'Die ganze Prüfung,',
     h1em: 'bevor sie zählt.',
     lede: 'Komplette Übungsprüfungen nach telc-, Goethe- und DTZ-Standard. Lesen, Hören, Schreiben und eine simulierte mündliche Prüfung im offiziellen Format, mit Zeitlimit und bewertet wie beim echten Zertifikat.',
@@ -155,7 +155,7 @@ export const de: Dict = {
     app: { title: 'Mobile App', sub: 'telc, Goethe und DTZ von A1 bis B1 auf dem Handy, gekauft im App Store oder bei Google Play.' },
     web: {
       title: 'Web-App',
-      sub: 'Ein Web-Abo öffnet alle Web-Prüfungen, telc und Goethe zusammen: jetzt Goethe B2; Goethe C1, telc B2 und telc C1, sobald sie hinzukommen. Im Browser, ohne App.',
+      sub: 'Ein Web-Abo öffnet alle Web-Prüfungen, telc und Goethe zusammen: jetzt Goethe B2 und C1; telc B2 und telc C1, sobald sie hinzukommen. Im Browser, ohne App.',
       freePer: 'mit kostenlosem Konto', freeList: ['Exam 1: Lesen, Hören und Schreiben', 'Schreiben mit automatischer Bewertung nach den offiziellen Kriterien', 'Ohne Zeitlimit'], freeBtn: 'Kostenlos starten',
       weekPer: 'pro Woche · jederzeit kündbar', weekList: ['Alle Web-Prüfungen, telc und Goethe', 'Simulation der Sprechen-Prüfung 2× pro Tag', 'Schreiben: automatische Bewertung unbegrenzt'],
       monthPer: 'pro Monat · jederzeit kündbar', monthList: ['Alle Web-Prüfungen, telc und Goethe', 'Simulation der Sprechen-Prüfung 3× pro Tag', 'Schreiben: automatische Bewertung unbegrenzt'],
@@ -222,7 +222,7 @@ export const de: Dict = {
       priceTitle: "Web-Tarife",
       week: "Woche", month: "Monat", perWeek: "pro Woche", perMonth: "pro Monat",
       limitWeek: "Simulation der Sprechen-Prüfung: 2-mal pro Tag; Schreiben: unbegrenzt", limitMonth: "Simulation der Sprechen-Prüfung: 3-mal pro Tag; Schreiben: unbegrenzt",
-      includes: ["Alle Web-Prüfungen, telc und Goethe: jetzt Goethe B2; Goethe C1, telc B2 und telc C1, sobald sie hinzukommen", "Automatische Bewertung von Schreiben und Sprechen nach den offiziellen Kriterien, mit Rückmeldung", "Jederzeit kündbar"],
+      includes: ["Alle Web-Prüfungen, telc und Goethe: jetzt Goethe B2 und C1; telc B2 und telc C1, sobald sie hinzukommen", "Automatische Bewertung von Schreiben und Sprechen nach den offiziellen Kriterien, mit Rückmeldung", "Jederzeit kündbar"],
       free: "Kostenlos mit Konto: Exam 1 Lesen, Hören und Schreiben (mit automatischer Bewertung).",
       details: "Preise, Verlängerung und Kündigung",
       faq: (e) => ({ q: `Kann ich ${e.short} online üben?`, a: `Ja. ${e.short} läuft im Browser unter germanexamprep.org/app/, eine App brauchen Sie nicht. Mit einem kostenlosen Konto können Sie Exam 1 Lesen, Hören und Schreiben (mit automatischer Bewertung) machen. Ein Web-Abo (25 $ pro Woche oder 40 $ pro Monat, jederzeit kündbar) schaltet alle Web-Prüfungen frei, telc und Goethe, auch die Simulation der Sprechen-Prüfung.` }),
@@ -557,6 +557,58 @@ export const de: Dict = {
       faq: [
         { q: "Kann ich die Module des Goethe B2 einzeln ablegen?", a: "Ja. Die Prüfung ist modular: Sie können alle vier Module an einem Tag oder einzeln ablegen, und jedes bestandene Modul wird einzeln bescheinigt." },
         { q: "Wer verlangt ein B2-Zertifikat?", a: "Viele Hochschulen, Arbeitgeber und Berufsverbände, zum Beispiel in der Pflege und in anderen anerkennungspflichtigen Berufen. Fragen Sie bei der Stelle nach, welche Zertifikate und Module sie anerkennt." },
+      ],
+    },
+    'goethe-c1': {
+      title: "Goethe C1 Prüfung: Aufbau, Bewertung & Online-Probetest",
+      description: "Goethe-Zertifikat C1 erklärt: vier Module, jedes ab 60 von 100 Punkten bestanden. Lesen 65 Min., Hören 40, Schreiben 75, Sprechen 20. Online üben.",
+      h1: "Goethe C1 Prüfung: Aufbau, Bewertung und Online-Training",
+      lede: "Das Goethe-Zertifikat C1 zeigt, dass Sie anspruchsvolle, längere Texte verstehen, sich fließend und präzise ausdrücken und schriftlich wie im Gespräch strukturiert argumentieren können. Üben Sie jedes Modul im Browser, auch eine simulierte Sprechen-Prüfung.",
+      purpose: "C1 verlangen viele Hochschulen und Arbeitgeber, zum Beispiel für deutschsprachige Studiengänge und für Stellen mit hohen sprachlichen Anforderungen. Das Goethe-Zertifikat C1 ist modular: Sie können die vier Module zusammen oder einzeln ablegen.",
+      modules: {
+        lesen: {
+          summary: "Vier Teile mit 30 Aufgaben: ein Lückentext, ein langer Artikel, ein Kommentar und Expertenbeiträge.",
+          teile: [
+            "Ein Zeitschriftenartikel mit acht Lücken: für jede Lücke das passende Wort oder die passende Wendung wählen (a, b, c oder d).",
+            "Ein langer Artikel mit sieben Fragen (a, b oder c).",
+            "Ein Kommentar mit acht Lücken: die fehlenden Sätze aus zehn Sätzen einsetzen.",
+            "Beiträge von drei Fachleuten: Wer sagt was? Sieben Aussagen, zwei davon passen zu niemandem (0).",
+          ],
+        },
+        hoeren: {
+          summary: "Vier Teile mit 30 Aufgaben: ein Podcast, ein Interview, eine Diskussion und ein Vortrag.",
+          teile: [
+            "Ein Podcast über drei Filme, Projekte oder Orte: sechs Aussagen zuordnen. Sie hören ihn einmal.",
+            "Ein Interview mit neun Aussagen: stimmt, stimmt nicht oder dazu wird nichts gesagt. Sie hören es zweimal.",
+            "Eine Diskussion mit mehreren Personen in vier Abschnitten, mit acht Fragen (a, b oder c). Sie hören sie einmal.",
+            "Ein Vortrag mit sieben Fragen (a, b oder c). Sie hören ihn zweimal.",
+          ],
+        },
+        schreiben: {
+          summary: "Ein Forumsbeitrag und eine halbformelle Nachricht in 75 Minuten.",
+          teile: [
+            "Ein Forumsbeitrag zu einem gesellschaftlichen Thema: vier Punkte behandeln und Ihre Meinung begründen, etwa 230 Wörter.",
+            "Eine Nachricht im halbformellen oder formellen Register, zum Beispiel eine Anfrage oder eine Beschwerde, etwa 120 Wörter.",
+          ],
+        },
+        sprechen: {
+          summary: "Eine Paarprüfung nach 15 Minuten Vorbereitung. In der Web-Prüfung wird sie simuliert: Prüferin und Prüfungspartner sind simuliert, mit synthetischen Stimmen.",
+          teile: [
+            "Ein Vortrag von etwa fünf Minuten zu einem von zwei Themen, jeweils mit kurzem Text und vier Punkten, danach etwa zwei Minuten Fragen. Sie hören den Vortrag Ihres Partners und stellen eine Frage dazu.",
+            "Eine Diskussion mit Ihrem Partner zu einem kurzen Zeitungstext: Argumente austauschen und sich am Ende auf ein Ergebnis einigen.",
+          ],
+        },
+      },
+      scoring: "Jedes Modul wird einzeln mit 100 Punkten bewertet und ist ab 60 Punkten bestanden. Sie können die Module einzeln ablegen und bestehen. In Sprechen zählt Teil 1 52 Punkte (Vortrag 40, Fragen 12), die Diskussion 32 und die Aussprache 16.",
+      tips: [
+        { t: "In Lesen auf die kleinen Wörter achten", d: "In Teil 1 prüft jede Lücke Grammatik oder feine Bedeutungsunterschiede: Konnektoren, Präpositionen, feste Wendungen. Lesen Sie den ganzen Satz, bevor Sie wählen." },
+        { t: "„stimmt nicht“ und „nichts gesagt“ unterscheiden", d: "In Hören Teil 2 heißt „stimmt nicht“, dass im Interview das Gegenteil gesagt wird; „dazu wird nichts gesagt“ heißt, dass der Punkt gar nicht vorkommt." },
+        { t: "In Teil 1 etwa 230 Wörter schreiben", d: "Behandeln Sie alle vier Punkte mit Argumenten und Beispielen und verknüpfen Sie Ihre Gedanken klar. Teil 2 verlangt das passende Register: Anrede, Sie-Form, ein klares Anliegen und ein Gruß." },
+        { t: "Eine Einigung anstreben", d: "In Sprechen Teil 2 sollen Sie zu einem gemeinsamen Ergebnis kommen: auf die Argumente Ihres Partners eingehen, abwägen und bei Uneinigkeit einen Kompromiss vorschlagen." },
+      ],
+      faq: [
+        { q: "Kann ich die Module des Goethe C1 einzeln ablegen?", a: "Ja. Die Prüfung ist modular: Sie können alle vier Module an einem Tag oder einzeln ablegen, und jedes bestandene Modul wird einzeln bescheinigt." },
+        { q: "Wer verlangt ein C1-Zertifikat?", a: "Viele Hochschulen und Arbeitgeber, zum Beispiel für deutschsprachige Studiengänge und für Stellen mit hohen sprachlichen Anforderungen. Fragen Sie bei der Stelle nach, welche Zertifikate und Module sie anerkennt." },
       ],
     },
   },

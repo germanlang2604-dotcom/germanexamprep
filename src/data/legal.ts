@@ -36,7 +36,7 @@ const en: Record<LegalId, LegalDoc> = {
         `Monthly Premium: $${W.month} per month. Renews every month until you cancel.`,
       ] },
       { h: 'What the web subscription includes', ul: [
-        'All web exams, telc and Goethe: Goethe B2 now; Goethe C1, telc B2 and telc C1 as they are added, at no extra cost.',
+        'All web exams, telc and Goethe: Goethe B2 and C1 now; telc B2 and telc C1 as they are added, at no extra cost.',
         'All four modules with the official timings: Lesen, Hören, Schreiben and Sprechen.',
         'Automatic scoring of Schreiben and Sprechen against the official exam criteria, with feedback, and a Sprechen exam simulation with a simulated examiner and exam partner (official exam format).',
         `Daily limits: the speaking exam (Sprechen) can be started ${FAIR.sprechenWeekly} times per day with the Weekly Pass and ${FAIR.sprechenMonthly} times per day with Monthly Premium; the count starts again every day at midnight (UTC+1). Schreiben has unlimited automatic scoring; Lesen and Hören have no limit.`,
@@ -197,7 +197,7 @@ const de: Record<LegalId, LegalDoc> = {
         `Monthly Premium: ${W.month} $ pro Monat. Verlängert sich monatlich, bis Sie kündigen.`,
       ] },
       { h: 'Was das Web-Abo enthält', ul: [
-        'Alle Web-Prüfungen, telc und Goethe: jetzt Goethe B2; Goethe C1, telc B2 und telc C1, sobald sie hinzukommen, ohne Aufpreis.',
+        'Alle Web-Prüfungen, telc und Goethe: jetzt Goethe B2 und C1; telc B2 und telc C1, sobald sie hinzukommen, ohne Aufpreis.',
         'Alle vier Module mit den offiziellen Zeiten: Lesen, Hören, Schreiben und Sprechen.',
         'Automatische Bewertung von Schreiben und Sprechen nach den offiziellen Prüfungskriterien, mit Rückmeldung, und eine Simulation der Sprechen-Prüfung mit simulierter Prüferin und Prüfungspartnerin (offizielles Prüfungsformat).',
         `Tageslimits: Die mündliche Prüfung (Sprechen) kann mit dem Weekly Pass ${FAIR.sprechenWeekly}-mal und mit Monthly Premium ${FAIR.sprechenMonthly}-mal pro Tag begonnen werden; die Zählung beginnt jeden Tag um Mitternacht (UTC+1) neu. Schreiben: automatische Bewertung unbegrenzt; Lesen und Hören ohne Limit.`,

@@ -27,7 +27,7 @@ const levelSub: Record<ExamId, string> = {
   'telc-a1': 'Start Deutsch 1', 'telc-a2': 'Start Deutsch 2', 'telc-b1': 'Zertifikat Deutsch',
   dtz: d.levels.integration,
   'goethe-a1': 'Start Deutsch 1', 'goethe-a2': 'Goethe-Zertifikat A2', 'goethe-b1': 'Goethe-Zertifikat B1',
-  'goethe-b2': 'Goethe-Zertifikat B2',
+  'goethe-b2': 'Goethe-Zertifikat B2', 'goethe-c1': 'Goethe-Zertifikat C1',
 };
 const fams = Object.keys(FAMILIES) as Family[];
 
@@ -50,7 +50,7 @@ const jsonLd = [
     <div class="decor pencil" data-speed="-0.3"></div>
     <div class="wrap hero-grid">
       <div>
-        <a class="hero-web-top" href="#web-app"><span class="pill-web">{d.hero.web.badge}</span><span>{d.hero.web.guide} ›</span></a>
+        <a class="hero-web-top" href="#web-app"><span class="pill-web">{d.hero.web.badge}</span><span>{d.hero.web.guide.replace('B2', 'B2 · C1')} ›</span></a>
         <div class="eyebrow">{d.hero.eyebrow}</div>
         <h1>{d.hero.h1a} <em>{d.hero.h1em}</em></h1>
         <p class="lede">{d.hero.lede}</p>
@@ -62,6 +62,7 @@ const jsonLd = [
           <div class="hero-web-links">
             <a class="btn btn-ink" href={WEB_APP}>{d.hero.web.cta}</a>
             <a class="go" href={examPath(lang, 'goethe-b2')}>{d.hero.web.guide} ›</a>
+            <a class="go" href={examPath(lang, 'goethe-c1')}>{d.hero.web.guide.replace('B2', 'C1')} ›</a>
           </div>
         </div>
       </div>
