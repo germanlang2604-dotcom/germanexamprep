@@ -607,40 +607,7 @@ class _HoerenScreenState extends State<_HoerenScreen> {
             box(i, badge: 'Text ${t.id}'),
       ];
     }
-    final ex = p.example;
-    final exampleBox = ex == null
-        ? null
-        : Container(
-            key: const ValueKey('hoeren-example'),
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: GoetheColors.border.withValues(alpha: .25),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: GoetheColors.border),
-            ),
-            child: Semantics(
-              label: 'Beispiel: ${ex.text} Lösung: ${ex.key}',
-              child: ExcludeSemantics(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Beispiel',
-                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: GoetheColors.inkSoft)),
-                    const SizedBox(height: 4),
-                    Text('${ex.id}. ${ex.text}', style: const TextStyle(fontSize: 14, color: GoetheColors.ink, height: 1.4)),
-                    const SizedBox(height: 4),
-                    Text(
-                        'Lösung: ${ex.key.toUpperCase()}'
-                        '${p.speakers.where((x) => x.key == ex.key).map((x) => ' · ${x.optionLabel}').join()}',
-                        style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: GoetheColors.accentDark)),
-                  ],
-                ),
-              ),
-            ),
-          );
     return [
-      ?exampleBox,
       // Goethe C1 Teil 3: the discussion is heard in four Abschnitte.
       for (final i in p.items) box(i, badge: i.section == null ? null : 'Abschnitt ${i.section}'),
     ];

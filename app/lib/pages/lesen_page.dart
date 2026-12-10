@@ -514,35 +514,6 @@ class LesenTeil extends StatelessWidget {
 
   String _titled(String title) => part.overline.isEmpty ? title : '${part.overline}  ·  $title';
 
-  /// The solved example (Goethe C1), shown like the printed exam: not a task.
-  Widget _example(String text, String solution) => Container(
-        key: const ValueKey('lesen-example'),
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: GoetheColors.border.withValues(alpha: .25),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: GoetheColors.border),
-        ),
-        child: Semantics(
-          label: 'Beispiel: $text Lösung: $solution',
-          child: ExcludeSemantics(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Beispiel',
-                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: GoetheColors.inkSoft)),
-                const SizedBox(height: 4),
-                Text(text, style: const TextStyle(fontSize: 14, color: GoetheColors.ink, height: 1.4)),
-                const SizedBox(height: 4),
-                Text('Lösung: $solution',
-                    style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: GoetheColors.accentDark)),
-              ],
-            ),
-          ),
-        ),
-      );
-
   /// A text with gaps: each gap shows its number and the chosen answer.
   Widget _gapText(String block, List<List<Segment>> paragraphs, String Function(String gap) shown) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -560,7 +531,7 @@ class LesenTeil extends StatelessWidget {
                       Seg(' (${seg.gap}: ${shown(seg.gap!)}) ',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: s.answers[seg.gap!] == null && seg.gap != part.example?.id
+                            color: s.answers[seg.gap!] == null
                                 ? GoetheColors.accent
                                 : GoetheColors.accentDark,
                             backgroundColor: GoetheColors.accent.withValues(alpha: .12),
@@ -659,13 +630,6 @@ class LesenTeil extends StatelessWidget {
           for (final person in p.persons) {'label': person.key, 'name': person.name},
           if (p.nobodyKey != null) {'label': p.nobodyKey!, 'name': 'niemand'},
         ];
-        final ex = p.example;
-        if (ex != null) {
-          final who = ex.key == p.nobodyKey
-              ? '0 · niemand'
-              : '${ex.key.toUpperCase()} · ${p.persons.firstWhere((x) => x.key == ex.key, orElse: () => Person(key: ex.key, name: '', text: '')).name}';
-          tasks.add(_example('${ex.id}. ${ex.text}', who));
-        }
         for (final item in p.items) {
           tasks.add(GoetheQuestionBox(
             id: item.id,
@@ -679,31 +643,25 @@ class LesenTeil extends StatelessWidget {
           ));
         }
       case GapPart():
-        final ex = p.example;
         texts.add(GoetheInfoCard(
           title: _titled(p.title),
           source: p.lead,
-          body: _gapText('t${p.teil}', p.paragraphs,
-              (gap) => gap == ex?.id ? 'Beispiel' : (s.answers[gap] ?? '…').toUpperCase()),
+          body: _gapText('t${p.teil}', p.paragraphs, (gap) => (s.answers[gap] ?? '…').toUpperCase()),
         ));
-        if (ex != null) (split ? tasks : texts).add(_example(ex.text, 'Lücke ${ex.id}'));
         (split ? tasks : texts).add(GoetheInfoCard(title: 'Sätze', body: _choiceList(p.sentences)));
         for (final id in p.ids) {
           tasks.add(_zuordnung(id, 'Welcher Satz passt in Lücke $id?', p.sentences, semantics: 'Lücke $id'));
         }
       case GapOptionsPart():
-        final ex = p.example;
         texts.add(GoetheInfoCard(
           title: _titled(p.title),
           source: p.lead,
           body: _gapText('t${p.teil}', p.paragraphs, (gap) {
-            if (gap == ex?.id) return ex!.keyText;
             final a = s.answers[gap];
             if (a == null) return '…';
             return p.item(gap)?.options.firstWhere((o) => o.key == a, orElse: () => Choice(a, a)).text ?? a;
           }),
         ));
-        if (ex != null) tasks.add(_example('Lücke ${ex.id}', '${ex.key}) ${ex.keyText}'));
         for (final item in p.items) {
           tasks.add(GoetheQuestionBox(
             id: item.id,

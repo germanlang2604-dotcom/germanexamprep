@@ -7,7 +7,7 @@
 // horen_teil4.m4a; reading times, signals and the second playback are in
 // the file, as for B2):
 //   Teil 1  1–6   podcast, heard once: which of three things (a–c) does a
-//                 statement belong to? Example 0
+//                 statement belong to? (The source's example 0 is not shown.)
 //   Teil 2  7–15  interview, heard twice: stimmt / stimmt nicht / dazu wird
 //                 nichts gesagt
 //   Teil 3 16–23  discussion in four Abschnitte, heard once: a–c
@@ -20,6 +20,12 @@ import { audioFile, FORBIDDEN_HOEREN_KEYS } from './hoeren.mjs';
 // a few minutes more than the longest recording so that the time never runs
 // out while a recording plays.
 export const HOEREN_C1_MINUTES = 45;
+
+// Version of a recording that was replaced under the same file name: the
+// app asks for "<file>?v=<n>" so that no browser plays a cached old copy.
+// Teil 1 v2: the introduction without the brand name.
+export const AUDIO_VERSION = { 1: 2 };
+const audioUrlFile = (teil) => (AUDIO_VERSION[teil] ? `${audioFile(teil)}?v=${AUDIO_VERSION[teil]}` : audioFile(teil));
 
 export const HOEREN_C1_PARTS = [
   { teil: 1, kind: 'listen_who', items: [1, 6], plays: 1 },
@@ -47,7 +53,7 @@ export function convertHoerenC1(src, { provider = 'goethe', level = 'c1', mediaP
   const [p1, p2, p3, p4] = HOEREN_C1_PARTS;
   const { teil1: t1, teil2: t2, teil3: t3, teil4: t4 } = src;
   const base = (p, t) => ({
-    teil: p.teil, kind: p.kind, situation: t.situation ?? '', task: '', plays: p.plays, audio: audioFile(p.teil),
+    teil: p.teil, kind: p.kind, situation: t.situation ?? '', task: '', plays: p.plays, audio: audioUrlFile(p.teil),
   });
   const mc = (i) => ({ id: i.id, kind: 'mc', stem: i.stem, options: keyed(i.options) });
   const content = {
@@ -57,7 +63,6 @@ export function convertHoerenC1(src, { provider = 'goethe', level = 'c1', mediaP
     parts: [
       { ...base(p1, t1),
         speakers: keyed(t1.objects).map((o) => ({ key: o.key, name: o.text, role: '' })),
-        example: t1.example ? { id: t1.example.id, statement: t1.example.statement, key: t1.example.answer } : null,
         items: t1.items.map((i) => ({ id: i.id, kind: 'who', statement: i.statement })) },
       { ...base(p2, t2),
         items: t2.items.map((i) => ({ id: i.id, kind: 'mc', stem: i.statement, options: keyed(t2.optionLabels) })) },
@@ -171,6 +176,7 @@ export function validateHoerenC1(src, { content, solutions }) {
 
   for (const p of findForbidden(content)) fail(`content contains forbidden key ${p}`);
   const cj = JSON.stringify(content);
+  if (cj.includes('"example"')) fail('content must not hold an example');
   for (const i of all) if (i.evidence && cj.includes(i.evidence)) fail(`content contains the evidence of item ${i.id}`);
   if (Object.keys(solutions.answers).length !== 30) fail('solutions must have 30 answers');
   for (const [id, a] of Object.entries(solutions.answers)) if (!/^[abc]$/.test(a)) fail(`answer ${id} must be a, b or c, got "${a}"`);

@@ -1,9 +1,9 @@
 // Live UI test of Goethe C1: a local build wired to the real Supabase
 // project and two throw-away testers, removed at the end.
 // - free tester: C1 on the level page, the C1 list (Exam 1 open, 2–5
-//   Premium Only), Exam 1 Lesen (gap options, solved examples, "0" in
+//   Premium Only), Exam 1 Lesen (gap options, no example boxes, "0" in
 //   Teil 4) → Hören (the four recordings, played at 16× to their ends;
-//   example in Teil 1, Abschnitte in Teil 3) → Schreiben (C1 topic, real
+//   Teil 1 as horen_teil1.m4a?v=2, Abschnitte in Teil 3) → Schreiben (C1 topic, real
 //   evaluation) → end of the free version before Sprechen → result.
 // - tester with an 'all' grant: Exam 1 Sprechen C1 (topic texts, Teil 2
 //   newspaper text, agreement; Chromium's fake microphone, real partner and
@@ -76,8 +76,8 @@ async function account(name, grant) {
     HTMLMediaElement.prototype.play = function () { try { this.defaultPlaybackRate = 16; this.playbackRate = 16; } catch (_) {} return play.call(this); };
   });
   // The C1 recordings from the local folder.
-  await ctx.route(/\/audios\/goethe\/c1\/[A-Za-z0-9_-]{32,}\/horen_teil[1-4]\.m4a$/, (route) => {
-    const file = route.request().url().split('/').pop();
+  await ctx.route(/\/audios\/goethe\/c1\/[A-Za-z0-9_-]{32,}\/horen_teil[1-4]\.m4a(\?v=\d+)?$/, (route) => {
+    const file = route.request().url().split('/').pop().split('?')[0];
     route.fulfill({ status: 200, contentType: 'audio/mp4', headers: { 'Access-Control-Allow-Origin': '*' }, body: fs.readFileSync(`${MEDIA}/exam1/${file}`) });
   });
   const page = await ctx.newPage();
@@ -116,11 +116,11 @@ try {
     for (const n of [2, 3, 4, 5]) await f.btn(`Exam ${n}: Premium Only`).first().waitFor({ timeout: 10000 });
     await f.shots('02-c1-list');
   });
-  await step('Lesen C1: gap options with the solved example, article, sentences, who says it with "0"; score from the answers', async () => {
+  await step('Lesen C1: gap options without example boxes, article, sentences, who says it with "0"; score from the answers', async () => {
     await f.tap('Exam 1: Access Granted');
     await f.page.waitForURL(EXAM + '/lesen', { timeout: 60000 }); await f.sem();
     await f.see('Lesen Teil 1');
-    await f.see('Beispiel');
+    assert.equal(await f.page.getByText('Beispiel', { exact: true }).count(), 0, 'no example box');
     await f.tap('Lücke 1: c');
     await f.shots('03-lesen-teil1');
     await f.tap('FERTIG / NÄCHSTER TEIL'); await f.sem();
@@ -129,7 +129,7 @@ try {
     await f.shots('04-lesen-teil2');
     await f.tap('FERTIG / NÄCHSTER TEIL'); await f.sem();
     await f.see('Lesen Teil 3');
-    await f.see('Beispiel');
+    assert.equal(await f.page.getByText('Beispiel', { exact: true }).count(), 0, 'no example box');
     await f.shots('05-lesen-teil3');
     await f.tap('FERTIG / NÄCHSTER TEIL'); await f.sem();
     await f.see('Lesen Teil 4');
@@ -142,10 +142,10 @@ try {
     assert.deepEqual(a.answers, { 1: 'c', 9: 'c', 25: '0' });
     assert.equal(Number(a.score), 10, `score ${a.score}`); // 3 of 30 right
   });
-  await step('Hören C1: four recordings to their ends (16×); example in Teil 1, three options in Teil 2, Abschnitte in Teil 3', async () => {
+  await step('Hören C1: four recordings to their ends (16×); no example box, three options in Teil 2, Abschnitte in Teil 3', async () => {
     await f.page.waitForURL(EXAM + '/hoeren', { timeout: 60000 }); await f.sem();
     await f.see('Teil 1: Die Aufnahme läuft.', 60000);
-    await f.see('Beispiel');
+    assert.equal(await f.page.getByText('Beispiel', { exact: true }).count(), 0, 'no example box');
     await f.tap('Aufgabe 1: b');
     await f.shots('07-hoeren-teil1');
     for (const t of [1, 2, 3, 4]) {
@@ -219,7 +219,7 @@ try {
     for (const n of [2, 3, 4, 5]) {
       await start(n);
       await p.see('Lesen Teil 1');
-      await p.see('Beispiel');
+      assert.equal(await p.page.getByText('Beispiel', { exact: true }).count(), 0, 'no example box');
     }
   });
   await step('Sprechen C1: topics with their short texts, Teil 2 newspaper text and "einigen" (desktop + phone)', async () => {

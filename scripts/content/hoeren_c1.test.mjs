@@ -28,15 +28,17 @@ function sourceC1() {
 }
 const run = (src) => { const o = convertHoerenC1(src, { mediaPath, commonPath: 'goethe/c1/common/' }); return { ...o, errors: validateHoerenC1(src, o) }; };
 
-test('a valid C1 source converts: four recordings, 30 items, Teil 2 as three fixed options, Teil 3 in Abschnitte', () => {
+test('a valid C1 source converts: four recordings (Teil 1 v2), 30 items, no example, Teil 2 as three fixed options, Teil 3 in Abschnitte', () => {
   const { content, solutions, errors } = run(sourceC1());
   assert.deepEqual(errors, []);
   assert.equal(content.durationMinutes, HOEREN_C1_MINUTES);
   assert.deepEqual(content.parts.map((p) => [p.kind, p.plays, p.audio]), [
-    ['listen_who', 1, 'horen_teil1.m4a'], ['listen_mc', 2, 'horen_teil2.m4a'],
+    ['listen_who', 1, 'horen_teil1.m4a?v=2'], ['listen_mc', 2, 'horen_teil2.m4a'],
     ['listen_mc', 1, 'horen_teil3.m4a'], ['listen_mc', 2, 'horen_teil4.m4a']]);
   assert.deepEqual(content.parts[0].speakers.map((s) => s.name), ['Film 1', 'Film 2', 'Film 3']);
-  assert.deepEqual(content.parts[0].example, { id: '0', statement: 'Beispiel', key: 'c' });
+  assert.equal(content.parts[0].example, undefined); // the example is not shown
+  assert.equal(solutions.media[0].file, 'horen_teil1.m4a');
+  assert.equal(Object.keys(solutions.answers).length, 30);
   assert.deepEqual(content.parts[1].items[0].options.map((o) => o.text), ['stimmt', 'stimmt nicht', 'dazu wird nichts gesagt']);
   assert.equal(content.parts[1].items[0].stem, 'Aussage 7');
   assert.deepEqual(content.parts[2].sections, [1, 2, 3, 4].map((n) => ({ abschnitt: n, items: [String(14 + 2 * n), String(15 + 2 * n)] })));
