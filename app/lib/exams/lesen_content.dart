@@ -26,29 +26,6 @@ class Person {
   final String role;
 }
 
-/// The solved example (item 0) of a Teil, shown as in the printed exam
-/// (Goethe C1). [key] is its solution; [text] the statement or sentence;
-/// [options] the choices of a gap.
-class Example {
-  const Example({required this.id, required this.key, this.text = '', this.options = const []});
-  static Example? fromJson(Object? j) {
-    if (j is! Map) return null;
-    return Example(
-      id: '${j['id'] ?? '0'}',
-      key: '${j['key'] ?? ''}',
-      text: (j['statement'] ?? j['text'] ?? '') as String,
-      options: [for (final o in (j['options'] as List? ?? const [])) Choice.fromJson(o as Map)],
-    );
-  }
-
-  final String id;
-  final String key;
-  final String text;
-  final List<Choice> options;
-
-  String get keyText => options.firstWhere((o) => o.key == key, orElse: () => Choice(key, '')).text;
-}
-
 /// A gap with its own options (Goethe C1 Lesen Teil 1).
 class GapItem {
   const GapItem({required this.id, required this.options});
@@ -89,8 +66,7 @@ sealed class LesenPart {
         recommendedMinutes = (j['recommendedMinutes'] as num?)?.toInt() ?? 0,
         situation = j['situation'] as String? ?? '',
         task = j['task'] as String? ?? '',
-        overline = j['overline'] as String? ?? '',
-        example = Example.fromJson(j['example']);
+        overline = j['overline'] as String? ?? '';
 
   factory LesenPart.fromJson(Map j) => switch (j['kind']) {
         'match_persons' => PersonsPart(j),
@@ -109,9 +85,6 @@ sealed class LesenPart {
 
   /// Line above the title ("NATUR UND TECHNIK"); empty when there is none.
   final String overline;
-
-  /// The solved example (Goethe C1), or null.
-  final Example? example;
 
   /// Situation and task as one line (C1 sources hold the task in the situation).
   String get instructions => [situation, task].where((t) => t.trim().isNotEmpty).join(' ');

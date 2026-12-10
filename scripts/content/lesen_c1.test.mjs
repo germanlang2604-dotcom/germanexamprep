@@ -39,24 +39,33 @@ const run = (src) => {
   return { ...out, errors: validateLesenC1(src, out) };
 };
 
-test('a valid C1 source converts: four Teile, 30 items, examples shown solved', () => {
+test('a valid C1 source converts: four Teile, 30 items, no example shown (Teil 1/3 gap 0 filled as text)', () => {
   const { content, solutions, errors } = run(sourceC1());
   assert.deepEqual(errors, []);
   assert.deepEqual(content.parts.map((p) => p.kind), ['gap_options', 'mc_article', 'gap_sentences', 'match_persons']);
   assert.equal(content.durationMinutes, 65);
   assert.deepEqual(content.parts.map((p) => p.recommendedMinutes), [10, 20, 20, 15]); // Goethe C1 Modellsatz
   assert.equal(content.level, 'c1');
-  assert.deepEqual(content.parts[0].example, { id: '0', options: Object.entries(opts(4)).map(([key, text]) => ({ key, text })), key: 'b' });
+  assert.equal(JSON.stringify(content).includes('"example"'), false);
+  // Teil 1: gap 0 holds the example's word (b) as plain text, gaps 1–8 remain.
+  assert.equal(content.parts[0].paragraphs[0][0].text, 'Satz mit Wort b Lücke. Satz mit ');
+  assert.deepEqual(content.parts[0].paragraphs.flat().filter((x) => x.gap).map((x) => x.gap), ['1', '2', '3', '4', '5', '6', '7', '8']);
   assert.equal(content.parts[0].items[0].options.length, 4);
   assert.equal(content.parts[0].overline, 'RUBRIK');
-  // Teil 3: the example sentence is shown in the example, not among the choices.
+  // Teil 3: the example sentence stands in the text, not among the choices.
   assert.deepEqual(content.parts[2].sentences.map((s) => s.key).join(''), 'abcdefghij');
-  assert.deepEqual(content.parts[2].example, { id: '0', key: '0', text: 'Satz 0.' });
+  assert.equal(content.parts[2].paragraphs[0].map((x) => x.text ?? `[${x.gap}]`).join(''), 'Vor 0. Satz 0. Nach 0.');
   assert.equal(content.parts[3].nobodyKey, '0');
   assert.equal(content.parts[3].persons[0].role, 'Rolle a');
   assert.equal(Object.keys(solutions.answers).length, 30);
   assert.equal(solutions.evidence['25'], 'Text a eins.');
   assert.equal(answerKeyC1(solutions), 'abcdabcd abcabca dgfjeaic a0c0acb');
+});
+
+test('scoring stays at 30 items (examples are never scored)', () => {
+  const { solutions } = run(sourceC1());
+  assert.equal(Object.keys(solutions.answers).length, 30);
+  assert.equal(solutions.answers['0'], undefined);
 });
 
 test('content holds no answers or evidence keys', () => {

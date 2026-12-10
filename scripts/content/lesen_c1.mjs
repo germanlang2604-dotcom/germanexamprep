@@ -3,13 +3,14 @@
 // that must pass before anything is uploaded.
 //
 // Four Teile, 30 items, 65 minutes:
-//   Teil 1  1–8   gap text, four words or phrases per gap (a–d), example 0
+//   Teil 1  1–8   gap text, four words or phrases per gap (a–d)
 //   Teil 2  9–15  long article, multiple choice (a–c)
-//   Teil 3 16–23  sentences into gaps (a–j, two do not fit), example 0
+//   Teil 3 16–23  sentences into gaps (a–j, two do not fit)
 //   Teil 4 24–30  three contributions (a–c): who says it? "0" when nobody
-//                 does (two statements), example 0
-// The example of a Teil is shown solved, as in the printed exam; it is not
-// scored. Source and output never go into the repository.
+//                 does (two statements)
+// The sources have an example (0) per Teil; the app shows none: in Teil 1
+// and 3 the example's gap holds its solution as plain text, the Teil 4
+// example statement is left out. Examples were never scored. Source and output never go into the repository.
 import { MEDIA_BASE, gapParagraphs, FORBIDDEN_CONTENT_KEYS } from './lesen.mjs';
 
 export const LESEN_C1_MINUTES = 65;
@@ -28,6 +29,8 @@ export const NOBODY = '0';
 const keyed = (obj) => Object.entries(obj).map(([key, text]) => ({ key, text }));
 const paragraphs = (text) => text.split('\n\n');
 const words = (text) => (text.match(/\S+/g) || []).length;
+/** The example gap [0] filled with its solution, as plain text. */
+export const fillExample = (text, solution) => (solution ? text.replace('[0]', solution) : text);
 
 export function convertLesenC1(src, { provider = 'goethe', level = 'c1', mediaPath }) {
   const [p1, p2, p3, p4] = LESEN_C1_PARTS;
@@ -43,8 +46,7 @@ export function convertLesenC1(src, { provider = 'goethe', level = 'c1', mediaPa
     parts: [
       part(p1, t1, {
         overline: t1.rubric ?? '', title: t1.title ?? '', lead: t1.lead ?? '',
-        paragraphs: gapParagraphs(t1.text),
-        example: t1.example ? { id: t1.example.id, options: keyed(t1.example.options ?? {}), key: t1.example.answer } : null,
+        paragraphs: gapParagraphs(fillExample(t1.text, t1.example?.options?.[t1.example?.answer])),
         items: t1.items.map((i) => ({ id: i.id, options: keyed(i.options) })),
       }),
       part(p2, t2, {
@@ -54,16 +56,14 @@ export function convertLesenC1(src, { provider = 'goethe', level = 'c1', mediaPa
       }),
       part(p3, t3, {
         title: t3.title ?? '', lead: t3.lead ?? '',
-        paragraphs: gapParagraphs(t3.text),
+        paragraphs: gapParagraphs(fillExample(t3.text, t3.sentences?.[t3.example?.answer])),
         sentences: keyed(t3.sentences).filter((s) => s.key !== t3.example?.answer),
-        example: t3.example ? { id: t3.example.id, key: t3.example.answer, text: t3.sentences[t3.example.answer] } : null,
         items: t3.items.map((i) => ({ id: i.id })),
       }),
       part(p4, t4, {
         overline: t4.overline ?? '', title: t4.title ?? '',
         persons: t4.texts.map((x) => ({ key: x.key, name: x.name, role: x.role ?? '', text: x.text })),
         nobodyKey: NOBODY,
-        example: t4.example ? { id: t4.example.id, statement: t4.example.statement, key: t4.example.answer } : null,
         items: t4.items.map((i) => ({ id: i.id, statement: i.statement })),
       }),
     ],
@@ -168,13 +168,14 @@ export function validateLesenC1(src, { content, solutions }) {
   const zeros = t4.items.filter((i) => i.answer === NOBODY).length;
   if (zeros !== 2) fail(`Teil 4: exactly 2 statements must be "0" (nobody), got ${zeros}`);
 
-  // Output: no answer data in content (examples are shown solved: allowed).
+  // Output: no answer data and no example in content.
   for (const p of findForbidden(content)) fail(`content contains forbidden key ${p}`);
   if (Object.keys(solutions.answers).length !== 30) fail('solutions must have 30 answers');
   const gaps1 = content.parts[0].paragraphs.flat().filter((s) => s.gap).map((s) => s.gap).join(',');
-  if (gaps1 !== '0,1,2,3,4,5,6,7,8') fail(`Teil 1 content gaps must be 0–8, got ${gaps1}`);
+  if (gaps1 !== '1,2,3,4,5,6,7,8') fail(`Teil 1 content gaps must be 1–8, got ${gaps1}`);
   const gaps3 = content.parts[2].paragraphs.flat().filter((s) => s.gap).map((s) => s.gap).join(',');
-  if (gaps3 !== '0,16,17,18,19,20,21,22,23') fail(`Teil 3 content gaps must be 0, 16–23, got ${gaps3}`);
+  if (gaps3 !== '16,17,18,19,20,21,22,23') fail(`Teil 3 content gaps must be 16–23, got ${gaps3}`);
+  if (/"example"/.test(JSON.stringify(content))) fail('content must not hold an example');
   if (content.parts[2].sentences.some((s) => s.key === t3.example?.answer)) fail('Teil 3: the example sentence must not be a choice');
   for (const [id, a] of Object.entries(solutions.answers)) if (!/^[a-j0]$/.test(a)) fail(`answer ${id} must be one letter or 0, got "${a}"`);
   return errors;

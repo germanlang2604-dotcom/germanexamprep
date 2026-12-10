@@ -237,7 +237,7 @@ void main() {
 
 // Goethe C1 in the shape of scripts/content/hoeren_c1.mjs (made up).
 void mainC1Hoeren() {
-  test('C1: example in Teil 1, three fixed options in Teil 2, Abschnitte in Teil 3', () {
+  test('C1: Teil 1 recording v2, three fixed options in Teil 2, Abschnitte in Teil 3', () {
     Map<String, dynamic> mc(int id, {int? section}) => {
           'id': '$id', 'kind': 'mc', 'stem': 'Frage $id', 'section': ?section,
           'options': [for (final k in ['a', 'b', 'c']) {'key': k, 'text': k}],
@@ -245,9 +245,8 @@ void mainC1Hoeren() {
     final c = HoerenContent({
       'durationMinutes': 45, 'mediaBase': 'https://m/', 'mediaPath': 'goethe/c1/X/',
       'parts': [
-        {'teil': 1, 'kind': 'listen_who', 'situation': 'Podcast.', 'task': '', 'plays': 1, 'audio': 'horen_teil1.m4a',
+        {'teil': 1, 'kind': 'listen_who', 'situation': 'Podcast.', 'task': '', 'plays': 1, 'audio': 'horen_teil1.m4a?v=2',
           'speakers': [for (final k in ['a', 'b', 'c']) {'key': k, 'name': 'Film $k', 'role': ''}],
-          'example': {'id': '0', 'statement': 'Beispiel', 'key': 'c'},
           'items': [for (var i = 1; i <= 6; i++) {'id': '$i', 'kind': 'who', 'statement': 'A$i'}]},
         {'teil': 2, 'kind': 'listen_mc', 'situation': 'Interview.', 'task': '', 'plays': 2, 'audio': 'horen_teil2.m4a',
           'items': [for (var i = 7; i <= 15; i++) {'id': '$i', 'kind': 'mc', 'stem': 'S$i',
@@ -260,11 +259,11 @@ void mainC1Hoeren() {
     });
     expect(c.durationMinutes, 45);
     expect(c.parts.map((p) => p.range), ['1–6', '7–15', '16–23', '24–30']);
-    expect(c.parts[0].example!.key, 'c');
     expect(c.parts[0].instructions, 'Podcast.');
     expect(c.parts[1].items.first.options.map((o) => o.text), ['stimmt', 'stimmt nicht', 'dazu wird nichts gesagt']);
     expect([for (final i in c.parts[2].items) i.section], [1, 1, 2, 2, 3, 3, 4, 4]);
     expect(c.parts[3].items.first.section, isNull);
     expect(c.mediaUrl('horen_teil3.m4a'), 'https://m/goethe/c1/X/horen_teil3.m4a');
+    expect(c.mediaUrl(c.parts[0].audio), 'https://m/goethe/c1/X/horen_teil1.m4a?v=2');
   });
 }
