@@ -160,7 +160,7 @@ export const de: Dict = {
       weekPer: 'pro Woche · jederzeit kündbar', weekList: ['Alle Web-Prüfungen, telc und Goethe', 'Simulation der Sprechen-Prüfung 2× pro Tag', 'Schreiben-Bewertung für alle Prüfungen'],
       monthPer: 'pro Monat · jederzeit kündbar', monthList: ['Alle Web-Prüfungen, telc und Goethe', 'Simulation der Sprechen-Prüfung 3× pro Tag', 'Schreiben-Bewertung für alle Prüfungen'],
       openBtn: 'Web-App öffnen',
-      fine: 'Preise in US-Dollar; je nach Wohnort kommen an der Kasse Mehrwert- oder Umsatzsteuer hinzu. Zahlung über Creem.',
+      fine: 'Preise in US-Dollar; je nach Wohnort kommen an der Kasse Mehrwert- oder Umsatzsteuer hinzu. Zahlung über Creem (Armitage Labs OÜ, Estland).',
       details: 'Preise, Verlängerung und Kündigung',
     },
   },

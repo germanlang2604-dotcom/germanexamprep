@@ -42,7 +42,7 @@ const en: Record<LegalId, LegalDoc> = {
         `Daily limits: the speaking exam (Sprechen) can be started ${FAIR.sprechenWeekly} times per day with the Weekly Pass and ${FAIR.sprechenMonthly} times per day with Monthly Premium; the count starts again every day at midnight (UTC+1). Schreiben: automatic scoring for all exams with a plan, 2 Schreiben evaluations per day with a free account; Lesen and Hören have no limit.`,
       ] },
       { h: 'Payment, taxes and renewal', p: [
-        'Payments are handled by Creem (creem.io), our reseller and Merchant of Record. Creem charges your card or other payment method, collects any VAT or sales tax and issues the invoice; “CREEM.IO* STORE” may appear on your statement.',
+        'Payments are handled by Creem (Armitage Labs OÜ, Estonia), our reseller and Merchant of Record. Creem charges your card or other payment method, collects any VAT or sales tax and issues the invoice; “CREEM.IO* STORE” may appear on your statement.',
         'Prices are in US dollars. Depending on where you live, Creem adds VAT or sales tax at checkout.',
         'A subscription renews automatically at the end of each period until you cancel it.',
       ] },
@@ -64,7 +64,7 @@ const en: Record<LegalId, LegalDoc> = {
     blocks: [
       { h: '1. Who we are', p: [`The service German Exam Simulator is provided by ${OPERATOR}, trading as ${TRADING}, ${ADDRESS_LINE} (“we”), a private individual. Contact: ${mail}. Full details: [Imprint](${legalPath('en', 'impressum')}).`] },
       { h: '2. Merchant of Record', p: [
-        'Our order process is conducted by our reseller Creem (creem.io). Creem is the Merchant of Record for all our orders: you buy the subscription from Creem, which charges you, issues the invoice, collects taxes and handles payment questions, chargebacks and the payout of refunds.',
+        'Our order process is conducted by our reseller Creem (Armitage Labs OÜ, Estonia). Creem is the Merchant of Record for all our orders: you buy the subscription from Creem, which charges you, issues the invoice, collects taxes and handles payment questions, chargebacks and the payout of refunds.',
         'When you buy a subscription you also accept the Creem terms shown at checkout.',
       ] },
       { h: '3. The service', p: [
@@ -127,7 +127,7 @@ const en: Record<LegalId, LegalDoc> = {
       { h: 'Service providers', ul: [
         'Supabase (database, login and server functions), hosted in the EU (Stockholm, Sweden).',
         'OpenAI (speech-to-text transcription of spoken answers, the voices of the simulated examiner and exam partner, and the automatic scoring of written and spoken answers). According to OpenAI’s API terms, data sent through the API is not used to train models and may be kept for up to 30 days to detect abuse.',
-        'Creem (creem.io; payments, as Merchant of Record). Creem collects your payment and billing data itself and is responsible for it under its own privacy policy; we receive your email address, subscription status and order details from Creem.',
+        'Creem (Armitage Labs OÜ, Estonia; payments, as Merchant of Record). Creem collects your payment and billing data itself and is responsible for it under its own privacy policy; we receive your email address, subscription status and order details from Creem.',
         'Cloudflare (Turnstile protection against bots at sign-up, and storage of the exam audio files).',
       ] },
       { h: 'Legal basis', p: [
@@ -157,7 +157,7 @@ const en: Record<LegalId, LegalDoc> = {
         'If you are not happy with your subscription, you can ask for a full refund within 14 days of the payment. This applies to the first payment and to each renewal.',
       ] },
       { h: 'How to ask for a refund', p: [
-        `Payments are handled by Creem (creem.io), our Merchant of Record, which pays out refunds. Write to us at ${mail} with the email address you used to pay (you find your order in your Creem receipt or at creem.io/my-orders/login). Refunds go back to the original payment method.`,
+        `Payments are handled by Creem (Armitage Labs OÜ, Estonia), our Merchant of Record, which pays out refunds. Write to us at ${mail} with the email address you used to pay (you find your order in your Creem receipt or at creem.io/my-orders/login). Refunds go back to the original payment method.`,
       ] },
       { h: 'After a refund', p: [
         'When a payment is refunded, the subscription for that period ends and the paid exams are locked again. Your account, results and the free preview stay available.',
@@ -203,7 +203,7 @@ const de: Record<LegalId, LegalDoc> = {
         `Tageslimits: Die mündliche Prüfung (Sprechen) kann mit dem Weekly Pass ${FAIR.sprechenWeekly}-mal und mit Monthly Premium ${FAIR.sprechenMonthly}-mal pro Tag begonnen werden; die Zählung beginnt jeden Tag um Mitternacht (UTC+1) neu. Schreiben: automatische Bewertung für alle Prüfungen mit einem Tarif, mit einem kostenlosen Konto 2 Schreiben-Bewertungen pro Tag; Lesen und Hören ohne Limit.`,
       ] },
       { h: 'Zahlung, Steuern und Verlängerung', p: [
-        'Die Zahlung übernimmt Creem (creem.io) als unser Wiederverkäufer und Merchant of Record. Creem belastet Ihre Karte oder andere Zahlungsart, führt gegebenenfalls Mehrwert- oder Umsatzsteuer ab und stellt die Rechnung aus; auf Ihrem Kontoauszug kann „CREEM.IO* STORE“ erscheinen.',
+        'Die Zahlung übernimmt Creem (Armitage Labs OÜ, Estland) als unser Wiederverkäufer und Merchant of Record. Creem belastet Ihre Karte oder andere Zahlungsart, führt gegebenenfalls Mehrwert- oder Umsatzsteuer ab und stellt die Rechnung aus; auf Ihrem Kontoauszug kann „CREEM.IO* STORE“ erscheinen.',
         'Die Preise sind in US-Dollar. Je nach Wohnort schlägt Creem an der Kasse Mehrwertsteuer oder Umsatzsteuer auf.',
         'Ein Abo verlängert sich am Ende jedes Zeitraums automatisch, bis Sie es kündigen.',
       ] },
@@ -225,7 +225,7 @@ const de: Record<LegalId, LegalDoc> = {
     blocks: [
       { h: '1. Anbieter', p: [`Anbieter des Dienstes German Exam Simulator ist ${OPERATOR} (${TRADING}), ${ADDRESS_LINE} („wir“), eine Privatperson. Kontakt: ${mail}. Vollständige Angaben: [Impressum](${legalPath('de', 'impressum')}).`] },
       { h: '2. Merchant of Record', p: [
-        'Der Bestellvorgang wird von unserem Wiederverkäufer Creem (creem.io) abgewickelt. Creem ist der Merchant of Record für alle unsere Bestellungen: Sie kaufen das Abo bei Creem, das die Zahlung einzieht, die Rechnung ausstellt, Steuern abführt und Fragen zu Zahlungen und Rückbuchungen bearbeitet sowie Erstattungen auszahlt.',
+        'Der Bestellvorgang wird von unserem Wiederverkäufer Creem (Armitage Labs OÜ, Estland) abgewickelt. Creem ist der Merchant of Record für alle unsere Bestellungen: Sie kaufen das Abo bei Creem, das die Zahlung einzieht, die Rechnung ausstellt, Steuern abführt und Fragen zu Zahlungen und Rückbuchungen bearbeitet sowie Erstattungen auszahlt.',
         'Beim Kauf eines Abos akzeptieren Sie zusätzlich die an der Kasse angezeigten Bedingungen von Creem.',
       ] },
       { h: '3. Der Dienst', p: [
@@ -288,7 +288,7 @@ const de: Record<LegalId, LegalDoc> = {
       { h: 'Dienstleister', ul: [
         'Supabase (Datenbank, Anmeldung und Serverfunktionen), Hosting in der EU (Stockholm, Schweden).',
         'OpenAI (Transkription der mündlichen Antworten, Stimmen der simulierten Prüferin und Prüfungspartnerin sowie automatische Bewertung der schriftlichen und mündlichen Antworten). Nach den API-Bedingungen von OpenAI werden über die API gesendete Daten nicht zum Training verwendet und können bis zu 30 Tage zur Missbrauchserkennung aufbewahrt werden.',
-        'Creem (creem.io; Zahlung als Merchant of Record). Creem erhebt Ihre Zahlungs- und Rechnungsdaten selbst und ist dafür nach seiner eigenen Datenschutzerklärung verantwortlich; wir erhalten von Creem Ihre E-Mail-Adresse, Ihren Abo-Status und Bestelldaten.',
+        'Creem (Armitage Labs OÜ, Estland; Zahlung als Merchant of Record). Creem erhebt Ihre Zahlungs- und Rechnungsdaten selbst und ist dafür nach seiner eigenen Datenschutzerklärung verantwortlich; wir erhalten von Creem Ihre E-Mail-Adresse, Ihren Abo-Status und Bestelldaten.',
         'Cloudflare (Turnstile-Schutz vor Bots bei der Registrierung und Speicherung der Audiodateien der Prüfungen).',
       ] },
       { h: 'Rechtsgrundlagen', p: [
@@ -318,7 +318,7 @@ const de: Record<LegalId, LegalDoc> = {
         'Wenn Sie mit Ihrem Abo nicht zufrieden sind, können Sie innerhalb von 14 Tagen nach der Zahlung eine volle Erstattung verlangen. Das gilt für die erste Zahlung und für jede Verlängerung.',
       ] },
       { h: 'So beantragen Sie eine Erstattung', p: [
-        `Die Zahlung wickelt Creem (creem.io) als unser Merchant of Record ab; Creem zahlt auch die Erstattung aus. Schreiben Sie uns an ${mail} mit der E-Mail-Adresse, mit der Sie bezahlt haben (Ihre Bestellung finden Sie in Ihrer Creem-Rechnung oder unter creem.io/my-orders/login). Die Erstattung geht an die ursprüngliche Zahlungsart zurück.`,
+        `Die Zahlung wickelt Creem (Armitage Labs OÜ, Estland) als unser Merchant of Record ab; Creem zahlt auch die Erstattung aus. Schreiben Sie uns an ${mail} mit der E-Mail-Adresse, mit der Sie bezahlt haben (Ihre Bestellung finden Sie in Ihrer Creem-Rechnung oder unter creem.io/my-orders/login). Die Erstattung geht an die ursprüngliche Zahlungsart zurück.`,
       ] },
       { h: 'Nach einer Erstattung', p: [
         'Wird eine Zahlung erstattet, endet das Abo für diesen Zeitraum und die bezahlten Prüfungen werden wieder gesperrt. Ihr Konto, Ihre Ergebnisse und die kostenlose Vorschau bleiben erhalten.',
