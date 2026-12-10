@@ -44,7 +44,7 @@ test('a valid C1 source converts: four Teile, 30 items, examples shown solved', 
   assert.deepEqual(errors, []);
   assert.deepEqual(content.parts.map((p) => p.kind), ['gap_options', 'mc_article', 'gap_sentences', 'match_persons']);
   assert.equal(content.durationMinutes, 65);
-  assert.equal(content.parts.reduce((n, p) => n + p.recommendedMinutes, 0), 65);
+  assert.deepEqual(content.parts.map((p) => p.recommendedMinutes), [10, 20, 20, 15]); // Goethe C1 Modellsatz
   assert.equal(content.level, 'c1');
   assert.deepEqual(content.parts[0].example, { id: '0', options: Object.entries(opts(4)).map(([key, text]) => ({ key, text })), key: 'b' });
   assert.equal(content.parts[0].items[0].options.length, 4);

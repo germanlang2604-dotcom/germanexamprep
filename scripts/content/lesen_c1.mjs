@@ -15,9 +15,10 @@ import { MEDIA_BASE, gapParagraphs, FORBIDDEN_CONTENT_KEYS } from './lesen.mjs';
 export const LESEN_C1_MINUTES = 65;
 
 export const LESEN_C1_PARTS = [
-  { teil: 1, kind: 'gap_options', minutes: 15, items: [1, 8] },
+  // Recommended minutes as in the Goethe C1 Modellsatz: 10 + 20 + 20 + 15 = 65.
+  { teil: 1, kind: 'gap_options', minutes: 10, items: [1, 8] },
   { teil: 2, kind: 'mc_article', minutes: 20, items: [9, 15] },
-  { teil: 3, kind: 'gap_sentences', minutes: 15, items: [16, 23] },
+  { teil: 3, kind: 'gap_sentences', minutes: 20, items: [16, 23] },
   { teil: 4, kind: 'match_persons', minutes: 15, items: [24, 30] },
 ];
 

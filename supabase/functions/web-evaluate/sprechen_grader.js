@@ -4,7 +4,7 @@
 // from the transcript, marked "geschätzt"). Model calls are passed in.
 import {
   precheck, evaluationResult, needsThird, combine, validateGrader, validateAussprache, medianLetter,
-  MAX, PASS_MARK, predicate, T1_CRITERIA, T2_CRITERIA,
+  maxFor, weightsFor, PASS_MARK, predicate, T1_CRITERIA, T2_CRITERIA,
 } from './sprechen.js';
 import { transcriptLines, orderedTurns } from '../_shared/sprechen.js';
 
@@ -31,7 +31,8 @@ export function systemPrompt(level = 'b2', folien = 3) {
   if (n === 'C1') {
     t = t.replace('"zusammenfassen": eigenen Standpunkt am Schluss zusammenfassen}',
       '"zusammenfassen": am Schluss das Ergebnis zusammenfassen und sich mit P auf einen gemeinsamen Vorschlag einigen oder einen Kompromiss suchen}')
-      .replace('TEIL 2 (Diskussion):', 'TEIL 2 (Diskussion, ca. 5 Minuten; A und P sollen sich am Ende einigen):');
+      .replace('TEIL 2 (Diskussion):', 'TEIL 2 (Diskussion, ca. 5 Minuten; A und P sollen sich am Ende einigen):')
+      .replace('TEIL 1 (Vortrag, ca. 4 Minuten, danach Fragen):', 'TEIL 1 (Vortrag, ca. 5 Minuten, danach ca. 2 Minuten Fragen):');
   }
   return t;
 }
@@ -163,12 +164,12 @@ export async function evaluateSprechen({ content, transcript, snippets, callMode
   else if (aus) aussprache = { letter: aus.gesamt, source: 'audio', model: AUDIO_MODEL, sub: { satzmelodie: aus.satzmelodie, wortakzent: aus.wortakzent, laute: aus.laute }, begruendung: aus.begruendung };
   else aussprache = { letter: medianLetter(graders.map((g) => g?.ausspracheSchaetzung)), source: 'geschätzt', begruendung: null };
 
-  const evals = graders.map((g) => evaluationResult(g, pre, aussprache.letter));
+  const evals = graders.map((g) => evaluationResult(g, pre, aussprache.letter, content.level));
   const third = needsThird(evals[0], evals[1]);
   if (third) {
     const g3 = await grader(call, content, transcript, pre, teile, log);
     graders.push(g3);
-    evals.push(evaluationResult(g3, pre, aussprache.letter));
+    evals.push(evaluationResult(g3, pre, aussprache.letter, content.level));
     if (aussprache.source === 'geschätzt') aussprache.letter = medianLetter(graders.map((g) => g?.ausspracheSchaetzung));
   }
   const { score, totals, used, shown } = combine(evals);
@@ -177,7 +178,7 @@ export async function evaluateSprechen({ content, transcript, snippets, callMode
   const criteria = {
     letters: s.letters, zero: s.zero,
     points: { vortrag: avg('vortrag'), fragen: avg('fragen'), diskussion: avg('diskussion'), aussprache: s.points.aussprache },
-    max: MAX,
+    max: maxFor(content.level), weights: weightsFor(content.level),
     folien: s.ai?.teil1?.folien ?? null, struktur: s.ai?.teil1?.struktur ?? null, funktionen: s.ai?.teil2?.funktionen ?? null,
     aussprache: { letter: aussprache.letter, source: aussprache.source, ...(aussprache.sub ? { sub: aussprache.sub } : {}) },
     precheck: { vortragWords: pre.vortragWords, vortragSec: pre.vortragSec, t2Words: pre.t2Words },

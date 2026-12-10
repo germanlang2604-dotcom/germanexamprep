@@ -214,3 +214,25 @@ test('C1 grader: four points per topic, C1 named, agreement asked for; B2 prompt
   assert.match(validateGrader(json, [1], 4).join(), /must be 4/);
   assert.deepEqual(validateGrader({ ...json, teil1: { ...t1, folien: [...t1.folien, 'fehlt'] } }, [1], 4), []);
 });
+
+test('C1 points: Teil 1 52 (4 × 10 + 12), Teil 2 32 (8 + 4 + 10 + 10), Aussprache 16; B2 stays 44/40/16', async () => {
+  const { maxFor, weightsFor } = await import('./sprechen.js');
+  assert.deepEqual(maxFor('c1'), { vortrag: 40, fragen: 12, diskussion: 32, aussprache: 16 });
+  assert.deepEqual(maxFor('b2'), { vortrag: 32, fragen: 12, diskussion: 40, aussprache: 16 });
+  assert.deepEqual(weightsFor('c1').diskussion, { erfuellung: 8, interaktion: 4, wortschatz: 10, strukturen: 10 });
+  const pre = precheck(full());
+  const a = evaluationResult(ans(t1('A'), t2('A')), pre, 'A', 'c1');
+  assert.deepEqual(a.points, { vortrag: 40, fragen: 12, diskussion: 32, aussprache: 16 });
+  assert.equal(a.total, 100);
+  const b = evaluationResult(ans(t1('B'), t2('C')), pre, 'B', 'c1');
+  // 4 × 7.5 + 9 = 39 (Teil 1); 4 + 2 + 5 + 5 = 16 (Teil 2); 12 (Aussprache)
+  assert.deepEqual(b.points, { vortrag: 30, fragen: 9, diskussion: 16, aussprache: 12 });
+  const b2 = evaluationResult(ans(t1('B'), t2('C')), pre, 'B');
+  assert.deepEqual(b2.points, { vortrag: 24, fragen: 9, diskussion: 20, aussprache: 12 });
+});
+
+test('C1 prompt: Vortrag ca. 5 minutes and ca. 2 minutes of questions', async () => {
+  const g = await import('./sprechen_grader.js');
+  assert.match(g.systemPrompt('c1', 4), /Vortrag, ca\. 5 Minuten, danach ca\. 2 Minuten Fragen/);
+  assert.match(g.systemPrompt('b2', 3), /Vortrag, ca\. 4 Minuten/);
+});

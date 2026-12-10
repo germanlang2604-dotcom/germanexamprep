@@ -1,4 +1,4 @@
-// Goethe B2 Sprechen scoring rules (plain JavaScript, shared by the Edge
+// Goethe B2 and C1 Sprechen scoring rules (plain JavaScript, shared by the Edge
 // Function and the Node tests). The graders (AI) return letters and short
 // texts; caps, zero rules and every number are computed here.
 import { LETTERS, worse, letterDistance, roundScore, PASS_MARK, predicate } from './schreiben.js';
@@ -8,8 +8,12 @@ export { roundScore, PASS_MARK, predicate };
 export const RATINGS = ['angemessen', 'teilweise', 'fehlt'];
 export const FUNKTIONEN = ['standpunkt', 'argumentieren', 'reagieren', 'zusammenfassen'];
 
-// Points per letter. T1 Vortrag: 4 criteria × 8 = 32; T1 Fragen/Antworten 12;
-// T2: 4 criteria × 10 = 40; Aussprache 16. Total 100.
+// Points per letter (A full, B 3/4, C 1/2, D 1/4, E 0). Total 100.
+// B2: T1 Vortrag 4 criteria × 8 = 32, Fragen/Antworten 12 (Teil 1 44);
+//     T2 4 criteria × 10 = 40; Aussprache 16.
+// C1 (Goethe-Zertifikat C1, format since 2024): T1 Vortrag 4 criteria × 10
+//     = 40, Fragen/Antworten 12 (Teil 1 52); T2 Aufgabenerfüllung 8,
+//     Interaktion 4, Wortschatz 10, Strukturen 10 = 32; Aussprache 16.
 const scale = (a) => ({ A: a, B: a * 0.75, C: a * 0.5, D: a * 0.25, E: 0 });
 export const POINTS = {
   vortrag: scale(8),
@@ -20,6 +24,26 @@ export const POINTS = {
 export const T1_CRITERIA = ['erfuellung', 'kohaerenz', 'wortschatz', 'strukturen'];
 export const T2_CRITERIA = ['erfuellung', 'interaktion', 'wortschatz', 'strukturen'];
 export const MAX = { vortrag: 32, fragen: 12, diskussion: 40, aussprache: 16 };
+
+/** Full points per criterion of a level (B2 when the level is unknown). */
+export const WEIGHTS = {
+  b2: {
+    vortrag: { erfuellung: 8, kohaerenz: 8, wortschatz: 8, strukturen: 8 }, fragen: 12,
+    diskussion: { erfuellung: 10, interaktion: 10, wortschatz: 10, strukturen: 10 }, aussprache: 16,
+  },
+  c1: {
+    vortrag: { erfuellung: 10, kohaerenz: 10, wortschatz: 10, strukturen: 10 }, fragen: 12,
+    diskussion: { erfuellung: 8, interaktion: 4, wortschatz: 10, strukturen: 10 }, aussprache: 16,
+  },
+};
+export const weightsFor = (level) => WEIGHTS[String(level ?? 'b2').toLowerCase()] ?? WEIGHTS.b2;
+const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+/** Maximum points per part of a level: B2 32/12/40/16, C1 40/12/32/16. */
+export function maxFor(level) {
+  const w = weightsFor(level);
+  return { vortrag: sum(w.vortrag), fragen: w.fragen, diskussion: sum(w.diskussion), aussprache: w.aussprache };
+}
+const pts = (letter, full) => scale(full)[letter] ?? 0;
 
 /** One letter worse (E stays E). */
 export const down = (l) => LETTERS[Math.min(LETTERS.indexOf(l) + 1, 4)];
@@ -68,7 +92,8 @@ const E4 = (keys) => Object.fromEntries(keys.map((k) => [k, 'E']));
  * code already scored it 0). aussprache: the final Aussprache letter (the
  * same for every evaluation).
  */
-export function evaluationResult(ai, pre, ausspracheLetter) {
+export function evaluationResult(ai, pre, ausspracheLetter, level = 'b2') {
+  const w = weightsFor(level);
   const t1 = ai?.teil1, t2 = ai?.teil2;
   // Teil 1, Vortrag
   let vortrag, vZero = null;
@@ -100,10 +125,10 @@ export function evaluationResult(ai, pre, ausspracheLetter) {
     diskussion = { erfuellung: erf, interaktion: t2.interaktion, wortschatz: t2.wortschatz, strukturen: t2.strukturen };
   }
   const points = {
-    vortrag: T1_CRITERIA.reduce((s, c) => s + POINTS.vortrag[vortrag[c]], 0),
-    fragen: POINTS.fragen[fragen],
-    diskussion: T2_CRITERIA.reduce((s, c) => s + POINTS.diskussion[diskussion[c]], 0),
-    aussprache: POINTS.aussprache[ausspracheLetter],
+    vortrag: T1_CRITERIA.reduce((s, c) => s + pts(vortrag[c], w.vortrag[c]), 0),
+    fragen: pts(fragen, w.fragen),
+    diskussion: T2_CRITERIA.reduce((s, c) => s + pts(diskussion[c], w.diskussion[c]), 0),
+    aussprache: pts(ausspracheLetter, w.aussprache),
   };
   const total = points.vortrag + points.fragen + points.diskussion + points.aussprache;
   return {
