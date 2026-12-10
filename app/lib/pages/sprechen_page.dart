@@ -266,10 +266,10 @@ class _SprechenScreenState extends State<_SprechenScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               title: const Text('Vortrag beenden?',
                   style: TextStyle(fontFamily: serif, fontWeight: FontWeight.bold, color: GoetheColors.ink)),
-              content: const Text(
-                  'Ihr Vortrag ist noch keine zwei Minuten lang. In der Prüfung sprechen Sie etwa vier Minuten. '
+              content: Text(
+                  'Ihr Vortrag ist noch keine zwei Minuten lang. In der Prüfung sprechen Sie etwa ${c.talkSec ~/ 60 == 5 ? 'fünf' : 'vier'} Minuten. '
                   'Möchten Sie wirklich aufhören?',
-                  style: TextStyle(color: GoetheColors.inkSoft)),
+                  style: const TextStyle(color: GoetheColors.inkSoft)),
               actions: [
                 TextButton(
                     onPressed: () => Navigator.of(context).pop(false),
@@ -355,7 +355,7 @@ class _SprechenScreenState extends State<_SprechenScreen> {
 
   String get _stageTitle => switch (f.stage) {
         'intro_a' => 'Begrüßung (wird nicht bewertet)',
-        't1_vortrag' => 'Teil 1 · Ihr Vortrag (ca. 4 Minuten)',
+        't1_vortrag' => 'Teil 1 · Ihr Vortrag (ca. ${c.talkSec ~/ 60} Minuten)',
         't1_p_frage_a' => 'Teil 1 · Antwort auf die Frage von $_partnerName',
         't1_pr_frage_a' => 'Teil 1 · Antwort auf die Frage der Prüferin',
         't1_a_frage' => 'Teil 1 · Rückmeldung und Frage an $_partnerName',

@@ -239,7 +239,7 @@ void main() {
 void mainC1Hoeren() {
   test('C1: example in Teil 1, three fixed options in Teil 2, Abschnitte in Teil 3', () {
     Map<String, dynamic> mc(int id, {int? section}) => {
-          'id': '$id', 'kind': 'mc', 'stem': 'Frage $id', if (section != null) 'section': section,
+          'id': '$id', 'kind': 'mc', 'stem': 'Frage $id', 'section': ?section,
           'options': [for (final k in ['a', 'b', 'c']) {'key': k, 'text': k}],
         };
     final c = HoerenContent({

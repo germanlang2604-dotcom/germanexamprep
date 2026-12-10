@@ -117,3 +117,12 @@ class SprechenContent {
   String? lineUrl(PrueferLine l) =>
       l.shared ? (commonPath.isEmpty ? null : '$mediaBase$commonPath${l.file}') : mediaUrl(l.file);
 }
+
+/// Maximum points of the Sprechen parts, from the evaluation (B2 when it
+/// has none): B2 Vortrag 32, Fragen 12, Diskussion 40, Aussprache 16;
+/// C1 40 / 12 / 32 / 16.
+Map<String, int> sprechenMax(Map<String, dynamic>? criteria) {
+  final m = criteria?['max'];
+  int g(String k, int d) => m is Map && m[k] is num ? (m[k] as num).round() : d;
+  return {'vortrag': g('vortrag', 32), 'fragen': g('fragen', 12), 'diskussion': g('diskussion', 40), 'aussprache': g('aussprache', 16)};
+}

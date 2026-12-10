@@ -238,6 +238,8 @@ try {
     await p.page.waitForURL(EXAM + '/sprechen', { timeout: 90000 }); await p.sem();
     await p.see('TEIL 2 · DISKUSSION');
     await p.see('Am Ende sollen Sie sich gemeinsam einigen.');
+    const [m] = await sql(`select content->'parts'->0->>'talkSec' t from public.web_exam_modules where level = 'c1' and exam_number = 1 and module = 'sprechen'`);
+    assert.equal(Number(m.t), 300, 'Vortrag ca. 5 minutes');
     await p.shots('13-sprechen-vorbereitung');
     await p.tap('DIESES THEMA WÄHLEN');
     await p.tap('START EXAM');
@@ -268,6 +270,9 @@ try {
     }
     assert.equal(a.status, 'scored', JSON.stringify(a.criteria)?.slice(0, 200));
     assert.equal(a.criteria.folien?.length, 4, 'four points rated');
+    assert.deepEqual(a.criteria.max, { vortrag: 40, fragen: 12, diskussion: 32, aussprache: 16 }); // C1: 52 / 32 / 16
+    await p.see('von 40 Punkten', 60000);
+    await p.see('von 32 Punkten');
     await p.sem();
     await p.see('Bewertung · Sprechen', 60000);
     await p.page.screenshot({ path: `${SHOTS}/15-sprechen-result-desktop.png` });

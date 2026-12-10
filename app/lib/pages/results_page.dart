@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import '../exams/catalog.dart';
 import '../exams/exam_run.dart';
 import '../exams/exam_repository.dart';
+import '../exams/sprechen_content.dart' show sprechenMax;
 import '../mobile/goethe_widgets.dart';
 import '../mobile/layout.dart';
 import '../router.dart';
@@ -410,15 +411,16 @@ class _ResultsState extends State<_Results> {
   }
 }
 
-/// Sprechen: Teil 1 (Vortrag 32 + Fragen 12), Teil 2 (40), Aussprache (16).
+/// Sprechen: Teil 1 (Vortrag + Fragen), Teil 2, Aussprache (B2 44/40/16, C1 52/32/16).
 List<_Detail> _sprechenDetails(Map<String, dynamic>? criteria) {
   final p = criteria?['points'];
   if (p is! Map || criteria?['letters'] == null) return const [];
   num v(String k) => (p[k] as num?) ?? 0;
+  final m = sprechenMax(criteria);
   return [
-    _Detail('Teil 1', (v('vortrag') + v('fragen')).toDouble(), 44),
-    _Detail('Teil 2', v('diskussion').toDouble(), 40),
-    _Detail('Aussprache', v('aussprache').toDouble(), 16),
+    _Detail('Teil 1', (v('vortrag') + v('fragen')).toDouble(), m['vortrag']! + m['fragen']!),
+    _Detail('Teil 2', v('diskussion').toDouble(), m['diskussion']!),
+    _Detail('Aussprache', v('aussprache').toDouble(), m['aussprache']!),
   ];
 }
 
@@ -722,31 +724,38 @@ class _SprechenReview extends StatelessWidget {
     final tipps = [for (final t in (f['tipps'] as List? ?? const [])) '$t'];
     final turns = _map(attempt.transcript?['turns']);
     final estimated = aus['source'] == 'geschätzt';
-    // Per-criterion points (shown evaluation): Vortrag A8…, Diskussion A10…
+    // Per-criterion points (shown evaluation), from the full points of the
+    // level (B2: Vortrag 8 each, Diskussion 10 each; C1: 10 each and 8/4/10/10).
     const factor = {'A': 1.0, 'B': 0.75, 'C': 0.5, 'D': 0.25};
     num pts(String l, num a) => a * (factor[l] ?? 0);
+    final max = sprechenMax(c);
+    final w = _map(c['weights']);
+    num full(String part, String k, num d) {
+      final x = _map(w[part])[k];
+      return x is num ? x : d;
+    }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const Text('Bewertung · Sprechen',
           style: TextStyle(fontFamily: serif, fontSize: 20, fontWeight: FontWeight.bold, color: GoetheColors.ink)),
       const SizedBox(height: 12),
       _card([
-        GoetheSectionHeader(title: 'Teil 1 · Vortrag', subtitle: '${_fmt((points['vortrag'] as num?) ?? 0)} von 32 Punkten'),
+        GoetheSectionHeader(title: 'Teil 1 · Vortrag', subtitle: '${_fmt((points['vortrag'] as num?) ?? 0)} von ${max['vortrag']} Punkten'),
         _zeroNote(zero['vortrag']),
-        for (final e in _t1.entries) _row(e.value, '${vortrag[e.key] ?? '–'}', pts('${vortrag[e.key]}', 8), zero['vortrag'] == null ? r1[e.key] : null),
+        for (final e in _t1.entries) _row(e.value, '${vortrag[e.key] ?? '–'}', pts('${vortrag[e.key]}', full('vortrag', e.key, 8)), zero['vortrag'] == null ? r1[e.key] : null),
       ]),
       _card([
-        GoetheSectionHeader(title: 'Teil 1 · Fragen und Antworten', subtitle: '${_fmt((points['fragen'] as num?) ?? 0)} von 12 Punkten'),
+        GoetheSectionHeader(title: 'Teil 1 · Fragen und Antworten', subtitle: '${_fmt((points['fragen'] as num?) ?? 0)} von ${max['fragen']} Punkten'),
         _zeroNote(zero['fragen']),
         _row('Fragen beantworten und stellen', '${letters['fragen'] ?? '–'}', null, zero['fragen'] == null ? r1['fragenAntworten'] : null),
       ]),
       _card([
-        GoetheSectionHeader(title: 'Teil 2 · Diskussion', subtitle: '${_fmt((points['diskussion'] as num?) ?? 0)} von 40 Punkten'),
+        GoetheSectionHeader(title: 'Teil 2 · Diskussion', subtitle: '${_fmt((points['diskussion'] as num?) ?? 0)} von ${max['diskussion']} Punkten'),
         _zeroNote(zero['diskussion']),
-        for (final e in _t2.entries) _row(e.value, '${disk[e.key] ?? '–'}', pts('${disk[e.key]}', 10), zero['diskussion'] == null ? r2[e.key] : null),
+        for (final e in _t2.entries) _row(e.value, '${disk[e.key] ?? '–'}', pts('${disk[e.key]}', full('diskussion', e.key, 10)), zero['diskussion'] == null ? r2[e.key] : null),
       ]),
       _card([
         GoetheSectionHeader(
-            title: 'Aussprache', subtitle: '${_fmt((points['aussprache'] as num?) ?? 0)} von 16 Punkten${estimated ? ' · estimated' : ''}'),
+            title: 'Aussprache', subtitle: '${_fmt((points['aussprache'] as num?) ?? 0)} von ${max['aussprache']} Punkten${estimated ? ' · estimated' : ''}'),
         _row('Satzmelodie, Wortakzent, Laute', '${letters['aussprache'] ?? '–'}${estimated ? ' (estimated)' : ''}', null,
             estimated ? 'Estimated from the transcript, without audio analysis.' : f['aussprache']),
       ]),

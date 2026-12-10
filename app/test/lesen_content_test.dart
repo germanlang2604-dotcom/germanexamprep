@@ -94,7 +94,7 @@ void mainC1() {
     expect(t1.overline, 'RUBRIK');
     final t3 = c.parts[2] as GapPart;
     expect(t3.example!.text, 'Beispielsatz.');
-    expect(t3.uniqueKeys!.length, 10);
+    expect(t3.uniqueKeys.length, 10);
     final t4 = c.parts[3] as PersonsPart;
     expect(t4.nobodyKey, '0');
     expect(t4.persons.first.role, 'Rolle a');
