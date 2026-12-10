@@ -104,7 +104,7 @@ export const de: Dict = {
 
   hero: {
     eyebrow: 'telc · Goethe · DTZ | A1 – C1',
-    web: { badge: 'Neu · Web-App', text: 'Goethe B2 und C1 laufen jetzt im Browser, ohne App. telc B2 und telc C1 folgen bald.', cta: 'Web-App öffnen', guide: 'Goethe B2 im Browser' },
+    web: { badge: 'Neu · Web-App', text: 'Komplette Simulationen von Deutschprüfungen laufen jetzt im Browser, ohne App.', cta: 'Web-App öffnen', guide: 'Deutschprüfungen im Browser' },
     h1a: 'Die ganze Prüfung,',
     h1em: 'bevor sie zählt.',
     lede: 'Komplette Übungsprüfungen nach telc-, Goethe- und DTZ-Standard. Lesen, Hören, Schreiben und eine simulierte mündliche Prüfung im offiziellen Format, mit Zeitlimit und bewertet wie beim echten Zertifikat.',

@@ -103,7 +103,7 @@ export const tr: Dict = {
 
   hero: {
     eyebrow: 'telc · Goethe · DTZ | A1 – C1',
-    web: { badge: 'Yeni · Web Uygulaması', text: 'Goethe B2 ve C1 artık tarayıcıda, uygulama gerekmez. telc B2 ve telc C1 yakında.', cta: 'Web Uygulamasını Aç', guide: 'Tarayıcıda Goethe B2' },
+    web: { badge: 'Yeni · Web Uygulaması', text: 'Tam Almanca sınav simülasyonları artık tarayıcıda, uygulama gerekmez.', cta: 'Web Uygulamasını Aç', guide: 'Tarayıcıda Almanca sınavları' },
     h1a: 'Asıl sınavdan önce',
     h1em: 'sınava girin.',
     lede: 'telc, Goethe ve DTZ standartlarına uygun tam deneme sınavları. Lesen, Hören, Schreiben ve resmî formatta simüle edilmiş sözlü sınav; süresi ve puanlaması gerçek sertifikadaki gibi.',
