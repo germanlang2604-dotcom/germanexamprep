@@ -152,6 +152,7 @@ export const en: Dict = {
     month: 'Monthly Premium', monthPer: 'per month · cancel anytime', monthList: ['All exams unlocked', 'Speaking 3× per day', 'Auto-renews monthly'], monthBtn: 'Go monthly',
     best: 'BEST VALUE',
     fine: 'Prices vary by region and are shown in your local currency in the app.',
+    scope: "Web plans cover the web exams only (Goethe B2 and C1; telc B2 and C1 as they are added). The mobile app (A1–B1 and DTZ) has its own subscription in the App Store / Google Play, and an app subscription does not unlock the web exams.",
     app: { title: 'Mobile App', sub: 'telc, Goethe and DTZ from A1 to B1 on your phone, bought in the App Store or on Google Play.' },
     web: {
       title: 'Web App',
@@ -225,6 +226,7 @@ export const en: Dict = {
       includes: ["All web exams, telc and Goethe: Goethe B2 and C1 now; telc B2 and telc C1 as they are added", "Automatic scoring of Schreiben and Sprechen against the official criteria, with feedback", "Cancel anytime"],
       free: "Free with an account: Exam 1 Lesen, Hören and Schreiben (with automatic scoring, 2 Schreiben evaluations per day).",
       details: "Prices, renewal and cancellation",
+      faqApp: { q: "Does my app subscription work on the web?", a: "No. The web app and the mobile app are separate products with separate subscriptions. A subscription from the App Store or Google Play unlocks the exams in the app (A1–B1 and DTZ), not the web exams; a web subscription unlocks the web exams (Goethe B2 and C1; telc B2 and C1 as they are added), not the app." },
       faq: (e) => ({ q: `Can I practise ${e.short} online?`, a: `Yes. ${e.short} runs in your browser at germanexamprep.org/app/, so you need no app. With a free account you can take Exam 1 Lesen, Hören and Schreiben (with automatic scoring, 2 Schreiben evaluations per day). A web subscription ($25 per week or $40 per month, cancel anytime) unlocks every web exam, telc and Goethe, including the Sprechen exam simulation.` }),
     },
   },

@@ -81,4 +81,5 @@ const order = webFirst ? ['web', 'app'] : ['app', 'web'];
       <p class="fine">{p.web.fine}{details && <> <a href={legalPath(lang === 'de' ? 'de' : 'en', 'pricing')}>{p.web.details} ›</a></>}</p>
     </section>
   ))}
+  <p class="scope-note">{p.scope}</p>
 </div>

@@ -573,6 +573,10 @@ mark.ph { background: #F3D9A4; color: var(--ink); border-radius: 4px; padding: 0
 .price-seg .plan li { color: inherit; }
 .price-seg .fine { margin-top: 16px; }
 .price-seg .store { margin-top: 18px; }
+/* Web plans and app plans are separate products. */
+.scope-note { margin: 0; padding: 14px 18px; border: 1px solid var(--line); border-inline-start: 4px solid #2E6B4F; border-radius: 10px; background: var(--paper-2); color: var(--ink-2); font-size: 15px; line-height: 1.5; max-width: 60em; }
+.web-plans .scope-note { margin-top: 22px; }
+.price-segs .scope-note { margin-top: -30px; }
 .legal-page .price-segs { margin: 26px 0 10px; }
 /* Buttons keep their own colours on the prices page (legal links are ink). */
 .legal-page .price-seg .btn-ink, .legal-page .hero-cta .btn-ink { color: var(--paper-2); }

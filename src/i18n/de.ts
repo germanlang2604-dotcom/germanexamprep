@@ -152,6 +152,7 @@ export const de: Dict = {
     month: 'Monatsabo Premium', monthPer: 'pro Monat · jederzeit kündbar', monthList: ['Alle Prüfungen freigeschaltet', 'Sprechen 3× pro Tag', 'Verlängert sich monatlich'], monthBtn: 'Monat freischalten',
     best: 'BESTER WERT',
     fine: 'Die Preise variieren je nach Region und werden in der App in Ihrer Währung angezeigt.',
+    scope: "Web-Abos gelten nur für die Web-Prüfungen (Goethe B2 und C1; telc B2 und C1, sobald verfügbar). Die mobile App (A1–B1 und DTZ) hat ein eigenes Abo im App Store / bei Google Play, und ein App-Abo schaltet die Web-Prüfungen nicht frei.",
     app: { title: 'Mobile App', sub: 'telc, Goethe und DTZ von A1 bis B1 auf dem Handy, gekauft im App Store oder bei Google Play.' },
     web: {
       title: 'Web-App',
@@ -225,6 +226,7 @@ export const de: Dict = {
       includes: ["Alle Web-Prüfungen, telc und Goethe: jetzt Goethe B2 und C1; telc B2 und telc C1, sobald sie hinzukommen", "Automatische Bewertung von Schreiben und Sprechen nach den offiziellen Kriterien, mit Rückmeldung", "Jederzeit kündbar"],
       free: "Kostenlos mit Konto: Exam 1 Lesen, Hören und Schreiben (mit automatischer Bewertung, 2 Schreiben-Bewertungen pro Tag).",
       details: "Preise, Verlängerung und Kündigung",
+      faqApp: { q: "Gilt mein App-Abo auch im Web?", a: "Nein. Web-App und mobile App sind getrennte Produkte mit getrennten Abos. Ein Abo aus dem App Store oder von Google Play schaltet die Prüfungen in der App frei (A1–B1 und DTZ), nicht die Web-Prüfungen; ein Web-Abo schaltet die Web-Prüfungen frei (Goethe B2 und C1; telc B2 und C1, sobald verfügbar), nicht die App." },
       faq: (e) => ({ q: `Kann ich ${e.short} online üben?`, a: `Ja. ${e.short} läuft im Browser unter germanexamprep.org/app/, eine App brauchen Sie nicht. Mit einem kostenlosen Konto können Sie Exam 1 Lesen, Hören und Schreiben (mit automatischer Bewertung, 2 Schreiben-Bewertungen pro Tag) machen. Ein Web-Abo (25 $ pro Woche oder 40 $ pro Monat, jederzeit kündbar) schaltet alle Web-Prüfungen frei, telc und Goethe, auch die Simulation der Sprechen-Prüfung.` }),
     },
   },
