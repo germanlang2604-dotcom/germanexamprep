@@ -110,7 +110,7 @@ try {
     await f.page.screenshot({ path: `${SHOTS}/01-levels-desktop.png` });
     await f.go('/goethe/c1');
     await f.see('Unlock Premium Access');
-    await f.see('Free preview: Exam 1 Lesen, Hören and Schreiben (with automatic scoring).');
+    await f.see('Free preview: Exam 1 Lesen, Hören and Schreiben (with automatic scoring, 2 Schreiben evaluations per day).');
     await f.page.keyboard.press('Escape'); await f.page.waitForTimeout(600); await f.sem();
     await f.see('Exam 1');
     for (const n of [2, 3, 4, 5]) await f.btn(`Exam ${n}: Premium Only`).first().waitFor({ timeout: 10000 });
