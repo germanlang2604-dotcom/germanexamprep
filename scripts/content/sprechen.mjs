@@ -48,12 +48,13 @@ export const PRUEFER_LINES_C1 = {
   zum_schluss: 'Bitte kommen Sie zum Schluss. Fassen Sie zusammen, worauf Sie sich einigen können.',
 };
 
-// Timing and size rules per level. C1: Vortrag ca. 4 minutes, discussion
+// Timing and size rules per level. C1 (Goethe Modellsatz): Vortrag ca. 5
+// minutes, then ca. 2 minutes of questions (two answers of up to 1 minute); discussion
 // ca. 5 minutes (at most 6 turns of the user: the stages of _shared/sprechen.js).
 export const SPRECHEN_LEVELS = {
   b2: { bullets: 3, t2Points: 4, words: [150, 450], talkSec: 240, questionSec: 60, turnSec: 60, closeSec: 45,
     minTurns: 4, maxTurns: 6, maxSec: 255, lines: PRUEFER_LINES },
-  c1: { bullets: 4, t2Points: 4, words: [400, 700], talkSec: 240, questionSec: 60, turnSec: 60, closeSec: 45,
+  c1: { bullets: 4, t2Points: 4, words: [400, 700], talkSec: 300, questionSec: 60, turnSec: 60, closeSec: 45,
     minTurns: 4, maxTurns: 6, maxSec: 330, lines: PRUEFER_LINES_C1 },
 };
 const rulesOf = (level) => SPRECHEN_LEVELS[level] ?? SPRECHEN_LEVELS.b2;

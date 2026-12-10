@@ -91,6 +91,8 @@ test('C1: input texts, 4 points, question from the input headline, agree, longer
   assert.deepEqual(t2.input, { headline: 'Schulpflicht', subheadline: 'Lernen zu Hause?', text: 'Ein Text.' });
   assert.equal(t2.agree, true);
   assert.equal(t2.maxSec, 330);
+  assert.equal(content.parts[0].talkSec, 300); // Vortrag ca. 5 minutes
+  assert.equal(content.parts[0].questionSec, 60);
   assert.match(content.pruefer.lines.zum_schluss.text, /einigen/);
   assert.equal(solutions.media[2].text, 'Schulpflicht: Lernen zu Hause? Was meinen Sie?');
   assert.ok(!JSON.stringify(content).includes('Wort300'));

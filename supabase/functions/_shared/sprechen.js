@@ -13,7 +13,7 @@
 /** Every speaking stage in order. who: A user, P partner, PR Prüferin (dynamic). */
 export const STAGES = [
   { id: 'intro_a', who: 'A', teil: 0, maxSec: 45 },
-  { id: 't1_vortrag', who: 'A', teil: 1, maxSec: 240 },
+  { id: 't1_vortrag', who: 'A', teil: 1, maxSec: 300 }, // B2 ca. 4, C1 ca. 5 minutes (the content sets the turn)
   { id: 't1_p_frage', who: 'P', teil: 1 },
   { id: 't1_p_frage_a', who: 'A', teil: 1, maxSec: 60 },
   { id: 't1_pr_frage', who: 'PR', teil: 1 },
@@ -37,7 +37,7 @@ export const STAGES = [
 export const STAGE = Object.fromEntries(STAGES.map((s, i) => [s.id, { ...s, index: i }]));
 export const USER_STAGES = STAGES.filter((s) => s.who === 'A').map((s) => s.id);
 export const AI_STAGES = STAGES.filter((s) => s.who !== 'A').map((s) => s.id);
-export const MAX_AUDIO_SEC = 240;
+export const MAX_AUDIO_SEC = 300;
 
 /**
  * What is said right before a stage (fixed Prüferin lines by key; '#...'
