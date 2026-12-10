@@ -8,10 +8,10 @@ CatalogEntry e(String level, int exam, String module, {bool free = false, bool l
     });
 
 void main() {
-  test('empty catalog still shows the announced Goethe B2 card, without exams', () {
+  test('empty catalog still shows the announced Goethe B2 and C1 cards, without exams', () {
     final cards = summarize([]);
-    expect(cards.map((c) => c.title), ['Goethe-Zertifikat B2']);
-    expect(cards.single.hasExams, isFalse);
+    expect(cards.map((c) => c.title), ['Goethe-Zertifikat B2', 'Goethe-Zertifikat C1']);
+    expect(cards.every((c) => !c.hasExams), isTrue);
   });
 
   test('groups by level, announced level first, modules in exam order', () {

@@ -266,10 +266,10 @@ class _SprechenScreenState extends State<_SprechenScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               title: const Text('Vortrag beenden?',
                   style: TextStyle(fontFamily: serif, fontWeight: FontWeight.bold, color: GoetheColors.ink)),
-              content: const Text(
-                  'Ihr Vortrag ist noch keine zwei Minuten lang. In der Prüfung sprechen Sie etwa vier Minuten. '
+              content: Text(
+                  'Ihr Vortrag ist noch keine zwei Minuten lang. In der Prüfung sprechen Sie etwa ${c.talkSec ~/ 60 == 5 ? 'fünf' : 'vier'} Minuten. '
                   'Möchten Sie wirklich aufhören?',
-                  style: TextStyle(color: GoetheColors.inkSoft)),
+                  style: const TextStyle(color: GoetheColors.inkSoft)),
               actions: [
                 TextButton(
                     onPressed: () => Navigator.of(context).pop(false),
@@ -355,7 +355,7 @@ class _SprechenScreenState extends State<_SprechenScreen> {
 
   String get _stageTitle => switch (f.stage) {
         'intro_a' => 'Begrüßung (wird nicht bewertet)',
-        't1_vortrag' => 'Teil 1 · Ihr Vortrag (ca. 4 Minuten)',
+        't1_vortrag' => 'Teil 1 · Ihr Vortrag (ca. ${c.talkSec ~/ 60} Minuten)',
         't1_p_frage_a' => 'Teil 1 · Antwort auf die Frage von $_partnerName',
         't1_pr_frage_a' => 'Teil 1 · Antwort auf die Frage der Prüferin',
         't1_a_frage' => 'Teil 1 · Rückmeldung und Frage an $_partnerName',
@@ -684,6 +684,10 @@ class _SprechenScreenState extends State<_SprechenScreen> {
               const SizedBox(height: 6),
               Text(t.title,
                   style: const TextStyle(fontFamily: serif, fontSize: 18, fontWeight: FontWeight.bold, color: GoetheColors.ink, height: 1.35)),
+              if (t.input.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(t.input, style: const TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: GoetheColors.ink, height: 1.5)),
+              ],
               const SizedBox(height: 10),
               Text([for (final (i, b) in t.bullets.indexed) '${i + 1}. $b'].join('\n'),
                   style: const TextStyle(fontSize: 14, color: GoetheColors.inkSoft, height: 1.6)),
@@ -713,13 +717,58 @@ class _SprechenScreenState extends State<_SprechenScreen> {
           _label(label),
           const SizedBox(height: 6),
           Text(t.title, style: const TextStyle(fontFamily: serif, fontSize: 18, fontWeight: FontWeight.bold, color: GoetheColors.ink, height: 1.35)),
+          if (t.input.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(t.input, style: const TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: GoetheColors.ink, height: 1.5)),
+          ],
           const SizedBox(height: 10),
           Text([for (final (i, b) in t.bullets.indexed) '${i + 1}. $b'].join('\n'),
               style: const TextStyle(fontSize: 14, color: GoetheColors.inkSoft, height: 1.6)),
         ]),
       );
 
-  Widget _teil2Card() => _box(
+  /// Goethe C1 Teil 2: the situation, the newspaper text and the points as a list.
+  Widget _teil2CardC1() => _box(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _label('TEIL 2 · DISKUSSION'),
+          const SizedBox(height: 6),
+          if (c.teil2Situation.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Text(c.teil2Situation, style: const TextStyle(fontSize: 14, color: GoetheColors.inkSoft, height: 1.5)),
+            ),
+          Container(
+            key: const ValueKey('sprechen-teil2-input'),
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.7),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: GoetheColors.border),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(c.teil2Input['headline'] ?? '',
+                  style: const TextStyle(fontFamily: serif, fontSize: 18, fontWeight: FontWeight.bold, color: GoetheColors.ink, height: 1.3)),
+              if ((c.teil2Input['subheadline'] ?? '').isNotEmpty)
+                Text(c.teil2Input['subheadline']!,
+                    style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: GoetheColors.inkSoft, height: 1.4)),
+              const SizedBox(height: 8),
+              Text(c.teil2Input['text'] ?? '', style: const TextStyle(fontSize: 14, color: GoetheColors.ink, height: 1.55)),
+            ]),
+          ),
+          Text([for (final (i, b) in c.stichpunkte.indexed) '${i + 1}. $b'].join('\n'),
+              style: const TextStyle(fontSize: 14, color: GoetheColors.inkSoft, height: 1.6)),
+          if (c.agree)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text('Am Ende sollen Sie sich gemeinsam einigen.',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: GoetheColors.accent)),
+            ),
+        ]),
+      );
+
+  Widget _teil2Card() => c.teil2Input.isNotEmpty ? _teil2CardC1() : _box(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _label('TEIL 2 · DISKUSSION'),
           const SizedBox(height: 6),

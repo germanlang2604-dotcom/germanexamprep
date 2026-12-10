@@ -58,11 +58,11 @@ List<GoetheLevelItem> _levelsFor(String format) => [
     colors: const [Color(0xFFB85D1E), Color(0xFF8C420F), Color(0xFF632B06)],
     state: format == 'goethe' ? LevelState.available : LevelState.locked,
   ),
-  const GoetheLevelItem(
+  GoetheLevelItem(
     code: 'C1',
     name: 'ADVANCED',
-    colors: [Color(0xFFA33B2E), Color(0xFF7A251B), Color(0xFF57160F)],
-    state: LevelState.locked,
+    colors: const [Color(0xFFA33B2E), Color(0xFF7A251B), Color(0xFF57160F)],
+    state: format == 'goethe' ? LevelState.available : LevelState.locked,
   ),
 ];
 

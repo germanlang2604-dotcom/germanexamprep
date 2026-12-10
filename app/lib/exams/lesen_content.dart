@@ -17,10 +17,43 @@ class Segment {
 }
 
 class Person {
-  const Person({required this.key, required this.name, required this.text});
+  const Person({required this.key, required this.name, required this.text, this.role = ''});
   final String key;
   final String name;
   final String text;
+
+  /// Goethe C1 Teil 4: what the person does ("Professorin für …").
+  final String role;
+}
+
+/// The solved example (item 0) of a Teil, shown as in the printed exam
+/// (Goethe C1). [key] is its solution; [text] the statement or sentence;
+/// [options] the choices of a gap.
+class Example {
+  const Example({required this.id, required this.key, this.text = '', this.options = const []});
+  static Example? fromJson(Object? j) {
+    if (j is! Map) return null;
+    return Example(
+      id: '${j['id'] ?? '0'}',
+      key: '${j['key'] ?? ''}',
+      text: (j['statement'] ?? j['text'] ?? '') as String,
+      options: [for (final o in (j['options'] as List? ?? const [])) Choice.fromJson(o as Map)],
+    );
+  }
+
+  final String id;
+  final String key;
+  final String text;
+  final List<Choice> options;
+
+  String get keyText => options.firstWhere((o) => o.key == key, orElse: () => Choice(key, '')).text;
+}
+
+/// A gap with its own options (Goethe C1 Lesen Teil 1).
+class GapItem {
+  const GapItem({required this.id, required this.options});
+  final String id;
+  final List<Choice> options;
 }
 
 class Statement {
@@ -55,7 +88,9 @@ sealed class LesenPart {
       : teil = (j['teil'] as num).toInt(),
         recommendedMinutes = (j['recommendedMinutes'] as num?)?.toInt() ?? 0,
         situation = j['situation'] as String? ?? '',
-        task = j['task'] as String? ?? '';
+        task = j['task'] as String? ?? '',
+        overline = j['overline'] as String? ?? '',
+        example = Example.fromJson(j['example']);
 
   factory LesenPart.fromJson(Map j) => switch (j['kind']) {
         'match_persons' => PersonsPart(j),
@@ -63,6 +98,7 @@ sealed class LesenPart {
         'mc_article' => McPart(j),
         'match_headings_opinions' => OpinionsPart(j),
         'match_sections' => SectionsPart(j),
+        'gap_options' => GapOptionsPart(j),
         final k => throw FormatException('unknown Teil kind $k'),
       };
 
@@ -70,6 +106,15 @@ sealed class LesenPart {
   final int recommendedMinutes;
   final String situation;
   final String task;
+
+  /// Line above the title ("NATUR UND TECHNIK"); empty when there is none.
+  final String overline;
+
+  /// The solved example (Goethe C1), or null.
+  final Example? example;
+
+  /// Situation and task as one line (C1 sources hold the task in the situation).
+  String get instructions => [situation, task].where((t) => t.trim().isNotEmpty).join(' ');
 
   List<String> get itemIds;
 
@@ -83,11 +128,17 @@ class PersonsPart extends LesenPart {
   PersonsPart(super.j)
       : persons = [
           for (final p in j['persons'] as List)
-            Person(key: p['key'], name: p['name'], text: p['text']),
+            Person(key: p['key'], name: p['name'], text: p['text'], role: p['role'] as String? ?? ''),
         ],
+        title = j['title'] as String? ?? '',
+        nobodyKey = j['nobodyKey'] as String?,
         items = [for (final i in j['items'] as List) Statement(i['id'], i['statement'])];
   final List<Person> persons;
   final List<Statement> items;
+  final String title;
+
+  /// Goethe C1 Teil 4: the key for "nobody says this" ("0"), or null.
+  final String? nobodyKey;
   @override
   List<String> get itemIds => [for (final i in items) i.id];
 }
@@ -155,6 +206,32 @@ class SectionsPart extends LesenPart {
   List<String> get itemIds => [for (final i in items) i.id];
   @override
   List<String> get uniqueKeys => [for (final h in headings) h.key];
+}
+
+class GapOptionsPart extends LesenPart {
+  GapOptionsPart(super.j)
+      : title = j['title'] as String? ?? '',
+        lead = j['lead'] as String? ?? '',
+        paragraphs = [
+          for (final p in j['paragraphs'] as List) [for (final s in p as List) Segment.fromJson(s)],
+        ],
+        items = [
+          for (final i in j['items'] as List)
+            GapItem(id: i['id'], options: [for (final o in i['options'] as List) Choice.fromJson(o)]),
+        ];
+  final String title;
+  final String lead;
+  final List<List<Segment>> paragraphs;
+  final List<GapItem> items;
+  @override
+  List<String> get itemIds => [for (final i in items) i.id];
+
+  GapItem? item(String id) {
+    for (final i in items) {
+      if (i.id == id) return i;
+    }
+    return null;
+  }
 }
 
 class LesenContent {

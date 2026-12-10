@@ -46,8 +46,9 @@ GoRouter buildRouter(AuthController auth) => GoRouter(
         GoRoute(path: Routes.pricing, builder: (c, s) => const PricingPage()),
         GoRoute(path: Routes.telc, builder: (c, s) => const LevelsPage(format: 'telc')),
         GoRoute(path: Routes.goethe, builder: (c, s) => const LevelsPage(format: 'goethe')),
-        GoRoute(path: '/goethe/b2', builder: (c, s) => const ExamListPage(provider: 'goethe', level: 'b2')),
-        for (final (p, l) in const [('goethe', 'c1'), ('telc', 'b2'), ('telc', 'c1')])
+        for (final l in const ['b2', 'c1'])
+          GoRoute(path: '/goethe/$l', builder: (c, s) => ExamListPage(provider: 'goethe', level: l)),
+        for (final (p, l) in const [('telc', 'b2'), ('telc', 'c1')])
           GoRoute(path: '/$p/$l', builder: (c, s) => ComingSoonLevelPage(provider: p, level: l)),
         // Separate routes (not nested): a nested page would also build the
         // exam page underneath it.
