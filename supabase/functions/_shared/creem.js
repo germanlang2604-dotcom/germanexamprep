@@ -172,11 +172,10 @@ export function subscriptionRow(event, existing, { productIds = {}, graceDays = 
 }
 
 const RETURN_ORIGINS = ['https://germanexamprep.org'];
-const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
 /** Where Creem sends the buyer back: the app's pricing page on an allowed origin. */
 export function successUrl(origin) {
-  const o = RETURN_ORIGINS.includes(origin) || LOCAL_ORIGIN.test(origin ?? '') ? origin : RETURN_ORIGINS[0];
+  const o = RETURN_ORIGINS.includes(origin) ? origin : RETURN_ORIGINS[0];
   return `${o}/app/pricing?checkout=done`;
 }
 
