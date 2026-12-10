@@ -107,7 +107,7 @@ test('checkout request: product, the user in the metadata, email prefilled, back
   const b = checkoutBody({ productId: 'prod_week', userId: USER, email: 'a@example.com', plan: 'weekly', origin: 'https://germanexamprep.org', requestId: 'r1' });
   assert.deepEqual(b, { product_id: 'prod_week', request_id: 'r1', units: 1, customer: { email: 'a@example.com' },
     success_url: 'https://germanexamprep.org/app/pricing?checkout=done', metadata: { user_id: USER, plan: 'weekly' } });
-  assert.equal(successUrl('http://localhost:8080'), 'http://localhost:8080/app/pricing?checkout=done');
+  assert.equal(successUrl('http://localhost:8080'), 'https://germanexamprep.org/app/pricing?checkout=done');
   assert.equal(successUrl('https://evil.example'), 'https://germanexamprep.org/app/pricing?checkout=done');
   assert.equal(apiBase('live'), 'https://api.creem.io');
   assert.equal(apiBase('test'), 'https://test-api.creem.io');

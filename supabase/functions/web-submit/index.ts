@@ -31,11 +31,10 @@ import { cleanAnswers, freeTextIds, isOverdue, scoreLesen } from './scoring.js';
 import { capText, limitsFor } from '../_shared/schreiben_limits.js';
 
 const ALLOWED_ORIGINS = ['https://germanexamprep.org'];
-const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
 function corsHeaders(origin: string | null): Record<string, string> | null {
   if (!origin) return {};
-  if (!ALLOWED_ORIGINS.includes(origin) && !LOCAL_ORIGIN.test(origin)) return null;
+  if (!ALLOWED_ORIGINS.includes(origin)) return null;
   return {
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',

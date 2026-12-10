@@ -15,6 +15,8 @@ on http://localhost:8080 by the scripts themselves.
 | `nav.live.mjs` | the live project (real recordings, real OpenAI for the Sprechen evaluation) | app built with the live URL and publishable key; a German speech WAV; Management API access; checks the mobile app's navigation at normal speed (Hören FERTIG while a recording plays, circles, Schreiben BEREITS ABGESCHLOSSEN, Sprechen "Teil 2 ›"/"Fertig ›") with a throw-away tester and removes it |
 | `lesen.live.mjs` | the live project | app built with the live URL and publishable key; Management API access (network proxy); creates a throw-away tester and removes it |
 
+Since the launch (December 2026) the live Edge Functions accept only https://germanexamprep.org as origin, not localhost: the `*.live.mjs` scripts need a route that sends their function calls with that origin and returns the response with the local origin allowed, or a temporary origin entry while they run.
+
 ```sh
 node app/e2e/auth.e2e.cjs dist /tmp/shots
 node app/e2e/lesen.e2e.cjs dist /tmp/shots "$PWD"
