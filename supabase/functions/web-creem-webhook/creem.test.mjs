@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import {
   verifySignature, signatureFor, statusFor, intervalFor, subscriptionRow, userIdFrom, subscriptionOf,
-  checkoutBody, successUrl, apiBase, HANDLED_EVENTS,
+  checkoutBody, successUrl, apiBase, HANDLED_EVENTS, eventTime,
 } from '../_shared/creem.js';
 
 const SECRET = 'whsec_test_123';
@@ -112,4 +112,21 @@ test('checkout request: product, the user in the metadata, email prefilled, back
   assert.equal(apiBase('live'), 'https://api.creem.io');
   assert.equal(apiBase('test'), 'https://test-api.creem.io');
   assert.equal(apiBase(undefined), 'https://test-api.creem.io');
+});
+
+test('event time: milliseconds or seconds; a missing or implausible time counts as now (never as an old event)', () => {
+  const now = new Date('2026-12-10T14:23:00Z');
+  const ms = Date.parse('2026-12-10T14:22:16Z');
+  assert.equal(eventTime({ created_at: ms }, now), '2026-12-10T14:22:16.000Z');
+  assert.equal(eventTime({ created_at: ms / 1000 }, now), '2026-12-10T14:22:16.000Z'); // seconds
+  assert.equal(eventTime({ created_at: String(ms) }, now), '2026-12-10T14:22:16.000Z');
+  assert.equal(eventTime({ created_at: '2026-12-10T14:20:00Z' }, now), '2026-12-10T14:20:00.000Z');
+  assert.equal(eventTime({}, now), now.toISOString());
+  assert.equal(eventTime({ created_at: 12345 }, now), now.toISOString()); // 1970
+  // A cancel whose time came in seconds is newer than the payment before it, so it is applied.
+  const paid = subscriptionRow(ev('subscription.paid', sub(), Date.parse('2026-12-10T14:19:01Z')), null);
+  const cancel = { ...ev('subscription.canceled', sub({ status: 'canceled', canceled_at: '2026-12-10T14:22:16.076Z' })), created_at: ms / 1000 };
+  const row = subscriptionRow(cancel, paid, { now });
+  assert.equal(row?.status, 'canceled');
+  assert.equal(row?.current_period_end, '2026-12-10T14:22:16.076Z');
 });
