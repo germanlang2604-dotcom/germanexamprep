@@ -13,7 +13,10 @@
 // - Schreiben: the texts are saved, one evaluation is taken from the daily
 //   quota (web_usage), the attempt becomes "submitted" and web-evaluate
 //   scores it in the background (answer 202; the result page waits).
-//   { retry: true } starts a failed evaluation again.
+//   With today's evaluations used up (no plan: 2 a day) the texts are kept
+//   as a handed-in attempt with evaluationError 'quota_exceeded' (answer
+//   429 with limit, resets_at, plan). { retry: true } starts a failed or
+//   quota-held evaluation again.
 // - Sprechen: { attempt_id, snippets } (up to 3 short WAV snippets for
 //   Aussprache, passed on and never stored). The transcript was stored turn
 //   by turn by web-transcribe / web-partner; the attempt becomes "submitted"
@@ -165,9 +168,23 @@ async function submitSchreiben(
 
   const { data: ok } = await admin.rpc('web_take_usage', { p_user_id: userId, p_kind: 'evaluations' });
   if (ok !== true) {
-    const { data: limit } = await admin.rpc('web_usage_limit', { p_user_id: userId, p_kind: 'evaluations' });
-    if (!retrying) await admin.from('web_attempts').update({ texts }).eq('id', attempt.id).eq('status', 'in_progress');
-    return reply(429, { error: 'quota_exceeded', limit }, cors);
+    // Daily limit reached (no plan: 2 a day). The texts are kept as a handed-in
+    // attempt waiting for its evaluation: leaving the exam does not delete
+    // it, the result page can try again later ("retry"), and the next
+    // Schreiben of this exam can take the texts over.
+    const [{ data: limit }, { data: resetsAt }, { data: plan }] = await Promise.all([
+      admin.rpc('web_usage_limit', { p_user_id: userId, p_kind: 'evaluations' }),
+      admin.rpc('web_quota_resets_at'),
+      admin.rpc('web_plan_for', { p_user_id: userId }),
+    ]);
+    const criteria = { evaluationError: 'quota_exceeded', limit, resetsAt, plan: plan ?? null, overdue };
+    const from = retrying ? 'submitted' : 'in_progress';
+    const { data: kept } = await admin.from('web_attempts')
+      .update(retrying ? { criteria } : { texts, status: 'submitted', submitted_at: new Date().toISOString(), criteria, feedback: null })
+      .eq('id', attempt.id).eq('status', from)
+      .select('id, status, score, raw_score, criteria, started_at, submitted_at')
+      .maybeSingle();
+    return reply(429, { error: 'quota_exceeded', limit, resets_at: resetsAt, plan: plan ?? null, attempt: kept }, cors);
   }
   const from = retrying ? 'submitted' : 'in_progress';
   const { data: saved } = await admin.from('web_attempts')

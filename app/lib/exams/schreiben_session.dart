@@ -99,6 +99,18 @@ class SchreibenSession extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Takes over texts handed in earlier that are still waiting for their
+  /// evaluation (daily limit); only into empty fields. True if anything was taken.
+  bool restore(Map<String, String> held) {
+    final merged = mergeHeldTexts(texts, held, content.parts);
+    if (merged == null) return false;
+    texts.addAll(merged);
+    _dirty = true;
+    saveState = SaveState.saving;
+    notifyListeners();
+    return true;
+  }
+
   /// Saves, then submits; the evaluation runs on the server afterwards.
   Future<AttemptRecord> submit() async {
     submitting = true;

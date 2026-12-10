@@ -53,12 +53,15 @@ class AttemptRecord {
   bool get evaluating => status == 'submitted';
   String? get evaluationError => criteria?['evaluationError'] as String?;
 
+  /// Handed in when today's evaluations were used up: the texts wait to be scored.
+  bool get quotaHeld => evaluationError == 'quota_exceeded';
+
   static num? _num(Object? v) => v is num ? v : (v is String ? num.tryParse(v) : null);
 }
 
 /// Thrown when web-submit refuses (status + error code from the function).
 class SubmitException implements Exception {
-  SubmitException(this.status, this.code, {this.limit, this.resetsAt});
+  SubmitException(this.status, this.code, {this.limit, this.resetsAt, this.plan});
   final int status;
   final String code;
 
@@ -67,6 +70,9 @@ class SubmitException implements Exception {
 
   /// When the daily quota starts again (midnight UTC+1), with 'quota_exceeded'.
   final DateTime? resetsAt;
+
+  /// The user's plan ('weekly', 'monthly') or null (no plan), with 'quota_exceeded'.
+  final String? plan;
   bool get alreadySubmitted => code == 'already_submitted';
   bool get quotaExceeded => code == 'quota_exceeded';
   @override
@@ -155,6 +161,24 @@ class ExamRepository {
     return row == null ? null : AttemptRecord.fromJson(row);
   }
 
+  /// The texts of the newest Schreiben attempt of [moduleId] that is still
+  /// waiting for its evaluation because the daily limit was reached, or null.
+  Future<Map<String, String>?> heldTexts(String moduleId) async {
+    final row = await _db
+        .from('web_attempts')
+        .select('texts')
+        .eq('module_id', moduleId)
+        .eq('status', 'submitted')
+        .eq('criteria->>evaluationError', 'quota_exceeded')
+        .order('submitted_at', ascending: false)
+        .limit(1)
+        .maybeSingle();
+    final t = row?['texts'];
+    if (t is! Map) return null;
+    final out = {for (final e in t.entries) '${e.key}': '${e.value ?? ''}'};
+    return out.values.any((v) => v.trim().isNotEmpty) ? out : null;
+  }
+
   Future<void> saveTexts(String attemptId, Map<String, String> texts) =>
       _db.from('web_attempts').update({'texts': texts}).eq('id', attemptId);
 
@@ -171,7 +195,8 @@ class ExamRepository {
       final code = details is Map ? '${details['error']}' : '$details';
       throw SubmitException(e.status, code,
           limit: details is Map ? (details['limit'] as num?)?.toInt() : null,
-          resetsAt: details is Map ? DateTime.tryParse('${details['resets_at']}') : null);
+          resetsAt: details is Map ? DateTime.tryParse('${details['resets_at']}') : null,
+          plan: details is Map && details['plan'] is String ? details['plan'] as String : null);
     }
   }
 
@@ -195,7 +220,8 @@ class ExamRepository {
       final code = details is Map ? '${details['error']}' : '$details';
       throw SubmitException(e.status, code,
           limit: details is Map ? (details['limit'] as num?)?.toInt() : null,
-          resetsAt: details is Map ? DateTime.tryParse('${details['resets_at']}') : null);
+          resetsAt: details is Map ? DateTime.tryParse('${details['resets_at']}') : null,
+          plan: details is Map && details['plan'] is String ? details['plan'] as String : null);
     }
   }
 

@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import '../exams/catalog.dart';
 import '../exams/exam_run.dart';
 import '../exams/exam_repository.dart';
+import '../mobile/app_dialogs.dart';
 import '../exams/sprechen_content.dart' show sprechenMax;
 import '../mobile/goethe_widgets.dart';
 import '../mobile/layout.dart';
@@ -94,6 +95,8 @@ class _ResultsState extends State<_Results> {
     setState(() => _retrying = true);
     try {
       await AppScope.read(context).exams.submitSchreiben(a.id, const {}, retry: true);
+    } on SubmitException catch (e) {
+      if (e.quotaExceeded && mounted) await showSchreibenLimitDialog(context, e);
     } catch (_) {}
     if (!mounted) return;
     setState(() {
@@ -144,20 +147,34 @@ class _ResultsState extends State<_Results> {
                 const Text('This usually takes less than a minute. You can leave this page open.',
                     textAlign: TextAlign.center, style: TextStyle(color: GoetheColors.inkSoft, height: 1.5)),
               ] else ...[
-                const Icon(Icons.error_outline_rounded, size: 48, color: GoetheColors.red),
+                Icon(a.quotaHeld ? Icons.hourglass_bottom_rounded : Icons.error_outline_rounded, size: 48,
+                    color: a.quotaHeld ? GoetheColors.accent : GoetheColors.red),
                 const SizedBox(height: 16),
-                const Text('Scoring failed.',
+                Text(a.quotaHeld ? 'Daily limit reached' : 'Scoring failed.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontFamily: serif, fontSize: 20, fontWeight: FontWeight.bold, color: GoetheColors.ink)),
+                    style: const TextStyle(fontFamily: serif, fontSize: 20, fontWeight: FontWeight.bold, color: GoetheColors.ink)),
                 const SizedBox(height: 10),
-                const Text('Your texts are saved. This evaluation was not counted towards your daily limit.',
-                    textAlign: TextAlign.center, style: TextStyle(color: GoetheColors.inkSoft, height: 1.5)),
+                Text(
+                    a.quotaHeld
+                        ? (a.criteria?['plan'] == null
+                            ? 'Free accounts can have ${a.criteria?['limit'] ?? 2} Schreiben texts scored per day. '
+                                'Your texts are saved and wait to be scored: try again tomorrow, or right away with a plan. '
+                                'If you leave, they come back the next time you open this Schreiben.'
+                            : 'Today\'s Schreiben evaluations are used up. Your texts are saved: try again tomorrow.')
+                        : 'Your texts are saved. This evaluation was not counted towards your daily limit.',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: GoetheColors.inkSoft, height: 1.5)),
                 const SizedBox(height: 20),
                 ElevatedButton(
                   onPressed: _retrying ? null : () => _retryEvaluation(a),
                   style: ElevatedButton.styleFrom(backgroundColor: GoetheColors.accent, foregroundColor: Colors.white),
                   child: Text(_retrying ? 'PLEASE WAIT…' : 'TRY AGAIN'),
                 ),
+                if (a.quotaHeld && a.criteria?['plan'] == null)
+                  TextButton(
+                    onPressed: () => showWebAccessSheet(context),
+                    child: const Text('SEE PLANS', style: TextStyle(color: GoetheColors.accent, fontWeight: FontWeight.bold)),
+                  ),
               ],
               const SizedBox(height: 24),
               TextButton(

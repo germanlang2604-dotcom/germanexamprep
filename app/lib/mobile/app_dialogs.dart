@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../config.dart';
+import '../exams/exam_repository.dart' show SubmitException;
 import 'checkout.dart';
 import '../theme.dart' show serif;
 import '../web/browser.dart';
@@ -204,4 +205,36 @@ class WebAccessPanel extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Today's Schreiben evaluations are used up (no plan: 2 a day). Free
+/// accounts get a link to the plans.
+Future<void> showSchreibenLimitDialog(BuildContext context, SubmitException e) {
+  final free = e.plan == null;
+  final at = e.resetsAt?.toLocal();
+  final when = at == null ? 'tomorrow' : 'from ${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}';
+  final text = free
+      ? 'Free accounts can have ${e.limit ?? 2} Schreiben texts scored per day, and today\'s are used up. '
+          'Your texts are saved and nothing is lost: you can have them scored again $when, '
+          'or right away with a plan (Weekly or Monthly).'
+      : 'Today\'s Schreiben evaluations are used up. Your texts are saved: you can have them scored again $when.';
+  return showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: GoetheColors.paper,
+      title: const Text('Daily limit reached', style: TextStyle(fontFamily: serif, fontWeight: FontWeight.bold, color: GoetheColors.ink)),
+      content: Text(text, style: const TextStyle(color: GoetheColors.inkSoft, height: 1.5)),
+      actions: [
+        if (free)
+          TextButton(
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              await showWebAccessSheet(context);
+            },
+            child: const Text('SEE PLANS', style: TextStyle(color: GoetheColors.accent, fontWeight: FontWeight.bold)),
+          ),
+        TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('CONTINUE')),
+      ],
+    ),
+  );
 }

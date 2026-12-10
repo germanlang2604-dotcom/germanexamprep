@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gep_app/exams/schreiben_content.dart';
 
 void main() {
+  mainHeld();
   // Same cases as supabase/functions/web-evaluate/schreiben.test.mjs: the
   // counter in the app and the server count alike.
   test('official word count', () {
@@ -42,5 +43,22 @@ void main() {
     expect(p1.fits(w(501)), isFalse);
     expect(p2.fits('a' * 2800), isTrue);
     expect(p2.fits('a' * 2801), isFalse);
+  });
+}
+
+void mainHeld() {
+  test('texts held back by the daily limit are taken over into empty fields only', () {
+    final content = SchreibenContent({
+      'durationMinutes': 75,
+      'parts': [
+        {'teil': 1, 'kind': 'write_forum', 'situation': 'S1', 'points': ['a'], 'targetWords': 230, 'minWords': 115, 'maxWords': 700, 'maxChars': 5600},
+        {'teil': 2, 'kind': 'write_message', 'situation': 'S2', 'points': ['a'], 'targetWords': 120, 'minWords': 60, 'maxWords': 400, 'maxChars': 3200},
+      ],
+    });
+    final merged = mergeHeldTexts({1: '', 2: 'Schon geschrieben.'}, {'1': 'Alter Text eins.', '2': 'Alter Text zwei.'}, content.parts);
+    expect(merged, {1: 'Alter Text eins.', 2: 'Schon geschrieben.'}); // a field with text is not overwritten
+    expect(mergeHeldTexts({1: '', 2: ''}, {'1': ' ', '2': ''}, content.parts), isNull);
+    final long = List.filled(800, 'Wort').join(' ');
+    expect(mergeHeldTexts({1: '', 2: ''}, {'1': long}, content.parts)![1]!.length, lessThanOrEqualTo(5600));
   });
 }
