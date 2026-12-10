@@ -98,6 +98,7 @@ jobs:
           node --test supabase/functions/web-evaluate/*.test.mjs
           node --test supabase/functions/web-partner/*.test.mjs
           node --test supabase/functions/web-paddle-webhook/*.test.mjs
+          node --test supabase/functions/web-creem-webhook/*.test.mjs
       - name: Edge Functions parse (a syntax error stops the function from starting)
         run: |
           for f in supabase/functions/*/index.ts; do

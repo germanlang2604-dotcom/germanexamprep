@@ -22,7 +22,7 @@ export const WEB_EXAMS: readonly ExamId[] = ['goethe-b2', 'goethe-c1'];
 export const isWeb = (id: ExamId) => WEB_EXAMS.includes(id);
 /** The web app (sign-in and sign-up). */
 export const WEB_APP = 'https://germanexamprep.org/app/';
-/** Web subscription prices in US dollars (Paddle). */
+/** Web subscription prices in US dollars (Creem; Paddle can be switched back on). */
 export const WEB_PRICES = { week: 25, month: 40 };
 
 /** Legal and pricing pages: English and German only; other languages link to English. */

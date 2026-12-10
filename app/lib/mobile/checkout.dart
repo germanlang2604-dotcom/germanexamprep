@@ -1,11 +1,15 @@
-// Buying and managing the web subscription (Paddle Billing).
-//
-// The plan cards open Paddle's overlay checkout with the user's id in
-// customData. Access is opened only by Paddle's webhook on the server
-// (web-paddle-webhook → web_subscriptions); after the checkout the app
-// waits until the server reports a plan (web_my_usage) and then reloads.
-// "Manage Subscription" opens a Paddle customer portal session
-// (web-paddle-portal).
+// Buying and managing the web subscription. The payment provider is chosen
+// on the server (web_config 'payment_provider'):
+// - Creem: web-checkout creates a Creem checkout with the user's id in its
+//   metadata; the browser goes to Creem's checkout page and comes back to
+//   /app/pricing?checkout=done, which waits for the plan;
+// - Paddle: web-checkout answers 'paddle' and the plan cards open Paddle's
+//   overlay checkout with the user's id in customData, as before.
+// Access is opened only by the provider's webhook on the server
+// (web-creem-webhook / web-paddle-webhook → web_subscriptions); after the
+// checkout the app waits until the server reports a plan (web_my_usage).
+// "Manage Subscription" opens the customer portal of the provider of the
+// user's subscription (web-billing-portal).
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +28,29 @@ Future<void> startCheckout(BuildContext context, {required bool monthly}) async 
   final auth = AppScope.read(context);
   final user = auth.user;
   if (user == null) return;
+  Map<String, dynamic> r;
+  try {
+    r = await auth.exams.invoke('web-checkout', {'plan': monthly ? 'monthly' : 'weekly'});
+  } on SubmitException catch (e) {
+    if (!context.mounted) return;
+    _snack(
+        context,
+        switch (e.code) {
+          'already_subscribed' => 'You already have a plan. Use "Manage Subscription" to change it.',
+          'checkout_not_configured' => 'Payments are not available yet. Please try again later.',
+          _ => 'The checkout could not be opened. Please try again.',
+        });
+    return;
+  } catch (_) {
+    if (context.mounted) _snack(context, 'The checkout could not be opened. Please check your internet connection.');
+    return;
+  }
+  final url = r['url'];
+  if (r['provider'] == 'creem' && url is String && url.startsWith('https://')) {
+    // Creem's hosted checkout; it sends the buyer back to /app/pricing?checkout=done.
+    web.window.location.href = url;
+    return;
+  }
   final result = await paddleCheckout(monthly: monthly, email: user.email ?? '', userId: user.id);
   if (!context.mounted) return;
   if (result == 'unavailable') {
@@ -31,13 +58,17 @@ Future<void> startCheckout(BuildContext context, {required bool monthly}) async 
     return;
   }
   if (result != 'completed') return;
-  await showDialog<void>(context: context, barrierDismissible: false, builder: (_) => const _Activation());
+  await showActivation(context);
 }
+
+/// After a checkout: waits until the server has the subscription.
+Future<void> showActivation(BuildContext context) =>
+    showDialog<void>(context: context, barrierDismissible: false, builder: (_) => const _Activation());
 
 Future<void> openManageSubscription(BuildContext context) async {
   final auth = AppScope.read(context);
   try {
-    final r = await auth.exams.invoke('web-paddle-portal', const {});
+    final r = await auth.exams.invoke('web-billing-portal', const {});
     final url = r['url'];
     if (url is String && url.startsWith('https://')) {
       web.window.location.href = url;
@@ -116,7 +147,7 @@ class _ActivationState extends State<_Activation> {
           Text(
             _active!
                 ? 'All web exams are open now.'
-                : 'Your access opens as soon as Paddle confirms the payment, usually within a minute. Reload the page then.',
+                : 'Your access opens as soon as the payment is confirmed, usually within a minute. Reload the page then.',
             textAlign: TextAlign.center,
           ),
       ]),

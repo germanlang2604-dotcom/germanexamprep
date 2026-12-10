@@ -160,7 +160,7 @@ export const en: Dict = {
       weekPer: 'per week · cancel anytime', weekList: ['All web exams, telc and Goethe', 'Sprechen exam simulation 2× per day', 'Schreiben scoring for all exams'],
       monthPer: 'per month · cancel anytime', monthList: ['All web exams, telc and Goethe', 'Sprechen exam simulation 3× per day', 'Schreiben scoring for all exams'],
       openBtn: 'Open the Web App',
-      fine: 'Prices in US dollars; depending on where you live, VAT or sales tax is added at checkout. Payment through Paddle.',
+      fine: 'Prices in US dollars; depending on where you live, VAT or sales tax is added at checkout. Payment through Creem.',
       details: 'Prices, renewal and cancellation',
     },
   },
