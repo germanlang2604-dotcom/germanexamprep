@@ -561,7 +561,7 @@ export const en: Dict = {
     },
     'goethe-c1': {
       title: "Goethe C1 Exam: Structure, Scoring & Online Mock Test",
-      description: "Goethe-Zertifikat C1 explained: four modules, each passed from 60 of 100 points. Lesen 65 min, Hören 40, Schreiben 75, Sprechen 15. Practise online.",
+      description: "Goethe-Zertifikat C1 explained: four modules, each passed from 60 of 100 points. Lesen 65 min, Hören 40, Schreiben 75, Sprechen 20. Practise online.",
       h1: "Goethe C1 exam: structure, scoring and online practice",
       lede: "The Goethe-Zertifikat C1 shows that you can understand demanding, longer texts, express yourself fluently and precisely, and argue in a structured way in writing and in discussion. Practise every module in your browser, including a simulated Sprechen exam.",
       purpose: "C1 is asked for by many universities and employers, for example for degree programmes taught in German and for jobs with high language demands. The Goethe C1 is modular: you can take the four modules together or one at a time.",
@@ -594,12 +594,12 @@ export const en: Dict = {
         sprechen: {
           summary: "A pair exam after 15 minutes of preparation. In the web exam it is simulated: the examiner and your exam partner are simulated, with synthetic voices.",
           teile: [
-            "Give a talk of about four minutes on one of two topics, each with a short text and four points, then answer questions. Listen to your partner’s talk and ask a question about it.",
+            "Give a talk of about five minutes on one of two topics, each with a short text and four points, then answer questions for about two minutes. Listen to your partner’s talk and ask a question about it.",
             "Discuss a topic from a short newspaper text with your partner, exchange arguments and agree on a result at the end.",
           ],
         },
       },
-      scoring: "Each module is scored on its own, out of 100, and you pass it from 60 points. You can take and pass the modules separately. In Sprechen, Teil 1 is worth 44 points (talk 32, questions 12), the discussion 40 and pronunciation 16.",
+      scoring: "Each module is scored on its own, out of 100, and you pass it from 60 points. You can take and pass the modules separately. In Sprechen, Teil 1 is worth 52 points (talk 40, questions 12), the discussion 32 and pronunciation 16.",
       tips: [
         { t: "Watch the small words in Lesen", d: "In Teil 1 every gap tests grammar or fine shades of meaning: connectors, prepositions, fixed phrases. Read the whole sentence before you choose." },
         { t: "Separate “stimmt nicht” from “nichts gesagt”", d: "In Hören Teil 2, “stimmt nicht” means the interview says the opposite; “dazu wird nichts gesagt” means it does not cover the point at all." },

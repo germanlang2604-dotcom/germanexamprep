@@ -560,7 +560,7 @@ export const tr: Dict = {
     },
     'goethe-c1': {
       title: "Goethe C1 Sınavı: Yapı, Puanlama ve Online Deneme",
-      description: "Goethe-Zertifikat C1: dört modül, her biri 100 üzerinden 60 puanla geçilir. Lesen 65 dk, Hören 40, Schreiben 75, Sprechen 15. Online çalışın.",
+      description: "Goethe-Zertifikat C1: dört modül, her biri 100 üzerinden 60 puanla geçilir. Lesen 65 dk, Hören 40, Schreiben 75, Sprechen 20. Online çalışın.",
       h1: "Goethe C1 sınavı: yapı, puanlama ve online çalışma",
       lede: "Goethe-Zertifikat C1, zorlu ve uzun metinleri anlayabildiğinizi, akıcı ve kesin biçimde ifade edebildiğinizi, yazılı ve sözlü olarak düzenli bir şekilde savunabildiğinizi gösterir. Her modülü tarayıcıda çalışın; simüle edilmiş Sprechen sınavı dahil.",
       purpose: "C1’i birçok üniversite ve işveren ister; örneğin Almanca eğitim veren bölümler ve dil gereksinimi yüksek işler için. Goethe C1 moduler bir sınavdır: dört modülü birlikte veya tek tek alabilirsiniz.",
@@ -593,12 +593,12 @@ export const tr: Dict = {
         sprechen: {
           summary: "15 dakika hazırlıktan sonra ikili sınav. Web sınavında simüle edilir: sınav görevlisi ve sınav partneri simüle edilmiştir, sentetik seslerle.",
           teile: [
-            "İki konudan biri hakkında yaklaşık dört dakikalık bir sunum; her konunun kısa bir metni ve dört noktası vardır, ardından sorular gelir. Partnerinizin sunumunu dinleyip bir soru sorarsınız.",
+            "İki konudan biri hakkında yaklaşık beş dakikalık bir sunum; her konunun kısa bir metni ve dört noktası vardır, ardından yaklaşık iki dakika sorular gelir. Partnerinizin sunumunu dinleyip bir soru sorarsınız.",
             "Kısa bir gazete metnindeki konuyu partnerinizle tartışın, argüman alışverişi yapın ve sonunda ortak bir sonuçta uzlaşın.",
           ],
         },
       },
-      scoring: "Her modül ayrı ayrı 100 üzerinden puanlanır ve 60 puanla geçilir. Modülleri ayrı ayrı alıp geçebilirsiniz. Sprechen’de Teil 1 44 puan (sunum 32, sorular 12), tartışma 40 ve telaffuz 16 puandır.",
+      scoring: "Her modül ayrı ayrı 100 üzerinden puanlanır ve 60 puanla geçilir. Modülleri ayrı ayrı alıp geçebilirsiniz. Sprechen’de Teil 1 52 puan (sunum 40, sorular 12), tartışma 32 ve telaffuz 16 puandır.",
       tips: [
         { t: "Lesen’de küçük kelimelere dikkat edin", d: "Teil 1’de her boşluk dilbilgisini veya ince anlam farklarını ölçer: bağlaçlar, edatlar, kalıp ifadeler. Seçmeden önce cümlenin tamamını okuyun." },
         { t: "“stimmt nicht” ile “nichts gesagt”ı ayırın", d: "Hören Teil 2’de “stimmt nicht”, röportajda tersinin söylendiği anlamına gelir; “dazu wird nichts gesagt” ise konunun hiç geçmediği anlamına gelir." },

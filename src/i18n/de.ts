@@ -561,7 +561,7 @@ export const de: Dict = {
     },
     'goethe-c1': {
       title: "Goethe C1 Prüfung: Aufbau, Bewertung & Online-Probetest",
-      description: "Goethe-Zertifikat C1 erklärt: vier Module, jedes ab 60 von 100 Punkten bestanden. Lesen 65 Min., Hören 40, Schreiben 75, Sprechen 15. Online üben.",
+      description: "Goethe-Zertifikat C1 erklärt: vier Module, jedes ab 60 von 100 Punkten bestanden. Lesen 65 Min., Hören 40, Schreiben 75, Sprechen 20. Online üben.",
       h1: "Goethe C1 Prüfung: Aufbau, Bewertung und Online-Training",
       lede: "Das Goethe-Zertifikat C1 zeigt, dass Sie anspruchsvolle, längere Texte verstehen, sich fließend und präzise ausdrücken und schriftlich wie im Gespräch strukturiert argumentieren können. Üben Sie jedes Modul im Browser, auch eine simulierte Sprechen-Prüfung.",
       purpose: "C1 verlangen viele Hochschulen und Arbeitgeber, zum Beispiel für deutschsprachige Studiengänge und für Stellen mit hohen sprachlichen Anforderungen. Das Goethe-Zertifikat C1 ist modular: Sie können die vier Module zusammen oder einzeln ablegen.",
@@ -594,12 +594,12 @@ export const de: Dict = {
         sprechen: {
           summary: "Eine Paarprüfung nach 15 Minuten Vorbereitung. In der Web-Prüfung wird sie simuliert: Prüferin und Prüfungspartner sind simuliert, mit synthetischen Stimmen.",
           teile: [
-            "Ein Vortrag von etwa vier Minuten zu einem von zwei Themen, jeweils mit kurzem Text und vier Punkten, danach Fragen. Sie hören den Vortrag Ihres Partners und stellen eine Frage dazu.",
+            "Ein Vortrag von etwa fünf Minuten zu einem von zwei Themen, jeweils mit kurzem Text und vier Punkten, danach etwa zwei Minuten Fragen. Sie hören den Vortrag Ihres Partners und stellen eine Frage dazu.",
             "Eine Diskussion mit Ihrem Partner zu einem kurzen Zeitungstext: Argumente austauschen und sich am Ende auf ein Ergebnis einigen.",
           ],
         },
       },
-      scoring: "Jedes Modul wird einzeln mit 100 Punkten bewertet und ist ab 60 Punkten bestanden. Sie können die Module einzeln ablegen und bestehen. In Sprechen zählt Teil 1 44 Punkte (Vortrag 32, Fragen 12), die Diskussion 40 und die Aussprache 16.",
+      scoring: "Jedes Modul wird einzeln mit 100 Punkten bewertet und ist ab 60 Punkten bestanden. Sie können die Module einzeln ablegen und bestehen. In Sprechen zählt Teil 1 52 Punkte (Vortrag 40, Fragen 12), die Diskussion 32 und die Aussprache 16.",
       tips: [
         { t: "In Lesen auf die kleinen Wörter achten", d: "In Teil 1 prüft jede Lücke Grammatik oder feine Bedeutungsunterschiede: Konnektoren, Präpositionen, feste Wendungen. Lesen Sie den ganzen Satz, bevor Sie wählen." },
         { t: "„stimmt nicht“ und „nichts gesagt“ unterscheiden", d: "In Hören Teil 2 heißt „stimmt nicht“, dass im Interview das Gegenteil gesagt wird; „dazu wird nichts gesagt“ heißt, dass der Punkt gar nicht vorkommt." },
