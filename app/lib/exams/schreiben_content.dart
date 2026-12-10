@@ -77,3 +77,17 @@ int countWords(String text) {
   final word = RegExp(r'[\p{L}\p{N}]', unicode: true);
   return t.split(RegExp(r'\s+')).where(word.hasMatch).length;
 }
+
+/// Texts held back by the daily evaluation limit, taken over into the empty
+/// fields of [current] (within the length caps). Null when nothing is taken.
+Map<int, String>? mergeHeldTexts(Map<int, String> current, Map<String, String> held, List<SchreibenPart> parts) {
+  final out = Map<int, String>.from(current);
+  var any = false;
+  for (final p in parts) {
+    final t = held['${p.teil}'] ?? '';
+    if (t.trim().isEmpty || (out[p.teil] ?? '').trim().isNotEmpty) continue;
+    out[p.teil] = p.fits(t) ? t : t.substring(0, t.length.clamp(0, p.maxChars));
+    any = true;
+  }
+  return any ? out : null;
+}

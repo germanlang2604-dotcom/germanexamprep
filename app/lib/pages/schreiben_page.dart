@@ -84,13 +84,24 @@ class _LoaderState extends State<_Loader> {
             return;
           }
           final now = await auth.exams.serverNow();
+          // Texts handed in earlier that are still waiting for their evaluation
+          // (daily limit reached) are taken over, so they can be handed in again.
+          final held = await auth.exams.heldTexts(s.module.id).catchError((Object _) => null);
           if (!mounted) return;
-          setState(() => _session = SchreibenSession(
-                repo: auth.exams,
-                content: s.schreiben!,
-                attempt: s.inProgress!,
-                clockOffset: now.difference(DateTime.now()),
-              ));
+          final session = SchreibenSession(
+            repo: auth.exams,
+            content: s.schreiben!,
+            attempt: s.inProgress!,
+            clockOffset: now.difference(DateTime.now()),
+          );
+          final restored = held != null && session.restore(held);
+          setState(() => _session = session);
+          if (restored) {
+            ScaffoldMessenger.maybeOf(context)?.showSnackBar(const SnackBar(
+              content: Text('Your texts that were not scored yet (daily limit) have been restored. You can hand them in again.'),
+              duration: Duration(seconds: 8),
+            ));
+          }
       }
     } catch (_) {
       if (mounted) setState(() => _message = 'The exam could not be loaded. Please check your internet connection.');
@@ -311,15 +322,10 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
       if (e.alreadySubmitted) {
         await _after(s.attempt.id);
       } else if (e.quotaExceeded) {
-        await showDialog<void>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('Evaluation not possible right now'),
-            content: const Text('No more Schreiben evaluations are possible right now. Your texts are saved; '
-                'please hand them in later.'),
-            actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
-          ),
-        );
+        // The texts are kept on the server as a handed-in attempt waiting for
+        // its evaluation; the exam goes on.
+        await showSchreibenLimitDialog(context, e);
+        if (mounted) await _after(s.attempt.id);
       } else {
         _snack('Submission failed. Please try again.', GoetheColors.red);
         if (auto) Timer(const Duration(seconds: 10), () => _submit(auto: true));
@@ -749,3 +755,4 @@ class _CapFormatter extends TextInputFormatter {
     return oldValue;
   }
 }
+

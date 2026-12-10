@@ -1,7 +1,8 @@
 // Daily quotas (web_usage + web_config): migrations 20261206120000 and
 // 20261207160000 (rules of the mobile app). Only the speaking exam has a
 // visible limit, per plan (Weekly 2, Monthly 3, manual grant = Monthly, no
-// plan 0, testers 10); Schreiben has a hidden safety cap (30, testers 50);
+// plan 0, testers 10); Schreiben: no plan 2 a day (migration 20261210140000),
+// plans a hidden safety cap (30), testers 50;
 // the day starts at midnight UTC+1; web_start_speaking starts an exam and
 // takes one session in one locked step. Clients only read their own use.
 import fs from 'fs';
@@ -45,11 +46,17 @@ check('upgrade to monthly the same day: one more (used ones stay counted, as in 
 await one(`select public.web_give_back_usage('${M}', 'speaking_sessions')`);
 check('give back frees one', await takeN(M, 'speaking_sessions', 2) === 1);
 
-// Schreiben: hidden safety cap
-check('Schreiben: hidden safety cap 30 a day', await takeN(N, 'evaluations', 31) === 30);
+// Schreiben: no plan 2 a day (free preview keeps its scoring); plans keep the hidden cap 30; testers 50
+check('Schreiben without a plan: 2 a day', await takeN(N, 'evaluations', 3) === 2);
+check('Schreiben Weekly Pass: hidden safety cap 30 a day', await takeN(U, 'evaluations', 31) === 30);
+check('Schreiben Monthly Premium: 30 a day', await takeN(M, 'evaluations', 31) === 30);
+check('Schreiben manual grant: 30 a day', await takeN(G, 'evaluations', 31) === 30);
 check('tester: 50 a day', await takeN(T, 'evaluations', 51) === 50);
-await db.exec(`update public.web_config set value = '32' where key = 'evaluations_per_day'`);
+await db.exec(`update public.web_config set value = '3' where key = 'evaluations_per_day_none'`);
 check('limit comes from web_config', await take(N) === true);
+await db.exec(`delete from public.web_config where key = 'evaluations_per_day_weekly'`);
+const [fb] = await one(`select public.web_usage_limit('${U}', 'evaluations') as l`);
+check('a plan without its own key falls back to evaluations_per_day (30)', fb.l === 30);
 let bad = 'ok'; try { await take(N, 'x'); } catch (e) { bad = e.code; }
 check('unknown kind refused', bad === '22023');
 
@@ -87,7 +94,7 @@ async function asUser(uid, sql) {
 const mine = await asUser(W, `select public.web_my_usage() as u`);
 const u = mine.rows?.[0].u;
 check('user reads own use, limits, plan and when it starts again',
-  u?.speaking_sessions.used === 2 && u.speaking_sessions.limit === 2 && u.plan === 'weekly' && u.evaluations.limit === 32 && typeof u.resets_at === 'string');
+  u?.speaking_sessions.used === 2 && u.speaking_sessions.limit === 2 && u.plan === 'weekly' && u.evaluations.limit === 30 && typeof u.resets_at === 'string');
 check('users cannot take quota themselves', (await asUser(W, `select public.web_take_usage('${W}', 'evaluations')`)).err === '42501');
 check('users cannot start speaking through the database', (await asUser(W, `select public.web_start_speaking('${W}', '${att[2].id}', ${tr})`)).err === '42501');
 check('users cannot give back', (await asUser(W, `select public.web_give_back_usage('${W}', 'evaluations')`)).err === '42501');
