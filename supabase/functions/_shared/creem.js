@@ -100,9 +100,27 @@ export function intervalFor(product, ids = {}) {
 
 const iso = (v) => {
   if (v == null || v === '') return null;
-  const d = typeof v === 'number' ? new Date(v) : new Date(String(v));
+  let d;
+  if (typeof v === 'number' || /^\d+$/.test(String(v))) {
+    const n = Number(v);
+    d = new Date(n < 1e12 ? n * 1000 : n); // seconds or milliseconds
+  } else {
+    d = new Date(String(v));
+  }
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 };
+
+/**
+ * When the event happened, for ordering: its created_at (seconds or ms),
+ * or [now] when it is missing or not plausible (before 2024), so that a
+ * stray value never makes a new event look old.
+ */
+export function eventTime(event, now = new Date()) {
+  const t = iso(event?.created_at);
+  const ms = t ? Date.parse(t) : NaN;
+  if (!Number.isFinite(ms) || ms < Date.UTC(2024, 0, 1)) return now.toISOString();
+  return t;
+}
 
 /**
  * The web_subscriptions values for an event, or null when the event has no
@@ -113,7 +131,7 @@ const iso = (v) => {
 export function subscriptionRow(event, existing, { productIds = {}, graceDays = 7, now = new Date() } = {}) {
   const sub = subscriptionOf(event);
   if (!sub || typeof sub.id !== 'string') return null;
-  const at = iso(event.created_at) ?? now.toISOString();
+  const at = eventTime(event, now);
   if (existing?.last_event_at && new Date(existing.last_event_at) > new Date(at)) return null;
   const o = event.object ?? {};
   const product = typeof sub.product === 'object' && sub.product ? sub.product : (o.product ?? sub.product);

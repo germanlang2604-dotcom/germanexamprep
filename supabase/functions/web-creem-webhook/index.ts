@@ -35,7 +35,10 @@ Deno.serve(async (req) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const { data: seen } = await admin.from('web_webhook_events').select('event_id').eq('event_id', id).maybeSingle();
-  if (seen) return json(200, { ok: true, duplicate: true });
+  if (seen) {
+    console.log(JSON.stringify({ event: id, type, note: 'duplicate' }));
+    return json(200, { ok: true, duplicate: true });
+  }
 
   let note: string | undefined;
   const sub = HANDLED_EVENTS.has(type) ? subscriptionOf(event) : null;
@@ -63,5 +66,7 @@ Deno.serve(async (req) => {
     note = 'no_subscription';
   }
   await admin.from('web_webhook_events').insert({ event_id: id, type });
+  // One line per event in the function log (no personal data): what was done.
+  console.log(JSON.stringify({ event: id, type, created_at: event.created_at ?? null, subscription: sub?.id ?? null, note: note ?? 'applied' }));
   return json(200, { ok: true, ...(note ? { note } : {}) });
 });
