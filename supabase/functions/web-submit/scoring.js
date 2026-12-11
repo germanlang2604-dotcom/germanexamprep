@@ -154,6 +154,32 @@ export function scoreLesen({ answers, solutions }) {
     if (ok) { p.correct += 1; raw += 1; }
     parts.set(teil, p);
   }
+  // telc: every item has its own points (solutions.weights); the module's
+  // score is the sum of the points of the right answers, out of maxPoints.
+  // There is no pass mark per module: telc passes the written exam as a
+  // whole (telcB2Result).
+  if (solutions.weights) {
+    let points = 0;
+    for (const p of parts.values()) p.points = 0;
+    for (const id of ids) {
+      const sol = solutions.answers[id];
+      const ok = free.has(id) ? given[id] !== undefined && matchFreeText(given[id], sol) : given[id] === sol;
+      const w = Number(solutions.weights[id] ?? 0);
+      const p = parts.get(Number(solutions.teilOf?.[id] ?? 0));
+      p.maxPoints = (p.maxPoints ?? 0) + w;
+      if (ok) { points += w; p.points += w; }
+    }
+    const maxPoints = Number(solutions.maxPoints ?? Object.values(solutions.weights).reduce((a, b) => a + Number(b), 0));
+    return {
+      answers: given,
+      raw,
+      score: points,
+      criteria: {
+        parts: [...parts.values()].sort((a, b) => a.teil - b.teil),
+        raw, maxRaw: ids.length, points, maxPoints, weighted: true,
+      },
+    };
+  }
   const max = ids.length;
   const score = max === 30 ? LESEN_TABLE[raw] : Math.round((raw / max) * 100);
   return {
@@ -165,5 +191,47 @@ export function scoreLesen({ answers, solutions }) {
       raw, maxRaw: max, passMark: PASS_MARK,
       passed: score >= PASS_MARK, predicate: predicate(score),
     },
+  };
+}
+
+// ------------------------------------------------------------ telc Deutsch B2
+// Written exam: Leseverstehen 75 + Sprachbausteine 30 + Hörverstehen 75 +
+// Schriftlicher Ausdruck 45 = 225, passed from 135 (60 %); oral exam 75,
+// passed from 45 (60 %). Both parts must be passed. Grade from the total
+// (300): 270–300 sehr gut, 240–269.5 gut, 210–239.5 befriedigend,
+// 180–209.5 ausreichend.
+export const TELC_B2 = {
+  max: { lesen: 75, sprachbausteine: 30, hoeren: 75, schreiben: 45, sprechen: 75 },
+  written: ['lesen', 'sprachbausteine', 'hoeren', 'schreiben'],
+  writtenMax: 225, writtenPass: 135, oralMax: 75, oralPass: 45, totalMax: 300,
+};
+
+export function telcGrade(total) {
+  if (total >= 270) return 'sehr gut';
+  if (total >= 240) return 'gut';
+  if (total >= 210) return 'befriedigend';
+  if (total >= 180) return 'ausreichend';
+  return 'nicht bestanden';
+}
+
+/**
+ * The result of a whole telc B2 exam from the points of its modules
+ * (null or missing = not taken: counted as 0, and the result is "complete"
+ * only when every module has points).
+ */
+export function telcB2Result(points) {
+  const p = (m) => Math.max(0, Math.min(TELC_B2.max[m], Number(points?.[m] ?? 0) || 0));
+  const written = TELC_B2.written.reduce((n, m) => n + p(m), 0);
+  const oral = p('sprechen');
+  const total = written + oral;
+  const writtenPassed = written >= TELC_B2.writtenPass;
+  const oralPassed = oral >= TELC_B2.oralPass;
+  const passed = writtenPassed && oralPassed && total >= 180;
+  return {
+    written, writtenMax: TELC_B2.writtenMax, writtenPassed,
+    oral, oralMax: TELC_B2.oralMax, oralPassed,
+    total, totalMax: TELC_B2.totalMax,
+    passed, grade: passed ? telcGrade(total) : 'nicht bestanden',
+    complete: Object.keys(TELC_B2.max).every((m) => points?.[m] != null),
   };
 }

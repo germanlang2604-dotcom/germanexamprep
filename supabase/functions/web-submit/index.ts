@@ -99,7 +99,8 @@ Deno.serve(async (req) => {
   }
   if (mod.module === 'schreiben') return submitSchreiben(admin, user.id, attempt, mod, body, cors, Boolean(retrying));
   if (mod.module === 'sprechen') return submitSprechen(admin, attempt, body, cors, Boolean(retrying));
-  if (mod.module !== 'lesen' && mod.module !== 'hoeren') return reply(400, { error: 'module_not_supported_yet' }, cors);
+  // Lesen, Hören and the telc Sprachbausteine: answer keys, scored here.
+  if (!['lesen', 'hoeren', 'sprachbausteine'].includes(mod.module)) return reply(400, { error: 'module_not_supported_yet' }, cors);
 
   const { data: sol } = await admin.from('web_solutions').select('solutions').eq('module_id', mod.id).single();
   if (!sol) return reply(500, { error: 'solutions_missing' }, cors);
