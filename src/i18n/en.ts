@@ -221,6 +221,8 @@ export const en: Dict = {
       startNote: "Free account. Exam 1 Lesen, Hören and Schreiben are free. No app needed.",
       ctaTitle: (e) => `Take the full ${e.short} mock exam in your browser`,
       ctaText: "Four modules with the official timings. Lesen and Hören are scored at once; Schreiben and Sprechen are scored automatically against the official criteria, with feedback. Sprechen is a simulation of the pair exam, with a simulated examiner and exam partner.",
+      startNoteTelc: "Free account. Exam 1 Leseverstehen, Sprachbausteine, Hörverstehen and Schriftlicher Ausdruck are free. No app needed.",
+      ctaTextTelc: "Five parts with the official timings: Leseverstehen, Sprachbausteine, Hörverstehen, Schriftlicher Ausdruck and Mündlicher Ausdruck. The reading, grammar and listening tasks are scored at once; the letter and the oral exam are scored automatically against the official telc criteria, with feedback. The oral exam is a simulation of the pair exam, with a simulated examiner and exam partner.",
       priceTitle: "Web plans",
       week: "Week", month: "Month", perWeek: "per week", perMonth: "per month",
       limitWeek: "Sprechen exam simulation: 2 times per day; Schreiben scoring for all exams", limitMonth: "Sprechen exam simulation: 3 times per day; Schreiben scoring for all exams",

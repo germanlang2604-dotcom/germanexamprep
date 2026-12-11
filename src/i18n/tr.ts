@@ -220,6 +220,8 @@ export const tr: Dict = {
       startNote: "Ücretsiz hesap. Exam 1 Lesen, Hören ve Schreiben ücretsiz. Uygulama gerekmez.",
       ctaTitle: (e) => `Tam ${e.short} deneme sınavı tarayıcınızda`,
       ctaText: "Resmî sürelerle dört modül. Lesen ve Hören hemen puanlanır; Schreiben ve Sprechen resmî kriterlere göre otomatik puanlanır ve geri bildirim verilir. Sprechen, simüle edilmiş bir sınav görevlisi ve sınav partneriyle ikili sınavın simülasyonudur.",
+      startNoteTelc: "Ücretsiz hesap. Exam 1 Leseverstehen, Sprachbausteine, Hörverstehen ve Schriftlicher Ausdruck ücretsiz. Uygulama gerekmez.",
+      ctaTextTelc: "Resmî sürelerle beş bölüm: Leseverstehen, Sprachbausteine, Hörverstehen, Schriftlicher Ausdruck ve Mündlicher Ausdruck. Okuma, dilbilgisi ve dinleme görevleri hemen puanlanır; mektup ve sözlü sınav resmî telc kriterlerine göre otomatik puanlanır ve geri bildirim verilir. Sözlü sınav, simüle edilmiş bir sınav görevlisi ve sınav partneriyle ikili sınavın simülasyonudur.",
       priceTitle: "Web planları",
       week: "Hafta", month: "Ay", perWeek: "haftalık", perMonth: "aylık",
       limitWeek: "Sprechen sınav simülasyonu: günde 2 kez; tüm sınavlarda Schreiben puanlaması", limitMonth: "Sprechen sınav simülasyonu: günde 3 kez; tüm sınavlarda Schreiben puanlaması",

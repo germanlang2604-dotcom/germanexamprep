@@ -221,6 +221,8 @@ export const de: Dict = {
       startNote: "Kostenloses Konto. Exam 1 Lesen, Hören und Schreiben sind gratis. Keine App nötig.",
       ctaTitle: (e) => `Die komplette ${e.short}-Probeprüfung im Browser`,
       ctaText: "Vier Module mit den offiziellen Zeiten. Lesen und Hören werden sofort ausgewertet; Schreiben und Sprechen werden automatisch nach den offiziellen Kriterien bewertet, mit Rückmeldung. Sprechen ist eine Simulation der Paarprüfung mit simulierter Prüferin und Prüfungspartnerin.",
+      startNoteTelc: "Kostenloses Konto. Exam 1 Leseverstehen, Sprachbausteine, Hörverstehen und Schriftlicher Ausdruck sind gratis. Keine App nötig.",
+      ctaTextTelc: "Fünf Teile mit den offiziellen Zeiten: Leseverstehen, Sprachbausteine, Hörverstehen, Schriftlicher Ausdruck und Mündlicher Ausdruck. Lesen, Sprachbausteine und Hören werden sofort ausgewertet; Brief und mündliche Prüfung werden automatisch nach den offiziellen telc-Kriterien bewertet, mit Rückmeldung. Die mündliche Prüfung ist eine Simulation der Paarprüfung mit simulierter Prüferin und Prüfungspartner.",
       priceTitle: "Web-Tarife",
       week: "Woche", month: "Monat", perWeek: "pro Woche", perMonth: "pro Monat",
       limitWeek: "Simulation der Sprechen-Prüfung: 2-mal pro Tag; Schreiben-Bewertung für alle Prüfungen", limitMonth: "Simulation der Sprechen-Prüfung: 3-mal pro Tag; Schreiben-Bewertung für alle Prüfungen",

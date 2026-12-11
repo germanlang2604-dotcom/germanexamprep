@@ -226,6 +226,8 @@ export const ru: Dict = {
       startNote: "Бесплатный аккаунт. Exam 1 Lesen, Hören и Schreiben бесплатны. Приложение не нужно.",
       ctaTitle: (e) => `Полный пробный экзамен ${e.short} в браузере`,
       ctaText: "Четыре модуля с официальным временем. Lesen и Hören оцениваются сразу; Schreiben и Sprechen оцениваются автоматически по официальным критериям, с обратной связью. Sprechen — это симуляция парного экзамена с симулированными экзаменатором и партнёром по экзамену.",
+      startNoteTelc: "Бесплатный аккаунт. Exam 1 Leseverstehen, Sprachbausteine, Hörverstehen и Schriftlicher Ausdruck бесплатны. Приложение не нужно.",
+      ctaTextTelc: "Пять частей с официальным временем: Leseverstehen, Sprachbausteine, Hörverstehen, Schriftlicher Ausdruck и Mündlicher Ausdruck. Чтение, грамматика и аудирование оцениваются сразу; письмо и устный экзамен оцениваются автоматически по официальным критериям telc, с обратной связью. Устный экзамен — симуляция парного экзамена с симулированными экзаменатором и партнёром.",
       priceTitle: "Веб-тарифы",
       week: "Неделя", month: "Месяц", perWeek: "в неделю", perMonth: "в месяц",
       limitWeek: "Симуляция экзамена Sprechen: 2 раза в день; оценка Schreiben для всех экзаменов", limitMonth: "Симуляция экзамена Sprechen: 3 раза в день; оценка Schreiben для всех экзаменов",

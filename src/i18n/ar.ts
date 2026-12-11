@@ -226,6 +226,8 @@ export const ar: Dict = {
       startNote: "حساب مجاني. Exam 1 Lesen وHören وSchreiben مجانية. لا حاجة إلى تطبيق.",
       ctaTitle: (e) => `امتحان ${e.short} التجريبي كاملًا في متصفحك`,
       ctaText: "أربع وحدات بالأوقات الرسمية. يُصحَّح Lesen وHören فورًا، ويُقيَّم Schreiben وSprechen تلقائيًا وفق المعايير الرسمية مع ملاحظات. وSprechen محاكاة للامتحان الثنائي مع ممتحِنة وشريك امتحان افتراضيين.",
+      startNoteTelc: "حساب مجاني. Exam 1 Leseverstehen وSprachbausteine وHörverstehen وSchriftlicher Ausdruck مجانية. لا حاجة إلى تطبيق.",
+      ctaTextTelc: "خمسة أجزاء بالأوقات الرسمية: Leseverstehen وSprachbausteine وHörverstehen وSchriftlicher Ausdruck وMündlicher Ausdruck. تُصحَّح مهام القراءة والقواعد والاستماع فورًا، وتُقيَّم الرسالة والامتحان الشفهي تلقائيًا وفق معايير telc الرسمية مع ملاحظات. والامتحان الشفهي محاكاة للامتحان الثنائي مع ممتحِنة وشريك امتحان افتراضيين.",
       priceTitle: "خطط الويب",
       week: "أسبوع", month: "شهر", perWeek: "أسبوعيًا", perMonth: "شهريًا",
       limitWeek: "محاكاة امتحان Sprechen: مرتان في اليوم؛ تقييم Schreiben لجميع الامتحانات", limitMonth: "محاكاة امتحان Sprechen: 3 مرات في اليوم؛ تقييم Schreiben لجميع الامتحانات",

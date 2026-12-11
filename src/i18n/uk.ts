@@ -226,6 +226,8 @@ export const uk: Dict = {
       startNote: "Безкоштовний акаунт. Exam 1 Lesen, Hören і Schreiben безкоштовні. Застосунок не потрібен.",
       ctaTitle: (e) => `Повний пробний іспит ${e.short} у браузері`,
       ctaText: "Чотири модулі з офіційним часом. Lesen і Hören оцінюються одразу; Schreiben і Sprechen оцінюються автоматично за офіційними критеріями, з відгуком. Sprechen — це симуляція парного іспиту із симульованими екзаменаторкою та партнером по іспиту.",
+      startNoteTelc: "Безкоштовний акаунт. Exam 1 Leseverstehen, Sprachbausteine, Hörverstehen і Schriftlicher Ausdruck безкоштовні. Застосунок не потрібен.",
+      ctaTextTelc: "П'ять частин з офіційним часом: Leseverstehen, Sprachbausteine, Hörverstehen, Schriftlicher Ausdruck і Mündlicher Ausdruck. Читання, граматика й аудіювання оцінюються одразу; лист і усний іспит оцінюються автоматично за офіційними критеріями telc, з відгуком. Усний іспит — симуляція парного іспиту із симульованими екзаменаторкою та партнером.",
       priceTitle: "Веб-тарифи",
       week: "Тиждень", month: "Місяць", perWeek: "на тиждень", perMonth: "на місяць",
       limitWeek: "Симуляція іспиту Sprechen: 2 рази на день; оцінювання Schreiben для всіх іспитів", limitMonth: "Симуляція іспиту Sprechen: 3 рази на день; оцінювання Schreiben для всіх іспитів",
