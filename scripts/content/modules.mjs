@@ -88,7 +88,7 @@ export function answerKeyOf(module, solutions, level = 'b2', provider = 'goethe'
   return converterOf(level, module, provider)?.key(solutions) ?? '';
 }
 
-export function convertModule(src, name = '', { provider = 'goethe', level = 'b2', published = true, mediaPath } = {}) {
+export function convertModule(src, name = '', { provider = 'goethe', level = 'b2', published = true, mediaPath, audioSeconds } = {}) {
   const levels = PROVIDER_LEVELS[provider] ?? [];
   if (!levels.includes(level)) return { errors: [`${name}: ${provider} level must be one of ${levels.join(', ') || '(none)'}`] };
   const c = converterOf(level, src.module, provider);
@@ -97,7 +97,7 @@ export function convertModule(src, name = '', { provider = 'goethe', level = 'b2
   if (!isMediaFolder(mediaPath, provider, level)) return { errors: [`${name}: media folder must be ${provider}/${level}/<32+ random URL-safe chars>/`] };
   const meta = { provider, level, exam_number: src.exam, module: src.module,
     is_free: FREE[`${provider}-${level}-${src.exam}-${src.module}`] === true, published };
-  const { content, solutions } = c.convert(src, { provider, level, mediaPath, commonPath: commonFolder(provider, level) });
+  const { content, solutions } = c.convert(src, { provider, level, mediaPath, commonPath: commonFolder(provider, level), audioSeconds });
   const errors = c.validate(src, { content, solutions });
   const bytes = Buffer.byteLength(JSON.stringify(content));
   return { meta, content, solutions, errors,

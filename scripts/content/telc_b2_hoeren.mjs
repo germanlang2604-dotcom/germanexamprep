@@ -16,10 +16,14 @@ import { MEDIA_BASE } from './lesen.mjs';
 import { audioFile, FORBIDDEN_HOEREN_KEYS } from './hoeren.mjs';
 import { TELC_B2_MAX, weightsOf, words, findForbidden, itemsOf, checkRange, hasExample } from './telc_b2_common.mjs';
 
-// Module time: telc gives "ca. 20 Minuten" for the Hörverstehen; the clock
-// runs a few minutes longer than the recordings so that it never runs out
-// while one plays (to be checked against the real recordings).
-export const TELC_HOEREN_MINUTES = 25;
+// Module time: telc gives "ca. 20 Minuten" (the official recording runs
+// 18:28). With the length of the three recordings (audioSeconds, from the
+// produced files) the clock is that plus a buffer of a few seconds, rounded
+// up to whole minutes; without it, 20 minutes.
+export const TELC_HOEREN_MINUTES = 20;
+export const TELC_HOEREN_BUFFER_SEC = 10;
+export const telcHoerenMinutes = (audioSeconds) =>
+  (Number(audioSeconds) > 0 ? Math.ceil((Number(audioSeconds) + TELC_HOEREN_BUFFER_SEC) / 60) : TELC_HOEREN_MINUTES);
 
 export const TELC_HOEREN_PARTS = [
   { teil: 1, kind: 'listen_rf', items: [41, 45] },
@@ -32,11 +36,11 @@ const AGES = ['jung', 'mittel', 'älter'];
 const joined = (rows) => (rows ?? []).map((r) => r.text ?? '').join(' ');
 const voices = (speakers) => (speakers ?? []).map((s) => ({ label: s.label, gender: s.gender, age: s.age, ...(s.channel ? { channel: s.channel } : {}) }));
 
-export function convertTelcHoeren(src, { provider = 'telc', level = 'b2', mediaPath, commonPath }) {
+export function convertTelcHoeren(src, { provider = 'telc', level = 'b2', mediaPath, commonPath, audioSeconds }) {
   const teile = [src.teil1, src.teil2, src.teil3];
   const content = {
     type: 'hoeren', provider, level, exam: src.exam, module: 'hoeren',
-    durationMinutes: TELC_HOEREN_MINUTES, itemCount: 20, maxPoints: TELC_B2_MAX.hoeren,
+    durationMinutes: telcHoerenMinutes(audioSeconds), itemCount: 20, maxPoints: TELC_B2_MAX.hoeren,
     mediaBase: MEDIA_BASE, mediaPath, commonPath,
     parts: TELC_HOEREN_PARTS.map((p, n) => {
       const t = teile[n] ?? {};
@@ -120,8 +124,14 @@ export function validateTelcHoeren(src, { content, solutions }) {
     }
   });
 
-  // Teil 1: every item in exactly one news row; evidence in that row.
+  // Teil 1: news 1–6 (filler news without an item); every item in one news; evidence there.
   const rows1 = src.teil1.transcript ?? [];
+  const news = [...new Set(rows1.map((r) => r.news))];
+  if (news.some((n) => !Number.isInteger(n) || n < 1 || n > 6)) fail(`Teil 1: transcript news must be numbers 1–6, got ${news.join(',')}`);
+  for (const i of i1) {
+    const ns = new Set(rows1.filter((r) => r.item != null && String(r.item) === i.id).map((r) => r.news));
+    if (ns.size > 1) fail(`Teil 1 item ${i.id}: belongs to more than one news`);
+  }
   for (const i of i1) {
     const rows = rows1.filter((r) => r.item != null && String(r.item) === i.id);
     if (!rows.length) fail(`Teil 1 item ${i.id}: no news in the transcript`);
