@@ -8,7 +8,8 @@ const pages: PageRef[] = [
   ...EXAM_IDS.map((id) => ({ kind: 'exam' as const, id })),
   ...LEGAL_IDS.map((id) => ({ kind: 'legal' as const, id })),
 ];
-const lastmod = '2026-12-05';
+// The build date (UTC): the site is rebuilt and deployed on every change.
+const lastmod = new Date().toISOString().slice(0, 10);
 
 export const GET: APIRoute = () => {
   const urls = pages.flatMap((page) => {
