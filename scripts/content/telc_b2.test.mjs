@@ -70,6 +70,7 @@ export function telcHoeren() {
       situation: 'Nachrichten', rubric: 'Sie hören fünf Nachrichten.', readingNote: 'Sie haben 30 Sekunden Zeit.',
       optionLabels: { r: 'richtig', f: 'falsch' }, speakers,
       transcript: [
+        { speaker: 'Anna', text: 'Nachrichten.' },
         ...[41, 42, 43, 44, 45].map((n, i) => ({ news: i + 1, item: n, speaker: 'Anna', text: `Meldung ${n}. ${said(n)}` })),
         { news: 6, item: null, speaker: 'Anna', text: 'Zum Schluss das Wetter.' },
       ],
