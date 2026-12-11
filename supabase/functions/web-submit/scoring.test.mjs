@@ -106,3 +106,50 @@ test('scoring with free-text items (C1-ready): kept as written, matched flexibly
   assert.equal(long.raw, 0);
   assert.deepEqual(long.answers, {});
 });
+
+// ------------------------------------------------------------ telc Deutsch B2
+import { telcB2Result, telcGrade } from './scoring.js';
+
+// A made-up 20-item telc Leseverstehen key with the official weights.
+const tIds = Array.from({ length: 20 }, (_, i) => String(i + 1));
+const tSolutions = {
+  answers: Object.fromEntries(tIds.map((id, i) => [id, i === 11 ? 'x' : 'abcdefghijkl'[i % 12]])),
+  teilOf: Object.fromEntries(tIds.map((id) => [id, Number(id) <= 5 ? 1 : Number(id) <= 10 ? 2 : 3])),
+  weights: Object.fromEntries(tIds.map((id) => [id, Number(id) <= 10 ? 5 : 2.5])),
+  maxPoints: 75,
+};
+
+test('telc: weighted points per item (5 / 5 / 2.5), score = points out of 75, "x" counts as an answer', () => {
+  const all = scoreLesen({ answers: tSolutions.answers, solutions: tSolutions });
+  assert.equal(all.score, 75);
+  assert.equal(all.criteria.maxPoints, 75);
+  assert.equal(all.criteria.weighted, true);
+  assert.equal(all.criteria.passMark, undefined);
+  assert.deepEqual(all.criteria.parts.map((p) => [p.teil, p.points, p.maxPoints]), [[1, 25, 25], [2, 25, 25], [3, 25, 25]]);
+  const some = scoreLesen({ answers: { 1: tSolutions.answers['1'], 12: 'x', 13: 'z' }, solutions: tSolutions });
+  assert.equal(some.score, 7.5);
+  assert.equal(some.raw, 2);
+  assert.equal(JSON.stringify(some.criteria).includes('"answers"'), false);
+});
+
+test('telc B2 result: written ≥ 135 of 225 and oral ≥ 45 of 75, each; grade from the total', () => {
+  const r = telcB2Result({ lesen: 60, sprachbausteine: 24, hoeren: 52.5, schreiben: 33, sprechen: 60 });
+  assert.equal(r.written, 169.5);
+  assert.equal(r.total, 229.5);
+  assert.equal(r.passed, true);
+  assert.equal(r.grade, 'befriedigend');
+  assert.equal(r.complete, true);
+  // Good written part but the oral part under 60 %: not passed.
+  const oralFail = telcB2Result({ lesen: 75, sprachbausteine: 30, hoeren: 75, schreiben: 45, sprechen: 44.5 });
+  assert.equal(oralFail.oralPassed, false);
+  assert.equal(oralFail.grade, 'nicht bestanden');
+  // Written under 135 even with a full oral part.
+  const writtenFail = telcB2Result({ lesen: 45, sprachbausteine: 15, hoeren: 45, schreiben: 29.5, sprechen: 75 });
+  assert.equal(writtenFail.written, 134.5);
+  assert.equal(writtenFail.passed, false);
+  assert.equal(telcB2Result({ lesen: 75 }).complete, false);
+  assert.deepEqual([300, 270, 269.5, 240, 239.5, 210, 209.5, 180, 179.5].map(telcGrade),
+    ['sehr gut', 'sehr gut', 'gut', 'gut', 'befriedigend', 'befriedigend', 'ausreichend', 'ausreichend', 'nicht bestanden']);
+  // Points outside a module's range are clamped.
+  assert.equal(telcB2Result({ lesen: 500, sprachbausteine: 30, hoeren: 75, schreiben: 45, sprechen: 75 }).total, 300);
+});
