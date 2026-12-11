@@ -160,11 +160,17 @@ function cleanTexts(texts: unknown, content: any): Record<string, string> {
 async function submitSchreiben(
   // deno-lint-ignore no-explicit-any
   admin: any, userId: string, attempt: any, mod: any,
-  body: { texts?: Record<string, unknown> }, cors: Record<string, string>, retrying: boolean,
+  body: { texts?: Record<string, unknown>; answers?: Record<string, unknown> }, cors: Record<string, string>, retrying: boolean,
 ) {
   const duration = Number(mod.content?.durationMinutes ?? 75);
   const overdue = isOverdue(attempt.started_at, duration);
   const texts = retrying || overdue || body.texts == null ? cleanTexts(attempt.texts, mod.content) : cleanTexts(body.texts, mod.content);
+  // telc: the task the candidate chose (A or B), kept in answers.task.
+  const pick = (v: unknown) => (v === 'A' || v === 'B' ? v : null);
+  const task = mod.content?.choice
+    ? (retrying || overdue ? null : pick((body.answers as Record<string, unknown> | undefined)?.task)) ?? pick(attempt.answers?.task) ?? 'A'
+    : null;
+  const chosen = task ? { answers: { task } } : {};
 
   const { data: ok } = await admin.rpc('web_take_usage', { p_user_id: userId, p_kind: 'evaluations' });
   if (ok !== true) {
@@ -180,7 +186,7 @@ async function submitSchreiben(
     const criteria = { evaluationError: 'quota_exceeded', limit, resetsAt, plan: plan ?? null, overdue };
     const from = retrying ? 'submitted' : 'in_progress';
     const { data: kept } = await admin.from('web_attempts')
-      .update(retrying ? { criteria } : { texts, status: 'submitted', submitted_at: new Date().toISOString(), criteria, feedback: null })
+      .update(retrying ? { criteria } : { texts, ...chosen, status: 'submitted', submitted_at: new Date().toISOString(), criteria, feedback: null })
       .eq('id', attempt.id).eq('status', from)
       .select('id, status, score, raw_score, criteria, started_at, submitted_at')
       .maybeSingle();
@@ -188,7 +194,7 @@ async function submitSchreiben(
   }
   const from = retrying ? 'submitted' : 'in_progress';
   const { data: saved } = await admin.from('web_attempts')
-    .update({ texts, status: 'submitted', submitted_at: new Date().toISOString(), criteria: { overdue, pending: true }, feedback: null })
+    .update({ texts, ...(retrying ? {} : chosen), status: 'submitted', submitted_at: new Date().toISOString(), criteria: { overdue, pending: true }, feedback: null })
     .eq('id', attempt.id).eq('status', from)
     .select('id, status, score, raw_score, criteria, started_at, submitted_at')
     .maybeSingle();

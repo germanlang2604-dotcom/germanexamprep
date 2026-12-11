@@ -17,6 +17,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { evaluateSchreiben, MODEL } from './grader.js';
 import { AUDIO_MODEL, evaluateSprechen } from './sprechen_grader.js';
+import { evaluateTelcSchreiben } from './telc_schreiben.js';
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
 
@@ -105,7 +106,7 @@ function usageSummary(log: { usage: Usage[]; audio?: Usage[]; calls: number; rep
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return reply(405, { error: 'method_not_allowed' });
   if (!(await isService(req))) return reply(401, { error: 'not_allowed' });
-  let body: { attempt_id?: string; snippets?: unknown; calibrate?: { content: unknown; solutions: unknown; texts: Record<string, string> } };
+  let body: { attempt_id?: string; snippets?: unknown; calibrate?: { content: unknown; solutions: unknown; texts: Record<string, string>; choice?: string } };
   try {
     body = await req.json();
   } catch {
@@ -131,7 +132,10 @@ Deno.serve(async (req) => {
 
   if (body.calibrate) {
     try {
-      const r = await evaluateSchreiben({ ...body.calibrate, callModel });
+      // deno-lint-ignore no-explicit-any
+      const r = (body.calibrate.content as any)?.provider === 'telc'
+        ? await evaluateTelcSchreiben({ ...body.calibrate, callModel })
+        : await evaluateSchreiben({ ...body.calibrate, callModel });
       return reply(200, { ...r, usage: usageSummary(r.log) });
     } catch (e) {
       return reply(500, { error: String((e as Error).message) });
@@ -141,7 +145,7 @@ Deno.serve(async (req) => {
   if (typeof body.attempt_id !== 'string') return reply(400, { error: 'attempt_id_required' });
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: attempt } = await admin.from('web_attempts')
-    .select('id, user_id, module_id, status, texts, transcript').eq('id', body.attempt_id).maybeSingle();
+    .select('id, user_id, module_id, status, texts, transcript, answers').eq('id', body.attempt_id).maybeSingle();
   if (!attempt) return reply(404, { error: 'attempt_not_found' });
   if (attempt.status !== 'submitted') return reply(409, { error: 'not_waiting_for_evaluation' });
   const { data: mod } = await admin.from('web_exam_modules').select('id, module, content').eq('id', attempt.module_id).single();
@@ -169,7 +173,10 @@ Deno.serve(async (req) => {
 
   const run = async () => {
     try {
-      const r = await evaluateSchreiben({ content: mod.content, solutions: sol.solutions, texts: attempt.texts ?? {}, callModel });
+      // telc: one text on the task the candidate chose (answers.task "A"/"B").
+      const r = mod.content?.provider === 'telc'
+        ? await evaluateTelcSchreiben({ content: mod.content, solutions: sol.solutions, texts: attempt.texts ?? {}, choice: attempt.answers?.task, callModel })
+        : await evaluateSchreiben({ content: mod.content, solutions: sol.solutions, texts: attempt.texts ?? {}, callModel });
       await admin.from('web_attempts').update({
         status: 'scored', score: r.score, raw_score: r.criteria.evaluations.reduce((s: number, x: number) => s + x, 0) / r.criteria.evaluations.length,
         criteria: { ...r.criteria, usage: usageSummary(r.log) }, feedback: r.feedback,
