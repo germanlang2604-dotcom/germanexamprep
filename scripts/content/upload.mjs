@@ -2,7 +2,8 @@
 // Converts, checks and uploads one exam module (upsert: safe to run again).
 // Then reads it back and compares. Nothing is written if a check fails.
 //   SUPABASE_PROJECT_REF=<ref> node scripts/content/upload.mjs content-src/<file>.json [--dry-run] [--media-folder-file=<path>]
-// The level comes from the file name (goethe-<level>-exam<n>-<module>.json).
+// Provider and level come from the file name (goethe-<level>-exam<n>-<module>.json
+// or telc_<level>_exam<n>_<module>.json; telc sources take exam and module from it).
 // The Management API token comes from SUPABASE_ACCESS_TOKEN or is added by
 // the session's network proxy.
 //
@@ -17,7 +18,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { execFileSync } from 'child_process';
-import { convertModule, newMediaFolder, isMediaFolder, answerKeyOf, levelOfFile } from './modules.mjs';
+import { convertModule, newMediaFolder, isMediaFolder, answerKeyOf, fileInfo, withFileInfo } from './modules.mjs';
 
 const [file] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const dry = process.argv.includes('--dry-run');
@@ -47,8 +48,8 @@ function lit(value) {
 }
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
 
-const src = JSON.parse(fs.readFileSync(file, 'utf8'));
-const provider = 'goethe', level = levelOfFile(file);
+const src = withFileInfo(JSON.parse(fs.readFileSync(file, 'utf8')), file);
+const { provider, level } = fileInfo(file);
 const folderFile = process.argv.find((a) => a.startsWith('--media-folder-file='))?.split('=')[1];
 const givenFolder = folderFile ? fs.readFileSync(folderFile, 'utf8').split('\n').map((l) => l.trim().split(/\s+/))
   .find(([n]) => Number(n) === Number(src.exam))?.[1] : undefined;
@@ -97,6 +98,6 @@ const ok = row && row.content_same && row.solutions_same && row.is_free === meta
   && row.published === meta.published && row.rows === 1;
 console.log(`read back: content ${row?.content_same ? 'same' : 'DIFFERENT'}, solutions ${row?.solutions_same ? 'same' : 'DIFFERENT'}, `
   + `is_free=${row?.is_free}, published=${row?.published}, rows=${row?.rows}, stored ${row?.stored_bytes} bytes`);
-const fp = crypto.createHash('sha256').update(answerKeyOf(meta.module, solutions, meta.level)).digest('hex').slice(0, 12);
+const fp = crypto.createHash('sha256').update(answerKeyOf(meta.module, solutions, meta.level, meta.provider)).digest('hex').slice(0, 12);
 console.log(`answer key fingerprint (sha256, first 12): ${fp}`);
 process.exit(ok ? 0 : 1);
