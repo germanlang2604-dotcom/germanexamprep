@@ -19,7 +19,7 @@ const FORBIDDEN = ['expectations', 'situierungVerfehlt', 'solutions', 'answer', 
 
 const task = (key, t) => ({
   key, type: t.type ?? '', intro: t.intro ?? '',
-  ad: { title: t.ad?.title ?? '', slogan: t.ad?.slogan ?? '', body: t.ad?.body ?? '', price: t.ad?.price ?? '', email: t.ad?.email ?? '' },
+  ad: { title: t.ad?.title ?? '', slogan: t.ad?.slogan ?? '', body: t.ad?.body ?? '', price: t.ad?.price ?? '', email: t.ad?.email ?? '', web: t.ad?.web ?? '' },
   task: t.task ?? '', pointsRule: t.pointsRule ?? '', points: [...(t.points ?? [])], planning: t.planning ?? '',
   minWords: TELC_SCHREIBEN_LIMITS.minWords,
 });
@@ -58,6 +58,7 @@ export function validateTelcSchreiben(src, { content, solutions }) {
     const where = `Aufgabe ${k}`;
     for (const f of ['type', 'intro', 'task', 'pointsRule', 'planning']) if (!String(t[f] ?? '').trim()) fail(`${where}: ${f} missing`);
     if (!t.ad?.title?.trim() || !t.ad?.body?.trim()) fail(`${where}: ad title and body needed`);
+    if (!String(t.ad?.email ?? '').trim() && !String(t.ad?.web ?? '').trim()) fail(`${where}: ad needs an e-mail or a web address`);
     if (!Array.isArray(t.points) || t.points.length !== 4) fail(`${where}: exactly 4 points needed`);
     for (const [i, p] of (t.points ?? []).entries()) if (!String(p ?? '').trim()) fail(`${where}: point ${i + 1} empty`);
     if (!Array.isArray(t.expectations) || t.expectations.length !== 4) fail(`${where}: exactly 4 expectations needed (one per point)`);

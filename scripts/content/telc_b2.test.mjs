@@ -196,6 +196,24 @@ test('Sprachbausteine: two Teile, 20 items, box of 15 words, 1.5 points each', (
   assert.equal(JSON.stringify(r.content).includes('"structure"'), false);
 });
 
+test('extra quotes are checked; German order puts ÜBER before UNTER (Ü = U); an ad may give a web address', () => {
+  const l = telcLesen();
+  l.teil1.items[0].evidenceAlso = ['Erster Absatz 1.'];
+  l.teil3.items[1].lureAlso = ['Angebot e:'];
+  assert.deepEqual(run(l, 'telc_b2_exam1_lesen.json').errors, []);
+  l.teil1.items[0].evidenceAlso = ['steht nirgends'];
+  assert.match(run(l, 'telc_b2_exam1_lesen.json').errors.join(), /"steht nirgends…" not found/);
+  const sb = telcSprachbausteine();
+  sb.teil2.box = { ...sb.teil2.box, l: 'ÜBER', m: 'UNTER', n: 'WENN', o: 'ZWAR' }; // …, TROTZDEM, ÜBER, UNTER, …
+  assert.equal(run(sb, 'telc_b2_exam1_sprachbausteine.json').errors.some((e) => /alphabetical/.test(e)), false);
+  const w = telcSchreiben();
+  delete w.aufgabeB.ad.email;
+  w.aufgabeB.ad.web = 'www.example.org';
+  const r = run(w, 'telc_b2_exam1_schreiben.json');
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.content.tasks[1].ad.web, 'www.example.org');
+});
+
 test('Sprachbausteine: checks catch a word used twice, a box out of order or in lower case, a missing gap', () => {
   const s = telcSprachbausteine();
   s.teil2.items[1].answer = 'c';
