@@ -126,7 +126,7 @@ export const telcSprechen = () => ({
     title: 'Gemeinsam etwas planen', task: 'Planen Sie ein Fest.',
     partnerSuggestions: ['v1', 'v2', 'v3', 'v4', 'v5', 'v6'], partnerObjections: ['e1', 'e2', 'e3'], agreementExample: 'Wir machen es so.',
   },
-  interlocutor: { start: 'Guten Tag.', t1A: 'Bitte erzählen Sie.', t1Questions: 'Fragen Sie nach.', t1B: 'Jetzt Jonas.', t1AQuestions: 'Ihre Fragen bitte.', t2: 'Teil 2.', t3: 'Teil 3.', end: 'Danke.' },
+  interlocutor: { start: 'Guten Tag. Mein Name ist Herr Wiegand.', t1A: 'Bitte erzählen Sie.', t1Questions: 'Jonas, fragen Sie nach.', t1B: 'Jetzt Jonas.', t1AQuestions: 'Fragen Sie Jonas.', t2: 'Teil 2, Jonas beginnt.', t3: 'Teil 3.', end: 'Vielen Dank. Die Prüfung ist beendet. Das Ergebnis wird Ihnen in wenigen Wochen mitgeteilt.' },
   interlocutorHelp: { t1: ['Erzählen Sie mehr.'], t2: ['Was meinen Sie?'], t3: ['Haben Sie einen Vorschlag?'] },
 });
 
@@ -288,6 +288,9 @@ test('Sprechen: Kennenlernen + three Teile; partner story, questions and argumen
   assert.equal(r.content.parts[2].starts, 'partner');
   assert.equal(r.content.parts[3].starts, 'candidate');
   assert.equal(r.content.pruefer.lines.t1A.file, 'pruefer_t1A.m4a');
+  // The web result is shown at once: no "Das Ergebnis wird Ihnen … mitgeteilt".
+  assert.equal(r.content.pruefer.lines.end.text, 'Vielen Dank. Die Prüfung ist beendet.');
+  assert.equal(r.content.pruefer.voice, 'cedar'); // Mein Name ist Herr Wiegand
   const cj = JSON.stringify(r.content);
   for (const k of ['"talk"', 'F1?', '"arguments"', 'v1', 'Was meinen Sie?', '"solutions"']) assert.equal(cj.includes(k), false, k);
   assert.equal(r.solutions.followUpQuestions.length, 6);
@@ -297,10 +300,12 @@ test('Sprechen: Kennenlernen + three Teile; partner story, questions and argumen
   bad.teil2.partnerStance = 'dafür';
   bad.teil1.partner.topicKey = 'nein';
   delete bad.interlocutor.t3;
+  bad.interlocutor.start = 'Guten Tag.';
   const e = run(bad, 'telc_b2_exam1_sprechen.json').errors.join('\n');
   assert.match(e, /partner talk should have 170–200 words/);
   assert.match(e, /topicKey "nein"/);
   assert.match(e, /interlocutor\.t3 missing/);
+  assert.match(e, /Mein Name ist Frau/);
   assert.match(e, /partnerStance must be "pro" or "contra"/);
 });
 
