@@ -126,8 +126,11 @@ export function validateTelcHoeren(src, { content, solutions }) {
 
   // Teil 1: news 1–6 (filler news without an item); every item in one news; evidence there.
   const rows1 = src.teil1.transcript ?? [];
-  const news = [...new Set(rows1.map((r) => r.news))];
+  // The opening and closing lines of the broadcast ("Nachrichten.", "Das waren
+  // die Nachrichten …") belong to no news and carry no number.
+  const news = [...new Set(rows1.filter((r) => r.news != null).map((r) => r.news))];
   if (news.some((n) => !Number.isInteger(n) || n < 1 || n > 6)) fail(`Teil 1: transcript news must be numbers 1–6, got ${news.join(',')}`);
+  for (const r of rows1) if (r.news == null && r.item != null) fail(`Teil 1: a transcript row with item ${r.item} needs its news number`);
   for (const i of i1) {
     const ns = new Set(rows1.filter((r) => r.item != null && String(r.item) === i.id).map((r) => r.news));
     if (ns.size > 1) fail(`Teil 1 item ${i.id}: belongs to more than one news`);

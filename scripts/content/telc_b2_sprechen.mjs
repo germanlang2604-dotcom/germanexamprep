@@ -144,6 +144,12 @@ export function validateTelcSprechen(src, { content, solutions }) {
 
   // The examiner's lines and help.
   for (const key of INTERLOCUTOR_KEYS) if (!String(src.interlocutor?.[key] ?? '').trim()) fail(`interlocutor.${key} missing`);
+  // The lines are spoken by a voice: no gaps or alternatives to fill in.
+  for (const key of INTERLOCUTOR_KEYS) {
+    const v = String(src.interlocutor?.[key] ?? '');
+    const m = v.match(/…|\.\.\.|\b(Herr|Frau|Herrn)\/(Herr|Frau|Herrn)\b|\b\w+in\/(mein|meine|ihr|sein)\b|\b(ihrem|ihren|ihre|ihr)\/(seinem|seinen|seine|sein)\b/);
+    if (m) fail(`interlocutor.${key}: placeholder "${m[0]}" would be read out; write the line as it is spoken`);
+  }
   for (const t of ['t1', 't2', 't3']) if (!(src.interlocutorHelp?.[t] ?? []).length) fail(`interlocutorHelp.${t}: at least one line needed`);
 
   for (const x of findForbidden(content, FORBIDDEN)) fail(`content contains forbidden key ${x}`);

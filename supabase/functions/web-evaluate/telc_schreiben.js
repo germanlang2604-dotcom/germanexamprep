@@ -35,10 +35,23 @@ export function requiredPoints(pointsRule) {
   return /\bdrei\b|\b3\b/i.test(String(pointsRule ?? '')) ? 3 : 4;
 }
 
-/** I is at most this letter, from the best [required] Leitpunkte. */
-export function pointsCap(ratings, required) {
-  const best = ratings.map((r) => POINT_VALUE[r] ?? 0).sort((a, b) => b - a).slice(0, required);
-  const ratio = best.reduce((s, v) => s + v, 0) / (2 * required);
+/**
+ * telc B2: "entweder a) drei der folgenden Punkte oder b) zwei der folgenden
+ * Punkte und einen weiteren Aspekt Ihrer Wahl": an aspect of the
+ * candidate's own may take the place of one Leitpunkt.
+ */
+export const ownAspectAllowed = (pointsRule) => /weiteren Aspekt/i.test(String(pointsRule ?? ''));
+
+/**
+ * I is at most this letter, from the best [required] Leitpunkte, or (when
+ * the task allows it) the best [required]-1 Leitpunkte and the own aspect.
+ */
+export function pointsCap(ratings, required, own = null) {
+  const vals = ratings.map((r) => POINT_VALUE[r] ?? 0).sort((a, b) => b - a);
+  const sum = (list) => list.reduce((s, v) => s + v, 0);
+  const withPoints = sum(vals.slice(0, required));
+  const withOwn = own ? sum(vals.slice(0, required - 1)) + (POINT_VALUE[own] ?? 0) : 0;
+  const ratio = Math.max(withPoints, withOwn) / (2 * required);
   if (ratio >= 0.875) return 'A';
   if (ratio >= 0.625) return 'B';
   if (ratio >= 0.375) return 'C';
@@ -69,14 +82,14 @@ export function telcPrecheck(part, task, text) {
 }
 
 /** Final letters and points of one evaluation. */
-export function telcResult(ai, required, pre) {
+export function telcResult(ai, required, pre, ownAllowed = false) {
   const zero = ai.themaVerfehlt === true ? 'thema_verfehlt'
     : ai.sprache === 'überwiegend nicht deutsch' ? 'nicht_deutsch'
       : ai.sprache === 'unsinnig' ? 'unsinnig' : null;
   let letters;
   if (zero) letters = { I: 'D', II: 'D', III: 'D' };
   else {
-    let I = worse(ai.I, pointsCap(ai.leitpunkte.map((p) => p.bewertung), required));
+    let I = worse(ai.I, pointsCap(ai.leitpunkte.map((p) => p.bewertung), required, ownAllowed ? ai.eigenerAspekt?.bewertung : null));
     if (ai.situierungVerfehlt === true) I = 'D';
     if (pre.short) I = worse(I, 'B');
     const formalia = ai.formalia ?? {};
@@ -117,10 +130,14 @@ export function telcCombine(evals) {
 const isLetter = (v, set) => typeof v === 'string' && set.includes(v);
 const str = (v) => typeof v === 'string' && v.trim().length > 0;
 
-export function validateTelcGrader(json) {
+export function validateTelcGrader(json, ownAllowed = false) {
   const errs = [];
   if (!json || typeof json !== 'object') return ['not an object'];
-  const allowed = ['leitpunkte', 'situierungVerfehlt', 'themaVerfehlt', 'sprache', 'formalia', 'I', 'II', 'III', 'begruendung', 'korrekturen'];
+  if (ownAllowed) {
+    const o = json.eigenerAspekt;
+    if (!o || !Object.prototype.hasOwnProperty.call(POINT_VALUE, o.bewertung) || typeof o.zitat !== 'string') errs.push('eigenerAspekt needs bewertung and zitat');
+  }
+  const allowed = ['eigenerAspekt', 'leitpunkte', 'situierungVerfehlt', 'themaVerfehlt', 'sprache', 'formalia', 'I', 'II', 'III', 'begruendung', 'korrekturen'];
   const unknown = Object.keys(json).filter((k) => !allowed.includes(k));
   if (unknown.length) errs.push(`unexpected keys ${unknown.join(',')}`);
   if (!Array.isArray(json.leitpunkte) || json.leitpunkte.length !== 4) errs.push('leitpunkte must list 4 points');
@@ -153,6 +170,7 @@ III "III" Formale Richtigkeit: Wortschatz, Grammatik, Rechtschreibung und Zeiche
 
 Weitere Angaben:
 - "leitpunkte": für JEDEN der vier Leitpunkte "angemessen", "teilweise" oder "fehlt", geprüft gegen die angegebene Erwartung; "zitat" = kurze wörtliche Stelle aus dem Text (leer, wenn der Punkt fehlt).
+- "eigenerAspekt": nur wenn die Aufgabe "einen weiteren Aspekt Ihrer Wahl" erlaubt: ein zusätzlicher, zur Situation passender Inhalt, der keiner der vier Leitpunkte ist – "angemessen", "teilweise" oder "fehlt", mit "zitat" (leer, wenn es keinen gibt). Sonst lässt du "eigenerAspekt" weg.
 - "situierungVerfehlt": true, wenn der Text die Situation verfehlt (siehe die Beispiele unter "Situierung verfehlt", z. B. falscher Adressat, andere Textsorte, Rolle nicht eingehalten), sonst false.
 - "themaVerfehlt": true, wenn der Text das Thema insgesamt verfehlt, sonst false.
 - "sprache": "deutsch", "überwiegend nicht deutsch" oder "unsinnig".
@@ -161,7 +179,7 @@ Weitere Angaben:
 - "korrekturen": bis zu drei typische Fehler aus dem Text, jeweils {"original": wörtlich aus dem Text, "korrigiert": korrigierte Fassung}.
 
 Gib KEINE Punkte und KEINE Zahlen an. Antworte NUR mit einem JSON-Objekt in genau diesem Format, ohne weitere Schlüssel:
-{"leitpunkte": [{"bewertung": "angemessen|teilweise|fehlt", "zitat": "..."}, … genau 4], "situierungVerfehlt": true|false, "themaVerfehlt": true|false, "sprache": "deutsch|überwiegend nicht deutsch|unsinnig", "formalia": {"betreff": true|false, "anrede": true|false, "schluss": true|false}, "I": "A|B|C|D", "II": "A|B|C|D", "III": "A|B|C|D", "begruendung": {"I": "...", "II": "...", "III": "..."}, "korrekturen": [{"original": "...", "korrigiert": "..."}]}`;
+{"leitpunkte": [{"bewertung": "angemessen|teilweise|fehlt", "zitat": "..."}, … genau 4], "eigenerAspekt": {"bewertung": "angemessen|teilweise|fehlt", "zitat": "..."} (nur wenn erlaubt), "situierungVerfehlt": true|false, "themaVerfehlt": true|false, "sprache": "deutsch|überwiegend nicht deutsch|unsinnig", "formalia": {"betreff": true|false, "anrede": true|false, "schluss": true|false}, "I": "A|B|C|D", "II": "A|B|C|D", "III": "A|B|C|D", "begruendung": {"I": "...", "II": "...", "III": "..."}, "korrekturen": [{"original": "...", "korrigiert": "..."}]}`;
 
 export function telcUserPrompt(task, expectations, situierungVerfehlt, pre) {
   const ad = task.ad ?? {};
@@ -184,14 +202,14 @@ ${pre.graded}
 Bewerte den Text. Antworte nur mit dem JSON-Objekt.`;
 }
 
-async function gradeOnce(callModel, prompt, log) {
+async function gradeOnce(callModel, prompt, log, ownAllowed = false) {
   const messages = [{ role: 'system', content: TELC_SYSTEM_PROMPT }, { role: 'user', content: prompt }];
   for (let round = 0; round < 2; round++) {
     const { content, usage } = await callModel(messages);
     log.usage.push(usage ?? null);
     let json = null;
     let errs;
-    try { json = JSON.parse(content); errs = validateTelcGrader(json); } catch { errs = ['not valid JSON']; }
+    try { json = JSON.parse(content); errs = validateTelcGrader(json, ownAllowed); } catch { errs = ['not valid JSON']; }
     if (errs.length === 0) return json;
     log.repairs.push(errs);
     messages.push({ role: 'assistant', content: String(content).slice(0, 4000) });
@@ -216,17 +234,18 @@ export async function evaluateTelcSchreiben({ content, solutions, texts, choice,
   const pre = telcPrecheck(part, task, texts?.['1'] ?? texts?.[1] ?? '');
   const log = { usage: [], repairs: [], discarded: 0, calls: 0 };
   const required = requiredPoints(task.pointsRule);
+  const ownAllowed = ownAspectAllowed(task.pointsRule);
   const call = async (m) => { log.calls += 1; return callModel(m); };
   const prompt = telcUserPrompt(task, solutions.expectations?.[task.key] ?? [], solutions.situierungVerfehlt?.[task.key] ?? [], pre);
   const one = async () => {
     if (pre.underHalf) return { ...telcZero('textumfang'), ai: null };
     let ai = null;
     for (let tries = 0; tries < 3 && !ai; tries++) {
-      ai = await gradeOnce(call, prompt, log);
+      ai = await gradeOnce(call, prompt, log, ownAllowed);
       if (!ai) log.discarded += 1;
     }
     if (!ai) throw new Error('grader_failed');
-    return { ...telcResult(ai, required, pre), ai };
+    return { ...telcResult(ai, required, pre, ownAllowed), ai };
   };
   const evals = await Promise.all([one(), one()]);
   const third = !pre.underHalf && telcNeedsThird(evals[0], evals[1]);
@@ -234,7 +253,7 @@ export async function evaluateTelcSchreiben({ content, solutions, texts, choice,
   const { score, totals, shown } = telcCombine(evals);
   const s = evals[shown];
   const criteria = {
-    task: task.key, required, words: pre.words, copied: pre.copied, counted: pre.counted, minWords: pre.minWords,
+    task: task.key, required, ownAspect: ownAllowed ? s.ai?.eigenerAspekt?.bewertung ?? null : null, words: pre.words, copied: pre.copied, counted: pre.counted, minWords: pre.minWords,
     short: pre.short, truncated: pre.truncated, zero: s.zero, situierungVerfehlt: s.situierungVerfehlt,
     letters: s.letters, points: s.points, leitpunkte: s.ai ? s.ai.leitpunkte.map((q) => q.bewertung) : null,
     formalia: s.ai?.formalia ?? null,
