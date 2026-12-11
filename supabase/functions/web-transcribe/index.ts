@@ -10,7 +10,7 @@
 // The turn is stored on the attempt's transcript (an empty one only with
 // final). The audio is not stored anywhere.
 import { corsHeaders, reply, saveTranscript, sprechenContext } from '../_shared/web.ts';
-import { countWords, MAX_AUDIO_SEC, putTurn, STAGE } from '../_shared/sprechen.js';
+import { countWords, flowOf, MAX_AUDIO_SEC, putTurn, STAGE, TELC_STAGE } from '../_shared/sprechen.js';
 
 const OPENAI_KEY = Deno.env.get('OPENAI_API_KEY')!;
 const STT_MODEL = 'gpt-transcribe';
@@ -69,7 +69,8 @@ Deno.serve(async (req) => {
     return reply(400, { error: 'bad_form' }, cors);
   }
   const stage = String(form.get('stage') ?? '');
-  if (!STAGE[stage] || STAGE[stage].who !== 'A') return reply(400, { error: 'unknown_stage' }, cors);
+  const known = STAGE[stage] ?? TELC_STAGE[stage];
+  if (!known || known.who !== 'A') return reply(400, { error: 'unknown_stage' }, cors);
   const file = form.get('file');
   if (!(file instanceof File) || file.size === 0) return reply(400, { error: 'file_required' }, cors);
   if (file.size > MAX_BYTES) return reply(413, { error: 'too_large' }, cors);
@@ -77,7 +78,9 @@ Deno.serve(async (req) => {
   if (ctx instanceof Response) return ctx;
   if (!ctx.attempt.transcript?.started_at) return reply(409, { error: 'not_started' }, cors);
 
-  const maxSec = Math.min(STAGE[stage].maxSec ?? 60, MAX_AUDIO_SEC);
+  const S = flowOf(ctx.mod.content).STAGE[stage];
+  if (!S || S.who !== 'A') return reply(400, { error: 'unknown_stage' }, cors);
+  const maxSec = Math.min(S.maxSec ?? 60, MAX_AUDIO_SEC);
   const sec = Math.max(0, Math.min(Number(form.get('sec')) || 0, maxSec + 3));
   let result;
   try {
@@ -94,7 +97,7 @@ Deno.serve(async (req) => {
     const next = putTurn(ctx.attempt.transcript, stage, {
       text, sec: Math.round(sec * 10) / 10, words, pauses, pauseSource: result.words?.length ? 'words' : 'browser',
       ...(result.usage ? { usage: result.usage } : {}),
-    });
+    }, ctx.mod.content);
     stored = await saveTranscript(ctx, next);
     if (!stored) return reply(409, { error: 'already_submitted' }, cors);
   }
