@@ -15,7 +15,7 @@
 import { corsHeaders, reply, saveTranscript, sprechenContext } from '../_shared/web.ts';
 import { emptyTranscript, flowOf, notGerman, STAGE, TELC_STAGE } from '../_shared/sprechen.js';
 import { applyReply, buildMessages, fallbackReply, lastUserText, MODEL, NOT_GERMAN, parseReply, stageReady } from './partner.js';
-import { applyTelcReply, buildTelcMessages, telcFallback, telcLastUserText, telcStageReady } from './telc_partner.js';
+import { applyTelcReply, buildTelcMessages, telcFallback, telcFixedReply, telcLastUserText, telcStageReady } from './telc_partner.js';
 
 const OPENAI_KEY = Deno.env.get('OPENAI_API_KEY')!;
 const MODEL_TIMEOUT_MS = 8000;
@@ -102,7 +102,11 @@ Deno.serve(async (req) => {
   let usage = null;
   let error: string | null = null;
   const fallback = () => (telc ? telcFallback(stage, input) : fallbackReply(stage, input));
-  if (body.fallback === true) {
+  const fixed = telc ? telcFixedReply(stage, ctx.solutions) : null;
+  if (fixed) {
+    // Written in the module (telc Kennenlernen introduction): said as it is.
+    result = fixed;
+  } else if (body.fallback === true) {
     result = fallback();
   } else if (notGerman(telc ? telcLastUserText(stage, transcript) : lastUserText(stage, transcript))) {
     // Clearly not German: the fixed request, without a model call.

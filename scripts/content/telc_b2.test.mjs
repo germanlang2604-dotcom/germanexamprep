@@ -110,7 +110,7 @@ export const telcSchreiben = () => ({
 
 const talk = Array.from({ length: 180 }, (_, i) => (i % 12 === 11 ? 'Ende.' : 'Wort')).join(' ');
 export const telcSprechen = () => ({
-  kennenlernen: { rubric: 'Stellen Sie sich vor.', scored: false },
+  kennenlernen: { rubric: 'Stellen Sie sich vor.', scored: false, partnerIntro: 'Hallo, ich bin Jonas. Und Sie?' },
   teil1: {
     title: 'Über Erfahrungen sprechen', rubric: 'Wählen Sie ein Thema.',
     topics: Array.from({ length: 7 }, (_, i) => ({ key: `t${i + 1}`, text: `Thema ${i + 1}`, cues: ['wann?', 'wo?'] })),
@@ -294,6 +294,8 @@ test('Sprechen: Kennenlernen + three Teile; partner story, questions and argumen
   const cj = JSON.stringify(r.content);
   for (const k of ['"talk"', 'F1?', '"arguments"', 'v1', 'Was meinen Sie?', '"solutions"']) assert.equal(cj.includes(k), false, k);
   assert.equal(r.solutions.followUpQuestions.length, 6);
+  assert.equal(r.solutions.partnerIntro, 'Hallo, ich bin Jonas. Und Sie?');
+  assert.equal(JSON.stringify(r.content).includes('ich bin Jonas'), false);
   assert.equal(r.solutions.criteria.reduce((n, c) => n + c.max, 0), 25);
   const bad = telcSprechen();
   bad.teil1.partner.talk = 'zu kurz';
