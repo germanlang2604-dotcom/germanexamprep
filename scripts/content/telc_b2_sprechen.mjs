@@ -98,6 +98,8 @@ export function convertTelcSprechen(src, { provider = 'telc', level = 'b2', medi
   const solutions = {
     partner: { name: p.name ?? '', gender: p.gender, age: p.age, role: p.role ?? '', voice, topicKey: p.topicKey ?? '', talk: p.talk ?? '' },
     followUpQuestions: [...(t1.followUpQuestions ?? [])],
+    // Kennenlernen: the partner's own introduction, said as written (optional).
+    ...(k.partnerIntro ? { partnerIntro: k.partnerIntro } : {}),
     teil2: {
       partnerStance: t2.partnerStance ?? '', arguments: { pro: [...(t2.arguments?.pro ?? [])], contra: [...(t2.arguments?.contra ?? [])] },
       partnerExperience: t2.partnerExperience ?? '', solutions: [...(t2.solutions ?? [])],
@@ -128,6 +130,10 @@ export function validateTelcSprechen(src, { content, solutions }) {
   const r = TELC_SPRECHEN_RULES;
   if (k.scored !== false) fail('kennenlernen: scored must be false');
   if (!k.rubric?.trim()) fail('kennenlernen: rubric missing');
+  if (k.partnerIntro != null) {
+    if (!String(k.partnerIntro).trim()) fail('kennenlernen: partnerIntro is empty');
+    else if (t1.partner?.name && !k.partnerIntro.includes(t1.partner.name)) fail(`kennenlernen: partnerIntro should give the partner's name (${t1.partner.name})`);
+  }
 
   // Teil 1: seven topics, the partner's own story on one of them, six questions.
   if (!t1.title?.trim() || !t1.rubric?.trim()) fail('Teil 1: title and rubric needed');

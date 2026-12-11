@@ -106,6 +106,15 @@ export function buildTelcMessages(stage, { content, solutions, transcript }) {
   return { role: 'partner', messages: [{ role: 'system', content: system }, { role: 'user', content: user }] };
 }
 
+/**
+ * A partner turn that is written in the module and said as it is (no model):
+ * the Kennenlernen introduction (solutions.partnerIntro), when there is one.
+ */
+export function telcFixedReply(stage, solutions) {
+  const say = stage === 'k_p' ? String(solutions?.partnerIntro ?? '').trim() : '';
+  return say ? { say, userStance: 'unklar', coveredStichpunkte: [], endsWithQuestion: /\?\s*$/.test(say), fallback: false } : null;
+}
+
 /** Prepared sentences when the model fails or is too slow (never invents content). */
 export function telcFallback(stage, { solutions, transcript }) {
   const q = solutions.followUpQuestions ?? [];
@@ -114,7 +123,7 @@ export function telcFallback(stage, { solutions, transcript }) {
   const n = Number(stage.replace(/\D+/g, '')) || 1;
   const arg = (solutions.teil2?.arguments?.[side] ?? [])[(n - 1) % 3] ?? '';
   let say;
-  if (stage === 'k_p') say = `Hallo, ich heiße ${solutions.partner?.name ?? ''}. Freut mich. Und was machen Sie beruflich?`;
+  if (stage === 'k_p') say = String(solutions.partnerIntro ?? '').trim() || `Hallo, ich heiße ${solutions.partner?.name ?? ''}. Freut mich. Und was machen Sie beruflich?`;
   else if (stage === 'e_p_q1') say = q[0] ?? 'Wie ist es dann weitergegangen?';
   else if (stage === 'e_p_q2') say = q[1] ?? 'Würden Sie das noch einmal so machen?';
   else if (stage.startsWith('e_p_ans')) say = 'Gute Frage. Das war für mich eine wichtige Erfahrung, und ich denke oft daran zurück.';

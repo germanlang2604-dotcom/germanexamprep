@@ -4,7 +4,7 @@ import { convertTelcSprechen } from '../../../scripts/content/telc_b2_sprechen.m
 const talk = Array.from({ length: 180 }, (_, i) => (i % 12 === 11 ? 'Ende.' : 'Wort')).join(' ');
 export const telcSprechenSource = () => ({
   exam: 1, module: 'sprechen',
-  kennenlernen: { rubric: 'Stellen Sie sich vor.', scored: false },
+  kennenlernen: { rubric: 'Stellen Sie sich vor.', scored: false, partnerIntro: 'Guten Tag, ich heiße Jonas und studiere Informatik. Und was machen Sie?' },
   teil1: {
     title: 'Über Erfahrungen sprechen', rubric: 'Wählen Sie ein Thema.',
     topics: Array.from({ length: 7 }, (_, i) => ({ key: `t${i + 1}`, text: `Thema ${i + 1}`, cues: ['wann?', 'wo?'] })),
