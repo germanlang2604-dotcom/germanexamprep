@@ -1,0 +1,869 @@
+{
+ "lesen": {
+  "type": "lesen",
+  "provider": "telc",
+  "level": "b2",
+  "exam": 1,
+  "module": "lesen",
+  "durationMinutes": 90,
+  "block": {
+   "minutes": 90,
+   "modules": [
+    "lesen",
+    "sprachbausteine"
+   ]
+  },
+  "itemCount": 20,
+  "maxPoints": 75,
+  "mediaBase": "https://media.germanexamprep.org/audios/",
+  "mediaPath": "telc/b2/TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT/",
+  "parts": [
+   {
+    "teil": 1,
+    "kind": "match_headings",
+    "rubric": "Lesen Sie die Überschriften a–j und die Texte 1–5.",
+    "headings": [
+     {
+      "key": "a",
+      "text": "Überschrift a"
+     },
+     {
+      "key": "b",
+      "text": "Überschrift b"
+     },
+     {
+      "key": "c",
+      "text": "Überschrift c"
+     },
+     {
+      "key": "d",
+      "text": "Überschrift d"
+     },
+     {
+      "key": "e",
+      "text": "Überschrift e"
+     },
+     {
+      "key": "f",
+      "text": "Überschrift f"
+     },
+     {
+      "key": "g",
+      "text": "Überschrift g"
+     },
+     {
+      "key": "h",
+      "text": "Überschrift h"
+     },
+     {
+      "key": "i",
+      "text": "Überschrift i"
+     },
+     {
+      "key": "j",
+      "text": "Überschrift j"
+     }
+    ],
+    "texts": [
+     {
+      "id": "1",
+      "paragraphs": [
+       "Erster Absatz 1.",
+       "Das ist der Beleg Nummer 1 im Text."
+      ]
+     },
+     {
+      "id": "2",
+      "paragraphs": [
+       "Erster Absatz 2.",
+       "Das ist der Beleg Nummer 2 im Text."
+      ]
+     },
+     {
+      "id": "3",
+      "paragraphs": [
+       "Erster Absatz 3.",
+       "Das ist der Beleg Nummer 3 im Text."
+      ]
+     },
+     {
+      "id": "4",
+      "paragraphs": [
+       "Erster Absatz 4.",
+       "Das ist der Beleg Nummer 4 im Text."
+      ]
+     },
+     {
+      "id": "5",
+      "paragraphs": [
+       "Erster Absatz 5.",
+       "Das ist der Beleg Nummer 5 im Text."
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "1"
+     },
+     {
+      "id": "2"
+     },
+     {
+      "id": "3"
+     },
+     {
+      "id": "4"
+     },
+     {
+      "id": "5"
+     }
+    ]
+   },
+   {
+    "teil": 2,
+    "kind": "mc_articles",
+    "rubric": "Lesen Sie die beiden Texte.",
+    "rubricItems": "Aufgaben 6–10.",
+    "articles": [
+     {
+      "title": "Artikel A",
+      "paragraphs": [
+       "Absatz A.",
+       "Das ist der Beleg Nummer 6 im Text. Das ist der Beleg Nummer 7 im Text."
+      ]
+     },
+     {
+      "title": "Artikel B",
+      "paragraphs": [
+       "Das ist der Beleg Nummer 8 im Text. Das ist der Beleg Nummer 9 im Text. Das ist der Beleg Nummer 10 im Text."
+      ]
+     }
+    ],
+    "items": [
+     {
+      "id": "6",
+      "stem": "Frage 6",
+      "options": [
+       {
+        "key": "a",
+        "text": "A"
+       },
+       {
+        "key": "b",
+        "text": "B"
+       },
+       {
+        "key": "c",
+        "text": "C"
+       }
+      ]
+     },
+     {
+      "id": "7",
+      "stem": "Frage 7",
+      "options": [
+       {
+        "key": "a",
+        "text": "A"
+       },
+       {
+        "key": "b",
+        "text": "B"
+       },
+       {
+        "key": "c",
+        "text": "C"
+       }
+      ]
+     },
+     {
+      "id": "8",
+      "stem": "Frage 8",
+      "options": [
+       {
+        "key": "a",
+        "text": "A"
+       },
+       {
+        "key": "b",
+        "text": "B"
+       },
+       {
+        "key": "c",
+        "text": "C"
+       }
+      ]
+     },
+     {
+      "id": "9",
+      "stem": "Frage 9",
+      "options": [
+       {
+        "key": "a",
+        "text": "A"
+       },
+       {
+        "key": "b",
+        "text": "B"
+       },
+       {
+        "key": "c",
+        "text": "C"
+       }
+      ]
+     },
+     {
+      "id": "10",
+      "stem": "Frage 10",
+      "options": [
+       {
+        "key": "a",
+        "text": "A"
+       },
+       {
+        "key": "b",
+        "text": "B"
+       },
+       {
+        "key": "c",
+        "text": "C"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "teil": 3,
+    "kind": "match_ads",
+    "rubric": "Lesen Sie die Situationen 11–20 und die Anzeigen a–l.",
+    "situations": [
+     {
+      "id": "11",
+      "text": "Situation 11"
+     },
+     {
+      "id": "12",
+      "text": "Situation 12"
+     },
+     {
+      "id": "13",
+      "text": "Situation 13"
+     },
+     {
+      "id": "14",
+      "text": "Situation 14"
+     },
+     {
+      "id": "15",
+      "text": "Situation 15"
+     },
+     {
+      "id": "16",
+      "text": "Situation 16"
+     },
+     {
+      "id": "17",
+      "text": "Situation 17"
+     },
+     {
+      "id": "18",
+      "text": "Situation 18"
+     },
+     {
+      "id": "19",
+      "text": "Situation 19"
+     },
+     {
+      "id": "20",
+      "text": "Situation 20"
+     }
+    ],
+    "ads": [
+     {
+      "key": "a",
+      "title": "Anzeige a",
+      "text": "Angebot a: Das ist der Beleg Nummer a im Text.",
+      "contact": "www.a.de"
+     },
+     {
+      "key": "b",
+      "title": "Anzeige b",
+      "text": "Angebot b: Das ist der Beleg Nummer b im Text.",
+      "contact": "www.b.de"
+     },
+     {
+      "key": "c",
+      "title": "Anzeige c",
+      "text": "Angebot c: Das ist der Beleg Nummer c im Text.",
+      "contact": "www.c.de"
+     },
+     {
+      "key": "d",
+      "title": "Anzeige d",
+      "text": "Angebot d: Das ist der Beleg Nummer d im Text.",
+      "contact": "www.d.de"
+     },
+     {
+      "key": "e",
+      "title": "Anzeige e",
+      "text": "Angebot e: Das ist der Beleg Nummer e im Text.",
+      "contact": "www.e.de"
+     },
+     {
+      "key": "f",
+      "title": "Anzeige f",
+      "text": "Angebot f: Das ist der Beleg Nummer f im Text.",
+      "contact": "www.f.de"
+     },
+     {
+      "key": "g",
+      "title": "Anzeige g",
+      "text": "Angebot g: Das ist der Beleg Nummer g im Text.",
+      "contact": "www.g.de"
+     },
+     {
+      "key": "h",
+      "title": "Anzeige h",
+      "text": "Angebot h: Das ist der Beleg Nummer h im Text.",
+      "contact": "www.h.de"
+     },
+     {
+      "key": "i",
+      "title": "Anzeige i",
+      "text": "Angebot i: Das ist der Beleg Nummer i im Text.",
+      "contact": "www.i.de"
+     },
+     {
+      "key": "j",
+      "title": "Anzeige j",
+      "text": "Angebot j: Das ist der Beleg Nummer j im Text.",
+      "contact": "www.j.de"
+     },
+     {
+      "key": "k",
+      "title": "Anzeige k",
+      "text": "Angebot k: Das ist der Beleg Nummer k im Text.",
+      "contact": "www.k.de"
+     },
+     {
+      "key": "l",
+      "title": "Anzeige l",
+      "text": "Angebot l: Das ist der Beleg Nummer l im Text.",
+      "contact": "www.l.de"
+     }
+    ],
+    "noneKey": "x",
+    "items": [
+     {
+      "id": "11"
+     },
+     {
+      "id": "12"
+     },
+     {
+      "id": "13"
+     },
+     {
+      "id": "14"
+     },
+     {
+      "id": "15"
+     },
+     {
+      "id": "16"
+     },
+     {
+      "id": "17"
+     },
+     {
+      "id": "18"
+     },
+     {
+      "id": "19"
+     },
+     {
+      "id": "20"
+     }
+    ]
+   }
+  ]
+ },
+ "sprachbausteine": {
+  "type": "sprachbausteine",
+  "provider": "telc",
+  "level": "b2",
+  "exam": 1,
+  "module": "sprachbausteine",
+  "durationMinutes": 90,
+  "block": {
+   "minutes": 90,
+   "modules": [
+    "lesen",
+    "sprachbausteine"
+   ]
+  },
+  "itemCount": 20,
+  "maxPoints": 30,
+  "mediaBase": "https://media.germanexamprep.org/audios/",
+  "mediaPath": "telc/b2/TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT/",
+  "parts": [
+   {
+    "teil": 1,
+    "kind": "gap_options",
+    "rubric": "Lesen Sie den Text und schließen Sie die Lücken 21–30.",
+    "title": "",
+    "paragraphs": [
+     [
+      {
+       "text": "Satz "
+      },
+      {
+       "gap": "21"
+      },
+      {
+       "text": " weiter. Satz "
+      },
+      {
+       "gap": "22"
+      },
+      {
+       "text": " weiter. Satz "
+      },
+      {
+       "gap": "23"
+      },
+      {
+       "text": " weiter. Satz "
+      },
+      {
+       "gap": "24"
+      },
+      {
+       "text": " weiter. Satz "
+      },
+      {
+       "gap": "25"
+      },
+      {
+       "text": " weiter. Satz "
+      },
+      {
+       "gap": "26"
+      },
+      {
+       "text": " weiter. Satz "
+      },
+      {
+       "gap": "27"
+      },
+      {
+       "text": " weiter. Satz "
+      },
+      {
+       "gap": "28"
+      },
+      {
+       "text": " weiter. Satz "
+      },
+      {
+       "gap": "29"
+      },
+      {
+       "text": " weiter. Satz "
+      },
+      {
+       "gap": "30"
+      },
+      {
+       "text": " weiter."
+      }
+     ]
+    ],
+    "items": [
+     {
+      "id": "21",
+      "options": [
+       {
+        "key": "a",
+        "text": "Wort a"
+       },
+       {
+        "key": "b",
+        "text": "Wort b"
+       },
+       {
+        "key": "c",
+        "text": "Wort c"
+       }
+      ]
+     },
+     {
+      "id": "22",
+      "options": [
+       {
+        "key": "a",
+        "text": "Wort a"
+       },
+       {
+        "key": "b",
+        "text": "Wort b"
+       },
+       {
+        "key": "c",
+        "text": "Wort c"
+       }
+      ]
+     },
+     {
+      "id": "23",
+      "options": [
+       {
+        "key": "a",
+        "text": "Wort a"
+       },
+       {
+        "key": "b",
+        "text": "Wort b"
+       },
+       {
+        "key": "c",
+        "text": "Wort c"
+       }
+      ]
+     },
+     {
+      "id": "24",
+      "options": [
+       {
+        "key": "a",
+        "text": "Wort a"
+       },
+       {
+        "key": "b",
+        "text": "Wort b"
+       },
+       {
+        "key": "c",
+        "text": "Wort c"
+       }
+      ]
+     },
+     {
+      "id": "25",
+      "options": [
+       {
+        "key": "a",
+        "text": "Wort a"
+       },
+       {
+        "key": "b",
+        "text": "Wort b"
+       },
+       {
+        "key": "c",
+        "text": "Wort c"
+       }
+      ]
+     },
+     {
+      "id": "26",
+      "options": [
+       {
+        "key": "a",
+        "text": "Wort a"
+       },
+       {
+        "key": "b",
+        "text": "Wort b"
+       },
+       {
+        "key": "c",
+        "text": "Wort c"
+       }
+      ]
+     },
+     {
+      "id": "27",
+      "options": [
+       {
+        "key": "a",
+        "text": "Wort a"
+       },
+       {
+        "key": "b",
+        "text": "Wort b"
+       },
+       {
+        "key": "c",
+        "text": "Wort c"
+       }
+      ]
+     },
+     {
+      "id": "28",
+      "options": [
+       {
+        "key": "a",
+        "text": "Wort a"
+       },
+       {
+        "key": "b",
+        "text": "Wort b"
+       },
+       {
+        "key": "c",
+        "text": "Wort c"
+       }
+      ]
+     },
+     {
+      "id": "29",
+      "options": [
+       {
+        "key": "a",
+        "text": "Wort a"
+       },
+       {
+        "key": "b",
+        "text": "Wort b"
+       },
+       {
+        "key": "c",
+        "text": "Wort c"
+       }
+      ]
+     },
+     {
+      "id": "30",
+      "options": [
+       {
+        "key": "a",
+        "text": "Wort a"
+       },
+       {
+        "key": "b",
+        "text": "Wort b"
+       },
+       {
+        "key": "c",
+        "text": "Wort c"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "teil": 2,
+    "kind": "gap_box",
+    "rubric": "Lesen Sie den Text und schließen Sie die Lücken 31–40.",
+    "title": "Ein Brief",
+    "paragraphs": [
+     [
+      {
+       "text": "Teil "
+      },
+      {
+       "gap": "31"
+      },
+      {
+       "text": " Ende."
+      }
+     ],
+     [
+      {
+       "text": "Teil "
+      },
+      {
+       "gap": "32"
+      },
+      {
+       "text": " Ende."
+      }
+     ],
+     [
+      {
+       "text": "Teil "
+      },
+      {
+       "gap": "33"
+      },
+      {
+       "text": " Ende."
+      }
+     ],
+     [
+      {
+       "text": "Teil "
+      },
+      {
+       "gap": "34"
+      },
+      {
+       "text": " Ende."
+      }
+     ],
+     [
+      {
+       "text": "Teil "
+      },
+      {
+       "gap": "35"
+      },
+      {
+       "text": " Ende."
+      }
+     ],
+     [
+      {
+       "text": "Teil "
+      },
+      {
+       "gap": "36"
+      },
+      {
+       "text": " Ende."
+      }
+     ],
+     [
+      {
+       "text": "Teil "
+      },
+      {
+       "gap": "37"
+      },
+      {
+       "text": " Ende."
+      }
+     ],
+     [
+      {
+       "text": "Teil "
+      },
+      {
+       "gap": "38"
+      },
+      {
+       "text": " Ende."
+      }
+     ],
+     [
+      {
+       "text": "Teil "
+      },
+      {
+       "gap": "39"
+      },
+      {
+       "text": " Ende."
+      }
+     ],
+     [
+      {
+       "text": "Teil "
+      },
+      {
+       "gap": "40"
+      },
+      {
+       "text": " Ende."
+      }
+     ]
+    ],
+    "box": [
+     {
+      "key": "a",
+      "text": "ALS"
+     },
+     {
+      "key": "b",
+      "text": "BEVOR"
+     },
+     {
+      "key": "c",
+      "text": "DAMIT"
+     },
+     {
+      "key": "d",
+      "text": "DESHALB"
+     },
+     {
+      "key": "e",
+      "text": "NACHDEM"
+     },
+     {
+      "key": "f",
+      "text": "OBWOHL"
+     },
+     {
+      "key": "g",
+      "text": "OFT"
+     },
+     {
+      "key": "h",
+      "text": "SEIT"
+     },
+     {
+      "key": "i",
+      "text": "SOGAR"
+     },
+     {
+      "key": "j",
+      "text": "SONDERN"
+     },
+     {
+      "key": "k",
+      "text": "TROTZDEM"
+     },
+     {
+      "key": "l",
+      "text": "WEIL"
+     },
+     {
+      "key": "m",
+      "text": "WENN"
+     },
+     {
+      "key": "n",
+      "text": "WOBEI"
+     },
+     {
+      "key": "o",
+      "text": "ZWAR"
+     }
+    ],
+    "items": [
+     {
+      "id": "31"
+     },
+     {
+      "id": "32"
+     },
+     {
+      "id": "33"
+     },
+     {
+      "id": "34"
+     },
+     {
+      "id": "35"
+     },
+     {
+      "id": "36"
+     },
+     {
+      "id": "37"
+     },
+     {
+      "id": "38"
+     },
+     {
+      "id": "39"
+     },
+     {
+      "id": "40"
+     }
+    ]
+   }
+  ]
+ }
+}

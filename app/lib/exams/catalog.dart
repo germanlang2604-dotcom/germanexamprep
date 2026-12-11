@@ -100,7 +100,12 @@ class LevelSummary {
 const announcedLevels = [('goethe', 'b2'), ('goethe', 'c1')];
 const plannedExams = {'goethe-b2': 5, 'goethe-c1': 5};
 
-const moduleOrder = ['lesen', 'hoeren', 'schreiben', 'sprechen'];
+const moduleOrder = ['lesen', 'sprachbausteine', 'hoeren', 'schreiben', 'sprechen'];
+
+/// Modules taken together with the one before them (telc Deutsch B2: the
+/// Sprachbausteine belong to the 90-minute Leseverstehen block). They have
+/// no countdown or page of their own.
+const blockFollowers = {'sprachbausteine'};
 
 String levelTitle(String provider, String level) => switch (provider) {
   'goethe' => 'Goethe-Zertifikat ${level.toUpperCase()}',
@@ -111,6 +116,7 @@ String levelTitle(String provider, String level) => switch (provider) {
 
 String moduleName(String module) => switch (module) {
   'lesen' => 'Lesen',
+  'sprachbausteine' => 'Sprachbausteine',
   'hoeren' => 'Hören',
   'schreiben' => 'Schreiben',
   'sprechen' => 'Sprechen',

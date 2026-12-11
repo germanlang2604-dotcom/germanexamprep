@@ -214,6 +214,8 @@ test('Hören: three Teile, 20 items r/f, heard once; Teil 3 context and transcri
   assert.deepEqual(r.content.parts.map((p) => p.plays), [1, 1, 1]);
   assert.deepEqual(r.content.parts[0].options.map((o) => o.key), ['r', 'f']);
   assert.equal(r.content.parts[2].readingNote, undefined);
+  assert.equal(r.content.parts[0].items[0].kind, 'rf');
+  assert.equal(r.content.parts[0].task, 'Sie hören fünf Nachrichten. Sie haben 30 Sekunden Zeit.');
   const cj = JSON.stringify(r.content);
   assert.equal(cj.includes('Anrufbeantworter'), false);
   assert.equal(cj.includes('"transcript"'), false);

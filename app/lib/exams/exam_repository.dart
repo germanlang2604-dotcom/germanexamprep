@@ -184,10 +184,15 @@ class ExamRepository {
 
   /// Schreiben: hands in the texts; the evaluation follows on the server.
   /// Throws [SubmitException] ('quota_exceeded' with the daily limit, …).
-  Future<AttemptRecord> submitSchreiben(String attemptId, Map<String, String> texts, {bool retry = false}) async {
+  Future<AttemptRecord> submitSchreiben(String attemptId, Map<String, String> texts, {bool retry = false, String? task}) async {
     try {
-      final res = await _db.functions.invoke('web-submit',
-          body: {'attempt_id': attemptId, if (!retry) 'texts': texts, if (retry) 'retry': true});
+      final res = await _db.functions.invoke('web-submit', body: {
+        'attempt_id': attemptId,
+        if (!retry) 'texts': texts,
+        if (retry) 'retry': true,
+        // telc: the task the candidate chose (A or B).
+        if (task != null) 'answers': {'task': task},
+      });
       final data = Map<String, dynamic>.from(res.data as Map);
       return AttemptRecord.fromJson(Map<String, dynamic>.from(data['attempt'] as Map));
     } on FunctionException catch (e) {

@@ -29,10 +29,13 @@ class ExamSession extends ChangeNotifier {
     required this.attempt,
     required Duration clockOffset,
     this.onTimeUp,
+    this.second,
+    this.secondIds = const {},
   })  : _offset = clockOffset,
         answers = {
-          for (final e in attempt.answers.entries)
-            if (e.value is String && (e.value as String).isNotEmpty) e.key: e.value as String,
+          for (final a in [attempt, ?second])
+            for (final e in a.answers.entries)
+              if (e.value is String && (e.value as String).isNotEmpty) e.key: e.value as String,
         } {
     _loadMarks();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
@@ -41,6 +44,14 @@ class ExamSession extends ChangeNotifier {
   final ExamRepository repo;
   final LesenContent content;
   final AttemptRecord attempt;
+
+  /// telc block: the Sprachbausteine attempt, taken in the same 90 minutes;
+  /// its items ([secondIds]) are saved and handed in with it.
+  final AttemptRecord? second;
+  final Set<String> secondIds;
+
+  Map<String, String> _own(Map<String, String> all, {required bool ofSecond}) =>
+      {for (final e in all.entries) if (secondIds.contains(e.key) == ofSecond) e.key: e.value};
   final Duration _offset;
   final VoidCallback? onTimeUp;
 
@@ -112,7 +123,11 @@ class ExamSession extends ChangeNotifier {
     }
     _dirty = false;
     final snapshot = Map<String, String>.from(answers);
-    _inFlight = repo.saveAnswers(attempt.id, snapshot).then((_) {
+    final saves = [
+      repo.saveAnswers(attempt.id, _own(snapshot, ofSecond: false)),
+      if (second != null) repo.saveAnswers(second!.id, _own(snapshot, ofSecond: true)),
+    ];
+    _inFlight = Future.wait(saves).then((_) {
       if (!_dirty) saveState = SaveState.saved;
     }).catchError((Object _) {
       _dirty = true;
@@ -190,7 +205,15 @@ class ExamSession extends ChangeNotifier {
     notifyListeners();
     try {
       await flush();
-      final res = await repo.submit(attempt.id, Map<String, String>.from(answers));
+      final all = Map<String, String>.from(answers);
+      final res = await repo.submit(attempt.id, second == null ? all : _own(all, ofSecond: false));
+      if (second != null) {
+        try {
+          await repo.submit(second!.id, _own(all, ofSecond: true));
+        } on SubmitException catch (e) {
+          if (!e.alreadySubmitted) rethrow;
+        }
+      }
       _ticker?.cancel();
       return res;
     } catch (_) {
@@ -204,7 +227,11 @@ class ExamSession extends ChangeNotifier {
   void dispose() {
     _ticker?.cancel();
     _debounce?.cancel();
-    if (_dirty && !submitting) repo.saveAnswers(attempt.id, Map<String, String>.from(answers));
+    if (_dirty && !submitting) {
+      final all = Map<String, String>.from(answers);
+      repo.saveAnswers(attempt.id, second == null ? all : _own(all, ofSecond: false));
+      if (second != null) repo.saveAnswers(second!.id, _own(all, ofSecond: true));
+    }
     super.dispose();
   }
 }

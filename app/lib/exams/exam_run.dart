@@ -55,6 +55,8 @@ bool runOwns(AuthController auth, ExamRef ref, String? attemptId) {
 Future<ExamRef?> nextModule(AuthController auth, ExamRef ref) async {
   final catalog = await auth.loadCatalog();
   for (final m in moduleOrder.skip(moduleOrder.indexOf(ref.module) + 1)) {
+    // Taken inside the block of the module before it (telc Sprachbausteine).
+    if (blockFollowers.contains(m)) continue;
     for (final e in catalog) {
       if (e.provider == ref.provider && e.level == ref.level && e.examNumber == ref.exam && e.module == m) return e.ref;
     }
@@ -67,5 +69,12 @@ Future<String> beginModule(AuthController auth, ExamRef ref, ModuleReady s) asyn
   if (s.inProgress != null) await auth.exams.abandonUnfinished();
   final a = await auth.exams.start(s.module.id);
   auth.run?.attempts[ref.module] = a.id;
+  // telc block: the Sprachbausteine start together with the Leseverstehen.
+  for (final m in s.lesen?.blockModules.skip(1) ?? const <String>[]) {
+    final other = await loadModuleState(auth, ExamRef(ref.provider, ref.level, ref.exam, m));
+    if (other is! ModuleReady) continue;
+    final b = await auth.exams.start(other.module.id);
+    auth.run?.attempts[m] = b.id;
+  }
   return a.id;
 }

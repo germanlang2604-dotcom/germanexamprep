@@ -77,14 +77,27 @@ class _LoaderState extends State<_Loader> {
           if (mounted) context.go(Routes.level(widget.ref.provider, widget.ref.level));
         case ModuleReady():
           final s = state;
+          // telc: Leseverstehen and Sprachbausteine are one block on one clock.
+          var content = s.content;
+          AttemptRecord? second;
+          var secondIds = <String>{};
+          for (final m in s.content.blockModules.skip(1)) {
+            final other = await loadModuleState(auth, ExamRef(widget.ref.provider, widget.ref.level, widget.ref.exam, m));
+            if (other is! ModuleReady || !runOwns(auth, other.entry.ref, other.inProgress?.id)) continue;
+            content = LesenContent.block(s.module.content, other.module.content);
+            second = other.inProgress;
+            secondIds = {for (final p in other.content.parts) ...p.itemIds};
+          }
           final serverNow = await auth.exams.serverNow();
           if (!mounted) return;
           setState(() {
             _session = ExamSession(
               repo: auth.exams,
-              content: s.content,
+              content: content,
               attempt: s.inProgress!,
               clockOffset: serverNow.difference(DateTime.now()),
+              second: second,
+              secondIds: secondIds,
             );
           });
       }
@@ -508,7 +521,7 @@ class LesenTeil extends StatelessWidget {
       };
 
   Widget _header() => GoetheSectionHeader(
-        title: 'Lesen Teil ${part.teil}',
+        title: part.label,
         subtitle: '${part.instructions}\nAufgaben ${part.range} · ca. ${part.recommendedMinutes} Minuten',
       );
 
@@ -628,7 +641,7 @@ class LesenTeil extends StatelessWidget {
         }
         final sprecher = [
           for (final person in p.persons) {'label': person.key, 'name': person.name},
-          if (p.nobodyKey != null) {'label': p.nobodyKey!, 'name': 'niemand'},
+          if (p.nobodyKey != null) {'label': p.nobodyKey!, 'name': p.nobodyName},
         ];
         for (final item in p.items) {
           tasks.add(GoetheQuestionBox(
@@ -648,9 +661,10 @@ class LesenTeil extends StatelessWidget {
           source: p.lead,
           body: _gapText('t${p.teil}', p.paragraphs, (gap) => (s.answers[gap] ?? '…').toUpperCase()),
         ));
-        (split ? tasks : texts).add(GoetheInfoCard(title: 'Sätze', body: _choiceList(p.sentences)));
+        (split ? tasks : texts).add(GoetheInfoCard(title: p.wordBox ? 'Wörter' : 'Sätze', body: _choiceList(p.sentences)));
         for (final id in p.ids) {
-          tasks.add(_zuordnung(id, 'Welcher Satz passt in Lücke $id?', p.sentences, semantics: 'Lücke $id'));
+          tasks.add(_zuordnung(id, p.wordBox ? 'Welches Wort passt in Lücke $id?' : 'Welcher Satz passt in Lücke $id?', p.sentences,
+              semantics: 'Lücke $id'));
         }
       case GapOptionsPart():
         texts.add(GoetheInfoCard(
