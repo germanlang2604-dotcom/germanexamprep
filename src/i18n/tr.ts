@@ -80,6 +80,7 @@ export const tr: Dict = {
     passShort: (e) => {
       switch (e.id) {
         case 'telc-b1': return '135/225 yazılı · 45/75 sözlü';
+        case 'telc-b2': return "135/225 yazılı · 45/75 sözlü";
         case 'goethe-a2': return '60/100 (en az 45 yazılı + 15 sözlü)';
         case 'goethe-b1': return 'her modülde 60/100';
         case 'dtz': return 'Sprechen’de B1 + bir bölüm daha';
@@ -558,6 +559,60 @@ export const tr: Dict = {
       faq: [
         { q: "Goethe B2 modüllerini ayrı ayrı alabilir miyim?", a: "Evet. Sınav moduler: dört modülü aynı gün veya tek tek alabilirsiniz, geçtiğiniz her modül ayrı belgelenir." },
         { q: "B2 sertifikasını kimler ister?", a: "Birçok üniversite, işveren ve meslek kuruluşu; örneğin hemşirelik ve denklik gerektiren diğer meslekler. Hangi sertifika ve modülleri kabul ettiğini ilgili kuruma sorun." },
+      ],
+    },
+    'telc-b2': {
+      title: "telc B2 Sınavı: Yapı, Puanlama ve Online Deneme Sınavı 2026",
+      description: "telc Deutsch B2 anlatımı: 140 dakikalık yazılı sınav ve 20 dakika hazırlıktan sonra 15 dakikalık sözlü sınav. Yazılıda 225'te 135, sözlüde 75'te 45 puanla geçilir. Online pratik yapın.",
+      h1: "telc B2 sınavı: yapı, puanlama ve online pratik",
+      lede: "telc Deutsch B2, karmaşık metinleri ve konuşmaları takip edebildiğinizi, açık mektuplar yazabildiğinizi ve tartışmalara rahatça katılabildiğinizi gösterir. Her bölümü tarayıcınızda çalışın; simüle edilmiş bir partnerle sözlü sınav da dahil.",
+      purpose: "B2'yi birçok işveren, meslek kuruluşu ve bazı mesleki eğitim ve üniversite programları ister; örneğin hemşirelik ve diğer tanınan meslekler için. Yazılı ve sözlü sınav ayrı ayrı geçilir.",
+      modules: {
+        lesen: {
+          summary: "20 sorulu üç okuma görevi; Sprachbausteine ile birlikte tek bir 90 dakikalık blokta.",
+          teile: [
+            "Globalverstehen: beş metne on başlık arasından doğru başlığı eşleştirin.",
+            "Detailverstehen: iki makale okuyun ve beş soruyu yanıtlayın (a, b veya c).",
+            "Selektives Verstehen: on durum için on iki ilan arasından doğru ilanı bulun; bazı durumlara hiçbir ilan uymaz (x).",
+          ],
+        },
+        sprachbausteine: {
+          summary: "Bağlam içinde dilbilgisi ve kelime: her birinde on boşluk olan iki metin.",
+          teile: [
+            "On boşluklu bir mektup. Her boşluk için a, b veya c'yi seçersiniz.",
+            "On boşluklu bir metin; boşluklar on beş kelimelik bir kutudan doldurulur, her kelime yalnızca bir kez kullanılır.",
+          ],
+        },
+        hoeren: {
+          summary: "Haberler, uzun bir konuşma ve kısa mesajlar: 20 doğru/yanlış ifadesi. Her metin bir kez dinletilir.",
+          teile: [
+            "Globalverstehen: beş ifadeli radyo haberleri.",
+            "Detailverstehen: on ifadeli bir konuşma veya röportaj.",
+            "Selektives Verstehen: telesekreter mesajı veya anons gibi beş kısa metin.",
+          ],
+        },
+        schreiben: {
+          summary: "30 dakikada en az 150 kelimelik yarı resmî bir mektup: A veya B görevini seçersiniz (örneğin bilgi isteme veya şikâyet) ve yönlendirici noktaları işlersiniz.",
+        },
+        sprechen: {
+          summary: "20 dakika hazırlıktan sonra çift kişilik sınav. Web sınavında simüle edilir: sınav görevlisi ve sınav partneriniz sentetik seslerle simüle edilir.",
+          teile: [
+            "Über Erfahrungen sprechen: seçtiğiniz bir konuda kendi deneyiminizi anlatır, soruları yanıtlar, ardından partnerinizin anlattıklarını dinleyip ona sorular sorarsınız.",
+            "Diskussion: kısa bir gazete metnindeki konuyu tartışır, görüşünüzü söyler ve partnerinizin argümanlarına yanıt verirsiniz.",
+            "Gemeinsam etwas planen: birlikte bir şey planlar, öneriler sunar, itirazlara yanıt verir ve bir planda anlaşırsınız.",
+          ],
+        },
+      },
+      scoring: "Yazılı ve sözlü sınav ayrı puanlanır: yazılıda 225 puanın 135'ine (Leseverstehen 75, Sprachbausteine 30, Hörverstehen 75, Schriftlicher Ausdruck 45), sözlüde 75 puanın 45'ine ihtiyacınız vardır; üç sözlü bölümün her biri 25 puandır. Not toplam 300 puandan çıkar: sehr gut 270'ten, gut 240'tan, befriedigend 210'dan, ausreichend 180'den itibaren.",
+      tips: [
+        { t: "90 dakikayı bölün", d: "Leseverstehen ve Sprachbausteine aynı zaman bloğunu paylaşır. İlan görevi aceleye gelmesin diye Sprachbausteine için yaklaşık 20 dakika ayırın." },
+        { t: "Bir kez dinleme, önce okuma", d: "Her metin yalnızca bir kez çalınır. Okuma süresini ifadeleri okuyup anahtar kelimelerin altını çizmek için kullanın." },
+        { t: "En iyi yazabileceğiniz mektubu seçin", d: "Başlamadan önce iki görevi de okuyun. Görevin istediği yönlendirici noktaları; konu satırı, hitap, net paragraflar ve kapanışla işleyin." },
+        { t: "Sözlü sınavda etkileşim kurun", d: "Üç sözlü bölüm eşit puanlıdır. Partnerinize sorular sorun, söylediklerine tepki verin ve birlikte planlarken somut öneriler sunun." },
+      ],
+      faq: [
+        { q: "Yalnızca kaldığım bölümü tekrar edebilir miyim?", a: "Evet. Yazılı veya sözlü sınavı geçerseniz diğerini genellikle belirli bir süre içinde tek başına tekrarlayabilirsiniz. Kesin koşulları sınav merkeziniz söyler." },
+        { q: "telc B2 Almanya'da iş için geçerli mi?", a: "Birçok işveren ve meslek kuruluşu telc Deutsch B2'yi kabul eder; bazı tanınan mesleklerde (örneğin hemşirelikte) B2 sertifikası şarttır. Hangi sertifikaları kabul ettiğini ilgili kuruma sorun." },
       ],
     },
     'goethe-c1': {

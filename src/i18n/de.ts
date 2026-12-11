@@ -81,6 +81,7 @@ export const de: Dict = {
     passShort: (e) => {
       switch (e.id) {
         case 'telc-b1': return '135/225 schriftlich · 45/75 mündlich';
+        case 'telc-b2': return "135/225 schriftlich · 45/75 mündlich";
         case 'goethe-a2': return '60/100, davon 45 schriftlich + 15 mündlich';
         case 'goethe-b1': return '60/100 in jedem Modul';
         case 'dtz': return 'B1 im Sprechen + ein weiterer Teil';
@@ -559,6 +560,60 @@ export const de: Dict = {
       faq: [
         { q: "Kann ich die Module des Goethe B2 einzeln ablegen?", a: "Ja. Die Prüfung ist modular: Sie können alle vier Module an einem Tag oder einzeln ablegen, und jedes bestandene Modul wird einzeln bescheinigt." },
         { q: "Wer verlangt ein B2-Zertifikat?", a: "Viele Hochschulen, Arbeitgeber und Berufsverbände, zum Beispiel in der Pflege und in anderen anerkennungspflichtigen Berufen. Fragen Sie bei der Stelle nach, welche Zertifikate und Module sie anerkennt." },
+      ],
+    },
+    'telc-b2': {
+      title: "telc B2 Prüfung: Aufbau, Bewertung & Online-Modelltest 2026",
+      description: "telc Deutsch B2 erklärt: 140 Minuten schriftliche Prüfung und 15 Minuten mündliche Prüfung nach 20 Minuten Vorbereitung. Bestanden ab 135 von 225 (schriftlich) und 45 von 75 (mündlich). Online üben.",
+      h1: "telc B2 Prüfung: Aufbau, Bewertung und Online-Training",
+      lede: "telc Deutsch B2 zeigt, dass Sie komplexen Texten und Gesprächen folgen, klare Briefe schreiben und sich sicher an Diskussionen beteiligen können. Üben Sie jeden Teil im Browser, auch die mündliche Prüfung mit einem simulierten Partner.",
+      purpose: "B2 verlangen viele Arbeitgeber, Berufsverbände und manche Ausbildungs- und Studiengänge, zum Beispiel für die Pflege und andere anerkannte Berufe. Schriftliche und mündliche Prüfung werden getrennt bestanden.",
+      modules: {
+        lesen: {
+          summary: "Drei Leseaufgaben mit 20 Aufgaben, in einem 90-Minuten-Block zusammen mit den Sprachbausteinen.",
+          teile: [
+            "Globalverstehen: fünf Texten die passende Überschrift zuordnen, aus zehn.",
+            "Detailverstehen: zwei Artikel lesen und fünf Fragen beantworten (a, b oder c).",
+            "Selektives Verstehen: für zehn Situationen die passende Anzeige finden, aus zwölf; für manche Situationen passt keine Anzeige (x).",
+          ],
+        },
+        sprachbausteine: {
+          summary: "Grammatik und Wortschatz im Kontext: zwei Texte mit je zehn Lücken.",
+          teile: [
+            "Ein Brief mit zehn Lücken. Für jede Lücke wählen Sie a, b oder c.",
+            "Ein Text mit zehn Lücken, gefüllt aus einem Kasten mit fünfzehn Wörtern; jedes Wort passt nur einmal.",
+          ],
+        },
+        hoeren: {
+          summary: "Nachrichten, ein längeres Gespräch und kurze Mitteilungen: 20 Aussagen richtig/falsch. Jeder Text wird einmal gehört.",
+          teile: [
+            "Globalverstehen: Radionachrichten mit fünf Aussagen.",
+            "Detailverstehen: ein Gespräch oder Interview mit zehn Aussagen.",
+            "Selektives Verstehen: fünf kurze Texte, etwa Nachrichten auf dem Anrufbeantworter oder Durchsagen.",
+          ],
+        },
+        schreiben: {
+          summary: "Ein halbformeller Brief mit mindestens 150 Wörtern in 30 Minuten: Sie wählen Aufgabe A oder B (zum Beispiel Bitte um Informationen oder Beschwerde) und behandeln die Leitpunkte.",
+        },
+        sprechen: {
+          summary: "Paarprüfung nach 20 Minuten Vorbereitung. In der Web-Prüfung wird sie simuliert: Prüferin und Prüfungspartner sind simuliert, mit synthetischen Stimmen.",
+          teile: [
+            "Über Erfahrungen sprechen: Sie erzählen von eigenen Erfahrungen zu einem gewählten Thema, beantworten Fragen, hören dann die Geschichte Ihres Partners und stellen selbst Fragen.",
+            "Diskussion: Sie diskutieren über ein Thema aus einem kurzen Zeitungstext, äußern Ihre Meinung und gehen auf die Argumente Ihres Partners ein.",
+            "Gemeinsam etwas planen: Sie planen etwas zusammen, machen Vorschläge, reagieren auf Einwände und einigen sich.",
+          ],
+        },
+      },
+      scoring: "Schriftliche und mündliche Prüfung werden getrennt bewertet: Sie brauchen 135 von 225 Punkten schriftlich (Leseverstehen 75, Sprachbausteine 30, Hörverstehen 75, Schriftlicher Ausdruck 45) und 45 von 75 Punkten mündlich; jeder der drei mündlichen Teile zählt 25 Punkte. Die Note ergibt sich aus der Summe von 300: sehr gut ab 270, gut ab 240, befriedigend ab 210, ausreichend ab 180.",
+      tips: [
+        { t: "Die 90 Minuten einteilen", d: "Leseverstehen und Sprachbausteine teilen sich einen Zeitblock. Planen Sie etwa 20 Minuten für die Sprachbausteine ein, damit die Anzeigenaufgabe nicht zu kurz kommt." },
+        { t: "Einmal hören, vorher lesen", d: "Jeder Text wird nur einmal gespielt. Nutzen Sie die Lesezeit, um die Aussagen zu lesen und Schlüsselwörter zu markieren." },
+        { t: "Die passende Aufgabe wählen", d: "Lesen Sie beide Aufgaben, bevor Sie beginnen. Behandeln Sie die verlangten Leitpunkte, mit Betreff, Anrede, klaren Absätzen und Schluss." },
+        { t: "Im Gespräch interagieren", d: "Alle drei mündlichen Teile zählen gleich. Stellen Sie Fragen, reagieren Sie auf Ihren Partner und machen Sie beim Planen konkrete Vorschläge." },
+      ],
+      faq: [
+        { q: "Kann ich nur den nicht bestandenen Teil wiederholen?", a: "Ja. Wenn Sie die schriftliche oder die mündliche Prüfung bestehen, können Sie die andere in der Regel innerhalb einer Frist allein wiederholen. Die genauen Bedingungen nennt Ihr Prüfungszentrum." },
+        { q: "Wird telc B2 für die Arbeit in Deutschland anerkannt?", a: "Viele Arbeitgeber und Berufsverbände akzeptieren telc Deutsch B2; für manche anerkannte Berufe (zum Beispiel in der Pflege) wird ein B2-Zertifikat verlangt. Fragen Sie bei der Stelle nach, welche Zertifikate sie anerkennt." },
       ],
     },
     'goethe-c1': {
