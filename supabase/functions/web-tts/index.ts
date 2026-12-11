@@ -12,7 +12,7 @@
 // (web_tts_cache); live turns count against today's TTS quota
 // (web_usage.tts_chars, 429 when used up).
 import { corsHeaders, reply, sprechenContext } from '../_shared/web.ts';
-import { STAGE } from '../_shared/sprechen.js';
+import { flowOf } from '../_shared/sprechen.js';
 import { speak, TTS_MODEL } from './tts.ts';
 
 const OPENAI_KEY = Deno.env.get('OPENAI_API_KEY')!;
@@ -56,10 +56,12 @@ Deno.serve(async (req) => {
     if (!m) return reply(404, { error: 'unknown_asset' }, cors);
     text = m.text; voice = m.voice;
   } else if (typeof body.stage === 'string') {
-    const s = STAGE[body.stage];
+    const flow = flowOf(content);
+    const s = flow.STAGE[body.stage];
     const t = ctx.attempt.transcript.turns?.[body.stage];
     if (!s || s.who === 'A' || !t?.text) return reply(404, { error: 'unknown_turn' }, cors);
-    text = t.text; voice = s.who === 'PR' ? prueferVoice : content.parts[0].partner.voice; cache = false;
+    const partnerVoice = (flow.telc ? content.parts[1] : content.parts[0]).partner.voice;
+    text = t.text; voice = s.who === 'PR' ? prueferVoice : partnerVoice; cache = false;
   } else {
     return reply(400, { error: 'line_asset_or_stage_required' }, cors);
   }

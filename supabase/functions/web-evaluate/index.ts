@@ -18,6 +18,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { evaluateSchreiben, MODEL } from './grader.js';
 import { AUDIO_MODEL, evaluateSprechen } from './sprechen_grader.js';
 import { evaluateTelcSchreiben } from './telc_schreiben.js';
+import { evaluateTelcSprechen } from './telc_sprechen.js';
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
 
@@ -154,7 +155,8 @@ Deno.serve(async (req) => {
     const snippets = cleanSnippets(body.snippets);
     const runSprechen = async () => {
       try {
-        const r = await evaluateSprechen({ content: mod.content, transcript: attempt.transcript ?? {}, snippets, callModel, callAudio });
+        const input = { content: mod.content, transcript: attempt.transcript ?? {}, snippets, callModel, callAudio };
+        const r = mod.content?.provider === 'telc' ? await evaluateTelcSprechen(input) : await evaluateSprechen(input);
         await admin.from('web_attempts').update({
           status: 'scored', score: r.score, raw_score: r.criteria.evaluations.reduce((s: number, x: number) => s + x, 0) / r.criteria.evaluations.length,
           criteria: { ...r.criteria, usage: usageSummary(r.log) }, feedback: r.feedback,

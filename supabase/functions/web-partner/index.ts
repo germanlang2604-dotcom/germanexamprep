@@ -13,8 +13,9 @@
 //   fails or takes longer than 8 s (or fallback: true), a prepared sentence
 //   is used. Returns { say, endsWithQuestion, userStance, fallback }.
 import { corsHeaders, reply, saveTranscript, sprechenContext } from '../_shared/web.ts';
-import { emptyTranscript, notGerman, STAGE } from '../_shared/sprechen.js';
+import { emptyTranscript, flowOf, notGerman, STAGE, TELC_STAGE } from '../_shared/sprechen.js';
 import { applyReply, buildMessages, fallbackReply, lastUserText, MODEL, NOT_GERMAN, parseReply, stageReady } from './partner.js';
+import { applyTelcReply, buildTelcMessages, telcFallback, telcLastUserText, telcStageReady } from './telc_partner.js';
 
 const OPENAI_KEY = Deno.env.get('OPENAI_API_KEY')!;
 const MODEL_TIMEOUT_MS = 8000;
@@ -53,7 +54,10 @@ Deno.serve(async (req) => {
     const ctx = await sprechenContext(req, body.attempt_id, cors);
     if (ctx instanceof Response) return ctx;
     if (ctx.attempt.transcript?.started_at) return reply(200, { started: true, transcript: ctx.attempt.transcript }, cors);
-    if (body.topic !== '1' && body.topic !== '2') return reply(400, { error: 'topic_required' }, cors);
+    // Goethe: topic '1' or '2'; telc: one of the seven topic keys.
+    const telc = flowOf(ctx.mod.content).telc;
+    const topics = telc ? (ctx.mod.content.parts?.[1]?.topics ?? []).map((t: { key: string }) => String(t.key)) : ['1', '2'];
+    if (typeof body.topic !== 'string' || !topics.includes(body.topic)) return reply(400, { error: 'topic_required' }, cors);
     // Start and take one speaking session in one locked step (two tabs at
     // once take one session; an exam already started takes none).
     const transcript = emptyTranscript(body.topic);
@@ -74,11 +78,15 @@ Deno.serve(async (req) => {
   }
 
   const stage = String(body.stage ?? '');
-  if (!STAGE[stage] || STAGE[stage].who === 'A') return reply(400, { error: 'unknown_stage' }, cors);
+  const known = STAGE[stage] ?? TELC_STAGE[stage];
+  if (!known || known.who === 'A') return reply(400, { error: 'unknown_stage' }, cors);
   const ctx = await sprechenContext(req, body.attempt_id, cors, { solutions: true });
   if (ctx instanceof Response) return ctx;
+  const telc = flowOf(ctx.mod.content).telc;
+  const S = flowOf(ctx.mod.content).STAGE[stage];
+  if (!S || S.who === 'A') return reply(400, { error: 'unknown_stage' }, cors);
   const transcript = ctx.attempt.transcript;
-  const notReady = stageReady(stage, transcript);
+  const notReady = telc ? telcStageReady(stage, transcript) : stageReady(stage, transcript);
   if (notReady) return reply(409, { error: notReady }, cors);
 
   // Asked again (reload) after the user turn it answers: same answer, no new call.
@@ -93,23 +101,24 @@ Deno.serve(async (req) => {
   let result;
   let usage = null;
   let error: string | null = null;
+  const fallback = () => (telc ? telcFallback(stage, input) : fallbackReply(stage, input));
   if (body.fallback === true) {
-    result = fallbackReply(stage, input);
-  } else if (notGerman(lastUserText(stage, transcript))) {
+    result = fallback();
+  } else if (notGerman(telc ? telcLastUserText(stage, transcript) : lastUserText(stage, transcript))) {
     // Clearly not German: the fixed request, without a model call.
     result = { say: NOT_GERMAN, userStance: 'unklar', coveredStichpunkte: [], endsWithQuestion: true, fallback: false };
   } else {
     try {
-      const { messages } = buildMessages(stage, input);
+      const { messages } = telc ? buildTelcMessages(stage, input) : buildMessages(stage, input);
       const r = await callModel(messages);
       usage = r.usage;
       result = { ...parseReply(r.content, stage), fallback: false };
     } catch (e) {
       error = (e as Error).name === 'AbortError' ? 'timeout' : String((e as Error).message).slice(0, 80);
-      result = fallbackReply(stage, input);
+      result = fallback();
     }
   }
-  const next = applyReply(transcript, stage, result, ctx.solutions);
+  const next = telc ? applyTelcReply(transcript, stage, result, ctx.solutions, ctx.mod.content) : applyReply(transcript, stage, result, ctx.solutions);
   if (usage) next.turns[stage].usage = { p: usage.prompt_tokens ?? 0, c: usage.completion_tokens ?? 0 };
   if (error) next.turns[stage].error = error;
   if (!(await saveTranscript(ctx, next))) return reply(409, { error: 'already_submitted' }, cors);
