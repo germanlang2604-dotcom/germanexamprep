@@ -133,6 +133,7 @@ export function validateTelcSprechen(src, { content, solutions }) {
 
   // Teil 2: the discussion text, the partner's stance, 3 pro + 3 contra, 3 solutions.
   for (const f of ['title', 'rubric', 'headline', 'text', 'partnerStance', 'partnerExperience']) if (!String(t2[f] ?? '').trim()) fail(`Teil 2: ${f} missing`);
+  if (t2.partnerStance && !['pro', 'contra'].includes(t2.partnerStance)) fail(`Teil 2: partnerStance must be "pro" or "contra", got "${t2.partnerStance}"`);
   if ((t2.arguments?.pro ?? []).length !== r.t2.args || (t2.arguments?.contra ?? []).length !== r.t2.args) fail(`Teil 2: ${r.t2.args} pro and ${r.t2.args} contra arguments needed`);
   if ((t2.solutions ?? []).length !== r.t2.solutions) fail(`Teil 2: ${r.t2.solutions} solutions needed`);
 

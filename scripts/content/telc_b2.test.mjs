@@ -70,8 +70,8 @@ export function telcHoeren() {
       situation: 'Nachrichten', rubric: 'Sie hören fünf Nachrichten.', readingNote: 'Sie haben 30 Sekunden Zeit.',
       optionLabels: { r: 'richtig', f: 'falsch' }, speakers,
       transcript: [
-        ...[41, 42, 43, 44, 45].map((n, i) => ({ no: i + 1, item: n, speaker: 'Anna', text: `Meldung ${n}. ${said(n)}` })),
-        { no: 6, item: null, speaker: 'Anna', text: 'Zum Schluss das Wetter.' },
+        ...[41, 42, 43, 44, 45].map((n, i) => ({ news: i + 1, item: n, speaker: 'Anna', text: `Meldung ${n}. ${said(n)}` })),
+        { news: 6, item: null, speaker: 'Anna', text: 'Zum Schluss das Wetter.' },
       ],
       audioScript: script(1),
       items: [41, 42, 43, 44, 45].map((n, i) => ({ id: n, statement: `Aussage ${n}`, answer: i % 2 ? 'f' : 'r', evidence: said(n), trap: 't' })),
@@ -118,7 +118,7 @@ export const telcSprechen = () => ({
   },
   teil2: {
     title: 'Diskussion', rubric: 'Diskutieren Sie.', headline: 'Schlagzeile', subheadline: 'Unterzeile', text: 'Der Text zur Diskussion.',
-    partnerStance: 'dafür', arguments: { pro: ['p1', 'p2', 'p3'], contra: ['c1', 'c2', 'c3'] },
+    partnerStance: 'pro', arguments: { pro: ['p1', 'p2', 'p3'], contra: ['c1', 'c2', 'c3'] },
     partnerExperience: 'Ich habe erlebt …', solutions: ['s1', 's2', 's3'],
   },
   teil3: {
@@ -219,6 +219,13 @@ test('Hören: three Teile, 20 items r/f, heard once; Teil 3 context and transcri
   assert.equal(cj.includes('"transcript"'), false);
   assert.equal(r.solutions.transcripts.teil3[0].context.includes('Anrufbeantworter'), true);
   assert.equal(Object.values(r.solutions.weights).reduce((a, b) => a + b, 0), 75);
+  // Clock: 20 minutes without the recordings' length; with it, that + 10 s rounded up.
+  assert.equal(r.content.durationMinutes, 20);
+  const timed = convertModule(withFileInfo(telcHoeren(), 'telc_b2_exam1_hoeren.json'), 'x', { provider: 'telc', level: 'b2', mediaPath, audioSeconds: 1108 });
+  assert.equal(timed.content.durationMinutes, 19); // 18:28 + 10 s
+  const bad = telcHoeren();
+  bad.teil1.transcript[0].news = 9;
+  assert.match(run(bad, 'telc_b2_exam1_hoeren.json').errors.join('\n'), /news must be numbers 1–6/);
 });
 
 test('Hören: checks catch the exam name in the recording, a wrong start, an undeclared speaker, a missing context', () => {
@@ -268,12 +275,14 @@ test('Sprechen: Kennenlernen + three Teile; partner story, questions and argumen
   assert.equal(r.solutions.criteria.reduce((n, c) => n + c.max, 0), 25);
   const bad = telcSprechen();
   bad.teil1.partner.talk = 'zu kurz';
+  bad.teil2.partnerStance = 'dafür';
   bad.teil1.partner.topicKey = 'nein';
   delete bad.interlocutor.t3;
   const e = run(bad, 'telc_b2_exam1_sprechen.json').errors.join('\n');
   assert.match(e, /partner talk should have 170–200 words/);
   assert.match(e, /topicKey "nein"/);
   assert.match(e, /interlocutor\.t3 missing/);
+  assert.match(e, /partnerStance must be "pro" or "contra"/);
 });
 
 test('telc C1 has no converter yet; Goethe sources still convert as before', () => {

@@ -2,7 +2,7 @@
 //   node --test supabase/functions/web-partner/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildTelcMessages, telcFallback, telcStageReady, applyTelcReply, telcLastUserText, TELC_NEEDS } from './telc_partner.js';
+import { buildTelcMessages, telcFallback, telcStageReady, applyTelcReply, telcLastUserText, TELC_NEEDS, sideOf, stanceWord } from './telc_partner.js';
 import { emptyTranscript, putTurn, orderedTurns, transcriptLines, flowOf, TELC_STAGES } from '../_shared/sprechen.js';
 import { telcSprechenModule } from './telc_fixture.mjs';
 
@@ -60,7 +60,9 @@ test('fallbacks use prepared material only; the discussion state follows the par
   let s = say(emptyTranscript('t1'), 'e_a_ans2', 'Ja.');
   s = say(s, 'e_p_ans2', 'Danke.');
   const next = applyTelcReply(s, 'd_p1', { say: 'Ich finde, Kontakte zu Kollegen fehlen im Homeoffice.', userStance: 'unklar', coveredStichpunkte: [] }, solutions, content);
-  assert.equal(next.partner_stance, 'dagegen');
+  assert.equal(next.partner_stance, 'dagegen'); // source "contra"
+  assert.equal(stanceWord('pro'), 'dafür');
+  assert.equal(sideOf('contra'), 'contra');
   assert.deepEqual(next.used_args.contra, [0]);
   assert.equal(next.turns.d_p1.who, 'P');
 });

@@ -13,7 +13,7 @@ export const telcSprechenSource = () => ({
   },
   teil2: {
     title: 'Diskussion', rubric: 'Diskutieren Sie.', headline: 'Homeoffice für alle?', subheadline: 'Unterzeile', text: 'Der Text zur Diskussion.',
-    partnerStance: 'dagegen', arguments: { pro: ['Pro Argument eins', 'p2', 'p3'], contra: ['Kontakte zu Kollegen fehlen', 'Grenze zwischen Arbeit und Freizeit verschwimmt', 'Technik zu Hause fehlt'] },
+    partnerStance: 'contra', arguments: { pro: ['Pro Argument eins', 'p2', 'p3'], contra: ['Kontakte zu Kollegen fehlen', 'Grenze zwischen Arbeit und Freizeit verschwimmt', 'Technik zu Hause fehlt'] },
     partnerExperience: 'Meine Schwester arbeitet seit zwei Jahren zu Hause.', solutions: ['zwei Tage im Büro', 's2', 's3'],
   },
   teil3: {
