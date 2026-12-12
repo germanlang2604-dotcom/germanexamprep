@@ -22,7 +22,13 @@ const oralPct = Math.round((oralTotal / e.written) * 100);
 const maxW = Math.max(...t.written.map((b) => b.minutes));
 const maxO = Math.max(...t.oral.map((b) => b.minutes));
 const web = e.web === true;
-const faqs = [d.exam.faqDuration(e, d), d.exam.faqPass(e, c), ...c.faq, web ? d.exam.web.faq(e) : d.exam.faqApp(e), d.exam.web.faqApp];
+// telc: the free preview also has the Sprachbausteine, and the parts carry
+// their telc names ("Lesen, Hören and Schreiben" in the shared web texts).
+const telcParts = (text: string) => e.family !== 'telc' ? text
+  : text.replace(/Lesen(, | و)Hören( \S+ | و)Schreiben/g, 'Leseverstehen$1Sprachbausteine$1Hörverstehen$2Schriftlicher Ausdruck');
+const webFaq = d.exam.web.faq(e);
+const faqs = [d.exam.faqDuration(e, d), d.exam.faqPass(e, c), ...c.faq,
+  web ? { q: webFaq.q, a: telcParts(webFaq.a) } : d.exam.faqApp(e), d.exam.web.faqApp];
 const pricingHref = legalPath(lang === 'de' ? 'de' : 'en', 'pricing');
 
 function stats(m: Module): { text: string; pts?: boolean }[] {
@@ -80,7 +86,7 @@ const jsonLd = [
         {web ? (
           <div class="web-start">
             <a class="btn btn-ink btn-lg" href={WEB_APP}>{d.exam.web.start}</a>
-            <p>{d.exam.web.startNote}</p>
+            <p>{e.family === 'telc' ? d.exam.web.startNoteTelc : d.exam.web.startNote}</p>
           </div>
         ) : <StoreButtons lang={lang} />}
       </div>
@@ -179,7 +185,7 @@ const jsonLd = [
           <div class="plan free">
             <h3>{d.pricing.free}</h3>
             <div class="price" dir="ltr">$0</div>
-            <p class="per">{d.exam.web.free}</p>
+            <p class="per">{telcParts(d.exam.web.free)}</p>
             <a class="btn btn-line" href={WEB_APP}>{d.exam.web.start}</a>
           </div>
           <div class="plan">
@@ -223,7 +229,7 @@ const jsonLd = [
     <div class="wrap">
       <div>
         <h2>{web ? d.exam.web.ctaTitle(e) : d.exam.ctaTitle(e)}</h2>
-        <p>{web ? d.exam.web.ctaText : d.exam.ctaText}</p>
+        <p>{web ? (e.family === 'telc' ? d.exam.web.ctaTextTelc : d.exam.web.ctaText) : d.exam.ctaText}</p>
       </div>
       {web ? <a class="btn btn-lg" href={WEB_APP}>{d.exam.web.start}</a> : <StoreButtons lang={lang} long />}
     </div>

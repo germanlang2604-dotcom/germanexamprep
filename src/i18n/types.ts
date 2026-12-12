@@ -120,6 +120,9 @@ export interface Dict {
       startNote: string;
       ctaTitle(e: Exam): string;
       ctaText: string;
+      /** telc: five parts, and the Sprachbausteine in the free preview. */
+      startNoteTelc: string;
+      ctaTextTelc: string;
       priceTitle: string;
       week: string;
       month: string;

@@ -1,6 +1,6 @@
 // Exam facts, language-independent. Checked against the published formats of
 // telc, the Goethe-Institut and g.a.s.t./BAMF (DTZ) in September 2026
-// (Goethe B2 and C1: December 2026; C1 in the format valid since 2024).
+// (Goethe B2 and C1, telc B2: December 2026; Goethe C1 in the format valid since 2024).
 // Everything a page says about minutes, parts and points comes from here.
 
 import type { ExamId } from './site';
@@ -148,6 +148,27 @@ export const EXAMS: Record<ExamId, Exam> = {
       ruleDe: 'Bestanden ab 135 von 225 (schriftlich) und 45 von 75 (mündlich)',
     },
   },
+  'telc-b2': {
+    id: 'telc-b2', family: 'telc', level: 'B2', web: true,
+    name: 'telc Deutsch B2', short: 'telc B2',
+    modules: [
+      { key: 'lesen', de: 'Leseverstehen', count: 3, unit: 'parts', items: 20, minutes: 90, sharedWith: 'sprachbausteine', points: 75 },
+      { key: 'sprachbausteine', de: 'Sprachbausteine', count: 2, unit: 'parts', items: 20, minutes: 90, sharedWith: 'lesen', points: 30 },
+      { key: 'hoeren', de: 'Hörverstehen', count: 3, unit: 'parts', items: 20, minutes: 20, approx: true, points: 75, playedOnce: true },
+      { key: 'schreiben', de: 'Schriftlicher Ausdruck', count: 1, unit: 'choice', minutes: 30, points: 45 },
+      { key: 'sprechen', de: 'Mündlicher Ausdruck', count: 3, unit: 'parts', minutes: 15, approx: true, oral: true, prep: 20, format: 'pair', points: 75 },
+    ],
+    written: 140, oral: 15,
+    scoring: {
+      kind: 'parts',
+      rows: [
+        { label: 'written', de: 'Schriftlich', max: 225, pass: 135, sub: [['Leseverstehen', 75], ['Sprachbausteine', 30], ['Hörverstehen', 75], ['Schriftlicher Ausdruck', 45]] },
+        { label: 'oral', de: 'Mündlich', max: 75, pass: 45, sub: [['Teil 1', 25], ['Teil 2', 25], ['Teil 3', 25]] },
+      ],
+      chips: [{ t: 'writtenOral', w: 225, o: 75 }, { t: 'sixtyEach' }],
+      ruleDe: 'Bestanden ab 135 von 225 (schriftlich) und 45 von 75 (mündlich)',
+    },
+  },
   dtz: {
     id: 'dtz', family: 'dtz', level: 'A2–B1',
     name: 'Deutsch-Test für Zuwanderer (DTZ)', short: 'DTZ',
@@ -273,7 +294,7 @@ export const EXAMS: Record<ExamId, Exam> = {
 };
 
 export const FAMILIES: Record<Family, { name: string; levels: ExamId[] }> = {
-  telc: { name: 'telc', levels: ['telc-a1', 'telc-a2', 'telc-b1'] },
+  telc: { name: 'telc', levels: ['telc-a1', 'telc-a2', 'telc-b1', 'telc-b2'] },
   dtz: { name: 'DTZ', levels: ['dtz'] },
   goethe: { name: 'Goethe', levels: ['goethe-a1', 'goethe-a2', 'goethe-b1', 'goethe-b2', 'goethe-c1'] },
 };
