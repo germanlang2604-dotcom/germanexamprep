@@ -326,6 +326,7 @@ class _SprechenScreenState extends State<_SprechenScreen> {
 
   int get _teil {
     if (!f.started && f.phase == SprechenPhase.prep) return 0;
+    if (c.telc) return f.section;
     if (f.section == 2 || f.turns.containsKey('t1_p_antwort') || (f.stage?.startsWith('t2') ?? false)) return 2;
     return f.turns.containsKey('intro_a') ? 1 : 0;
   }
@@ -405,7 +406,7 @@ class _SprechenScreenState extends State<_SprechenScreen> {
                     minimumSize: Size.zero,
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
-                  child: Text(f.section == 1 ? 'Teil 2 ›' : 'Fertig ›',
+                  child: Text(c.telc ? (f.section < 3 ? 'Teil ${f.section + 1} ›' : 'Fertig ›') : f.section == 1 ? 'Teil 2 ›' : 'Fertig ›',
                       style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
                 ),
               ),
@@ -582,6 +583,7 @@ class _SprechenScreenState extends State<_SprechenScreen> {
               _micCard(),
               ..._topicCards(),
               _teil2Card(),
+              if (c.telc) _teil3Card(),
               _notesCard(),
             ]),
           ),
@@ -596,7 +598,12 @@ class _SprechenScreenState extends State<_SprechenScreen> {
               child: SingleChildScrollView(
                 controller: _scroll,
                 padding: const EdgeInsets.fromLTRB(24, 24, 12, 40),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_prepIntro(), ..._topicCards(), _teil2Card()]),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  _prepIntro(),
+                  ..._topicCards(),
+                  _teil2Card(),
+                  if (c.telc) _teil3Card(),
+                ]),
               ),
             ),
             SizedBox(
@@ -610,7 +617,14 @@ class _SprechenScreenState extends State<_SprechenScreen> {
         ),
       );
 
-  Widget _prepIntro() => GoetheSectionHeader(
+  Widget _prepIntro() => c.telc
+      ? GoetheSectionHeader(
+          title: 'Vorbereitung',
+          subtitle: 'Sie haben ${c.prepSec ~/ 60} Minuten Zeit. Wählen Sie ein Thema, über das Sie von eigenen Erfahrungen erzählen (Teil 1), '
+              'lesen Sie den Text zur Diskussion (Teil 2) und die Planungsaufgabe (Teil 3). Mit „START EXAM“ beginnt die Prüfung sofort. '
+              'Zuerst lernen Sie ${c.partner.female ? 'Ihre Partnerin' : 'Ihren Partner'} ${c.partner.name} kennen (nicht bewertet).',
+        )
+      : GoetheSectionHeader(
         title: 'Vorbereitung',
         subtitle: 'Sie haben ${c.prepSec ~/ 60} Minuten Zeit. Wählen Sie ein Thema für Ihren Vortrag (Teil 1), '
             'lesen Sie die Diskussionsfrage (Teil 2) und machen Sie Notizen. Mit „START EXAM“ beginnt die Prüfung sofort. '
@@ -667,8 +681,8 @@ class _SprechenScreenState extends State<_SprechenScreen> {
 
   List<Widget> _topicCards() => [
         const SizedBox(height: 4),
-        const Text('Teil 1 · Wählen Sie ein Thema',
-            style: TextStyle(fontFamily: serif, fontSize: 18, fontWeight: FontWeight.bold, color: GoetheColors.ink)),
+        Text(c.telc ? 'Teil 1 · Über Erfahrungen sprechen: Wählen Sie ein Thema' : 'Teil 1 · Wählen Sie ein Thema',
+            style: const TextStyle(fontFamily: serif, fontSize: 18, fontWeight: FontWeight.bold, color: GoetheColors.ink)),
         const SizedBox(height: 10),
         for (final t in c.topics)
           Container(
@@ -724,6 +738,15 @@ class _SprechenScreenState extends State<_SprechenScreen> {
           const SizedBox(height: 10),
           Text([for (final (i, b) in t.bullets.indexed) '${i + 1}. $b'].join('\n'),
               style: const TextStyle(fontSize: 14, color: GoetheColors.inkSoft, height: 1.6)),
+        ]),
+      );
+
+  /// telc Teil 3: the planning task.
+  Widget _teil3Card() => _box(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _label('TEIL 3 · ${c.planningTitle.toUpperCase()}'),
+          const SizedBox(height: 8),
+          Text(c.planningTask, style: const TextStyle(fontSize: 15, color: GoetheColors.ink, height: 1.5)),
         ]),
       );
 
@@ -821,8 +844,11 @@ class _SprechenScreenState extends State<_SprechenScreen> {
     final partnerPart = f.phase == SprechenPhase.listening ||
         f.stage == 't1_a_frage' ||
         (f.speaker == 'P' && (f.turns.containsKey('t1_pr_frage_a') && !f.turns.containsKey('t1_p_antwort')));
+    if (c.telc && _teil == 3) return [_teil3Card()];
     if (_teil == 2) return [_teil2Card()];
-    if (partnerPart) return [_topicCard(c.partner.topic, 'VORTRAG VON ${c.partner.name.toUpperCase()}')];
+    final telcPartner = c.telc && (f.phase == SprechenPhase.listening || (f.stage?.startsWith('e_a_q') ?? false));
+    if (telcPartner) return [_topicCard(c.partner.topic, 'ERFAHRUNGEN VON ${c.partner.name.toUpperCase()}')];
+    if (partnerPart && !c.telc) return [_topicCard(c.partner.topic, 'VORTRAG VON ${c.partner.name.toUpperCase()}')];
     if (f.topic != null) return [_topicCard(c.topic(f.topic!), 'IHR THEMA')];
     return const [];
   }
@@ -873,8 +899,12 @@ class _SprechenScreenState extends State<_SprechenScreen> {
         headline = '$who spricht …';
         sub = 'Bitte hören Sie zu.';
       case SprechenPhase.listening:
-        headline = '${c.partner.name} hält ${c.partner.female ? 'ihren' : 'seinen'} Vortrag';
-        sub = 'Hören Sie zu und machen Sie sich Notizen. Danach geben Sie eine Rückmeldung und stellen eine Frage.';
+        headline = c.telc
+            ? '${c.partner.name} erzählt von ${c.partner.female ? 'ihren' : 'seinen'} Erfahrungen'
+            : '${c.partner.name} hält ${c.partner.female ? 'ihren' : 'seinen'} Vortrag';
+        sub = c.telc
+            ? 'Hören Sie zu. Danach stellen Sie ${c.partner.female ? 'ihr' : 'ihm'} Fragen.'
+            : 'Hören Sie zu und machen Sie sich Notizen. Danach geben Sie eine Rückmeldung und stellen eine Frage.';
       case SprechenPhase.thinking:
         headline = f.speaker == 'PR' ? 'Die Prüferin überlegt …' : '${c.partner.ihr} überlegt …';
         sub = '';
