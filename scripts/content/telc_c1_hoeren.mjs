@@ -222,7 +222,8 @@ export function validateTelcC1Hoeren(src, { content, solutions }) {
     if (!String(i.answer ?? '').trim()) fail(`Teil 3 item ${i.id}: answer missing`);
     if (!i.slideCue?.trim()) fail(`Teil 3 item ${i.id}: slideCue missing`);
     else if (!lines.includes(i.slideCue)) fail(`Teil 3 item ${i.id}: slideCue is not a slide line`);
-    if (!INFO_TYPES.includes(i.infoType)) fail(`Teil 3 item ${i.id}: infoType "${i.infoType}" is not one of ${INFO_TYPES.join(', ')}`);
+    // infoType is a quality label only (format note): any short lower-case word.
+    if (!/^[a-zäöüß]+$/.test(String(i.infoType ?? ''))) fail(`Teil 3 item ${i.id}: infoType must be one lower-case word, got "${i.infoType}"`);
     if (!Array.isArray(i.keyPoints) || !i.keyPoints.length) fail(`Teil 3 item ${i.id}: keyPoints missing`);
     const min = Number(i.minPointsFor2);
     if (!Number.isInteger(min) || min < 1 || min > (i.keyPoints ?? []).length) fail(`Teil 3 item ${i.id}: minPointsFor2 must be 1–${(i.keyPoints ?? []).length}`);
