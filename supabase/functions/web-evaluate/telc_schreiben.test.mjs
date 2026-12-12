@@ -61,7 +61,8 @@ test('"zwei der Punkte und einen weiteren Aspekt": two Leitpunkte + an own aspec
   const pre = { short: false };
   assert.equal(telcResult(grader({ leitpunkte: two.map((b) => ({ bewertung: b, zitat: '' })), eigenerAspekt: { bewertung: 'angemessen', zitat: 'x' } }), 3, pre, true).letters.I, 'A');
   assert.equal(telcResult(grader({ leitpunkte: two.map((b) => ({ bewertung: b, zitat: '' })), eigenerAspekt: { bewertung: 'angemessen', zitat: 'x' } }), 3, pre, false).letters.I, 'B');
-  assert.match(validateTelcGrader(grader(), true).join(), /eigenerAspekt/);
+  // Left out: counts as "fehlt" (see the test below); a wrong value is still refused.
+  assert.match(validateTelcGrader(grader({ eigenerAspekt: { bewertung: 'ja' } }), true).join(), /eigenerAspekt/);
   assert.deepEqual(validateTelcGrader(grader({ eigenerAspekt: { bewertung: 'teilweise', zitat: 'y' } }), true), []);
 });
 
@@ -144,4 +145,19 @@ test('user prompt holds the task, the Leitpunkte with expectations and the text 
   const p = telcUserPrompt(content.tasks[0], ['e1', 'e2', 'e3', 'e4'], ['Brief an einen Freund'], pre);
   assert.match(p, /<<<TEXT>>>[\s\S]*<<<ENDE_TEXT>>>/);
   assert.match(p, /drei der vier Punkte/);
+});
+
+test('own aspect allowed but left out by the model: counts as "fehlt", not as a broken answer', async () => {
+  assert.deepEqual(validateTelcGrader(grader(), true), []);
+  const g = grader();
+  validateTelcGrader(g, true);
+  assert.deepEqual(g.eigenerAspekt, { bewertung: 'fehlt', zitat: '' });
+  assert.match(validateTelcGrader(grader({ eigenerAspekt: { bewertung: 'gut' } }), true).join(), /eigenerAspekt/);
+  const own = { ...content, tasks: content.tasks.map((t) => ({ ...t, pointsRule: 'Behandeln Sie darin entweder a) drei der folgenden Punkte oder b) zwei der folgenden Punkte und einen weiteren Aspekt Ihrer Wahl.' })) };
+  const call = fake([grader({ I: 'A', II: 'B', III: 'B' })]);
+  const r = await evaluateTelcSchreiben({ content: own, solutions, texts: { 1: letter(170) }, choice: 'A', callModel: call });
+  assert.equal(r.log.repairs.length, 0);
+  assert.equal(r.criteria.ownAspect, 'fehlt');
+  assert.equal(r.score, 33);
+  assert.match(TELC_SYSTEM_PROMPT, /gibst du "eigenerAspekt" immer an/);
 });
