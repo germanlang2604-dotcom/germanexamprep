@@ -7,12 +7,21 @@ import 'lesen_content.dart' show Choice;
 
 /// One task: richtig/falsch ('rf'), a/b/c ('mc') or who-says-what ('who').
 class HoerenItem {
-  HoerenItem(Map j)
+  /// [partKind]: the Teil's kind, for items that carry no kind of their own
+  /// (telc: every item of a Teil is the same kind).
+  HoerenItem(Map j, {String partKind = ''})
       : id = j['id'] as String,
-        kind = j['kind'] as String,
+        kind = j['kind'] as String? ?? kindOfPart(partKind),
         text = (j['statement'] ?? j['stem'] ?? '') as String,
         section = (j['section'] as num?)?.toInt(),
         options = [for (final o in (j['options'] as List? ?? const [])) Choice.fromJson(o as Map)];
+  /// telc Teile: listen_rf -> 'rf', listen_mc -> 'mc'.
+  static String kindOfPart(String partKind) => switch (partKind) {
+        'listen_rf' => 'rf',
+        'listen_mc' => 'mc',
+        _ => partKind,
+      };
+
   final String id;
   final String kind;
   final String text;
@@ -50,12 +59,13 @@ class HoerenPart {
       : teil = (j['teil'] as num).toInt(),
         kind = j['kind'] as String,
         situation = j['situation'] as String? ?? '',
-        task = j['task'] as String? ?? '',
+        // telc sources call the task line "rubric".
+        task = (j['task'] ?? j['rubric']) as String? ?? '',
         plays = (j['plays'] as num?)?.toInt() ?? 1,
         audio = j['audio'] as String? ?? 'horen_teil${(j['teil'] as num).toInt()}.m4a',
         texts = [for (final t in (j['texts'] as List? ?? const [])) HoerenText(t as Map)],
         speakers = [for (final s in (j['speakers'] as List? ?? const [])) HoerenSpeaker(s as Map)],
-        ownItems = [for (final i in (j['items'] as List? ?? const [])) HoerenItem(i as Map)];
+        ownItems = [for (final i in (j['items'] as List? ?? const [])) HoerenItem(i as Map, partKind: j['kind'] as String? ?? '')];
 
   final int teil;
   final String kind;
