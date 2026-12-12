@@ -25,7 +25,7 @@ export const isWeb = (id: ExamId) => WEB_EXAMS.includes(id);
  * Cloudflare, so the beacon is loaded by /analytics.js on the site and in the
  * web app. The token is public (it is in every page); empty = no beacon.
  */
-export const CF_ANALYTICS_TOKEN = '';
+export const CF_ANALYTICS_TOKEN = '690169ebe7e2456babcd78cc664835e6';
 /** The web app (sign-in and sign-up). */
 export const WEB_APP = 'https://germanexamprep.org/app/';
 /** Web subscription prices in US dollars (Creem; Paddle can be switched back on). */
