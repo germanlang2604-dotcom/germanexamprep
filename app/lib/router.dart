@@ -53,7 +53,13 @@ GoRouter buildRouter(AuthController auth) => GoRouter(
         for (final (p, l) in const [('telc', 'b2'), ('telc', 'c1')])
           GoRoute(
             path: '/$p/$l',
-            builder: (c, s) => auth.isTester ? ExamListPage(provider: p, level: l) : ComingSoonLevelPage(provider: p, level: l),
+            // Rebuilt when the access check answers: opened directly (or
+            // reloaded), the page is built before the tester flag is known.
+            builder: (c, s) => ListenableBuilder(
+              listenable: auth,
+              builder: (c, _) =>
+                  auth.isTester ? ExamListPage(provider: p, level: l) : ComingSoonLevelPage(provider: p, level: l),
+            ),
           ),
         // Separate routes (not nested): a nested page would also build the
         // exam page underneath it.

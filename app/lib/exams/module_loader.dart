@@ -37,17 +37,36 @@ class ModuleReady extends ModuleState {
   LesenContent get content => lesen!;
 
   /// "Modul Lesen · 5 Teile · 65 Minuten" / "Modul Hören · 4 Teile · ca. 40 Minuten".
-  String get summary => sprechen != null
-      ? 'Modul Sprechen · 2 Teile · 15 Minuten Vorbereitung, ca. 15 Minuten Prüfung'
-      : hoeren != null
-      ? 'Modul Hören · ${hoeren!.parts.length} Teile · ca. 40 Minuten'
-      : schreiben != null
-          ? (schreiben!.choice
-              ? 'Schriftlicher Ausdruck · Aufgabe A oder B · ${schreiben!.durationMinutes} Minuten'
-              : 'Modul Schreiben · ${schreiben!.parts.length} Teile · ${schreiben!.durationMinutes} Minuten')
-          : content.blockModules.length > 1
-              ? 'Leseverstehen und Sprachbausteine · ${content.parts.length} + 2 Teile · ${content.durationMinutes} Minuten'
-              : 'Modul Lesen · ${content.parts.length} Teile · ${content.durationMinutes} Minuten';
+  /// telc: the exam's own parts and times (B2 / C1).
+  String get summary {
+    final telc = entry.provider == 'telc', c1 = entry.level == 'c1';
+    if (sprechen != null) {
+      if (telc) {
+        final prep = sprechen!.prepSec ~/ 60;
+        return c1
+            ? 'Mündlicher Ausdruck · Teil 1A, 1B und 2 · $prep Minuten Vorbereitung, ca. 16 Minuten Prüfung'
+            : 'Mündlicher Ausdruck · 3 Teile · $prep Minuten Vorbereitung, ca. 15 Minuten Prüfung';
+      }
+      return 'Modul Sprechen · 2 Teile · 15 Minuten Vorbereitung, ca. 15 Minuten Prüfung';
+    }
+    if (hoeren != null) {
+      return telc
+          ? 'Hörverstehen · ${hoeren!.parts.length} Teile · ca. ${hoeren!.durationMinutes} Minuten'
+          : 'Modul Hören · ${hoeren!.parts.length} Teile · ca. 40 Minuten';
+    }
+    if (schreiben != null) {
+      if (schreiben!.choice) {
+        final thema = schreiben!.tasks.any((t) => t.isThema);
+        return 'Schriftlicher Ausdruck · ${thema ? 'Thema 1 oder 2' : 'Aufgabe A oder B'} · ${schreiben!.durationMinutes} Minuten';
+      }
+      return 'Modul Schreiben · ${schreiben!.parts.length} Teile · ${schreiben!.durationMinutes} Minuten';
+    }
+    if (content.blockModules.length > 1) {
+      // Sprachbausteine: B2 two parts, C1 one.
+      return 'Leseverstehen und Sprachbausteine · ${content.parts.length} + ${c1 ? 1 : 2} Teile · ${content.durationMinutes} Minuten';
+    }
+    return 'Modul Lesen · ${content.parts.length} Teile · ${content.durationMinutes} Minuten';
+  }
 }
 
 Future<ModuleState> loadModuleState(AuthController auth, ExamRef ref) async {
