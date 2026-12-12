@@ -30,6 +30,17 @@ class SchreibenSession extends ChangeNotifier {
 
   final Map<int, String> texts;
   int teilIndex = 0;
+
+  /// telc: the chosen task ("A" or "B"), null until the candidate chooses.
+  late String? choice = ['A', 'B'].contains(attempt.answers['task']) ? attempt.answers['task'] as String : null;
+
+  /// Chooses the task once (kept in the attempt's answers).
+  void choose(String key) {
+    if (choice != null || submitting || timeUp) return;
+    choice = key;
+    repo.saveAnswers(attempt.id, {'task': key}).catchError((Object _) {});
+    notifyListeners();
+  }
   SaveState saveState = SaveState.saved;
   bool submitting = false;
   bool timeUp = false;
@@ -117,7 +128,8 @@ class SchreibenSession extends ChangeNotifier {
     notifyListeners();
     try {
       await flush();
-      final res = await repo.submitSchreiben(attempt.id, {for (final e in texts.entries) '${e.key}': e.value});
+      final res = await repo.submitSchreiben(attempt.id, {for (final e in texts.entries) '${e.key}': e.value},
+          task: content.choice ? (choice ?? 'A') : null);
       _ticker?.cancel();
       _saver?.cancel();
       return res;

@@ -47,9 +47,11 @@ export function convertTelcHoeren(src, { provider = 'telc', level = 'b2', mediaP
       return {
         teil: p.teil, kind: p.kind, situation: t.situation ?? '', rubric: t.rubric ?? '',
         ...(t.readingNote ? { readingNote: t.readingNote } : {}),
+        // What the app shows above the tasks (rubric and reading note).
+        task: [t.rubric, t.readingNote].filter((x) => String(x ?? '').trim()).join(' '),
         plays: 1, audio: audioFile(p.teil),
         options: [{ key: 'r', text: t.optionLabels?.r ?? 'richtig' }, { key: 'f', text: t.optionLabels?.f ?? 'falsch' }],
-        items: itemsOf(t).map((i) => ({ id: i.id, statement: i.statement })),
+        items: itemsOf(t).map((i) => ({ id: i.id, kind: 'rf', statement: i.statement })),
       };
     }),
   };

@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../exams/catalog.dart';
+import '../exams/telc_result.dart';
 import '../exams/exam_run.dart';
 import '../exams/exam_repository.dart';
 import '../mobile/app_dialogs.dart';
@@ -243,16 +244,20 @@ class _ResultsState extends State<_Results> {
 
   Widget _body(_Data d) {
     final r = widget.ref;
+    final telc = r.provider == 'telc';
+    // Goethe has no Sprachbausteine.
+    final modules = [for (final m in moduleOrder) if (telc || m != 'sprachbausteine') m];
     final scores = <String, num?>{};
     final label = <String, String>{};
-    for (final m in moduleOrder) {
+    for (final m in modules) {
       final e = d.catalog.where((e) => e.ref == ExamRef(r.provider, r.level, r.exam, m)).firstOrNull;
       final a = d.attempts[m];
       scores[m] = a != null && a.scored ? a.score : null;
       label[m] = e == null ? 'coming soon' : (e.locked ? 'Premium Only' : 'not taken');
     }
-    final allPassed = moduleOrder.every((m) => scores[m] != null && bestanden(scores[m]!));
-    final open = [for (final m in moduleOrder) if (scores[m] == null || !bestanden(scores[m]!)) moduleName(m)];
+    final allPassed = modules.every((m) => scores[m] != null && bestanden(scores[m]!));
+    final open = [for (final m in modules) if (scores[m] == null || !bestanden(scores[m]!)) moduleName(m)];
+    final tr = telc ? TelcB2Result(scores) : null;
     final schreiben = d.attempts['schreiben'];
     final sprechen = d.attempts['sprechen'];
     final teile = [for (final t in (schreiben?.criteria?['teile'] as List? ?? const [])) Map<String, dynamic>.from(t as Map)];
@@ -261,7 +266,10 @@ class _ResultsState extends State<_Results> {
       final parts = [for (final p in (a?.criteria?['parts'] as List? ?? const [])) Map<String, dynamic>.from(p as Map)];
       final tt = [for (final t in (a?.criteria?['teile'] as List? ?? const [])) Map<String, dynamic>.from(t as Map)];
       return [
-        for (final p in parts) _Detail('Teil ${p['teil']}', (p['correct'] as num).toDouble(), p['total'] as int),
+        for (final p in parts)
+          p['maxPoints'] != null
+              ? _Detail('Teil ${p['teil']}', (p['points'] as num).toDouble(), (p['maxPoints'] as num).round())
+              : _Detail('Teil ${p['teil']}', (p['correct'] as num).toDouble(), p['total'] as int),
         for (final t in tt) _Detail('Teil ${t['teil']}', (t['total'] as num).toDouble(), t['max'] as int),
         ..._sprechenDetails(a?.criteria),
       ];
@@ -270,9 +278,9 @@ class _ResultsState extends State<_Results> {
     final wide = isDesktop(context);
     final cardWidth = wide ? 820.0 : 400.0;
     final moduleCards = [
-      for (final m in moduleOrder)
+      for (final m in modules)
         if (scores[m] != null)
-          _ModulCard(title: moduleName(m), score: scores[m]!.toDouble(), details: details(m))
+          _ModulCard(title: moduleName(m), score: scores[m]!.toDouble(), details: details(m), max: telc ? telcB2Max[m] : null)
         else
           _PendingCard(title: moduleName(m), label: label[m]!),
     ];
@@ -309,9 +317,12 @@ class _ResultsState extends State<_Results> {
                           Text('${levelTitle(r.provider, r.level)} · Exam ${r.exam}',
                               style: const TextStyle(fontSize: 13, color: GoetheColors.inkFaint)),
                           const SizedBox(height: 6),
-                          const Text('Jedes Modul wird einzeln bewertet · bestanden ab 60 von 100 Punkten',
+                          Text(
+                              telc
+                                  ? 'Schriftliche Prüfung bestanden ab 135 von 225 Punkten · Mündliche Prüfung ab 45 von 75'
+                                  : 'Jedes Modul wird einzeln bewertet · bestanden ab 60 von 100 Punkten',
                               textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: GoetheColors.inkFaint)),
+                              style: const TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: GoetheColors.inkFaint)),
                           const SizedBox(height: 22),
                           if (wide)
                             // Desktop: Lesen and Hören next to Schreiben and Sprechen.
@@ -327,6 +338,9 @@ class _ResultsState extends State<_Results> {
                           else
                             for (final c in moduleCards) ...[c, const SizedBox(height: 10)],
                           const SizedBox(height: 8),
+                          if (tr != null)
+                            _TelcSummary(result: tr)
+                          else
                           Container(
                             width: double.infinity,
                             padding: const EdgeInsets.all(18),
@@ -408,7 +422,7 @@ class _ResultsState extends State<_Results> {
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 28),
                 child: Text(
-                  'This is a simulation. The result is an estimate, not an official Goethe result.',
+                  'This is a simulation. The result is an estimate, not an official exam result.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 11, color: GoetheColors.inkFaint, height: 1.4),
                 ),
@@ -450,13 +464,17 @@ class _Detail {
 
 /// Mobile _ModulCard (score, bar, Prädikat, BESTANDEN badge, details).
 class _ModulCard extends StatelessWidget {
-  const _ModulCard({required this.title, required this.score, this.details});
+  const _ModulCard({required this.title, required this.score, this.details, this.max});
   final String title;
   final double score;
   final List<_Detail>? details;
 
+  /// telc: points out of the module's maximum; telc passes no single module.
+  final int? max;
+
   @override
   Widget build(BuildContext context) {
+    if (max != null) return _pointsCard();
     final ok = bestanden(score);
     final color = ok ? GoetheColors.green : GoetheColors.red;
     return Semantics(
@@ -533,9 +551,110 @@ class _ModulCard extends StatelessWidget {
       ),
     );
   }
+
+  Widget _pointsCard() => Semantics(
+        label: '$title ${points(score)} von $max Punkten',
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: GoetheColors.border, width: 1.5),
+          ),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: Text(title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontFamily: serif, fontWeight: FontWeight.bold, fontSize: 17, color: GoetheColors.ink)),
+                  ),
+                  const SizedBox(width: 8),
+                  Text('${points(score)} / $max', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: GoetheColors.ink)),
+                ],
+              ),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: (score / max!).clamp(0.0, 1.0),
+                  backgroundColor: GoetheColors.border,
+                  valueColor: const AlwaysStoppedAnimation<Color>(GoetheColors.accent),
+                  minHeight: 6,
+                ),
+              ),
+              if (details != null && details!.isNotEmpty) ...[
+                const Divider(height: 20, color: GoetheColors.border),
+                for (final d in details!)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(d.label, style: const TextStyle(fontSize: 13, color: GoetheColors.inkSoft)),
+                        Text('${points(d.score)} / ${d.max}',
+                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: GoetheColors.ink)),
+                      ],
+                    ),
+                  ),
+              ],
+            ],
+          ),
+        ),
+      );
 }
 
 /// A module without a score: not taken yet, or no content yet.
+/// telc Deutsch B2: written and oral points, the total and the grade.
+class _TelcSummary extends StatelessWidget {
+  const _TelcSummary({required this.result});
+  final TelcB2Result result;
+
+  @override
+  Widget build(BuildContext context) {
+    final ok = result.passed;
+    final color = ok ? GoetheColors.green : GoetheColors.red;
+    Widget row(String label, num v, int max, bool passed) => Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(label, style: const TextStyle(fontSize: 14, color: GoetheColors.ink)),
+              Text('${points(v)} / $max  ${passed ? '✓' : '✗'}',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: passed ? GoetheColors.green : GoetheColors.red)),
+            ],
+          ),
+        );
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color, width: 2),
+      ),
+      child: Column(
+        children: [
+          row('Schriftliche Prüfung', result.written, TelcB2Result.writtenMax, result.writtenPassed),
+          row('Mündliche Prüfung', result.oral, TelcB2Result.oralMax, result.oralPassed),
+          const Divider(height: 18, color: GoetheColors.border),
+          Text('Gesamt ${points(result.total)} / ${TelcB2Result.totalMax} · ${result.grade}',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontFamily: serif, fontSize: 17, fontWeight: FontWeight.w900, color: color, height: 1.35)),
+          if (!result.complete) ...[
+            const SizedBox(height: 6),
+            const Text('Nicht alle Teile wurden abgelegt: fehlende Teile zählen mit 0 Punkten.',
+                textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: GoetheColors.inkSoft, height: 1.5)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _PendingCard extends StatelessWidget {
   const _PendingCard({required this.title, required this.label});
   final String title;

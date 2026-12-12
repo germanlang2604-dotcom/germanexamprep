@@ -63,9 +63,11 @@ class Section {
 sealed class LesenPart {
   LesenPart(Map j)
       : teil = (j['teil'] as num).toInt(),
+        label = j['label'] as String? ?? 'Lesen Teil ${(j['teil'] as num).toInt()}',
         recommendedMinutes = (j['recommendedMinutes'] as num?)?.toInt() ?? 0,
-        situation = j['situation'] as String? ?? '',
-        task = j['task'] as String? ?? '',
+        // telc sources call the situation/task line "rubric".
+        situation = (j['situation'] ?? j['rubric']) as String? ?? '',
+        task = (j['task'] ?? j['rubricItems']) as String? ?? '',
         overline = j['overline'] as String? ?? '';
 
   factory LesenPart.fromJson(Map j) => switch (j['kind']) {
@@ -75,10 +77,33 @@ sealed class LesenPart {
         'match_headings_opinions' => OpinionsPart(j),
         'match_sections' => SectionsPart(j),
         'gap_options' => GapOptionsPart(j),
+        // telc Deutsch B2 Leseverstehen and Sprachbausteine.
+        'match_headings' => SectionsPart({
+            ...j,
+            'documentTitle': '',
+            'items': [
+              for (final t in j['texts'] as List)
+                {'id': t['id'], 'section': 'Text ${t['id']}', 'text': (t['paragraphs'] as List).join('\n\n')},
+            ],
+          }),
+        'mc_articles' => McPart({
+            ...j,
+            'paragraphs': [
+              for (final a in j['articles'] as List) ...[
+                if ((a['title'] as String? ?? '').isNotEmpty) a['title'],
+                ...(a['paragraphs'] as List),
+              ],
+            ],
+          }),
+        'match_ads' => AdsPart(j),
+        'gap_box' => GapPart({...j, 'sentences': j['box']}),
         final k => throw FormatException('unknown Teil kind $k'),
       };
 
   final int teil;
+
+  /// Header of the Teil: "Lesen Teil 2", "Sprachbausteine Teil 1".
+  final String label;
   final int recommendedMinutes;
   final String situation;
   final String task;
@@ -105,15 +130,42 @@ class PersonsPart extends LesenPart {
         ],
         title = j['title'] as String? ?? '',
         nobodyKey = j['nobodyKey'] as String?,
+        nobodyName = 'niemand',
         items = [for (final i in j['items'] as List) Statement(i['id'], i['statement'])];
+
+  /// telc Leseverstehen Teil 3: ads a–l for situations, "x" when none fits,
+  /// each ad at most once.
+  PersonsPart._ads(super.j)
+      : persons = [
+          for (final a in j['ads'] as List)
+            Person(
+              key: a['key'] as String,
+              name: a['title'] as String? ?? '',
+              text: [a['text'], a['contact']].whereType<String>().where((x) => x.isNotEmpty).join('\n'),
+            ),
+        ],
+        title = '',
+        nobodyKey = j['noneKey'] as String? ?? 'x',
+        nobodyName = 'keine Anzeige',
+        items = [for (final s in j['situations'] as List) Statement(s['id'] as String, s['text'] as String)];
   final List<Person> persons;
   final List<Statement> items;
   final String title;
 
   /// Goethe C1 Teil 4: the key for "nobody says this" ("0"), or null.
   final String? nobodyKey;
+
+  /// What the [nobodyKey] choice is called ("niemand", "keine Anzeige").
+  final String nobodyName;
   @override
   List<String> get itemIds => [for (final i in items) i.id];
+}
+
+/// telc Leseverstehen Teil 3 (see PersonsPart._ads).
+class AdsPart extends PersonsPart {
+  AdsPart(super.j) : super._ads();
+  @override
+  List<String> get uniqueKeys => [for (final p in persons) p.key];
 }
 
 class GapPart extends LesenPart {
@@ -124,11 +176,15 @@ class GapPart extends LesenPart {
           for (final p in j['paragraphs'] as List) [for (final s in p as List) Segment.fromJson(s)],
         ],
         sentences = [for (final s in j['sentences'] as List) Choice.fromJson(s)],
+        wordBox = j['kind'] == 'gap_box',
         ids = [for (final i in j['items'] as List) i['id'] as String];
   final String title;
   final String lead;
   final List<List<Segment>> paragraphs;
   final List<Choice> sentences;
+
+  /// telc Sprachbausteine Teil 2: a box of words instead of sentences.
+  final bool wordBox;
   final List<String> ids;
   @override
   List<String> get itemIds => ids;
@@ -212,9 +268,37 @@ class LesenContent {
       : durationMinutes = (j['durationMinutes'] as num?)?.toInt() ?? 65,
         mediaBase = j['mediaBase'] as String? ?? '',
         mediaPath = j['mediaPath'] as String? ?? '',
-        parts = [for (final p in j['parts'] as List) LesenPart.fromJson(p as Map)];
+        blockModules = [for (final m in ((j['block'] as Map?)?['modules'] as List? ?? const [])) m as String],
+        parts = [
+          for (final p in j['parts'] as List)
+            LesenPart.fromJson(j['provider'] == 'telc' ? {...p as Map, 'label': '${_telcName(j['module'])} Teil ${p['teil']}'} : p as Map),
+        ];
+
+  /// telc Deutsch B2: Leseverstehen (Teile 1–3) and Sprachbausteine (Teile
+  /// 1–2) as one 90-minute block with five tabs; the Sprachbausteine Teile
+  /// are numbered 4 and 5 inside the block.
+  LesenContent.block(Map lesen, Map sprachbausteine)
+      : durationMinutes = (lesen['block']?['minutes'] as num?)?.toInt() ?? 90,
+        mediaBase = lesen['mediaBase'] as String? ?? '',
+        mediaPath = lesen['mediaPath'] as String? ?? '',
+        blockModules = const ['lesen', 'sprachbausteine'],
+        parts = [
+          for (final p in lesen['parts'] as List)
+            LesenPart.fromJson({...p as Map, 'label': 'Leseverstehen Teil ${p['teil']}'}),
+          for (final p in sprachbausteine['parts'] as List)
+            LesenPart.fromJson({
+              ...p as Map,
+              'teil': (lesen['parts'] as List).length + (p['teil'] as num).toInt(),
+              'label': 'Sprachbausteine Teil ${p['teil']}',
+            }),
+        ];
+
+  static String _telcName(Object? module) => module == 'sprachbausteine' ? 'Sprachbausteine' : 'Leseverstehen';
 
   final int durationMinutes;
+
+  /// Modules taken together in one block (telc: lesen + sprachbausteine).
+  final List<String> blockModules;
   final String mediaBase;
   final String mediaPath;
   final List<LesenPart> parts;
@@ -230,7 +314,8 @@ class LesenContent {
 
 /// Item in [p] that already uses [key] (once-only Teile), ignoring [except].
 String? keyUsedBy(LesenPart p, Map<String, String> answers, String key, {String? except}) {
-  if (p.uniqueKeys == null) return null;
+  // Only keys of the once-only list (telc Teil 3: "x" may be used again).
+  if (p.uniqueKeys == null || !p.uniqueKeys!.contains(key)) return null;
   for (final id in p.itemIds) {
     if (id != except && answers[id] == key) return id;
   }

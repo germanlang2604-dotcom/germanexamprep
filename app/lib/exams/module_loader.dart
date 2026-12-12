@@ -42,8 +42,12 @@ class ModuleReady extends ModuleState {
       : hoeren != null
       ? 'Modul Hören · ${hoeren!.parts.length} Teile · ca. 40 Minuten'
       : schreiben != null
-          ? 'Modul Schreiben · ${schreiben!.parts.length} Teile · ${schreiben!.durationMinutes} Minuten'
-          : 'Modul Lesen · ${content.parts.length} Teile · ${content.durationMinutes} Minuten';
+          ? (schreiben!.choice
+              ? 'Schriftlicher Ausdruck · Aufgabe A oder B · ${schreiben!.durationMinutes} Minuten'
+              : 'Modul Schreiben · ${schreiben!.parts.length} Teile · ${schreiben!.durationMinutes} Minuten')
+          : content.blockModules.length > 1
+              ? 'Leseverstehen und Sprachbausteine · ${content.parts.length} + 2 Teile · ${content.durationMinutes} Minuten'
+              : 'Modul Lesen · ${content.parts.length} Teile · ${content.durationMinutes} Minuten';
 }
 
 Future<ModuleState> loadModuleState(AuthController auth, ExamRef ref) async {
@@ -57,11 +61,11 @@ Future<ModuleState> loadModuleState(AuthController auth, ExamRef ref) async {
   final module = await auth.exams.loadModule(ref.provider, ref.level, ref.exam, ref.module);
   if (module == null) return ModuleLocked(entry);
   final type = module.content['type'];
-  if (!const ['lesen', 'hoeren', 'schreiben', 'sprechen'].contains(type)) return const ModuleUnavailable();
+  if (!const ['lesen', 'sprachbausteine', 'hoeren', 'schreiben', 'sprechen'].contains(type)) return const ModuleUnavailable();
   return ModuleReady(
     entry: entry,
     module: module,
-    lesen: type == 'lesen' ? LesenContent(module.content) : null,
+    lesen: type == 'lesen' || type == 'sprachbausteine' ? LesenContent(module.content) : null,
     hoeren: type == 'hoeren' ? HoerenContent(module.content) : null,
     schreiben: type == 'schreiben' ? SchreibenContent(module.content) : null,
     sprechen: type == 'sprechen' ? SprechenContent(module.content) : null,

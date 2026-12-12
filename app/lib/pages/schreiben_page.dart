@@ -536,7 +536,84 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
     );
   }
 
+  /// telc: tasks A and B to choose from, then the chosen letter task.
+  Widget _telcTask(SchreibenPart p) {
+    final c = s.content;
+    final chosen = c.task(s.choice);
+    Widget ad(SchreibenTask t) => Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          margin: const EdgeInsets.only(bottom: 12),
+          decoration: BoxDecoration(
+            color: GoetheColors.accent.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: GoetheColors.accent.withValues(alpha: 0.35)),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(t.adTitle, style: const TextStyle(fontFamily: serif, fontSize: 17, fontWeight: FontWeight.bold, color: GoetheColors.ink)),
+            if (t.adSlogan.isNotEmpty) Text(t.adSlogan, style: const TextStyle(fontSize: 13.5, fontStyle: FontStyle.italic, color: GoetheColors.inkSoft)),
+            const SizedBox(height: 6),
+            Text(t.adBody, style: const TextStyle(fontSize: 14, color: GoetheColors.ink, height: 1.45)),
+            if (t.adPrice.isNotEmpty || t.adEmail.isNotEmpty || t.adWeb.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text([t.adPrice, t.adEmail, t.adWeb].where((x) => x.isNotEmpty).join(' · '),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: GoetheColors.inkSoft)),
+            ],
+          ]),
+        );
+    if (chosen == null) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        GoetheSectionHeader(title: 'Schriftlicher Ausdruck', subtitle: c.general.isEmpty ? 'Wählen Sie Aufgabe A oder Aufgabe B.' : c.general),
+        for (final t in c.tasks) ...[
+          Text('Aufgabe ${t.key} — ${t.type}',
+              style: const TextStyle(fontFamily: serif, fontSize: 16, fontWeight: FontWeight.bold, color: GoetheColors.accent)),
+          const SizedBox(height: 6),
+          Text(t.intro, style: const TextStyle(fontSize: 14, color: GoetheColors.ink, height: 1.45)),
+          const SizedBox(height: 8),
+          ad(t),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: ElevatedButton(
+              key: ValueKey('choose-${t.key}'),
+              onPressed: () => s.choose(t.key),
+              style: ElevatedButton.styleFrom(backgroundColor: GoetheColors.ink, foregroundColor: Colors.white),
+              child: Text('AUFGABE ${t.key} WÄHLEN'),
+            ),
+          ),
+          const SizedBox(height: 22),
+        ],
+      ]);
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      GoetheSectionHeader(title: 'Aufgabe ${chosen.key} — ${chosen.type}', subtitle: chosen.intro),
+      ad(chosen),
+      Text(chosen.task, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: GoetheColors.ink, height: 1.45)),
+      const SizedBox(height: 6),
+      Text(chosen.pointsRule, style: const TextStyle(fontSize: 13.5, color: GoetheColors.inkSoft, height: 1.45)),
+      const SizedBox(height: 8),
+      for (final pt in chosen.points)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('• ', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: GoetheColors.accent)),
+            Expanded(child: Text(pt, style: const TextStyle(fontSize: 14, color: GoetheColors.ink, height: 1.5))),
+          ]),
+        ),
+      if (chosen.planning.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 4, bottom: 10),
+          child: Text(chosen.planning,
+              style: const TextStyle(fontSize: 13, fontStyle: FontStyle.italic, color: GoetheColors.inkSoft, height: 1.5)),
+        ),
+      Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Text('Zeit: ${c.durationMinutes} Minuten · Ziel: ${p.targetLabel}', style: const TextStyle(fontSize: 12.5, color: GoetheColors.inkFaint)),
+      ),
+    ]);
+  }
+
   Widget _task(SchreibenPart p) {
+    if (s.content.choice) return _telcTask(p);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -603,6 +680,8 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
   }
 
   Widget _editor(SchreibenPart p, {bool wide = false}) {
+    // telc: the text field appears once a task is chosen.
+    if (s.content.choice && s.choice == null) return const SizedBox.shrink();
     final words = s.words(p.teil);
     final below = words > 0 && words < p.minWords;
     final text = _controllers[p.teil]!.text;

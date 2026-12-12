@@ -50,7 +50,40 @@ class SchreibenPart {
   final String title;
   final String question;
 
-  String get typeLabel => kind == 'write_forum' ? 'Forumsbeitrag' : 'Nachricht';
+  String get typeLabel => switch (kind) { 'write_forum' => 'Forumsbeitrag', 'write_letter_choice' => 'Brief / E-Mail', _ => 'Nachricht' };
+}
+
+/// telc Deutsch B2: one of two letter tasks (A or B), chosen by the candidate.
+class SchreibenTask {
+  SchreibenTask(Map j)
+      : key = j['key'] as String,
+        type = j['type'] as String? ?? '',
+        intro = j['intro'] as String? ?? '',
+        adTitle = (j['ad'] as Map?)?['title'] as String? ?? '',
+        adSlogan = (j['ad'] as Map?)?['slogan'] as String? ?? '',
+        adBody = (j['ad'] as Map?)?['body'] as String? ?? '',
+        adPrice = (j['ad'] as Map?)?['price'] as String? ?? '',
+        adEmail = (j['ad'] as Map?)?['email'] as String? ?? '',
+        adWeb = (j['ad'] as Map?)?['web'] as String? ?? '',
+        task = j['task'] as String? ?? '',
+        pointsRule = j['pointsRule'] as String? ?? '',
+        points = [for (final p in (j['points'] as List? ?? const [])) p as String],
+        planning = j['planning'] as String? ?? '';
+  final String key;
+  final String type;
+  final String intro;
+  final String adTitle;
+  final String adSlogan;
+  final String adBody;
+  final String adPrice;
+  final String adEmail;
+
+  /// The ad's contact line: an e-mail or a web address.
+  final String adWeb;
+  final String task;
+  final String pointsRule;
+  final List<String> points;
+  final String planning;
 }
 
 class SchreibenContent {
@@ -58,7 +91,17 @@ class SchreibenContent {
       : durationMinutes = (j['durationMinutes'] as num?)?.toInt() ?? 75,
         mediaBase = j['mediaBase'] as String? ?? '',
         mediaPath = j['mediaPath'] as String? ?? '',
+        choice = j['choice'] == true,
+        general = j['general'] as String? ?? '',
+        tasks = [for (final t in (j['tasks'] as List? ?? const [])) SchreibenTask(t as Map)],
         parts = [for (final p in j['parts'] as List) SchreibenPart(p as Map)];
+
+  /// telc: the candidate chooses task A or B and writes one text.
+  final bool choice;
+  final String general;
+  final List<SchreibenTask> tasks;
+
+  SchreibenTask? task(String? key) => tasks.where((t) => t.key == key).firstOrNull;
 
   final int durationMinutes;
   final String mediaBase;
