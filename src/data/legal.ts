@@ -13,7 +13,7 @@ const W = WEB_PRICES;
 // limit (only a length cap per text).
 const FAIR = { sprechenWeekly: 2, sprechenMonthly: 3 };
 const mail = `[${CONTACT_EMAIL}](mailto:${CONTACT_EMAIL})`;
-const UPDATED = { en: 'Last updated: 10 December 2026', de: 'Stand: 10. Dezember 2026' };
+const UPDATED = { en: 'Last updated: 12 December 2026', de: 'Stand: 12. Dezember 2026' };
 
 // The operator: a private individual (no company), trading as GermanLang.
 // The product is German Exam Simulator, at germanexamprep.org.
@@ -36,7 +36,7 @@ const en: Record<LegalId, LegalDoc> = {
         `Monthly Premium: $${W.month} per month. Renews every month until you cancel.`,
       ] },
       { h: 'What the web subscription includes', ul: [
-        'All web exams, telc and Goethe: Goethe B2 and C1 now; telc B2 and telc C1 as they are added, at no extra cost.',
+        'All web exams, telc and Goethe: Goethe B2 and C1, telc B2 and C1, at no extra cost.',
         'All four modules with the official timings: Lesen, Hören, Schreiben and Sprechen.',
         'Automatic scoring of Schreiben and Sprechen against the official exam criteria, with feedback, and a Sprechen exam simulation with a simulated examiner and exam partner (official exam format).',
         `Daily limits: the speaking exam (Sprechen) can be started ${FAIR.sprechenWeekly} times per day with the Weekly Pass and ${FAIR.sprechenMonthly} times per day with Monthly Premium; the count starts again every day at midnight (UTC+1). Schreiben: automatic scoring for all exams with a plan, 2 Schreiben evaluations per day with a free account; Lesen and Hören have no limit.`,
@@ -51,7 +51,7 @@ const en: Record<LegalId, LegalDoc> = {
         `Refunds: see the [refund policy](${legalPath('en', 'refund')}).`,
       ] },
       { h: 'Web and app subscriptions are separate', p: [
-        'A web subscription (bought through Creem) unlocks the web exams only: Goethe B2 and C1 now, telc B2 and C1 as they are added. It does not unlock the mobile app (telc, Goethe and DTZ from A1 to B1).',
+        'A web subscription (bought through Creem) unlocks the web exams only: Goethe B2 and C1, telc B2 and C1. It does not unlock the mobile app (telc, Goethe and DTZ from A1 to B1).',
         'Subscriptions bought in the mobile app (App Store or Google Play) unlock the exams in the app only, not the web exams. They are sold, managed and refunded by Apple or Google under their own terms.',
       ] },
     ],
@@ -165,7 +165,7 @@ const en: Record<LegalId, LegalDoc> = {
         'When a payment is refunded, the subscription for that period ends and the paid exams are locked again. Your account, results and the free preview stay available.',
       ] },
       { h: 'Web and app purchases are separate', p: [
-        `This policy covers web subscriptions bought through Creem. A web subscription unlocks the web exams only (Goethe B2 and C1; telc B2 and C1 as they are added), not the mobile app; the [prices](${legalPath('en', 'pricing')}) page shows what each plan includes.`,
+        `This policy covers web subscriptions bought through Creem. A web subscription unlocks the web exams only (Goethe B2 and C1, telc B2 and C1), not the mobile app; the [prices](${legalPath('en', 'pricing')}) page shows what each plan includes.`,
         'Purchases made in the mobile app (App Store or Google Play) do not unlock the web exams. They are refunded by Apple or Google under their own rules, not by us or Creem.',
       ] },
       { h: 'Cancelling', p: [
@@ -203,7 +203,7 @@ const de: Record<LegalId, LegalDoc> = {
         `Monthly Premium: ${W.month} $ pro Monat. Verlängert sich monatlich, bis Sie kündigen.`,
       ] },
       { h: 'Was das Web-Abo enthält', ul: [
-        'Alle Web-Prüfungen, telc und Goethe: jetzt Goethe B2 und C1; telc B2 und telc C1, sobald sie hinzukommen, ohne Aufpreis.',
+        'Alle Web-Prüfungen, telc und Goethe: Goethe B2 und C1, telc B2 und C1, ohne Aufpreis.',
         'Alle vier Module mit den offiziellen Zeiten: Lesen, Hören, Schreiben und Sprechen.',
         'Automatische Bewertung von Schreiben und Sprechen nach den offiziellen Prüfungskriterien, mit Rückmeldung, und eine Simulation der Sprechen-Prüfung mit simulierter Prüferin und Prüfungspartnerin (offizielles Prüfungsformat).',
         `Tageslimits: Die mündliche Prüfung (Sprechen) kann mit dem Weekly Pass ${FAIR.sprechenWeekly}-mal und mit Monthly Premium ${FAIR.sprechenMonthly}-mal pro Tag begonnen werden; die Zählung beginnt jeden Tag um Mitternacht (UTC+1) neu. Schreiben: automatische Bewertung für alle Prüfungen mit einem Tarif, mit einem kostenlosen Konto 2 Schreiben-Bewertungen pro Tag; Lesen und Hören ohne Limit.`,
@@ -218,7 +218,7 @@ const de: Record<LegalId, LegalDoc> = {
         `Erstattungen: siehe [Erstattungsrichtlinie](${legalPath('de', 'refund')}).`,
       ] },
       { h: 'Web-Abo und App-Abo sind getrennt', p: [
-        'Ein Web-Abo (gekauft über Creem) schaltet nur die Web-Prüfungen frei: jetzt Goethe B2 und C1, telc B2 und C1, sobald verfügbar. Die mobile App (telc, Goethe und DTZ von A1 bis B1) ist darin nicht enthalten.',
+        'Ein Web-Abo (gekauft über Creem) schaltet nur die Web-Prüfungen frei: Goethe B2 und C1, telc B2 und C1. Die mobile App (telc, Goethe und DTZ von A1 bis B1) ist darin nicht enthalten.',
         'Abos aus der mobilen App (App Store oder Google Play) schalten nur die Prüfungen in der App frei, nicht die Web-Prüfungen. Sie werden von Apple oder Google nach deren eigenen Bedingungen verkauft, verwaltet und erstattet.',
       ] },
     ],
@@ -332,7 +332,7 @@ const de: Record<LegalId, LegalDoc> = {
         'Wird eine Zahlung erstattet, endet das Abo für diesen Zeitraum und die bezahlten Prüfungen werden wieder gesperrt. Ihr Konto, Ihre Ergebnisse und die kostenlose Vorschau bleiben erhalten.',
       ] },
       { h: 'Web- und App-Käufe sind getrennt', p: [
-        `Diese Regelung gilt für Web-Abos, die über Creem gekauft wurden. Ein Web-Abo schaltet nur die Web-Prüfungen frei (Goethe B2 und C1; telc B2 und C1, sobald verfügbar), nicht die mobile App; was jeder Tarif enthält, steht auf der Seite [Preise](${legalPath('de', 'pricing')}).`,
+        `Diese Regelung gilt für Web-Abos, die über Creem gekauft wurden. Ein Web-Abo schaltet nur die Web-Prüfungen frei (Goethe B2 und C1, telc B2 und C1), nicht die mobile App; was jeder Tarif enthält, steht auf der Seite [Preise](${legalPath('de', 'pricing')}).`,
         'Käufe in der mobilen App (App Store oder Google Play) schalten die Web-Prüfungen nicht frei. Sie werden von Apple oder Google nach deren eigenen Regeln erstattet, nicht von uns oder Creem.',
       ] },
       { h: 'Kündigen', p: [

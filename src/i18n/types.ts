@@ -123,6 +123,8 @@ export interface Dict {
       /** telc: five parts, and the Sprachbausteine in the free preview. */
       startNoteTelc: string;
       ctaTextTelc: string;
+      /** telc C1: the same, with a text instead of a letter. */
+      ctaTextTelcC1: string;
       priceTitle: string;
       week: string;
       month: string;

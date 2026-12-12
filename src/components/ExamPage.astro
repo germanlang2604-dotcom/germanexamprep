@@ -42,7 +42,7 @@ function stats(m: Module): { text: string; pts?: boolean }[] {
   if (m.playedOnce) out.push({ text: d.fx.playedOnce });
   return out;
 }
-const teilLabel = (m: Module, i: number) => (m.unit === 'tasks' ? `Aufgabe ${i + 1}` : `Teil ${i + 1}`);
+const teilLabel = (m: Module, i: number) => m.labels?.[i] ?? (m.unit === 'tasks' ? `Aufgabe ${i + 1}` : `Teil ${i + 1}`);
 
 const jsonLd = [
   {
@@ -229,7 +229,7 @@ const jsonLd = [
     <div class="wrap">
       <div>
         <h2>{web ? d.exam.web.ctaTitle(e) : d.exam.ctaTitle(e)}</h2>
-        <p>{web ? (e.family === 'telc' ? d.exam.web.ctaTextTelc : d.exam.web.ctaText) : d.exam.ctaText}</p>
+        <p>{web ? (e.family === 'telc' ? (e.level === 'C1' ? d.exam.web.ctaTextTelcC1 : d.exam.web.ctaTextTelc) : d.exam.web.ctaText) : d.exam.ctaText}</p>
       </div>
       {web ? <a class="btn btn-lg" href={WEB_APP}>{d.exam.web.start}</a> : <StoreButtons lang={lang} long />}
     </div>
