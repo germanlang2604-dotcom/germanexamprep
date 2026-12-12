@@ -88,7 +88,8 @@ export function validateTelcSprachbausteine(src, { content, solutions }) {
     if (!String(v ?? '').trim()) fail(`Teil 2: box word ${k} empty`);
     else if (v !== v.toLocaleUpperCase('de-DE')) fail(`Teil 2: box word ${k} must be in capitals ("${v}")`);
   }
-  const sorted = [...vals].sort((a, b) => a.localeCompare(b, 'de'));
+  const din = (w) => w.toLocaleUpperCase('de-DE').replace(/Ä/g, 'A').replace(/Ö/g, 'O').replace(/Ü/g, 'U').replace(/ß/g, 'SS');
+  const sorted = [...vals].sort((a, b) => (din(a) < din(b) ? -1 : din(a) > din(b) ? 1 : 0));
   if (sorted.join('|') !== vals.join('|')) fail('Teil 2: box words must be in alphabetical order');
   if (new Set(vals).size !== vals.length) fail('Teil 2: a word appears twice in the box');
   for (const i of i2) if (!BOX.includes(i.answer)) fail(`Teil 2 item ${i.id}: answer "${i.answer}" is not one of a–o`);

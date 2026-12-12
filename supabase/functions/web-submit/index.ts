@@ -23,11 +23,15 @@
 //   and web-evaluate scores it in the background. No evaluation quota (the
 //   speaking session was counted at its start). A retry has no snippets:
 //   Aussprache is then estimated.
+// - telc C1 Hören Teil 3 notes: scored 2/1/0 (notes.js); open cases go to
+//   one model request (OPENAI_API_KEY), without an answer a key-point
+//   estimate decides.
 // Returns the score, Prädikat, passed and the right answers per Teil. The
 // right answers and the evidence are never returned or stored on the
 // attempt (as in the real exam).
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { cleanAnswers, freeTextIds, isOverdue, scoreLesen } from './scoring.js';
+import { cleanAnswers, freeTextIds, isOverdue, notesIds, scoreLesen } from './scoring.js';
+import { gradeNotes, NOTES_MODEL } from './notes.js';
 import { capText, limitsFor } from '../_shared/schreiben_limits.js';
 
 const ALLOWED_ORIGINS = ['https://germanexamprep.org'];
@@ -94,7 +98,8 @@ Deno.serve(async (req) => {
   const { data: hasAccess } = await admin.rpc('web_has_access', {
     p_user_id: user.id, p_provider: mod?.provider, p_level: mod?.level,
   });
-  if (!mod || !mod.published || gate?.allowed !== true || !(mod.is_free || hasAccess === true)) {
+  // Not published yet: testers only (tester preview).
+  if (!mod || !(mod.published || gate?.tester === true) || gate?.allowed !== true || !(mod.is_free || hasAccess === true)) {
     return reply(403, { error: 'no_access' }, cors);
   }
   if (mod.module === 'schreiben') return submitSchreiben(admin, user.id, attempt, mod, body, cors, Boolean(retrying));
@@ -110,17 +115,19 @@ Deno.serve(async (req) => {
   const overdue = isOverdue(attempt.started_at, duration);
   const ids = Object.keys(solutions.answers);
   const free = freeTextIds(solutions);
-  const savedAnswers = cleanAnswers(attempt.answers, ids, free);
-  const answers = overdue || body.answers == null ? savedAnswers : cleanAnswers(body.answers, ids, free);
+  const notes = notesIds(solutions);
+  const savedAnswers = cleanAnswers(attempt.answers, ids, free, notes);
+  const answers = overdue || body.answers == null ? savedAnswers : cleanAnswers(body.answers, ids, free, notes);
 
-  const result = scoreLesen({ answers, solutions });
+  const graded = notes.size ? await gradeNotes(answers, solutions, askModel) : null;
+  const result = scoreLesen({ answers, solutions, notePoints: graded?.points ?? {} });
   const { data: saved } = await admin
     .from('web_attempts')
     .update({
       answers: result.answers,
       raw_score: result.raw,
       score: result.score,
-      criteria: { ...result.criteria, overdue },
+      criteria: { ...result.criteria, overdue, ...(graded ? { notes: graded.points } : {}) },
       feedback: null,
       status: 'scored',
       submitted_at: new Date().toISOString(),
@@ -134,6 +141,25 @@ Deno.serve(async (req) => {
 
   return reply(200, { attempt: saved, overdue }, cors);
 });
+
+/** One model request (JSON answer) for the telc C1 notes; throws on failure or after 25 s. */
+async function askModel(messages: unknown[]): Promise<string> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 25_000);
+  try {
+    const r = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      signal: ctrl.signal,
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Deno.env.get('OPENAI_API_KEY')}` },
+      body: JSON.stringify({ model: NOTES_MODEL, reasoning_effort: 'none', response_format: { type: 'json_object' }, messages }),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(`openai_${r.status}`);
+    return d.choices?.[0]?.message?.content ?? '';
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /**
  * Keeps the two Schreiben texts, each cut to its Teil's safety cap (words and
@@ -165,10 +191,12 @@ async function submitSchreiben(
   const duration = Number(mod.content?.durationMinutes ?? 75);
   const overdue = isOverdue(attempt.started_at, duration);
   const texts = retrying || overdue || body.texts == null ? cleanTexts(attempt.texts, mod.content) : cleanTexts(body.texts, mod.content);
-  // telc: the task the candidate chose (A or B), kept in answers.task.
-  const pick = (v: unknown) => (v === 'A' || v === 'B' ? v : null);
+  // telc: the task the candidate chose (B2 "A"/"B", C1 Thema "1"/"2"), kept in answers.task.
+  // deno-lint-ignore no-explicit-any
+  const keys: string[] = (mod.content?.tasks ?? mod.content?.themes ?? []).map((t: any) => String(t.key));
+  const pick = (v: unknown) => (typeof v === 'string' && keys.includes(v) ? v : null);
   const task = mod.content?.choice
-    ? (retrying || overdue ? null : pick((body.answers as Record<string, unknown> | undefined)?.task)) ?? pick(attempt.answers?.task) ?? 'A'
+    ? (retrying || overdue ? null : pick((body.answers as Record<string, unknown> | undefined)?.task)) ?? pick(attempt.answers?.task) ?? keys[0] ?? null
     : null;
   const chosen = task ? { answers: { task } } : {};
 

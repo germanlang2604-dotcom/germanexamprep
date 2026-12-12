@@ -39,6 +39,10 @@ export function telcLastUserText(stage, transcript) {
   return TELC_STAGE[need]?.who === 'A' ? transcript?.turns?.[need]?.text ?? '' : '';
 }
 
+/** partnerStance in the source is "pro" or "contra" (older texts: "dafür"/"dagegen"). */
+export const sideOf = (stance) => (stance === 'contra' || /gegen/i.test(String(stance ?? '')) ? 'contra' : 'pro');
+export const stanceWord = (stance) => (sideOf(stance) === 'contra' ? 'dagegen' : 'dafür');
+
 const persona = (sol) => {
   const p = sol.partner;
   return `Du bist ${p.name}${p.role ? `, ${p.role}` : ''}, ${p.gender !== 'm' ? 'Teilnehmerin' : 'Teilnehmer'} der mündlichen Prüfung telc Deutsch B2 (P). `
@@ -50,8 +54,8 @@ function stageTask(stage, { content, solutions, transcript }) {
   const topic = t1.topics.find((t) => t.key === transcript.topic) ?? t1.topics[0];
   const p = solutions.partner;
   const story = `Deine eigene Geschichte zum Thema „${t1.partner?.topic?.text ?? ''}“ (so hast du sie erzählt):\n${p.talk}`;
-  const stance = transcript.partner_stance ?? solutions.teil2?.partnerStance ?? 'dafür';
-  const side = /gegen/i.test(stance) ? 'contra' : 'pro';
+  const stance = stanceWord(transcript.partner_stance ?? solutions.teil2?.partnerStance);
+  const side = sideOf(stance);
   const args = (solutions.teil2?.arguments?.[side] ?? []).map((a, i) => `${(transcript.used_args?.[side] ?? []).includes(i) ? '(schon benutzt) ' : ''}${a}`);
   const disc = `Diskussionsthema: „${t2.headline}“${t2.subheadline ? ` – ${t2.subheadline}` : ''}\nText: ${t2.text}`;
   const plan = `Planungsaufgabe: ${t3.task}`;
@@ -102,15 +106,24 @@ export function buildTelcMessages(stage, { content, solutions, transcript }) {
   return { role: 'partner', messages: [{ role: 'system', content: system }, { role: 'user', content: user }] };
 }
 
+/**
+ * A partner turn that is written in the module and said as it is (no model):
+ * the Kennenlernen introduction (solutions.partnerIntro), when there is one.
+ */
+export function telcFixedReply(stage, solutions) {
+  const say = stage === 'k_p' ? String(solutions?.partnerIntro ?? '').trim() : '';
+  return say ? { say, userStance: 'unklar', coveredStichpunkte: [], endsWithQuestion: /\?\s*$/.test(say), fallback: false } : null;
+}
+
 /** Prepared sentences when the model fails or is too slow (never invents content). */
 export function telcFallback(stage, { solutions, transcript }) {
   const q = solutions.followUpQuestions ?? [];
-  const stance = transcript.partner_stance ?? solutions.teil2?.partnerStance ?? 'dafür';
-  const side = /gegen/i.test(stance) ? 'contra' : 'pro';
+  const stance = stanceWord(transcript.partner_stance ?? solutions.teil2?.partnerStance);
+  const side = sideOf(stance);
   const n = Number(stage.replace(/\D+/g, '')) || 1;
   const arg = (solutions.teil2?.arguments?.[side] ?? [])[(n - 1) % 3] ?? '';
   let say;
-  if (stage === 'k_p') say = `Hallo, ich heiße ${solutions.partner?.name ?? ''}. Freut mich. Und was machen Sie beruflich?`;
+  if (stage === 'k_p') say = String(solutions.partnerIntro ?? '').trim() || `Hallo, ich heiße ${solutions.partner?.name ?? ''}. Freut mich. Und was machen Sie beruflich?`;
   else if (stage === 'e_p_q1') say = q[0] ?? 'Wie ist es dann weitergegangen?';
   else if (stage === 'e_p_q2') say = q[1] ?? 'Würden Sie das noch einmal so machen?';
   else if (stage.startsWith('e_p_ans')) say = 'Gute Frage. Das war für mich eine wichtige Erfahrung, und ich denke oft daran zurück.';
@@ -151,8 +164,8 @@ export function applyTelcReply(transcript, stage, reply, solutions, content) {
     ...(stage.startsWith('d_p') ? { userStance: reply.userStance } : {}),
   }, content);
   if (stage.startsWith('d_p')) {
-    if (!t.partner_stance) t.partner_stance = solutions.teil2?.partnerStance ?? 'dafür';
-    const side = /gegen/i.test(t.partner_stance) ? 'contra' : 'pro';
+    if (!t.partner_stance) t.partner_stance = stanceWord(solutions.teil2?.partnerStance);
+    const side = sideOf(t.partner_stance);
     const used = usedArgs(reply.say, solutions.teil2?.arguments?.[side]);
     t.used_args = { ...(t.used_args ?? { pro: [], contra: [] }), [side]: [...new Set([...(t.used_args?.[side] ?? []), ...used])].sort() };
   }

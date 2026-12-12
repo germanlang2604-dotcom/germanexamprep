@@ -54,6 +54,7 @@ check('catalog: latest attempt in progress, last score kept', JSON.stringify(row
 check('web_now() callable by users', now[0].ok === true);
 
 await db.exec(`delete from public.web_attempts; delete from public.web_exam_modules`);
+await db.exec(fs.readFileSync(`${root}/rollback/20261214090000_web_tester_preview.down.sql`, 'utf8'));
 await db.exec(fs.readFileSync(`${root}/rollback/20261211090000_web_creem.down.sql`, 'utf8'));
 await db.exec(fs.readFileSync(`${root}/rollback/20261210140000_web_evaluation_plan_quota.down.sql`, 'utf8'));
 await db.exec(fs.readFileSync(`${root}/rollback/20261208140000_web_paddle_events.down.sql`, 'utf8'));

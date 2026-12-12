@@ -4,7 +4,7 @@ import { convertTelcSprechen } from '../../../scripts/content/telc_b2_sprechen.m
 const talk = Array.from({ length: 180 }, (_, i) => (i % 12 === 11 ? 'Ende.' : 'Wort')).join(' ');
 export const telcSprechenSource = () => ({
   exam: 1, module: 'sprechen',
-  kennenlernen: { rubric: 'Stellen Sie sich vor.', scored: false },
+  kennenlernen: { rubric: 'Stellen Sie sich vor.', scored: false, partnerIntro: 'Guten Tag, ich heiße Jonas und studiere Informatik. Und was machen Sie?' },
   teil1: {
     title: 'Über Erfahrungen sprechen', rubric: 'Wählen Sie ein Thema.',
     topics: Array.from({ length: 7 }, (_, i) => ({ key: `t${i + 1}`, text: `Thema ${i + 1}`, cues: ['wann?', 'wo?'] })),
@@ -13,7 +13,7 @@ export const telcSprechenSource = () => ({
   },
   teil2: {
     title: 'Diskussion', rubric: 'Diskutieren Sie.', headline: 'Homeoffice für alle?', subheadline: 'Unterzeile', text: 'Der Text zur Diskussion.',
-    partnerStance: 'dagegen', arguments: { pro: ['Pro Argument eins', 'p2', 'p3'], contra: ['Kontakte zu Kollegen fehlen', 'Grenze zwischen Arbeit und Freizeit verschwimmt', 'Technik zu Hause fehlt'] },
+    partnerStance: 'contra', arguments: { pro: ['Pro Argument eins', 'p2', 'p3'], contra: ['Kontakte zu Kollegen fehlen', 'Grenze zwischen Arbeit und Freizeit verschwimmt', 'Technik zu Hause fehlt'] },
     partnerExperience: 'Meine Schwester arbeitet seit zwei Jahren zu Hause.', solutions: ['zwei Tage im Büro', 's2', 's3'],
   },
   teil3: {
