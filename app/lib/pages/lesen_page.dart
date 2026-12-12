@@ -278,8 +278,6 @@ class _LesenScreenState extends State<_LesenScreen> {
   }
 
   Future<void> _after(AuthController auth, String attemptId) async {
-    // telc C1: a pause follows the Lesen + Sprachbausteine block.
-    if (s.content.pauseAfterMinutes > 0) auth.run?.pauseMinutes = s.content.pauseAfterMinutes;
     ExamRef? next;
     try {
       next = await nextModule(auth, widget.ref);

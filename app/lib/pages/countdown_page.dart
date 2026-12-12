@@ -40,9 +40,6 @@ class _CountdownState extends State<_Countdown> {
   bool _freeEnd = false;
   Timer? _timer;
 
-  /// telc C1: time left of the pause after the reading block (null: no pause).
-  Duration? _pause;
-  Timer? _pauseTimer;
   ModuleState? _state;
   String? _error;
 
@@ -63,28 +60,7 @@ class _CountdownState extends State<_Countdown> {
       if (mounted) context.go(_listRoute);
       return;
     }
-    final pause = auth.run?.pauseMinutes ?? 0;
-    if (pause > 0) {
-      // telc C1: the pause after Leseverstehen + Sprachbausteine; it may be ended early.
-      setState(() => _pause = Duration(minutes: pause));
-      _pauseTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-        final left = _pause! - const Duration(seconds: 1);
-        if (left <= Duration.zero) {
-          _endPause();
-        } else {
-          setState(() => _pause = left);
-        }
-      });
-      return;
-    }
     await _prepare();
-  }
-
-  void _endPause() {
-    _pauseTimer?.cancel();
-    AppScope.read(context).run?.pauseMinutes = 0;
-    setState(() => _pause = null);
-    _prepare();
   }
 
   Future<void> _prepare() async {
@@ -149,48 +125,7 @@ class _CountdownState extends State<_Countdown> {
   @override
   void dispose() {
     _timer?.cancel();
-    _pauseTimer?.cancel();
     super.dispose();
-  }
-
-  Widget _pausePage() {
-    final p = _pause!;
-    final mm = p.inMinutes.toString().padLeft(2, '0');
-    final ss = (p.inSeconds % 60).toString().padLeft(2, '0');
-    return Scaffold(
-      backgroundColor: GoetheColors.bg,
-      body: Stack(
-        children: [
-          CustomPaint(painter: GoetheNotebookLinesPainter(), size: Size.infinite),
-          Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Text('Pause',
-                    style: TextStyle(fontFamily: serif, fontSize: 26, fontWeight: FontWeight.bold, color: GoetheColors.inkSoft)),
-                const SizedBox(height: 10),
-                Text('${moduleName(widget.ref.module)} beginnt nach der Pause.',
-                    style: const TextStyle(fontSize: 14, color: GoetheColors.inkFaint)),
-                const SizedBox(height: 26),
-                Text('$mm:$ss',
-                    style: const TextStyle(fontFamily: serif, fontSize: 64, fontWeight: FontWeight.w900, color: GoetheColors.ink)),
-                const SizedBox(height: 36),
-                ElevatedButton(
-                  onPressed: _endPause,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: GoetheColors.ink,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
-                  ),
-                  child: const Text('Pause beenden', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, letterSpacing: 1.0)),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   @override
@@ -206,7 +141,6 @@ class _CountdownState extends State<_Countdown> {
       line = '';
     }
     if (_freeEnd) return _freeEndPage();
-    if (_pause != null) return _pausePage();
     return Scaffold(
       backgroundColor: GoetheColors.bg,
       body: Stack(

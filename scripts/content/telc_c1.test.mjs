@@ -188,7 +188,8 @@ test('checkSpread: at most half, at most two in a row', () => {
 test('Lesen: block with pause, three Teile, 24 items, no answers in content', () => {
   const r = conv(c1Lesen(), 'lesen');
   assert.deepEqual(r.errors, []);
-  assert.deepEqual(r.content.block, { minutes: 90, modules: ['lesen', 'sprachbausteine'], pauseAfterMinutes: 20 });
+  // The web exam has no pause after the block (the source still names it).
+  assert.deepEqual(r.content.block, { minutes: 90, modules: ['lesen', 'sprachbausteine'] });
   assert.deepEqual(r.content.parts.map((p) => p.kind), ['gap_sentences', 'match_paragraphs', 'judge_text']);
   assert.equal(r.content.parts[2].macro.id, '24');
   assert.equal(Object.keys(r.solutions.answers).length, 24);

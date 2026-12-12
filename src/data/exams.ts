@@ -293,6 +293,14 @@ export const EXAMS: Record<ExamId, Exam> = {
   },
 };
 
+/** Levels in the web app without a guide page here yet: the card opens the web app. */
+export const WEB_ONLY_LEVELS: Partial<Record<Family, { level: 'B2' | 'C1'; name: string }[]>> = {
+  telc: [{ level: 'C1', name: 'telc Deutsch C1' }],
+};
+/** Levels shown with a "NEW" label (telc B2 and C1, launched December 2026). */
+export const NEW_LEVELS: Partial<Record<Family, string[]>> = { telc: ['B2', 'C1'] };
+export const isNewLevel = (f: Family, level: string) => (NEW_LEVELS[f] ?? []).includes(level);
+
 export const FAMILIES: Record<Family, { name: string; levels: ExamId[] }> = {
   telc: { name: 'telc', levels: ['telc-a1', 'telc-a2', 'telc-b1', 'telc-b2'] },
   dtz: { name: 'DTZ', levels: ['dtz'] },

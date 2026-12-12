@@ -7,7 +7,7 @@ import PricingSegments from './PricingSegments.astro';
 import ScoreTable from './ScoreTable.astro';
 import StoreButtons from './StoreButtons.astro';
 import DtzScale from './DtzScale.astro';
-import { EXAMS, FAMILIES, type Family } from '../data/exams';
+import { EXAMS, FAMILIES, WEB_ONLY_LEVELS, isNewLevel, type Family } from '../data/exams';
 import { SITE, STORE, WEB_APP, homePath, examPath, legalPath, type ExamId, type Lang } from '../data/site';
 import { alternates, dict } from '../i18n';
 import { pickerPayload, pickerFamilies, soonLevels, storySteps } from '../lib/render';
@@ -21,7 +21,7 @@ const steps = storySteps(def, d);
 const stepOrder = [
   ['lesen', 'Lesen'], ['hoeren', 'Hören'], ['schreiben', 'Schreiben'], ['sprechen', 'Sprechen'], ['result', 'Ergebnis'],
 ] as const;
-const payload = { i18n: { exam: d.picker.exam, level: d.picker.level, soon: d.picker.soon, web: d.picker.web }, fams: pickerFamilies(), exams: pickerPayload(d) };
+const payload = { i18n: { exam: d.picker.exam, level: d.picker.level, soon: d.picker.soon, web: d.picker.web }, app: WEB_APP, fams: pickerFamilies(), exams: pickerPayload(d) };
 
 const levelSub: Record<ExamId, string> = {
   'telc-a1': 'Start Deutsch 1', 'telc-a2': 'Start Deutsch 2', 'telc-b1': 'Zertifikat Deutsch', 'telc-b2': 'telc Deutsch B2',
@@ -115,7 +115,12 @@ const jsonLd = [
             <div class="lvls">
               {FAMILIES[f].levels.map((id) => (
                 <a class:list={['lvl', { web: EXAMS[id].web }]} href={examPath(lang, id)}>
-                  <b dir="ltr">{EXAMS[id].level}</b><span>{levelSub[id]}{EXAMS[id].web && <span class="pill-web">{d.picker.web}</span>}</span><span class="go">{d.formats.guide} ›</span>
+                  <b dir="ltr">{EXAMS[id].level}</b><span>{levelSub[id]}{EXAMS[id].web && <span class="pill-web">{d.picker.web}</span>}{isNewLevel(f, EXAMS[id].level) && <span class="pill-new">NEW</span>}</span><span class="go">{d.formats.guide} ›</span>
+                </a>
+              ))}
+              {(WEB_ONLY_LEVELS[f] ?? []).map((w) => (
+                <a class="lvl web" href={WEB_APP}>
+                  <b dir="ltr">{w.level}</b><span>{w.name}<span class="pill-web">{d.picker.web}</span>{isNewLevel(f, w.level) && <span class="pill-new">NEW</span>}</span><span class="go" dir="ltr">Web App ›</span>
                 </a>
               ))}
               {soonLevels(f).map((l) => (

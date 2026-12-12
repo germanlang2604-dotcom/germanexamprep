@@ -10,8 +10,8 @@ interface ExamPayload {
   table: string;
   scoring: string;
 }
-interface Fam { name: string; lv: string[]; soon: string[]; web: string[] }
-interface Payload { i18n: { exam: string; level: string; soon: string; web: string }; fams: Record<string, Fam>; exams: Record<string, ExamPayload> }
+interface Fam { name: string; lv: string[]; soon: string[]; web: string[]; app: string[]; nw: string[] }
+interface Payload { i18n: { exam: string; level: string; soon: string; web: string }; app: string; fams: Record<string, Fam>; exams: Record<string, ExamPayload> }
 const STEP_KEYS: StepKey[] = ['lesen', 'hoeren', 'schreiben', 'sprechen', 'result'];
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const fmt = (s: number) => {
@@ -49,7 +49,13 @@ function init(P: Payload) {
       const fam = FAMS[state.fam];
       for (const l of fam.lv) {
         const web = fam.web.includes(l) ? `<small class="p-web">${esc(P.i18n.web)}</small>` : '';
-        h += `<button type="button" class="p-lvl" data-lvl="${l}" aria-pressed="${state.lvl === l}">${l}${web}</button>`;
+        const nw = fam.nw.includes(l) ? '<small class="p-new">NEW</small>' : '';
+        h += `<button type="button" class="p-lvl" data-lvl="${l}" aria-pressed="${state.lvl === l}">${l}${web}${nw}</button>`;
+      }
+      // Web app only (no guide page yet): a link to the app.
+      for (const l of fam.app) {
+        const nw = fam.nw.includes(l) ? '<small class="p-new">NEW</small>' : '';
+        h += `<a class="p-lvl" href="${esc(P.app)}">${l}<small class="p-web">${esc(P.i18n.web)}</small>${nw}</a>`;
       }
       for (const l of fam.soon) h += `<button type="button" class="p-lvl" disabled aria-label="${l}, ${esc(P.i18n.soon)}">${l} <small>${esc(P.i18n.soon)}</small></button>`;
       root.innerHTML = `${h}</div>`;

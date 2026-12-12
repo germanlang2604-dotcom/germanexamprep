@@ -12,6 +12,7 @@ import '../mobile/layout.dart';
 import '../router.dart';
 import '../theme.dart' show serif;
 import '../widgets/gate.dart';
+import '../widgets/new_badge.dart';
 
 enum LevelState { available, locked }
 
@@ -24,12 +25,16 @@ class GoetheLevelItem {
   /// Kilitli kartta gösterilecek etiket ('COMING\nSOON' / 'VERY\nSOON').
   final String lockLabel;
 
+  /// A "NEW" badge on the card (telc B2 and C1 since their launch).
+  final bool isNew;
+
   const GoetheLevelItem({
     required this.code,
     required this.name,
     required this.colors,
     required this.state,
     this.lockLabel = 'COMING\nSOON',
+    this.isNew = false,
   });
 }
 
@@ -56,13 +61,15 @@ List<GoetheLevelItem> _levelsFor(String format) => [
     code: 'B2',
     name: 'UPPER INTERMEDIATE',
     colors: const [Color(0xFFB85D1E), Color(0xFF8C420F), Color(0xFF632B06)],
-    state: format == 'goethe' ? LevelState.available : LevelState.locked,
+    state: LevelState.available,
+    isNew: format == 'telc',
   ),
   GoetheLevelItem(
     code: 'C1',
     name: 'ADVANCED',
     colors: const [Color(0xFFA33B2E), Color(0xFF7A251B), Color(0xFF57160F)],
-    state: format == 'goethe' ? LevelState.available : LevelState.locked,
+    state: LevelState.available,
+    isNew: format == 'telc',
   ),
 ];
 
@@ -417,7 +424,7 @@ class _LevelCardState extends State<_LevelCard>
 
     return Semantics(
       button: true,
-      label: '${widget.level.code} ${widget.level.name}${isLocked ? ', coming soon' : ''}',
+      label: '${widget.level.code} ${widget.level.name}${isLocked ? ', coming soon' : ''}${widget.level.isNew ? ', new' : ''}',
       excludeSemantics: true,
       onTap: widget.onTap,
       child: GestureDetector(
@@ -483,6 +490,7 @@ class _LevelCardState extends State<_LevelCard>
                     ),
                   ),
                 ),
+              if (widget.level.isNew) const Positioned(top: 10, right: 14, child: NewBadge()),
               if (widget.tall) Positioned.fill(child: _tallContent(isLocked)) else
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),

@@ -318,7 +318,6 @@ class GapOptionsPart extends LesenPart {
 class LesenContent {
   LesenContent(Map j)
       : durationMinutes = (j['durationMinutes'] as num?)?.toInt() ?? 65,
-        pauseAfterMinutes = 0,
         mediaBase = j['mediaBase'] as String? ?? '',
         mediaPath = j['mediaPath'] as String? ?? '',
         blockModules = [for (final m in ((j['block'] as Map?)?['modules'] as List? ?? const [])) m as String],
@@ -332,7 +331,6 @@ class LesenContent {
   /// are numbered 4 and 5 inside the block.
   LesenContent.block(Map lesen, Map sprachbausteine)
       : durationMinutes = (lesen['block']?['minutes'] as num?)?.toInt() ?? 90,
-        pauseAfterMinutes = (lesen['block']?['pauseAfterMinutes'] as num?)?.toInt() ?? 0,
         mediaBase = lesen['mediaBase'] as String? ?? '',
         mediaPath = lesen['mediaPath'] as String? ?? '',
         blockModules = const ['lesen', 'sprachbausteine'],
@@ -351,9 +349,6 @@ class LesenContent {
   static String _telcName(Object? module) => module == 'sprachbausteine' ? 'Sprachbausteine' : 'Leseverstehen';
 
   final int durationMinutes;
-
-  /// telc C1: the pause after the Lesen + Sprachbausteine block (minutes; 0 = none).
-  final int pauseAfterMinutes;
 
   /// Modules taken together in one block (telc: lesen + sprachbausteine).
   final List<String> blockModules;
