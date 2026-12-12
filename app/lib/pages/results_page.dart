@@ -257,7 +257,7 @@ class _ResultsState extends State<_Results> {
     }
     final allPassed = modules.every((m) => scores[m] != null && bestanden(scores[m]!));
     final open = [for (final m in modules) if (scores[m] == null || !bestanden(scores[m]!)) moduleName(m)];
-    final tr = telc ? TelcB2Result(scores) : null;
+    final tr = telc ? TelcResult(scores, level: r.level) : null;
     final schreiben = d.attempts['schreiben'];
     final sprechen = d.attempts['sprechen'];
     final teile = [for (final t in (schreiben?.criteria?['teile'] as List? ?? const [])) Map<String, dynamic>.from(t as Map)];
@@ -270,7 +270,11 @@ class _ResultsState extends State<_Results> {
           p['maxPoints'] != null
               ? _Detail('Teil ${p['teil']}', (p['points'] as num).toDouble(), (p['maxPoints'] as num).round())
               : _Detail('Teil ${p['teil']}', (p['correct'] as num).toDouble(), p['total'] as int),
-        for (final t in tt) _Detail('Teil ${t['teil']}', (t['total'] as num).toDouble(), t['max'] as int),
+        // telc C1 Sprechen: "Teil 1A", "Teil 1B", "Teil 2", then the language points.
+        for (final t in tt) _Detail('Teil ${t['label'] ?? t['teil']}', (t['total'] as num).toDouble(), (t['max'] as num).round()),
+        if (a?.criteria?['languageTotal'] is num)
+          _Detail('Sprache', (a!.criteria!['languageTotal'] as num).toDouble(),
+              [for (final l in (a.criteria!['language'] as List? ?? const [])) ((l as Map)['max'] as num).round()].fold(0, (x, y) => x + y)),
         ..._sprechenDetails(a?.criteria),
       ];
     }
@@ -280,7 +284,7 @@ class _ResultsState extends State<_Results> {
     final moduleCards = [
       for (final m in modules)
         if (scores[m] != null)
-          _ModulCard(title: moduleName(m), score: scores[m]!.toDouble(), details: details(m), max: telc ? telcB2Max[m] : null)
+          _ModulCard(title: moduleName(m), score: scores[m]!.toDouble(), details: details(m), max: telc ? telcMaxOf(r.level)[m] : null)
         else
           _PendingCard(title: moduleName(m), label: label[m]!),
     ];
@@ -608,10 +612,10 @@ class _ModulCard extends StatelessWidget {
 }
 
 /// A module without a score: not taken yet, or no content yet.
-/// telc Deutsch B2: written and oral points, the total and the grade.
+/// telc Deutsch B2 / C1: written and oral points, the total and the grade.
 class _TelcSummary extends StatelessWidget {
   const _TelcSummary({required this.result});
-  final TelcB2Result result;
+  final TelcResult result;
 
   @override
   Widget build(BuildContext context) {
@@ -638,10 +642,10 @@ class _TelcSummary extends StatelessWidget {
       ),
       child: Column(
         children: [
-          row('Schriftliche Prüfung', result.written, TelcB2Result.writtenMax, result.writtenPassed),
-          row('Mündliche Prüfung', result.oral, TelcB2Result.oralMax, result.oralPassed),
+          row('Schriftliche Prüfung', result.written, result.writtenMaxPoints, result.writtenPassed),
+          row('Mündliche Prüfung', result.oral, result.oralMaxPoints, result.oralPassed),
           const Divider(height: 18, color: GoetheColors.border),
-          Text('Gesamt ${points(result.total)} / ${TelcB2Result.totalMax} · ${result.grade}',
+          Text('Gesamt ${points(result.total)} / ${result.totalMaxPoints} · ${result.grade}',
               textAlign: TextAlign.center,
               style: TextStyle(fontFamily: serif, fontSize: 17, fontWeight: FontWeight.w900, color: color, height: 1.35)),
           if (!result.complete) ...[

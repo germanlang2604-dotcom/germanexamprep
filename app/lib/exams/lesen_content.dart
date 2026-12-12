@@ -97,8 +97,30 @@ sealed class LesenPart {
           }),
         'match_ads' => AdsPart(j),
         'gap_box' => GapPart({...j, 'sentences': j['box']}),
+        // telc Deutsch C1 Leseverstehen Teil 2: questions for paragraphs a–e
+        // (a paragraph may answer several questions; the questions come first).
+        'match_paragraphs' => PersonsPart({
+            ...j,
+            'persons': [
+              for (final para in j['paragraphs'] as List)
+                {'key': para['key'], 'name': 'Abschnitt ${(para['key'] as String).toUpperCase()}', 'text': para['text']},
+            ],
+            'items': [
+              for (final i in j['items'] as List)
+                {'id': i['id'], 'statement': _question(j['stemPrefix'] as String? ?? '', i['question'] as String)},
+            ],
+          }),
+        // telc Deutsch C1 Leseverstehen Teil 3: richtig / falsch / nicht im Text,
+        // and the heading of the text (item 24).
+        'judge_text' => JudgePart(j),
         final k => throw FormatException('unknown Teil kind $k'),
       };
+
+  /// "In welchem Abschnitt ..." + "gibt der Autor einen Rat?" -> one question.
+  static String _question(String prefix, String q) {
+    final p = prefix.replaceAll(RegExp(r'\s*(\.\.\.|…)\s*$'), '').trim();
+    return p.isEmpty ? q : '$p $q';
+  }
 
   final int teil;
 
@@ -131,6 +153,7 @@ class PersonsPart extends LesenPart {
         title = j['title'] as String? ?? '',
         nobodyKey = j['nobodyKey'] as String?,
         nobodyName = 'niemand',
+        questionsFirst = j['kind'] == 'match_paragraphs',
         items = [for (final i in j['items'] as List) Statement(i['id'], i['statement'])];
 
   /// telc Leseverstehen Teil 3: ads a–l for situations, "x" when none fits,
@@ -147,6 +170,7 @@ class PersonsPart extends LesenPart {
         title = '',
         nobodyKey = j['noneKey'] as String? ?? 'x',
         nobodyName = 'keine Anzeige',
+        questionsFirst = false,
         items = [for (final s in j['situations'] as List) Statement(s['id'] as String, s['text'] as String)];
   final List<Person> persons;
   final List<Statement> items;
@@ -157,6 +181,9 @@ class PersonsPart extends LesenPart {
 
   /// What the [nobodyKey] choice is called ("niemand", "keine Anzeige").
   final String nobodyName;
+
+  /// telc C1 Teil 2: the questions are shown before the text.
+  final bool questionsFirst;
   @override
   List<String> get itemIds => [for (final i in items) i.id];
 }
@@ -237,6 +264,31 @@ class SectionsPart extends LesenPart {
   List<String> get uniqueKeys => [for (final h in headings) h.key];
 }
 
+/// telc Deutsch C1 Leseverstehen Teil 3: a text of numbered paragraphs with a
+/// hidden heading; statements are richtig (+), falsch (-) or nicht im Text
+/// (x); then the heading of the text is chosen (a–c, item [macroId]).
+class JudgePart extends LesenPart {
+  JudgePart(super.j)
+      : titlePlaceholder = j['titlePlaceholder'] as String? ?? '',
+        itemsHeading = j['itemsHeading'] as String? ?? '',
+        paragraphs = [for (final p in j['paragraphs'] as List) (n: (p['n'] as num).toInt(), text: p['text'] as String)],
+        options = [for (final o in j['options'] as List) Choice.fromJson(o)],
+        items = [for (final i in j['items'] as List) Statement(i['id'] as String, i['statement'] as String)],
+        macroId = (j['macro'] as Map)['id'] as String,
+        macroRubric = (j['macro'] as Map)['rubric'] as String? ?? '',
+        macroOptions = [for (final o in (j['macro'] as Map)['options'] as List) Choice.fromJson(o)];
+  final String titlePlaceholder;
+  final String itemsHeading;
+  final List<({int n, String text})> paragraphs;
+  final List<Choice> options;
+  final List<Statement> items;
+  final String macroId;
+  final String macroRubric;
+  final List<Choice> macroOptions;
+  @override
+  List<String> get itemIds => [for (final i in items) i.id, macroId];
+}
+
 class GapOptionsPart extends LesenPart {
   GapOptionsPart(super.j)
       : title = j['title'] as String? ?? '',
@@ -266,6 +318,7 @@ class GapOptionsPart extends LesenPart {
 class LesenContent {
   LesenContent(Map j)
       : durationMinutes = (j['durationMinutes'] as num?)?.toInt() ?? 65,
+        pauseAfterMinutes = 0,
         mediaBase = j['mediaBase'] as String? ?? '',
         mediaPath = j['mediaPath'] as String? ?? '',
         blockModules = [for (final m in ((j['block'] as Map?)?['modules'] as List? ?? const [])) m as String],
@@ -279,6 +332,7 @@ class LesenContent {
   /// are numbered 4 and 5 inside the block.
   LesenContent.block(Map lesen, Map sprachbausteine)
       : durationMinutes = (lesen['block']?['minutes'] as num?)?.toInt() ?? 90,
+        pauseAfterMinutes = (lesen['block']?['pauseAfterMinutes'] as num?)?.toInt() ?? 0,
         mediaBase = lesen['mediaBase'] as String? ?? '',
         mediaPath = lesen['mediaPath'] as String? ?? '',
         blockModules = const ['lesen', 'sprachbausteine'],
@@ -289,13 +343,17 @@ class LesenContent {
             LesenPart.fromJson({
               ...p as Map,
               'teil': (lesen['parts'] as List).length + (p['teil'] as num).toInt(),
-              'label': 'Sprachbausteine Teil ${p['teil']}',
+              // telc C1: one Sprachbausteine text without Teile.
+              'label': (sprachbausteine['parts'] as List).length == 1 ? 'Sprachbausteine' : 'Sprachbausteine Teil ${p['teil']}',
             }),
         ];
 
   static String _telcName(Object? module) => module == 'sprachbausteine' ? 'Sprachbausteine' : 'Leseverstehen';
 
   final int durationMinutes;
+
+  /// telc C1: the pause after the Lesen + Sprachbausteine block (minutes; 0 = none).
+  final int pauseAfterMinutes;
 
   /// Modules taken together in one block (telc: lesen + sprachbausteine).
   final List<String> blockModules;

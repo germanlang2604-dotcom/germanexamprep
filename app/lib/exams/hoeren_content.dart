@@ -12,13 +12,16 @@ class HoerenItem {
   HoerenItem(Map j, {String partKind = ''})
       : id = j['id'] as String,
         kind = j['kind'] as String? ?? kindOfPart(partKind),
-        text = (j['statement'] ?? j['stem'] ?? '') as String,
+        text = (j['statement'] ?? j['stem'] ?? j['speaker'] ?? j['cue'] ?? '') as String,
         section = (j['section'] as num?)?.toInt(),
         options = [for (final o in (j['options'] as List? ?? const [])) Choice.fromJson(o as Map)];
   /// telc Teile: listen_rf -> 'rf', listen_mc -> 'mc'.
   static String kindOfPart(String partKind) => switch (partKind) {
         'listen_rf' => 'rf',
         'listen_mc' => 'mc',
+        // telc C1: speakers to statements a–j; notes in the slide gaps.
+        'listen_match' => 'match',
+        'listen_notes' => 'notes',
         _ => partKind,
       };
 
@@ -54,6 +57,13 @@ class HoerenSpeaker {
   String get optionLabel => role.isEmpty ? name : '$name ($role)';
 }
 
+/// telc C1 Hören Teil 3: one slide of the hand-out; a line is text or a gap.
+class HoerenSlide {
+  const HoerenSlide({required this.title, required this.lines});
+  final String title;
+  final List<({String? text, String? gap})> lines;
+}
+
 class HoerenPart {
   HoerenPart(Map j)
       : teil = (j['teil'] as num).toInt(),
@@ -65,6 +75,15 @@ class HoerenPart {
         audio = j['audio'] as String? ?? 'horen_teil${(j['teil'] as num).toInt()}.m4a',
         texts = [for (final t in (j['texts'] as List? ?? const [])) HoerenText(t as Map)],
         speakers = [for (final s in (j['speakers'] as List? ?? const [])) HoerenSpeaker(s as Map)],
+        readingNote = j['readingNote'] as String? ?? '',
+        statements = [for (final s in (j['statements'] as List? ?? const [])) Choice.fromJson(s as Map)],
+        slides = [
+          for (final s in (j['slides'] as List? ?? const []))
+            HoerenSlide(
+              title: (s as Map)['title'] as String? ?? '',
+              lines: [for (final l in s['lines'] as List) (text: (l as Map)['text'] as String?, gap: l['gap'] as String?)],
+            ),
+        ],
         ownItems = [for (final i in (j['items'] as List? ?? const [])) HoerenItem(i as Map, partKind: j['kind'] as String? ?? '')];
 
   final int teil;
@@ -80,6 +99,15 @@ class HoerenPart {
   final List<HoerenText> texts;
   final List<HoerenSpeaker> speakers;
   final List<HoerenItem> ownItems;
+
+  /// telc: "Lesen Sie jetzt die Aufgaben …" (the reading time is in the recording).
+  final String readingNote;
+
+  /// telc C1 Teil 1: the statements a–j (each for one speaker at most).
+  final List<Choice> statements;
+
+  /// telc C1 Teil 3: the hand-out slides with the gaps for the notes.
+  final List<HoerenSlide> slides;
 
   List<HoerenItem> get items => texts.isEmpty ? ownItems : [for (final t in texts) ...t.items];
   List<String> get itemIds => [for (final i in items) i.id];

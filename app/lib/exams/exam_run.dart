@@ -18,6 +18,10 @@ class ExamRun {
   /// Attempt id per module started in this run.
   final Map<String, String> attempts = {};
 
+  /// telc C1: the pause after the Lesen + Sprachbausteine block, shown
+  /// before the next module's countdown (minutes; 0 = none).
+  int pauseMinutes = 0;
+
   bool isFor(ExamRef r) => r.provider == provider && r.level == level && r.exam == exam;
   ExamRef ref(String module) => ExamRef(provider, level, exam, module);
 }

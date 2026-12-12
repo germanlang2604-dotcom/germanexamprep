@@ -278,6 +278,8 @@ class _LesenScreenState extends State<_LesenScreen> {
   }
 
   Future<void> _after(AuthController auth, String attemptId) async {
+    // telc C1: a pause follows the Lesen + Sprachbausteine block.
+    if (s.content.pauseAfterMinutes > 0) auth.run?.pauseMinutes = s.content.pauseAfterMinutes;
     ExamRef? next;
     try {
       next = await nextModule(auth, widget.ref);
@@ -522,7 +524,22 @@ class LesenTeil extends StatelessWidget {
 
   Widget _header() => GoetheSectionHeader(
         title: part.label,
-        subtitle: '${part.instructions}\nAufgaben ${part.range} · ca. ${part.recommendedMinutes} Minuten',
+        // telc Teile have no time of their own (one clock for the block).
+        subtitle: '${part.instructions}\nAufgaben ${part.range}${part.recommendedMinutes > 0 ? ' · ca. ${part.recommendedMinutes} Minuten' : ''}',
+      );
+
+  /// One choice row per option (richtig / falsch / nicht im Text, or a–c).
+  Widget _options(String id, List<Choice> options, {bool showKey = true}) => Column(
+        children: [
+          for (final o in options)
+            GoetheOptionTile(
+              label: showKey ? (o.key == '-' ? '–' : o.key) : '',
+              text: o.text,
+              isSelected: s.answers[id] == o.key,
+              semanticsLabel: 'Aufgabe $id: ${o.text}',
+              onTap: () => onAnswer(id, o.key),
+            ),
+        ],
       );
 
   String _titled(String title) => part.overline.isEmpty ? title : '${part.overline}  ·  $title';
@@ -655,6 +672,40 @@ class LesenTeil extends StatelessWidget {
             ),
           ));
         }
+      case JudgePart():
+        texts.add(GoetheInfoCard(
+          title: p.titlePlaceholder,
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final para in p.paragraphs)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 26,
+                        child: Text('${para.n}',
+                            style: const TextStyle(fontWeight: FontWeight.bold, color: GoetheColors.accent, fontSize: 13.5)),
+                      ),
+                      Expanded(child: _marked('t${p.teil}-p${para.n}', para.text)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ));
+        if (p.itemsHeading.isNotEmpty) {
+          tasks.add(Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(p.itemsHeading, style: const TextStyle(fontWeight: FontWeight.w600, color: GoetheColors.ink, fontSize: 14)),
+          ));
+        }
+        for (final item in p.items) {
+          tasks.add(GoetheQuestionBox(id: item.id, question: item.text, child: _options(item.id, p.options)));
+        }
+        tasks.add(GoetheQuestionBox(id: p.macroId, question: p.macroRubric, child: _options(p.macroId, p.macroOptions)));
       case GapPart():
         texts.add(GoetheInfoCard(
           title: _titled(p.title),
@@ -811,8 +862,9 @@ class LesenTeil extends StatelessWidget {
           ));
         }
     }
+    final questionsFirst = p is PersonsPart && p.questionsFirst;
     final children = switch (pane) {
-      LesenPane.all => [_header(), ...texts, ...tasks],
+      LesenPane.all => questionsFirst ? [_header(), ...tasks, ...texts] : [_header(), ...texts, ...tasks],
       LesenPane.texts => [_header(), ...texts],
       LesenPane.tasks => [
           GoetheSectionHeader(title: 'Aufgaben ${p.range}', subtitle: p.task.isEmpty ? null : p.task),

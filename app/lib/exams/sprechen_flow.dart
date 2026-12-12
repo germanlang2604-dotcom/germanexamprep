@@ -149,6 +149,7 @@ class SprechenFlow extends ChangeNotifier {
            e.key as String: Map<String, dynamic>.from(e.value as Map),
        },
        topic = transcript['topic'] as String?,
+       quoteKey = transcript['quote'] as String?,
        started = transcript['started_at'] != null {
     phase = started ? SprechenPhase.resume : SprechenPhase.prep;
     if (!started) _prepTicker = Timer.periodic(const Duration(milliseconds: 250), (_) => _prepTick());
@@ -163,6 +164,9 @@ class SprechenFlow extends ChangeNotifier {
   /// Turns stored on the server, by stage.
   final Map<String, Map<String, dynamic>> turns;
   String? topic;
+
+  /// telc C1: the quote of the discussion (chosen by the server at the start).
+  String? quoteKey;
   bool started;
   SprechenPhase phase = SprechenPhase.prep;
 
@@ -288,6 +292,7 @@ class SprechenFlow extends ChangeNotifier {
     try {
       final t = await ports.start(topic!);
       topic = t['topic'] as String? ?? topic;
+      quoteKey = t['quote'] as String? ?? quoteKey;
       for (final e in ((t['turns'] as Map?) ?? const {}).entries) {
         turns[e.key as String] = Map<String, dynamic>.from(e.value as Map);
       }
@@ -343,6 +348,7 @@ class SprechenFlow extends ChangeNotifier {
 
   /// Runs the exam from the first unfinished stage to the end.
   Future<void> run() async {
+    if (content.c1) return _runTelcC1();
     if (content.telc) return _runTelc();
     try {
       final p = content.partner;
@@ -466,12 +472,81 @@ class SprechenFlow extends ChangeNotifier {
     if (!_has('pl_p4')) await _ai('pl_p4', 'P');
   }
 
+  // ------------------------------------------------------------ telc C1
+  // Teil 1A A presents (ca. 3 minutes), P sums up and asks, A answers (twice);
+  // P presents its own topic, Teil 1B A sums it up and asks, P answers
+  // (twice) → Teil 2 discussion of the quote (P starts) → end.
+  // Sections: 1 Teil 1A + 1B, 2 Diskussion.
+
+  Future<void> _runTelcC1() async {
+    try {
+      final steps = <int, Future<void> Function()>{1: _c1Teil1, 2: _c1Teil2};
+      for (final n in [1, 2]) {
+        section = n;
+        _notify();
+        if (_skipTo > n || (n == 1 && (_has('z_p1') || _has('z_a1')))) continue;
+        try {
+          await steps[n]!();
+        } on _Skip {
+          _afterSkip();
+        }
+      }
+      if (_skipTo < 3) await _lines(['end']);
+      await _submit();
+    } on _Stopped {
+      // disposed
+    }
+  }
+
+  Future<void> _c1Teil1() async {
+    final p = content.partner;
+    if (!_has('c_a_talk')) {
+      await _lines(['start']);
+      await _userTurn('c_a_talk', content.talkSec + 30);
+    }
+    if (!_has('c_a_ans1')) {
+      if (!_has('c_p_sum')) await _lines(['t1B_partner']);
+      await _ai('c_p_sum', 'P');
+      await _userTurn('c_a_ans1', content.questionSec);
+    }
+    if (!_has('c_a_ans2')) {
+      await _ai('c_p_q2', 'P');
+      await _userTurn('c_a_ans2', content.questionSec);
+    }
+    if (!_has('c_a_sum')) {
+      await _lines(['t1A_partner']);
+      await _say(Utterance.asset(p.presentationAudio, 'Präsentation: ${p.topic.title}'), listening: true);
+      await _lines(['t1B_candidate']);
+      await _userTurn('c_a_sum', content.summarySec + 30);
+    }
+    if (!_has('c_a_q2')) {
+      await _ai('c_p_ans1', 'P');
+      await _userTurn('c_a_q2', 45);
+    }
+    if (!_has('c_p_ans2')) await _ai('c_p_ans2', 'P');
+  }
+
+  Future<void> _c1Teil2() async {
+    if (!_has('z_a1')) {
+      if (!_has('z_p1')) await _lines(['t2']);
+      await _ai('z_p1', 'P');
+      await _userTurn('z_a1', content.turnSec + 15);
+    }
+    for (var n = 2; n <= 4; n++) {
+      if (_has('z_a$n')) continue;
+      await _ai('z_p$n', 'P');
+      await _userTurn('z_a$n', content.turnSec + 15);
+    }
+    if (!_has('z_p5')) await _ai('z_p5', 'P');
+  }
+
   void _afterSkip() {
     _cut = Completer<void>();
     speaker = null;
     subtitle = null;
     stage = null;
-    log.add('skip to ${content.telc ? (_skipTo <= 3 ? 'Teil $_skipTo' : 'end') : _skipTo == 2 ? 'Teil 2' : 'end'}');
+    final last = content.c1 ? 2 : 3;
+    log.add('skip to ${content.telc ? (_skipTo <= last ? 'Teil $_skipTo' : 'end') : _skipTo == 2 ? 'Teil 2' : 'end'}');
   }
 
   /// For tests: "skip to Teil 2", "skip to end".

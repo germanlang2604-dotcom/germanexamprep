@@ -50,7 +50,12 @@ class SchreibenPart {
   final String title;
   final String question;
 
-  String get typeLabel => switch (kind) { 'write_forum' => 'Forumsbeitrag', 'write_letter_choice' => 'Brief / E-Mail', _ => 'Nachricht' };
+  String get typeLabel => switch (kind) {
+        'write_forum' => 'Forumsbeitrag',
+        'write_letter_choice' => 'Brief / E-Mail',
+        'write_argument_choice' => 'Stellungnahme',
+        _ => 'Nachricht',
+      };
 }
 
 /// telc Deutsch B2: one of two letter tasks (A or B), chosen by the candidate.
@@ -68,7 +73,33 @@ class SchreibenTask {
         task = j['task'] as String? ?? '',
         pointsRule = j['pointsRule'] as String? ?? '',
         points = [for (final p in (j['points'] as List? ?? const [])) p as String],
-        planning = j['planning'] as String? ?? '';
+        planning = j['planning'] as String? ?? '',
+        quotes = const [],
+        isThema = false;
+
+  /// telc Deutsch C1: Thema 1 or 2 (a situation, the task and two quotes as first ideas).
+  SchreibenTask.thema(Map j)
+      : key = j['key'] as String,
+        type = j['textType'] as String? ?? '',
+        intro = j['situation'] as String? ?? '',
+        adTitle = '',
+        adSlogan = '',
+        adBody = '',
+        adPrice = '',
+        adEmail = '',
+        adWeb = '',
+        task = j['task'] as String? ?? '',
+        pointsRule = '',
+        points = const [],
+        planning = '',
+        quotes = [for (final q in (j['quotes'] as List? ?? const [])) q as String],
+        isThema = true;
+
+  /// telc C1: the two quotes; empty for a B2 letter task.
+  final List<String> quotes;
+
+  /// telc C1: a theme ("Thema 1") rather than a letter task ("Aufgabe A").
+  final bool isThema;
   final String key;
   final String type;
   final String intro;
@@ -93,7 +124,10 @@ class SchreibenContent {
         mediaPath = j['mediaPath'] as String? ?? '',
         choice = j['choice'] == true,
         general = j['general'] as String? ?? '',
-        tasks = [for (final t in (j['tasks'] as List? ?? const [])) SchreibenTask(t as Map)],
+        tasks = [
+          for (final t in (j['tasks'] as List? ?? const [])) SchreibenTask(t as Map),
+          for (final t in (j['themes'] as List? ?? const [])) SchreibenTask.thema(t as Map),
+        ],
         parts = [for (final p in j['parts'] as List) SchreibenPart(p as Map)];
 
   /// telc: the candidate chooses task A or B and writes one text.
