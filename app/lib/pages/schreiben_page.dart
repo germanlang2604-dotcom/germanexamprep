@@ -165,7 +165,7 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
     for (final e in _controllers.entries) {
       e.value.addListener(() => s.setText(e.key, e.value.text));
     }
-    _removeGuard = installPasteGuard(onBlocked: _pasteBlocked);
+    _removeGuard = installPasteGuard(onBlocked: _pasteBlocked, allowed: _pasteAllowed);
     s.addListener(_changed);
   }
 
@@ -192,6 +192,10 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
     _lastSave = s.saveState;
     if (mounted) setState(() {});
   }
+
+  /// Testers may paste (quick tests); everyone else writes by hand. The flag
+  /// comes from web_my_access, the same source as the server's gate.tester.
+  bool _pasteAllowed() => mounted && AppScope.read(context).isTester;
 
   DateTime _lastPasteSnack = DateTime(2000);
   void _pasteBlocked() {
@@ -731,12 +735,14 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
             smartDashesType: SmartDashesType.disabled,
             smartQuotesType: SmartQuotesType.disabled,
             inputFormatters: [
-              NoPasteFormatter(onBlocked: _pasteBlocked),
+              NoPasteFormatter(onBlocked: _pasteBlocked, allowed: _pasteAllowed),
               _CapFormatter(p, onBlocked: () => _capReached(p.teil)),
             ],
             contextMenuBuilder: (context, state) => AdaptiveTextSelectionToolbar.buttonItems(
               anchors: state.contextMenuAnchors,
-              buttonItems: state.contextMenuButtonItems.where((b) => b.type != ContextMenuButtonType.paste).toList(),
+              buttonItems: _pasteAllowed()
+                  ? state.contextMenuButtonItems
+                  : state.contextMenuButtonItems.where((b) => b.type != ContextMenuButtonType.paste).toList(),
             ),
             style: const TextStyle(fontSize: 16, height: 1.55, color: GoetheColors.ink),
             decoration: InputDecoration(

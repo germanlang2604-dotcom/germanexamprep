@@ -4,12 +4,14 @@ import 'package:flutter/services.dart';
 import 'package:web/web.dart' as web;
 
 /// Exam writing rules in the browser, while a Schreiben page is open:
-/// - pasting and dropping text are blocked ([onBlocked] is told);
+/// - pasting and dropping text are blocked ([onBlocked] is told), unless
+///   [allowed] says yes at that moment (testers, for quick tests);
 /// - the browser's spell check, autocorrect and autocapitalize are turned
 ///   off on the hidden text field Flutter types into.
 /// Returns a function that removes the listeners.
-void Function() installPasteGuard({required void Function() onBlocked}) {
+void Function() installPasteGuard({required void Function() onBlocked, bool Function()? allowed}) {
   final block = ((web.Event e) {
+    if (allowed?.call() == true) return;
     e.preventDefault();
     e.stopPropagation();
     onBlocked();
@@ -39,12 +41,16 @@ void Function() installPasteGuard({required void Function() onBlocked}) {
 /// characters at once (a paste that got through) is refused. Typing and the
 /// umlaut buttons insert one character at a time.
 class NoPasteFormatter extends TextInputFormatter {
-  NoPasteFormatter({required this.onBlocked, this.maxInsert = 12});
+  NoPasteFormatter({required this.onBlocked, this.maxInsert = 12, this.allowed});
   final void Function() onBlocked;
   final int maxInsert;
 
+  /// Asked on every change: true lets a paste through (testers).
+  final bool Function()? allowed;
+
   @override
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    if (allowed?.call() == true) return newValue;
     if (newValue.text.length - oldValue.text.length > maxInsert) {
       onBlocked();
       return oldValue;
