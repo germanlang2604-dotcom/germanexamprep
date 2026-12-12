@@ -53,14 +53,24 @@ class PrueferLine {
 }
 
 class SprechenContent {
-  SprechenContent(Map<String, dynamic> j) : this._(j, j['provider'] == 'telc');
+  SprechenContent(Map<String, dynamic> j) : this._(j, j['provider'] == 'telc', j['provider'] == 'telc' && j['level'] == 'c1');
 
-  // telc: parts are Kennenlernen (0), Teil 1 (1), Diskussion (2), Planen (3);
+  // telc B2: parts are Kennenlernen (0), Teil 1 (1), Diskussion (2), Planen (3);
+  // telc C1: Präsentation with the summaries (0), Diskussion (1);
   // Goethe: Teil 1 (0), Teil 2 (1).
-  SprechenContent._(Map<String, dynamic> j, bool telc) : this.__(j, telc, telc ? 1 : 0, telc ? 2 : 1);
+  SprechenContent._(Map<String, dynamic> j, bool telc, bool c1)
+      : this.__(j, telc, c1, telc && !c1 ? 1 : 0, telc && !c1 ? 2 : 1);
 
-  SprechenContent.__(Map<String, dynamic> j, this.telc, int t1, int t2)
+  SprechenContent.__(Map<String, dynamic> j, this.telc, this.c1, int t1, int t2)
       : prepSec = (j['prepSec'] as num?)?.toInt() ?? 900,
+        prueferMale = (j['pruefer'] as Map?)?['voice'] == 'cedar',
+        sheet = _part(j, t1)['sheet'] as String? ?? '',
+        summarySec = (_part(j, t1)['summarySec'] as num?)?.toInt() ?? 120,
+        summaryRubric = _part(j, t1)['summaryRubric'] as String? ?? '',
+        quotes = [
+          for (final q in (_part(j, t2)['quotes'] as List? ?? const [])) (key: (q as Map)['key'] as String, text: q['text'] as String? ?? ''),
+        ],
+        discussionTasks = [for (final t in (_part(j, t2)['tasks'] as List? ?? const [])) t as String],
         mediaBase = j['mediaBase'] as String? ?? '',
         mediaPath = j['mediaPath'] as String? ?? '',
         commonPath = j['commonPath'] as String? ?? '',
@@ -89,10 +99,27 @@ class SprechenContent {
               }
             : {for (final e in ((_part(j, t2)['input'] as Map?) ?? const {}).entries) '${e.key}': '${e.value ?? ''}'},
         agree = _part(j, t2)['agree'] == true,
-        kennenlernen = telc ? _part(j, 0)['rubric'] as String? ?? '' : '',
-        teil1Rubric = telc ? _part(j, 1)['rubric'] as String? ?? '' : '',
-        planningTitle = telc ? _part(j, 3)['title'] as String? ?? '' : '',
-        planningTask = telc ? _part(j, 3)['task'] as String? ?? '' : '';
+        kennenlernen = telc && !c1 ? _part(j, 0)['rubric'] as String? ?? '' : '',
+        teil1Rubric = telc ? _part(j, t1)['rubric'] as String? ?? '' : '',
+        planningTitle = telc && !c1 ? _part(j, 3)['title'] as String? ?? '' : '',
+        planningTask = telc && !c1 ? _part(j, 3)['task'] as String? ?? '' : '';
+
+  /// telc Deutsch C1: Teil 1A Präsentation (the candidate's sheet, two
+  /// topics), Teil 1B summaries both ways, Teil 2 discussion of a quote
+  /// (chosen by the server at the start; the partner starts).
+  final bool c1;
+
+  /// The examiner speaks with a male voice ("Prüfer" instead of "Prüferin").
+  final bool prueferMale;
+  final String sheet;
+  final int summarySec;
+  final String summaryRubric;
+  final List<({String key, String text})> quotes;
+  final List<String> discussionTasks;
+
+  /// The quote of this exam ([key] from the transcript), or the first one.
+  ({String key, String text})? quote(String? key) =>
+      quotes.isEmpty ? null : quotes.firstWhere((q) => q.key == key, orElse: () => quotes.first);
 
   /// telc Deutsch B2: Kennenlernen, Teil 1 Über Erfahrungen sprechen, Teil 2
   /// Diskussion (the partner starts), Teil 3 Gemeinsam etwas planen.

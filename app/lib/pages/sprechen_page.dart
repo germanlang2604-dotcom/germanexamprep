@@ -355,6 +355,12 @@ class _SprechenScreenState extends State<_SprechenScreen> {
   }
 
   String get _stageTitle => switch (f.stage) {
+        // telc C1
+        'c_a_talk' => 'Teil 1A · Ihre Präsentation (ca. 3 Minuten)',
+        'c_a_ans1' || 'c_a_ans2' => 'Teil 1A · Antwort auf die Frage von $_partnerName',
+        'c_a_sum' => 'Teil 1B · Zusammenfassung und Anschlussfrage',
+        'c_a_q2' => 'Teil 1B · Noch eine Frage an $_partnerName',
+        final s? when s.startsWith('z_a') => 'Teil 2 · Diskussion',
         'intro_a' => 'Begrüßung (wird nicht bewertet)',
         't1_vortrag' => 'Teil 1 · Ihr Vortrag (ca. ${c.talkSec ~/ 60} Minuten)',
         't1_p_frage_a' => 'Teil 1 · Antwort auf die Frage von $_partnerName',
@@ -406,7 +412,7 @@ class _SprechenScreenState extends State<_SprechenScreen> {
                     minimumSize: Size.zero,
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
-                  child: Text(c.telc ? (f.section < 3 ? 'Teil ${f.section + 1} ›' : 'Fertig ›') : f.section == 1 ? 'Teil 2 ›' : 'Fertig ›',
+                  child: Text(c.telc && !c.c1 ? (f.section < 3 ? 'Teil ${f.section + 1} ›' : 'Fertig ›') : f.section == 1 ? 'Teil 2 ›' : 'Fertig ›',
                       style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
                 ),
               ),
@@ -583,7 +589,7 @@ class _SprechenScreenState extends State<_SprechenScreen> {
               _micCard(),
               ..._topicCards(),
               _teil2Card(),
-              if (c.telc) _teil3Card(),
+              if (c.telc && !c.c1) _teil3Card(),
               _notesCard(),
             ]),
           ),
@@ -602,7 +608,7 @@ class _SprechenScreenState extends State<_SprechenScreen> {
                   _prepIntro(),
                   ..._topicCards(),
                   _teil2Card(),
-                  if (c.telc) _teil3Card(),
+                  if (c.telc && !c.c1) _teil3Card(),
                 ]),
               ),
             ),
@@ -617,7 +623,15 @@ class _SprechenScreenState extends State<_SprechenScreen> {
         ),
       );
 
-  Widget _prepIntro() => c.telc
+  Widget _prepIntro() => c.c1
+      ? GoetheSectionHeader(
+          title: 'Vorbereitung',
+          subtitle: 'Sie haben ${c.prepSec ~/ 60} Minuten Zeit. Wählen Sie eines der beiden Themen von Aufgabenblatt ${c.sheet} '
+              'für Ihre Präsentation (ca. 3 Minuten) und machen Sie Notizen (Stichworte). Mit „START EXAM“ beginnt die Prüfung sofort. '
+              'Danach präsentiert ${c.partner.female ? 'Ihre Partnerin' : 'Ihr Partner'} ${c.partner.name} ein eigenes Thema; '
+              'in Teil 2 diskutieren Sie über ein Zitat.',
+        )
+      : c.telc
       ? GoetheSectionHeader(
           title: 'Vorbereitung',
           subtitle: 'Sie haben ${c.prepSec ~/ 60} Minuten Zeit. Wählen Sie ein Thema, über das Sie von eigenen Erfahrungen erzählen (Teil 1), '
@@ -681,7 +695,12 @@ class _SprechenScreenState extends State<_SprechenScreen> {
 
   List<Widget> _topicCards() => [
         const SizedBox(height: 4),
-        Text(c.telc ? 'Teil 1 · Über Erfahrungen sprechen: Wählen Sie ein Thema' : 'Teil 1 · Wählen Sie ein Thema',
+        Text(
+            c.c1
+                ? 'Teil 1A · Präsentation: Wählen Sie ein Thema (Aufgabenblatt ${c.sheet})'
+                : c.telc
+                    ? 'Teil 1 · Über Erfahrungen sprechen: Wählen Sie ein Thema'
+                    : 'Teil 1 · Wählen Sie ein Thema',
             style: const TextStyle(fontFamily: serif, fontSize: 18, fontWeight: FontWeight.bold, color: GoetheColors.ink)),
         const SizedBox(height: 10),
         for (final t in c.topics)
@@ -791,7 +810,34 @@ class _SprechenScreenState extends State<_SprechenScreen> {
         ]),
       );
 
-  Widget _teil2Card() => c.teil2Input.isNotEmpty ? _teil2CardC1() : _box(
+  /// telc C1 Teil 2: the quote (shown once the exam has started) and the task lines.
+  Widget _quoteCard() {
+    final q = f.started ? c.quote(f.quoteKey) : null;
+    return _box(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _label('TEIL 2 · DISKUSSION'),
+        const SizedBox(height: 6),
+        if (c.teil2Situation.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(c.teil2Situation, style: const TextStyle(fontSize: 14, color: GoetheColors.inkSoft, height: 1.5)),
+          ),
+        Text(q == null ? 'Das Zitat für die Diskussion sehen Sie in Teil 2.' : '„${q.text}“',
+            style: TextStyle(
+                fontFamily: serif,
+                fontSize: q == null ? 15 : 19,
+                fontStyle: q == null ? FontStyle.italic : FontStyle.normal,
+                fontWeight: q == null ? FontWeight.normal : FontWeight.bold,
+                color: GoetheColors.ink,
+                height: 1.35)),
+        const SizedBox(height: 10),
+        Text([for (final t in c.discussionTasks) '• $t'].join('\n'),
+            style: const TextStyle(fontSize: 14, color: GoetheColors.inkSoft, height: 1.6)),
+      ]),
+    );
+  }
+
+  Widget _teil2Card() => c.c1 ? _quoteCard() : c.teil2Input.isNotEmpty ? _teil2CardC1() : _box(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _label('TEIL 2 · DISKUSSION'),
           const SizedBox(height: 6),
@@ -844,6 +890,15 @@ class _SprechenScreenState extends State<_SprechenScreen> {
     final partnerPart = f.phase == SprechenPhase.listening ||
         f.stage == 't1_a_frage' ||
         (f.speaker == 'P' && (f.turns.containsKey('t1_pr_frage_a') && !f.turns.containsKey('t1_p_antwort')));
+    if (c.c1) {
+      if (_teil == 2) return [_quoteCard()];
+      final partnerTalk = f.phase == SprechenPhase.listening ||
+          {'c_a_sum', 'c_a_q2'}.contains(f.stage) ||
+          (f.speaker == 'P' && f.turns.containsKey('c_a_sum'));
+      if (partnerTalk) return [_topicCard(c.partner.topic, 'PRÄSENTATION VON ${c.partner.name.toUpperCase()}')];
+      if (f.topic != null) return [_topicCard(c.topic(f.topic!), 'IHR THEMA')];
+      return const [];
+    }
     if (c.telc && _teil == 3) return [_teil3Card()];
     if (_teil == 2) return [_teil2Card()];
     final telcPartner = c.telc && (f.phase == SprechenPhase.listening || (f.stage?.startsWith('e_a_q') ?? false));
@@ -891,7 +946,7 @@ class _SprechenScreenState extends State<_SprechenScreen> {
     final userPhase = f.phase == SprechenPhase.userTurn || f.phase == SprechenPhase.recording;
     final recording = f.phase == SprechenPhase.recording;
     final busy = f.phase == SprechenPhase.processing || f.phase == SprechenPhase.thinking || f.phase == SprechenPhase.starting;
-    final who = f.speaker == 'PR' ? 'Prüferin' : c.partner.name;
+    final who = f.speaker == 'PR' ? (c.prueferMale ? 'Prüfer' : 'Prüferin') : c.partner.name;
     final String headline;
     final String sub;
     switch (f.phase) {
@@ -899,10 +954,14 @@ class _SprechenScreenState extends State<_SprechenScreen> {
         headline = '$who spricht …';
         sub = 'Bitte hören Sie zu.';
       case SprechenPhase.listening:
-        headline = c.telc
+        headline = c.c1
+            ? '${c.partner.name} hält ${c.partner.female ? 'ihre' : 'seine'} Präsentation'
+            : c.telc
             ? '${c.partner.name} erzählt von ${c.partner.female ? 'ihren' : 'seinen'} Erfahrungen'
             : '${c.partner.name} hält ${c.partner.female ? 'ihren' : 'seinen'} Vortrag';
-        sub = c.telc
+        sub = c.c1
+            ? 'Machen Sie sich Notizen. Danach fassen Sie zusammen und stellen ${c.partner.female ? 'ihr' : 'ihm'} Fragen.'
+            : c.telc
             ? 'Hören Sie zu. Danach stellen Sie ${c.partner.female ? 'ihr' : 'ihm'} Fragen.'
             : 'Hören Sie zu und machen Sie sich Notizen. Danach geben Sie eine Rückmeldung und stellen eine Frage.';
       case SprechenPhase.thinking:
