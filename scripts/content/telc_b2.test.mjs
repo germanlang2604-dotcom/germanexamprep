@@ -311,6 +311,6 @@ test('Sprechen: Kennenlernen + three Teile; partner story, questions and argumen
   assert.match(e, /partnerStance must be "pro" or "contra"/);
 });
 
-test('telc C1 has no converter yet; Goethe sources still convert as before', () => {
-  assert.match(run(telcLesen(), 'telc_c1_exam1_lesen.json').errors.join(''), /telc level must be one of b2/);
+test('telc levels without converters are refused', () => {
+  assert.match(run(telcLesen(), 'telc_a1_exam1_lesen.json').errors.join(''), /telc level must be one of b2, c1/);
 });
