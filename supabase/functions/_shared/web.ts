@@ -59,7 +59,8 @@ export async function sprechenContext(req: Request, attemptId: unknown, cors: Re
     admin.rpc('web_access_for', { p_user_id: user.id }),
     admin.rpc('web_has_access', { p_user_id: user.id, p_provider: mod.provider, p_level: mod.level }),
   ]);
-  if (!mod.published || gate?.allowed !== true || !(mod.is_free || hasAccess === true)) {
+  // Not published yet: testers only (tester preview).
+  if (!(mod.published || gate?.tester === true) || gate?.allowed !== true || !(mod.is_free || hasAccess === true)) {
     return reply(403, { error: 'no_access' }, cors);
   }
   let sol = null;
