@@ -125,7 +125,9 @@ export function validateTelcC1Lesen(src, { content, solutions }) {
     fail(`Teil 1: distractors ${Object.keys(t1.distractors).sort().join('')} do not match the unused sentences ${unused1.join('')}`);
   }
   for (const [k, d] of Object.entries(t1.distractors ?? {})) {
-    if (d?.lureGap != null && !i1.some((i) => i.id === String(d.lureGap))) fail(`Teil 1 distractor ${k}: lureGap "${d.lureGap}" is not a gap`);
+    // lureGap names the gap(s) the sentence tempts into ("4", or "4 (ve 6)"): every number must be a gap.
+    const gapsNamed = String(d?.lureGap ?? '').match(/\d+/g) ?? [];
+    if (d?.lureGap != null && (!gapsNamed.length || gapsNamed.some((g) => !i1.some((i) => i.id === g)))) fail(`Teil 1 distractor ${k}: lureGap "${d.lureGap}" is not a gap`);
     if (d?.lure && !has(t1.text, d.lure)) fail(`Teil 1 distractor ${k}: lure not found word for word in the text`);
   }
   checkSpread(fail, 'Teil 1', a1, { half: false });
