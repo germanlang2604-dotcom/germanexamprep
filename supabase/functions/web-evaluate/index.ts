@@ -20,6 +20,7 @@ import { AUDIO_MODEL, evaluateSprechen } from './sprechen_grader.js';
 import { evaluateTelcSchreiben } from './telc_schreiben.js';
 import { evaluateTelcC1Schreiben } from './telc_c1_schreiben.js';
 import { evaluateTelcSprechen } from './telc_sprechen.js';
+import { evaluateTelcC1Sprechen } from './telc_c1_sprechen.js';
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
 
@@ -158,7 +159,14 @@ Deno.serve(async (req) => {
     const runSprechen = async () => {
       try {
         const input = { content: mod.content, transcript: attempt.transcript ?? {}, snippets, callModel, callAudio };
-        const r = mod.content?.provider === 'telc' ? await evaluateTelcSprechen(input) : await evaluateSprechen(input);
+        let r;
+        if (mod.content?.provider === 'telc' && mod.content?.level === 'c1') {
+          // Teil 1B is judged against what the partner really presented.
+          const { data: sol } = await admin.from('web_solutions').select('solutions').eq('module_id', mod.id).single();
+          r = await evaluateTelcC1Sprechen({ ...input, partnerPresentation: sol?.solutions?.partner?.presentation ?? null });
+        } else {
+          r = mod.content?.provider === 'telc' ? await evaluateTelcSprechen(input) : await evaluateSprechen(input);
+        }
         await admin.from('web_attempts').update({
           status: 'scored', score: r.score, raw_score: r.criteria.evaluations.reduce((s: number, x: number) => s + x, 0) / r.criteria.evaluations.length,
           criteria: { ...r.criteria, usage: usageSummary(r.log) }, feedback: r.feedback,

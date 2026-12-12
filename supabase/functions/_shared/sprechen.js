@@ -85,11 +85,53 @@ export const TELC_LINE_BEFORE = {
   pl_a1: ['t3'],
 };
 
-/** The stages of the exam a content belongs to (telc or Goethe). */
+/**
+ * telc Deutsch C1 (no Kennenlernen): Teil 1A A presents (ca. 3 minutes),
+ * P sums up and asks, A answers; then P presents its own topic (pre-voiced),
+ * Teil 1B A sums it up and asks, P answers; Teil 2 discussion of a quote,
+ * P starts. teil here: 1 = 1A, 2 = 1B, 3 = Teil 2 (the scored groups; the
+ * label is TELC_C1_TEIL_LABEL).
+ */
+export const TELC_C1_STAGES = [
+  { id: 'c_a_talk', who: 'A', teil: 1, maxSec: 210 },
+  { id: 'c_p_sum', who: 'P', teil: 1 },
+  { id: 'c_a_ans1', who: 'A', teil: 1, maxSec: 60 },
+  { id: 'c_p_q2', who: 'P', teil: 1 },
+  { id: 'c_a_ans2', who: 'A', teil: 1, maxSec: 60 },
+  { id: 'c_a_sum', who: 'A', teil: 2, maxSec: 150 },
+  { id: 'c_p_ans1', who: 'P', teil: 2 },
+  { id: 'c_a_q2', who: 'A', teil: 2, maxSec: 45 },
+  { id: 'c_p_ans2', who: 'P', teil: 2 },
+  { id: 'z_p1', who: 'P', teil: 3 },
+  { id: 'z_a1', who: 'A', teil: 3, maxSec: 75 },
+  { id: 'z_p2', who: 'P', teil: 3 },
+  { id: 'z_a2', who: 'A', teil: 3, maxSec: 75 },
+  { id: 'z_p3', who: 'P', teil: 3 },
+  { id: 'z_a3', who: 'A', teil: 3, maxSec: 75 },
+  { id: 'z_p4', who: 'P', teil: 3 },
+  { id: 'z_a4', who: 'A', teil: 3, maxSec: 75 },
+  { id: 'z_p5', who: 'P', teil: 3 },
+];
+export const TELC_C1_STAGE = Object.fromEntries(TELC_C1_STAGES.map((s, i) => [s.id, { ...s, index: i }]));
+export const TELC_C1_TEIL_LABEL = { 1: '1A', 2: '1B', 3: '2' };
+export const TELC_C1_LINE_BEFORE = {
+  c_a_talk: ['start'],
+  c_p_sum: ['t1B_partner'],
+  c_a_sum: ['t1A_partner', '#partner_talk', 't1B_candidate'],
+  z_p1: ['t2'],
+};
+
+/** Any known stage id (Goethe, telc B2, telc C1). */
+export const anyStage = (id) => STAGE[id] ?? TELC_STAGE[id] ?? TELC_C1_STAGE[id];
+
+/** The stages of the exam a content belongs to (Goethe, telc B2 or telc C1). */
 export function flowOf(content) {
+  if (content?.provider === 'telc' && content?.level === 'c1') {
+    return { telc: true, c1: true, STAGES: TELC_C1_STAGES, STAGE: TELC_C1_STAGE, LINE_BEFORE: TELC_C1_LINE_BEFORE, partnerPart: 0 };
+  }
   return content?.provider === 'telc'
-    ? { telc: true, STAGES: TELC_STAGES, STAGE: TELC_STAGE, LINE_BEFORE: TELC_LINE_BEFORE }
-    : { telc: false, STAGES, STAGE, LINE_BEFORE };
+    ? { telc: true, c1: false, STAGES: TELC_STAGES, STAGE: TELC_STAGE, LINE_BEFORE: TELC_LINE_BEFORE, partnerPart: 1 }
+    : { telc: false, c1: false, STAGES, STAGE, LINE_BEFORE, partnerPart: 0 };
 }
 export const USER_STAGES = STAGES.filter((s) => s.who === 'A').map((s) => s.id);
 export const AI_STAGES = STAGES.filter((s) => s.who !== 'A').map((s) => s.id);
@@ -141,7 +183,7 @@ export function transcriptLines(transcript, content, { upTo = null, withMeta = f
   const pl = content?.pruefer?.lines ?? {};
   const turns = transcript?.turns ?? {};
   const flow = flowOf(content);
-  const partner = flow.telc ? content?.parts?.[1]?.partner : content?.parts?.[0]?.partner;
+  const partner = content?.parts?.[flow.partnerPart]?.partner;
   for (const s of flow.STAGES) {
     if (upTo && s.id === upTo) break;
     for (const key of flow.LINE_BEFORE[s.id] ?? []) {
@@ -149,7 +191,8 @@ export function transcriptLines(transcript, content, { upTo = null, withMeta = f
       if (key === '#partner_intro') {
         if (partner?.intro) lines.push(`[P] ${partner.intro}`);
       } else if (key === '#partner_talk') {
-        lines.push(`[P] ${partnerVortrag ?? '(erzählt von eigenen Erfahrungen zum Thema „' + (partner?.topic?.text ?? '') + '“)'}`);
+        const what = flow.c1 ? 'hält die vorbereitete Präsentation' : 'erzählt von eigenen Erfahrungen';
+        lines.push(`[P] ${partnerVortrag ?? `(${what} zum Thema „${partner?.topic?.text ?? ''}“)`}`);
       } else if (key === '#partner_vortrag') {
         lines.push(`[P] ${partnerVortrag ?? '(hält den vorbereiteten Vortrag zum Thema „' + (content?.parts?.[0]?.partner?.topic?.title ?? '') + '“)'}`);
       } else if (key === '#teil2_frage') {
