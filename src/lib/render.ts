@@ -1,7 +1,7 @@
 // Small HTML builders shared by the server-rendered pages and the home page picker,
 // so the first paint and the client-side exam switch produce identical markup.
 
-import { EXAMS, FAMILIES, mod, phoneConfig, type Exam, type Family, type Module } from '../data/exams';
+import { EXAMS, FAMILIES, NEW_LEVELS, WEB_ONLY_LEVELS, mod, phoneConfig, type Exam, type Family, type Module } from '../data/exams';
 import type { ExamId } from '../data/site';
 import type { Dict } from '../i18n/types';
 
@@ -85,7 +85,8 @@ export function factsHtml(facts: string[]): string {
 /** Levels a family will offer later (B2 and C1, except those already on the site; DTZ has none). */
 export function soonLevels(f: Family): ('B2' | 'C1')[] {
   if (f === 'dtz') return [];
-  return (['B2', 'C1'] as const).filter((l) => !FAMILIES[f].levels.some((id) => EXAMS[id].level === l));
+  return (['B2', 'C1'] as const).filter((l) => !FAMILIES[f].levels.some((id) => EXAMS[id].level === l)
+    && !(WEB_ONLY_LEVELS[f] ?? []).some((w) => w.level === l));
 }
 
 /** Families for the home page picker: levels on the site, levels coming soon, web levels. */
@@ -95,5 +96,7 @@ export function pickerFamilies() {
     lv: FAMILIES[f].levels.map((id) => EXAMS[id].level),
     soon: soonLevels(f),
     web: FAMILIES[f].levels.filter((id) => EXAMS[id].web).map((id) => EXAMS[id].level),
+    app: (WEB_ONLY_LEVELS[f] ?? []).map((w) => w.level),
+    nw: NEW_LEVELS[f] ?? [],
   }]));
 }

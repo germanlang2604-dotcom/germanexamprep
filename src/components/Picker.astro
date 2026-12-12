@@ -1,8 +1,8 @@
 ---
 // Exam picker: family and level. Server-rendered for the default exam; the home script
 // keeps every picker on the page in sync.
-import { FAMILIES, EXAMS, type Family } from '../data/exams';
-import type { ExamId, Lang } from '../data/site';
+import { FAMILIES, EXAMS, WEB_ONLY_LEVELS, isNewLevel, type Family } from '../data/exams';
+import { WEB_APP, type ExamId, type Lang } from '../data/site';
 import { dict } from '../i18n';
 import { soonLevels } from '../lib/render';
 
@@ -20,7 +20,10 @@ const fams = Object.keys(FAMILIES) as Family[];
   </div>
   <div class="p-row" role="group" aria-label={d.picker.level}>
     {FAMILIES[cur.family].levels.map((id) => (
-      <button type="button" class="p-lvl" data-lvl={EXAMS[id].level} aria-pressed={id === current ? 'true' : 'false'}>{EXAMS[id].level}{EXAMS[id].web && <small class="p-web">{d.picker.web}</small>}</button>
+      <button type="button" class="p-lvl" data-lvl={EXAMS[id].level} aria-pressed={id === current ? 'true' : 'false'}>{EXAMS[id].level}{EXAMS[id].web && <small class="p-web">{d.picker.web}</small>}{isNewLevel(cur.family, EXAMS[id].level) && <small class="p-new">NEW</small>}</button>
+    ))}
+    {(WEB_ONLY_LEVELS[cur.family] ?? []).map((w) => (
+      <a class="p-lvl" href={WEB_APP}>{w.level}<small class="p-web">{d.picker.web}</small>{isNewLevel(cur.family, w.level) && <small class="p-new">NEW</small>}</a>
     ))}
     {soonLevels(cur.family).map((l) => (
       <button type="button" class="p-lvl" disabled aria-label={`${l}, ${d.picker.soon}`}>{l} <small>{d.picker.soon}</small></button>
