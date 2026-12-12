@@ -48,8 +48,13 @@ GoRouter buildRouter(AuthController auth) => GoRouter(
         GoRoute(path: Routes.goethe, builder: (c, s) => const LevelsPage(format: 'goethe')),
         for (final l in const ['b2', 'c1'])
           GoRoute(path: '/goethe/$l', builder: (c, s) => ExamListPage(provider: 'goethe', level: l)),
+        // telc B2/C1: "coming soon" for everyone; testers (web_testers) see the
+        // exam list before launch (tester preview: the modules are not published).
         for (final (p, l) in const [('telc', 'b2'), ('telc', 'c1')])
-          GoRoute(path: '/$p/$l', builder: (c, s) => ComingSoonLevelPage(provider: p, level: l)),
+          GoRoute(
+            path: '/$p/$l',
+            builder: (c, s) => auth.isTester ? ExamListPage(provider: p, level: l) : ComingSoonLevelPage(provider: p, level: l),
+          ),
         // Separate routes (not nested): a nested page would also build the
         // exam page underneath it.
         GoRoute(

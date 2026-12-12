@@ -26,7 +26,7 @@ import '../widgets/gate.dart';
 
 /// Number of exams planned per level (cards beyond the uploaded ones show
 /// "Coming Soon").
-const _plannedExams = {'goethe-b2': 5, 'goethe-c1': 5};
+const _plannedExams = {'goethe-b2': 5, 'goethe-c1': 5, 'telc-b2': 5, 'telc-c1': 5};
 
 class ExamListPage extends StatelessWidget {
   const ExamListPage({super.key, required this.provider, required this.level});
