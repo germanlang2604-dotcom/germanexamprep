@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
     const s = flow.STAGE[body.stage];
     const t = ctx.attempt.transcript.turns?.[body.stage];
     if (!s || s.who === 'A' || !t?.text) return reply(404, { error: 'unknown_turn' }, cors);
-    const partnerVoice = (flow.telc ? content.parts[1] : content.parts[0]).partner.voice;
+    const partnerVoice = content.parts[flow.partnerPart].partner.voice;
     text = t.text; voice = s.who === 'PR' ? prueferVoice : partnerVoice; cache = false;
   } else {
     return reply(400, { error: 'line_asset_or_stage_required' }, cors);
