@@ -70,8 +70,10 @@ const DENIED = '42501';
 function expected(u, launched) {
   const gate = u.confirmed && (launched || u.tester);
   const can = (m) => m.free || u.access.includes(m.level);
-  const visible = gate ? modules.filter((m) => m.published && can(m)).map((m) => m.key) : [];
-  const catalog = gate ? modules.filter((m) => m.published).map((m) => m.key + (can(m) ? '' : ':locked')) : [];
+  // Tester preview (20261214090000): unpublished modules are visible to testers only.
+  const shown = (m) => m.published || u.tester;
+  const visible = gate ? modules.filter((m) => shown(m) && can(m)).map((m) => m.key) : [];
+  const catalog = gate ? modules.filter(shown).map((m) => m.key + (can(m) ? '' : ':locked')) : [];
   const e = {
     modules: visible.sort(), catalog: catalog.sort(),
     solutions: DENIED, grants: DENIED, webhooks: DENIED, has_access_direct: DENIED,
@@ -80,7 +82,7 @@ function expected(u, launched) {
     attempt_free: gate ? 'ok' : DENIED,
     insert_with_score: DENIED,
     attempt_locked: gate && u.access.includes('b2') ? 'ok' : DENIED,
-    attempt_unpublished: DENIED,
+    attempt_unpublished: gate && u.tester ? 'ok' : DENIED,
   };
   if (gate) Object.assign(e, {
     second_in_progress: '23505', update_answers: 1,

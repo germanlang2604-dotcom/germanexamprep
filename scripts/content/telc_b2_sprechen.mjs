@@ -34,6 +34,22 @@ export const TELC_SPRECHEN_CRITERIA = [
   { key: 'aussprache', max: 4, steps: [4, 2, 1, 0] },
 ];
 export const INTERLOCUTOR_KEYS = ['start', 't1A', 't1Questions', 't1B', 't1AQuestions', 't2', 't3', 'end'];
+
+/** The examiner's voice from the name in the start line ("Mein Name ist Herr …" → male). */
+export const EXAMINER_VOICES = { f: PRUEFER_VOICE, m: 'cedar' };
+export function examinerGender(start) {
+  const m = /Mein Name ist (Frau|Herr)\b/.exec(String(start ?? ''));
+  return m ? (m[1] === 'Herr' ? 'm' : 'f') : null;
+}
+
+/**
+ * The line as it is spoken in the web exam: the result is shown at once, so
+ * "Das Ergebnis wird Ihnen in wenigen Wochen mitgeteilt." is left out.
+ */
+export function spokenLine(key, text) {
+  const t = String(text ?? '').trim();
+  return key === 'end' ? t.replace(/\s*Das Ergebnis wird Ihnen[^.!?]*[.!?]/g, '').trim() : t;
+}
 const FORBIDDEN = ['talk', 'followUpQuestions', 'partnerStance', 'arguments', 'partnerExperience', 'solutions',
   'partnerSuggestions', 'partnerObjections', 'agreementExample', 'interlocutorHelp', 'gender', 'age', 'pro', 'contra'];
 
@@ -42,15 +58,16 @@ export function convertTelcSprechen(src, { provider = 'telc', level = 'b2', medi
   const p = t1.partner ?? {};
   const voice = partnerVoice(p.gender, p.age);
   const lines = Object.fromEntries(INTERLOCUTOR_KEYS.map((key) => [key, {
-    file: `pruefer_${key}.m4a`, text: src.interlocutor?.[key] ?? '', shared: false,
+    file: `pruefer_${key}.m4a`, text: spokenLine(key, src.interlocutor?.[key]), shared: false,
   }]));
+  const examinerVoice = EXAMINER_VOICES[examinerGender(src.interlocutor?.start) ?? 'f'];
   const r = TELC_SPRECHEN_RULES;
   const partnerTopic = (t1.topics ?? []).find((t) => t.key === p.topicKey);
   const content = {
     type: 'sprechen', provider, level, exam: src.exam, module: 'sprechen',
     prepSec: TELC_SPRECHEN_PREP_SEC, durationMinutes: 45, maxPoints: TELC_B2_MAX.sprechen,
     mediaBase: MEDIA_BASE, mediaPath, commonPath,
-    pruefer: { voice: PRUEFER_VOICE, lines },
+    pruefer: { voice: examinerVoice, lines },
     parts: [
       { teil: 0, kind: 'kennenlernen', rubric: k.rubric ?? '', scored: false },
       {
@@ -81,6 +98,8 @@ export function convertTelcSprechen(src, { provider = 'telc', level = 'b2', medi
   const solutions = {
     partner: { name: p.name ?? '', gender: p.gender, age: p.age, role: p.role ?? '', voice, topicKey: p.topicKey ?? '', talk: p.talk ?? '' },
     followUpQuestions: [...(t1.followUpQuestions ?? [])],
+    // Kennenlernen: the partner's own introduction, said as written (optional).
+    ...(k.partnerIntro ? { partnerIntro: k.partnerIntro } : {}),
     teil2: {
       partnerStance: t2.partnerStance ?? '', arguments: { pro: [...(t2.arguments?.pro ?? [])], contra: [...(t2.arguments?.contra ?? [])] },
       partnerExperience: t2.partnerExperience ?? '', solutions: [...(t2.solutions ?? [])],
@@ -96,7 +115,7 @@ export function convertTelcSprechen(src, { provider = 'telc', level = 'b2', medi
     media: [
       { file: 'sprechen_partner_intro.m4a', voice, text: content.parts[1].partner.intro },
       { file: 'sprechen_teil1_partner.m4a', voice, text: p.talk ?? '' },
-      ...INTERLOCUTOR_KEYS.map((key) => ({ file: lines[key].file, voice: PRUEFER_VOICE, text: lines[key].text })),
+      ...INTERLOCUTOR_KEYS.map((key) => ({ file: lines[key].file, voice: examinerVoice, text: lines[key].text })),
     ],
   };
   return { content, solutions };
@@ -111,6 +130,10 @@ export function validateTelcSprechen(src, { content, solutions }) {
   const r = TELC_SPRECHEN_RULES;
   if (k.scored !== false) fail('kennenlernen: scored must be false');
   if (!k.rubric?.trim()) fail('kennenlernen: rubric missing');
+  if (k.partnerIntro != null) {
+    if (!String(k.partnerIntro).trim()) fail('kennenlernen: partnerIntro is empty');
+    else if (t1.partner?.name && !k.partnerIntro.includes(t1.partner.name)) fail(`kennenlernen: partnerIntro should give the partner's name (${t1.partner.name})`);
+  }
 
   // Teil 1: seven topics, the partner's own story on one of them, six questions.
   if (!t1.title?.trim() || !t1.rubric?.trim()) fail('Teil 1: title and rubric needed');
@@ -133,6 +156,7 @@ export function validateTelcSprechen(src, { content, solutions }) {
 
   // Teil 2: the discussion text, the partner's stance, 3 pro + 3 contra, 3 solutions.
   for (const f of ['title', 'rubric', 'headline', 'text', 'partnerStance', 'partnerExperience']) if (!String(t2[f] ?? '').trim()) fail(`Teil 2: ${f} missing`);
+  if (t2.partnerStance && !['pro', 'contra'].includes(t2.partnerStance)) fail(`Teil 2: partnerStance must be "pro" or "contra", got "${t2.partnerStance}"`);
   if ((t2.arguments?.pro ?? []).length !== r.t2.args || (t2.arguments?.contra ?? []).length !== r.t2.args) fail(`Teil 2: ${r.t2.args} pro and ${r.t2.args} contra arguments needed`);
   if ((t2.solutions ?? []).length !== r.t2.solutions) fail(`Teil 2: ${r.t2.solutions} solutions needed`);
 
@@ -143,7 +167,20 @@ export function validateTelcSprechen(src, { content, solutions }) {
 
   // The examiner's lines and help.
   for (const key of INTERLOCUTOR_KEYS) if (!String(src.interlocutor?.[key] ?? '').trim()) fail(`interlocutor.${key} missing`);
+  // The lines are spoken by a voice: no gaps or alternatives to fill in.
+  for (const key of INTERLOCUTOR_KEYS) {
+    const v = String(src.interlocutor?.[key] ?? '');
+    const m = v.match(/…|\.\.\.|\b(Herr|Frau|Herrn)\/(Herr|Frau|Herrn)\b|\b\w+in\/(mein|meine|ihr|sein)\b|\b(ihrem|ihren|ihre|ihr)\/(seinem|seinen|seine|sein)\b/);
+    if (m) fail(`interlocutor.${key}: placeholder "${m[0]}" would be read out; write the line as it is spoken`);
+  }
   for (const t of ['t1', 't2', 't3']) if (!(src.interlocutorHelp?.[t] ?? []).length) fail(`interlocutorHelp.${t}: at least one line needed`);
+  if (!examinerGender(src.interlocutor?.start)) fail('interlocutor.start: the examiner introduces themselves as "Mein Name ist Frau …" or "Mein Name ist Herr …"');
+  if (src.interlocutor?.end && !spokenLine('end', src.interlocutor.end)) fail('interlocutor.end: nothing left to say');
+  // The partner is named in the lines that hand over to it.
+  const pn = t1.partner?.name;
+  for (const key of ['t1Questions', 't1B', 't1AQuestions', 't2']) {
+    if (pn && src.interlocutor?.[key] && !src.interlocutor[key].includes(pn)) fail(`interlocutor.${key}: the partner (${pn}) should be named`);
+  }
 
   for (const x of findForbidden(content, FORBIDDEN)) fail(`content contains forbidden key ${x}`);
   const cj = JSON.stringify(content);

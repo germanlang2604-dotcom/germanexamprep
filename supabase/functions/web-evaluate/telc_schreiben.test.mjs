@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  evaluateTelcSchreiben, telcResult, telcPrecheck, requiredPoints, pointsCap, telcCombine, telcNeedsThird,
+  evaluateTelcSchreiben, telcResult, telcPrecheck, requiredPoints, pointsCap, telcCombine, telcNeedsThird, ownAspectAllowed,
   validateTelcGrader, TELC_SYSTEM_PROMPT, telcUserPrompt,
 } from './telc_schreiben.js';
 
@@ -47,6 +47,22 @@ test('Leitpunkte: "drei der vier" -> 3, otherwise 4; the best ones cap I', () =>
   assert.equal(pointsCap(['angemessen', 'angemessen', 'angemessen', 'fehlt'], 4), 'B');
   assert.equal(pointsCap(['angemessen', 'teilweise', 'fehlt', 'fehlt'], 3), 'C');
   assert.equal(pointsCap(['fehlt', 'fehlt', 'teilweise', 'fehlt'], 3), 'D');
+});
+
+test('"zwei der Punkte und einen weiteren Aspekt": two Leitpunkte + an own aspect count like three', () => {
+  const rule = 'Behandeln Sie darin entweder a) drei der folgenden Punkte oder b) zwei der folgenden Punkte und einen weiteren Aspekt Ihrer Wahl.';
+  assert.equal(requiredPoints(rule), 3);
+  assert.equal(ownAspectAllowed(rule), true);
+  assert.equal(ownAspectAllowed('Wählen Sie dafür drei der vier Punkte aus.'), false);
+  const two = ['angemessen', 'angemessen', 'fehlt', 'fehlt'];
+  assert.equal(pointsCap(two, 3), 'B');
+  assert.equal(pointsCap(two, 3, 'angemessen'), 'A');
+  assert.equal(pointsCap(two, 3, 'fehlt'), 'B');
+  const pre = { short: false };
+  assert.equal(telcResult(grader({ leitpunkte: two.map((b) => ({ bewertung: b, zitat: '' })), eigenerAspekt: { bewertung: 'angemessen', zitat: 'x' } }), 3, pre, true).letters.I, 'A');
+  assert.equal(telcResult(grader({ leitpunkte: two.map((b) => ({ bewertung: b, zitat: '' })), eigenerAspekt: { bewertung: 'angemessen', zitat: 'x' } }), 3, pre, false).letters.I, 'B');
+  assert.match(validateTelcGrader(grader(), true).join(), /eigenerAspekt/);
+  assert.deepEqual(validateTelcGrader(grader({ eigenerAspekt: { bewertung: 'teilweise', zitat: 'y' } }), true), []);
 });
 
 test('letters to points: A 5, B 3, C 1, D 0, each × 3 (max 45)', () => {

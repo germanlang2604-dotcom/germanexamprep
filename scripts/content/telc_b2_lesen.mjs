@@ -89,6 +89,11 @@ export function validateTelcLesen(src, { content, solutions }) {
   const needEvidence = (teil, i, text) => {
     if (!i.evidence) fail(`Teil ${teil} item ${i.id}: evidence missing`);
     else if (!String(text ?? '').includes(i.evidence)) fail(`Teil ${teil} item ${i.id}: evidence not found word for word in its text`);
+    alsoIn(`Teil ${teil} item ${i.id}`, i.evidenceAlso, text);
+  };
+  // Extra quotes (evidenceAlso, lureAlso): optional, but when given they must be word for word too.
+  const alsoIn = (where, list, text) => {
+    for (const q of Array.isArray(list) ? list : []) if (!String(text ?? '').includes(q)) fail(`${where}: "${String(q).slice(0, 40)}…" not found word for word`);
   };
 
   // Teil 1: headings a–j, five texts (one per item), each heading at most once.
@@ -102,6 +107,13 @@ export function validateTelcLesen(src, { content, solutions }) {
   const a1 = i1.map((i) => i.answer);
   if (new Set(a1).size !== a1.length) fail('Teil 1: each heading may be used only once');
   const unused1 = HEADINGS.filter((k) => !a1.includes(k));
+  // Distractor headings: the lure (and lureAlso) stand in the text named by lureText.
+  for (const [k, d] of Object.entries(t1.distractors ?? {})) {
+    const lt = texts[String(d?.lureText ?? '')];
+    if (d?.lureText != null && lt == null) fail(`Teil 1 distractor ${k}: lureText "${d.lureText}" is not a text`);
+    if (lt != null && d?.lure && !lt.includes(d.lure)) fail(`Teil 1 distractor ${k}: lure not found word for word in text ${d.lureText}`);
+    if (lt != null) alsoIn(`Teil 1 distractor ${k}`, d?.lureAlso, lt);
+  }
   if (t1.distractors && Object.keys(t1.distractors).sort().join('') !== unused1.join('')) {
     fail(`Teil 1: distractors ${Object.keys(t1.distractors).sort().join('')} do not match the unused headings ${unused1.join('')}`);
   }
@@ -115,6 +127,10 @@ export function validateTelcLesen(src, { content, solutions }) {
     if (!['a', 'b', 'c'].includes(i.answer)) fail(`Teil 2 item ${i.id}: answer "${i.answer}" is not one of a–c`);
     if (!i.stem?.trim()) fail(`Teil 2 item ${i.id}: stem missing`);
     needEvidence(2, i, articles);
+    for (const [k, d] of Object.entries(i.distractors ?? {})) {
+      if (d?.lure && !articles.includes(d.lure)) fail(`Teil 2 item ${i.id} option ${k}: lure not found word for word in the articles`);
+      alsoIn(`Teil 2 item ${i.id} option ${k}`, d?.lureAlso, articles);
+    }
   }
 
   // Teil 3: situations 11–20, ads a–l, answer an ad or x, each ad at most once.
@@ -124,9 +140,17 @@ export function validateTelcLesen(src, { content, solutions }) {
   if (Object.keys(ads).join('') !== ADS.join('')) fail(`Teil 3: infoTexts must be a–l, got ${Object.keys(ads).join('')}`);
   for (const [k, a] of Object.entries(ads)) if (!a?.text?.trim()) fail(`Teil 3 ad ${k}: text missing`);
   for (const i of i3) {
+    const adText = (k) => (ads[k] ? `${ads[k].title ?? ''}\n${ads[k].text ?? ''}\n${ads[k].contact ?? ''}` : '');
+    for (const e of Array.isArray(i.eliminated) ? i.eliminated : []) {
+      if (!ADS.includes(e.ad)) fail(`Teil 3 item ${i.id}: eliminated ad "${e.ad}" is not one of a–l`);
+      else alsoIn(`Teil 3 item ${i.id} eliminated ${e.ad}`, e.quotes, adText(e.ad));
+    }
     if (i.answer === NO_AD) {
       if (i.evidence) fail(`Teil 3 item ${i.id}: an "x" answer has no evidence (put the misleading ad in lure)`);
       if (!i.lure) fail(`Teil 3 item ${i.id}: an "x" answer needs a lure`);
+      else if (!Object.values(ads).some((a) => `${a.title}\n${a.text}\n${a.contact}`.includes(i.lure))) fail(`Teil 3 item ${i.id}: lure not found word for word in an ad`);
+      const lureAd = Object.keys(ads).find((k) => adText(k).includes(i.lure ?? '\u0000'));
+      if (lureAd) alsoIn(`Teil 3 item ${i.id} lureAlso`, i.lureAlso, adText(lureAd));
       continue;
     }
     if (!ADS.includes(i.answer)) fail(`Teil 3 item ${i.id}: answer "${i.answer}" is not one of a–l or x`);

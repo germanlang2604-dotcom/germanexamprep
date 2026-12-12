@@ -10,7 +10,7 @@
 // The turn is stored on the attempt's transcript (an empty one only with
 // final). The audio is not stored anywhere.
 import { corsHeaders, reply, saveTranscript, sprechenContext } from '../_shared/web.ts';
-import { countWords, flowOf, MAX_AUDIO_SEC, putTurn, STAGE, TELC_STAGE } from '../_shared/sprechen.js';
+import { anyStage, countWords, flowOf, MAX_AUDIO_SEC, putTurn } from '../_shared/sprechen.js';
 
 const OPENAI_KEY = Deno.env.get('OPENAI_API_KEY')!;
 const STT_MODEL = 'gpt-transcribe';
@@ -69,7 +69,7 @@ Deno.serve(async (req) => {
     return reply(400, { error: 'bad_form' }, cors);
   }
   const stage = String(form.get('stage') ?? '');
-  const known = STAGE[stage] ?? TELC_STAGE[stage];
+  const known = anyStage(stage);
   if (!known || known.who !== 'A') return reply(400, { error: 'unknown_stage' }, cors);
   const file = form.get('file');
   if (!(file instanceof File) || file.size === 0) return reply(400, { error: 'file_required' }, cors);

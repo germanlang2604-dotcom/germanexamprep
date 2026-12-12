@@ -70,8 +70,9 @@ export function telcHoeren() {
       situation: 'Nachrichten', rubric: 'Sie hören fünf Nachrichten.', readingNote: 'Sie haben 30 Sekunden Zeit.',
       optionLabels: { r: 'richtig', f: 'falsch' }, speakers,
       transcript: [
-        ...[41, 42, 43, 44, 45].map((n, i) => ({ no: i + 1, item: n, speaker: 'Anna', text: `Meldung ${n}. ${said(n)}` })),
-        { no: 6, item: null, speaker: 'Anna', text: 'Zum Schluss das Wetter.' },
+        { speaker: 'Anna', text: 'Nachrichten.' },
+        ...[41, 42, 43, 44, 45].map((n, i) => ({ news: i + 1, item: n, speaker: 'Anna', text: `Meldung ${n}. ${said(n)}` })),
+        { news: 6, item: null, speaker: 'Anna', text: 'Zum Schluss das Wetter.' },
       ],
       audioScript: script(1),
       items: [41, 42, 43, 44, 45].map((n, i) => ({ id: n, statement: `Aussage ${n}`, answer: i % 2 ? 'f' : 'r', evidence: said(n), trap: 't' })),
@@ -109,7 +110,7 @@ export const telcSchreiben = () => ({
 
 const talk = Array.from({ length: 180 }, (_, i) => (i % 12 === 11 ? 'Ende.' : 'Wort')).join(' ');
 export const telcSprechen = () => ({
-  kennenlernen: { rubric: 'Stellen Sie sich vor.', scored: false },
+  kennenlernen: { rubric: 'Stellen Sie sich vor.', scored: false, partnerIntro: 'Hallo, ich bin Jonas. Und Sie?' },
   teil1: {
     title: 'Über Erfahrungen sprechen', rubric: 'Wählen Sie ein Thema.',
     topics: Array.from({ length: 7 }, (_, i) => ({ key: `t${i + 1}`, text: `Thema ${i + 1}`, cues: ['wann?', 'wo?'] })),
@@ -118,14 +119,14 @@ export const telcSprechen = () => ({
   },
   teil2: {
     title: 'Diskussion', rubric: 'Diskutieren Sie.', headline: 'Schlagzeile', subheadline: 'Unterzeile', text: 'Der Text zur Diskussion.',
-    partnerStance: 'dafür', arguments: { pro: ['p1', 'p2', 'p3'], contra: ['c1', 'c2', 'c3'] },
+    partnerStance: 'pro', arguments: { pro: ['p1', 'p2', 'p3'], contra: ['c1', 'c2', 'c3'] },
     partnerExperience: 'Ich habe erlebt …', solutions: ['s1', 's2', 's3'],
   },
   teil3: {
     title: 'Gemeinsam etwas planen', task: 'Planen Sie ein Fest.',
     partnerSuggestions: ['v1', 'v2', 'v3', 'v4', 'v5', 'v6'], partnerObjections: ['e1', 'e2', 'e3'], agreementExample: 'Wir machen es so.',
   },
-  interlocutor: { start: 'Guten Tag.', t1A: 'Bitte erzählen Sie.', t1Questions: 'Fragen Sie nach.', t1B: 'Jetzt Jonas.', t1AQuestions: 'Ihre Fragen bitte.', t2: 'Teil 2.', t3: 'Teil 3.', end: 'Danke.' },
+  interlocutor: { start: 'Guten Tag. Mein Name ist Herr Wiegand.', t1A: 'Bitte erzählen Sie.', t1Questions: 'Jonas, fragen Sie nach.', t1B: 'Jetzt Jonas.', t1AQuestions: 'Fragen Sie Jonas.', t2: 'Teil 2, Jonas beginnt.', t3: 'Teil 3.', end: 'Vielen Dank. Die Prüfung ist beendet. Das Ergebnis wird Ihnen in wenigen Wochen mitgeteilt.' },
   interlocutorHelp: { t1: ['Erzählen Sie mehr.'], t2: ['Was meinen Sie?'], t3: ['Haben Sie einen Vorschlag?'] },
 });
 
@@ -195,6 +196,24 @@ test('Sprachbausteine: two Teile, 20 items, box of 15 words, 1.5 points each', (
   assert.equal(JSON.stringify(r.content).includes('"structure"'), false);
 });
 
+test('extra quotes are checked; German order puts ÜBER before UNTER (Ü = U); an ad may give a web address', () => {
+  const l = telcLesen();
+  l.teil1.items[0].evidenceAlso = ['Erster Absatz 1.'];
+  l.teil3.items[1].lureAlso = ['Angebot e:'];
+  assert.deepEqual(run(l, 'telc_b2_exam1_lesen.json').errors, []);
+  l.teil1.items[0].evidenceAlso = ['steht nirgends'];
+  assert.match(run(l, 'telc_b2_exam1_lesen.json').errors.join(), /"steht nirgends…" not found/);
+  const sb = telcSprachbausteine();
+  sb.teil2.box = { ...sb.teil2.box, l: 'ÜBER', m: 'UNTER', n: 'WENN', o: 'ZWAR' }; // …, TROTZDEM, ÜBER, UNTER, …
+  assert.equal(run(sb, 'telc_b2_exam1_sprachbausteine.json').errors.some((e) => /alphabetical/.test(e)), false);
+  const w = telcSchreiben();
+  delete w.aufgabeB.ad.email;
+  w.aufgabeB.ad.web = 'www.example.org';
+  const r = run(w, 'telc_b2_exam1_schreiben.json');
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.content.tasks[1].ad.web, 'www.example.org');
+});
+
 test('Sprachbausteine: checks catch a word used twice, a box out of order or in lower case, a missing gap', () => {
   const s = telcSprachbausteine();
   s.teil2.items[1].answer = 'c';
@@ -221,6 +240,13 @@ test('Hören: three Teile, 20 items r/f, heard once; Teil 3 context and transcri
   assert.equal(cj.includes('"transcript"'), false);
   assert.equal(r.solutions.transcripts.teil3[0].context.includes('Anrufbeantworter'), true);
   assert.equal(Object.values(r.solutions.weights).reduce((a, b) => a + b, 0), 75);
+  // Clock: 20 minutes without the recordings' length; with it, that + 10 s rounded up.
+  assert.equal(r.content.durationMinutes, 20);
+  const timed = convertModule(withFileInfo(telcHoeren(), 'telc_b2_exam1_hoeren.json'), 'x', { provider: 'telc', level: 'b2', mediaPath, audioSeconds: 1108 });
+  assert.equal(timed.content.durationMinutes, 19); // 18:28 + 10 s
+  const bad = telcHoeren();
+  bad.teil1.transcript[0].news = 9;
+  assert.match(run(bad, 'telc_b2_exam1_hoeren.json').errors.join('\n'), /news must be numbers 1–6/);
 });
 
 test('Hören: checks catch the exam name in the recording, a wrong start, an undeclared speaker, a missing context', () => {
@@ -264,20 +290,29 @@ test('Sprechen: Kennenlernen + three Teile; partner story, questions and argumen
   assert.equal(r.content.parts[2].starts, 'partner');
   assert.equal(r.content.parts[3].starts, 'candidate');
   assert.equal(r.content.pruefer.lines.t1A.file, 'pruefer_t1A.m4a');
+  // The web result is shown at once: no "Das Ergebnis wird Ihnen … mitgeteilt".
+  assert.equal(r.content.pruefer.lines.end.text, 'Vielen Dank. Die Prüfung ist beendet.');
+  assert.equal(r.content.pruefer.voice, 'cedar'); // Mein Name ist Herr Wiegand
   const cj = JSON.stringify(r.content);
   for (const k of ['"talk"', 'F1?', '"arguments"', 'v1', 'Was meinen Sie?', '"solutions"']) assert.equal(cj.includes(k), false, k);
   assert.equal(r.solutions.followUpQuestions.length, 6);
+  assert.equal(r.solutions.partnerIntro, 'Hallo, ich bin Jonas. Und Sie?');
+  assert.equal(JSON.stringify(r.content).includes('ich bin Jonas'), false);
   assert.equal(r.solutions.criteria.reduce((n, c) => n + c.max, 0), 25);
   const bad = telcSprechen();
   bad.teil1.partner.talk = 'zu kurz';
+  bad.teil2.partnerStance = 'dafür';
   bad.teil1.partner.topicKey = 'nein';
   delete bad.interlocutor.t3;
+  bad.interlocutor.start = 'Guten Tag.';
   const e = run(bad, 'telc_b2_exam1_sprechen.json').errors.join('\n');
   assert.match(e, /partner talk should have 170–200 words/);
   assert.match(e, /topicKey "nein"/);
   assert.match(e, /interlocutor\.t3 missing/);
+  assert.match(e, /Mein Name ist Frau/);
+  assert.match(e, /partnerStance must be "pro" or "contra"/);
 });
 
-test('telc C1 has no converter yet; Goethe sources still convert as before', () => {
-  assert.match(run(telcLesen(), 'telc_c1_exam1_lesen.json').errors.join(''), /telc level must be one of b2/);
+test('telc levels without converters are refused', () => {
+  assert.match(run(telcLesen(), 'telc_a1_exam1_lesen.json').errors.join(''), /telc level must be one of b2, c1/);
 });

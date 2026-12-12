@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Converts, checks and uploads one exam module (upsert: safe to run again).
 // Then reads it back and compares. Nothing is written if a check fails.
-//   SUPABASE_PROJECT_REF=<ref> node scripts/content/upload.mjs content-src/<file>.json [--dry-run] [--media-folder-file=<path>]
+//   SUPABASE_PROJECT_REF=<ref> node scripts/content/upload.mjs content-src/<file>.json [--dry-run] [--media-folder-file=<path>] [--unpublished]
 // Provider and level come from the file name (goethe-<level>-exam<n>-<module>.json
 // or telc_<level>_exam<n>_<module>.json; telc sources take exam and module from it).
 // The Management API token comes from SUPABASE_ACCESS_TOKEN or is added by
@@ -22,6 +22,8 @@ import { convertModule, newMediaFolder, isMediaFolder, answerKeyOf, fileInfo, wi
 
 const [file] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const dry = process.argv.includes('--dry-run');
+// --unpublished: stored with published = false (visible to testers only, tester preview).
+const unpublished = process.argv.includes('--unpublished');
 const ref = process.env.SUPABASE_PROJECT_REF;
 if (!file || !ref) {
   console.error('usage: SUPABASE_PROJECT_REF=<ref> upload.mjs <source.json> [--dry-run]');
@@ -61,9 +63,14 @@ const given = givenFolder ? `${provider}/${level}/${givenFolder}/` : undefined;
 if (given && !isMediaFolder(given, provider, level)) { console.error('not uploaded: the given media folder is not valid'); process.exit(1); }
 if (given && folders.length && folders[0] !== given) { console.error('not uploaded: the exam already has another media folder'); process.exit(1); }
 const mediaPath = folders[0] ?? given ?? newMediaFolder(provider, level);
+// telc Hören: length of the exam's recordings in seconds, one line "<exam> <seconds>"
+// per exam (the module clock is that plus a few seconds).
+const secondsFile = process.argv.find((a) => a.startsWith('--audio-seconds-file='))?.split('=')[1];
+const audioSeconds = secondsFile ? Number(fs.readFileSync(secondsFile, 'utf8').split('\n').map((l) => l.trim().split(/\s+/))
+  .find(([n]) => Number(n) === Number(src.exam))?.[1]) || undefined : undefined;
 console.log(`media folder: ${folders.length ? 'existing' : given ? 'given' : 'new'}`);
 
-const { meta, content, solutions, errors, summary } = convertModule(src, path.basename(file), { provider, level, mediaPath });
+const { meta, content, solutions, errors, summary } = convertModule(src, path.basename(file), { provider, level, mediaPath, audioSeconds, published: !unpublished });
 if (errors.length) {
   console.error('not uploaded:');
   errors.forEach((e) => console.error('  - ' + e));

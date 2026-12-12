@@ -26,14 +26,14 @@ export function isOverdue(startedAt, durationMinutes, now = new Date(), graceMin
  * lower case) or, for the ids in [freeIds], a short free text (at most
  * FREE_TEXT_MAX characters, as written).
  */
-export function cleanAnswers(answers, itemIds, freeIds = new Set()) {
+export function cleanAnswers(answers, itemIds, freeIds = new Set(), longIds = new Set()) {
   const out = {};
   if (!answers || typeof answers !== 'object' || Array.isArray(answers)) return out;
   for (const id of itemIds) {
     const v = answers[id];
     if (typeof v !== 'string' || v.trim().length === 0) continue;
     if (freeIds.has(id)) {
-      if (v.length <= FREE_TEXT_MAX) out[id] = v;
+      if (v.length <= (longIds.has(id) ? NOTES_MAX : FREE_TEXT_MAX)) out[id] = v;
     } else if (v.length <= 2) {
       out[id] = v.toLowerCase();
     }
@@ -51,6 +51,13 @@ export function cleanAnswers(answers, itemIds, freeIds = new Set()) {
 // { accept: [...], match: 'goethe' | 'telc' } (default 'goethe').
 
 export const FREE_TEXT_MAX = 100;
+/** telc C1 Hören Teil 3: notes may be a little longer. */
+export const NOTES_MAX = 160;
+
+/** Item ids whose solution is a telc C1 note (scored 2/1/0, see notes.js). */
+export function notesIds(solutions) {
+  return new Set(Object.entries(solutions?.answers ?? {}).filter(([, v]) => v && typeof v === 'object' && v.notes === true).map(([id]) => id));
+}
 
 /** Item ids whose solution is a free text (list of accepted answers). */
 export function freeTextIds(solutions) {
@@ -139,16 +146,19 @@ export function matchFreeText(given, solution) {
  * (as in the real exam, the result shows no solutions).
  * @param {{answers: object, solutions: {answers: object, teilOf: object}}} p
  */
-export function scoreLesen({ answers, solutions }) {
+export function scoreLesen({ answers, solutions, notePoints = {} }) {
   const ids = Object.keys(solutions.answers).sort((a, b) => Number(a) - Number(b));
   const free = freeTextIds(solutions);
-  const given = cleanAnswers(answers, ids, free);
+  const notes = notesIds(solutions);
+  const given = cleanAnswers(answers, ids, free, notes);
+  // telc C1 notes: 0/1/2 points (notes.js); right when they get full points.
+  const noteOk = (id) => Number(notePoints[id] ?? 0) >= 2;
   const parts = new Map();
   let raw = 0;
   for (const id of ids) {
     const teil = Number(solutions.teilOf?.[id] ?? 0);
     const sol = solutions.answers[id];
-    const ok = free.has(id) ? given[id] !== undefined && matchFreeText(given[id], sol) : given[id] === sol;
+    const ok = notes.has(id) ? noteOk(id) : free.has(id) ? given[id] !== undefined && matchFreeText(given[id], sol) : given[id] === sol;
     const p = parts.get(teil) ?? { teil, correct: 0, total: 0 };
     p.total += 1;
     if (ok) { p.correct += 1; raw += 1; }
@@ -163,10 +173,16 @@ export function scoreLesen({ answers, solutions }) {
     for (const p of parts.values()) p.points = 0;
     for (const id of ids) {
       const sol = solutions.answers[id];
-      const ok = free.has(id) ? given[id] !== undefined && matchFreeText(given[id], sol) : given[id] === sol;
       const w = Number(solutions.weights[id] ?? 0);
       const p = parts.get(Number(solutions.teilOf?.[id] ?? 0));
       p.maxPoints = (p.maxPoints ?? 0) + w;
+      if (notes.has(id)) {
+        // 2/1/0 points, as a share of the item's weight (weight 2: the points themselves).
+        const got = (Math.max(0, Math.min(2, Number(notePoints[id] ?? 0))) / 2) * w;
+        points += got; p.points += got;
+        continue;
+      }
+      const ok = free.has(id) ? given[id] !== undefined && matchFreeText(given[id], sol) : given[id] === sol;
       if (ok) { points += w; p.points += w; }
     }
     const maxPoints = Number(solutions.maxPoints ?? Object.values(solutions.weights).reduce((a, b) => a + Number(b), 0));
@@ -233,5 +249,43 @@ export function telcB2Result(points) {
     total, totalMax: TELC_B2.totalMax,
     passed, grade: passed ? telcGrade(total) : 'nicht bestanden',
     complete: Object.keys(TELC_B2.max).every((m) => points?.[m] != null),
+  };
+}
+
+// ------------------------------------------------------------ telc Deutsch C1
+// Written exam: Leseverstehen 48 + Sprachbausteine 22 + Hörverstehen 48 +
+// Schriftlicher Ausdruck 48 = 166, passed from 99; oral exam 48, passed from
+// 29. Total 214, passed from 128 with both parts passed. Grade from the
+// total: 193–214 sehr gut, 172–192.5 gut, 151–171.5 befriedigend,
+// 128–150.5 ausreichend.
+export const TELC_C1 = {
+  max: { lesen: 48, sprachbausteine: 22, hoeren: 48, schreiben: 48, sprechen: 48 },
+  written: ['lesen', 'sprachbausteine', 'hoeren', 'schreiben'],
+  writtenMax: 166, writtenPass: 99, oralMax: 48, oralPass: 29, totalMax: 214, totalPass: 128,
+};
+
+export function telcC1Grade(total) {
+  if (total >= 193) return 'sehr gut';
+  if (total >= 172) return 'gut';
+  if (total >= 151) return 'befriedigend';
+  if (total >= 128) return 'ausreichend';
+  return 'nicht bestanden';
+}
+
+/** The result of a whole telc C1 exam from the points of its modules (as telcB2Result). */
+export function telcC1Result(points) {
+  const p = (m) => Math.max(0, Math.min(TELC_C1.max[m], Number(points?.[m] ?? 0) || 0));
+  const written = TELC_C1.written.reduce((n, m) => n + p(m), 0);
+  const oral = p('sprechen');
+  const total = written + oral;
+  const writtenPassed = written >= TELC_C1.writtenPass;
+  const oralPassed = oral >= TELC_C1.oralPass;
+  const passed = writtenPassed && oralPassed && total >= TELC_C1.totalPass;
+  return {
+    written, writtenMax: TELC_C1.writtenMax, writtenPassed,
+    oral, oralMax: TELC_C1.oralMax, oralPassed,
+    total, totalMax: TELC_C1.totalMax,
+    passed, grade: passed ? telcC1Grade(total) : 'nicht bestanden',
+    complete: Object.keys(TELC_C1.max).every((m) => points?.[m] != null),
   };
 }
