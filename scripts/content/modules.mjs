@@ -11,15 +11,21 @@ import { convertTelcSprachbausteine, validateTelcSprachbausteine, telcSprachbaus
 import { convertTelcHoeren, validateTelcHoeren, telcHoerenKey } from './telc_b2_hoeren.mjs';
 import { convertTelcSchreiben, validateTelcSchreiben, telcSchreibenKey } from './telc_b2_schreiben.mjs';
 import { convertTelcSprechen, validateTelcSprechen, telcSprechenKey } from './telc_b2_sprechen.mjs';
+import { convertTelcC1Lesen, validateTelcC1Lesen, telcC1LesenKey } from './telc_c1_lesen.mjs';
+import { convertTelcC1Sprachbausteine, validateTelcC1Sprachbausteine, telcC1SprachbausteineKey } from './telc_c1_sprachbausteine.mjs';
+import { convertTelcC1Hoeren, validateTelcC1Hoeren, telcC1HoerenKey } from './telc_c1_hoeren.mjs';
+import { convertTelcC1Schreiben, validateTelcC1Schreiben, telcC1SchreibenKey } from './telc_c1_schreiben.mjs';
+import { convertTelcC1Sprechen, validateTelcC1Sprechen, telcC1SprechenKey } from './telc_c1_sprechen.mjs';
 
 // Free previews: is_free is the only source of truth in the database; this
 // table is where it is set when content is uploaded. Free version: Exam 1
 // Lesen, Hören and Schreiben (Sprechen needs a plan), for each level; telc
-// B2 also the Sprachbausteine (one block with the Leseverstehen).
+// B2 and C1 also the Sprachbausteine (one block with the Leseverstehen).
 const FREE = {
   'goethe-b2-1-lesen': true, 'goethe-b2-1-hoeren': true, 'goethe-b2-1-schreiben': true,
   'goethe-c1-1-lesen': true, 'goethe-c1-1-hoeren': true, 'goethe-c1-1-schreiben': true,
   'telc-b2-1-lesen': true, 'telc-b2-1-sprachbausteine': true, 'telc-b2-1-hoeren': true, 'telc-b2-1-schreiben': true,
+  'telc-c1-1-lesen': true, 'telc-c1-1-sprachbausteine': true, 'telc-c1-1-hoeren': true, 'telc-c1-1-schreiben': true,
 };
 
 const CONVERTERS = {
@@ -44,11 +50,18 @@ const TELC = {
     schreiben: { convert: convertTelcSchreiben, validate: validateTelcSchreiben, key: telcSchreibenKey },
     sprechen: { convert: convertTelcSprechen, validate: validateTelcSprechen, key: telcSprechenKey },
   },
+  c1: {
+    lesen: { convert: convertTelcC1Lesen, validate: validateTelcC1Lesen, key: telcC1LesenKey },
+    sprachbausteine: { convert: convertTelcC1Sprachbausteine, validate: validateTelcC1Sprachbausteine, key: telcC1SprachbausteineKey },
+    hoeren: { convert: convertTelcC1Hoeren, validate: validateTelcC1Hoeren, key: telcC1HoerenKey },
+    schreiben: { convert: convertTelcC1Schreiben, validate: validateTelcC1Schreiben, key: telcC1SchreibenKey },
+    sprechen: { convert: convertTelcC1Sprechen, validate: validateTelcC1Sprechen, key: telcC1SprechenKey },
+  },
 };
 const converterOf = (level, module, provider = 'goethe') =>
   (provider === 'telc' ? TELC[level]?.[module] : BY_LEVEL[level]?.[module] ?? CONVERTERS[module]);
 export const LEVELS = ['b2', 'c1'];
-export const PROVIDER_LEVELS = { goethe: ['b2', 'c1'], telc: ['b2'] };
+export const PROVIDER_LEVELS = { goethe: ['b2', 'c1'], telc: ['b2', 'c1'] };
 
 /**
  * Provider, level, exam and module of a source file:
