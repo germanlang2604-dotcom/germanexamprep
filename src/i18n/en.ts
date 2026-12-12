@@ -81,6 +81,7 @@ export const en: Dict = {
     passShort: (e) => {
       switch (e.id) {
         case 'telc-b1': return '135/225 written · 45/75 oral';
+        case 'telc-b2': return "135/225 written · 45/75 oral";
         case 'goethe-a2': return '60/100, with 45 written + 15 oral';
         case 'goethe-b1': return '60/100 in each module';
         case 'dtz': return 'B1 in Sprechen + one more part';
@@ -220,6 +221,8 @@ export const en: Dict = {
       startNote: "Free account. Exam 1 Lesen, Hören and Schreiben are free. No app needed.",
       ctaTitle: (e) => `Take the full ${e.short} mock exam in your browser`,
       ctaText: "Four modules with the official timings. Lesen and Hören are scored at once; Schreiben and Sprechen are scored automatically against the official criteria, with feedback. Sprechen is a simulation of the pair exam, with a simulated examiner and exam partner.",
+      startNoteTelc: "Free account. Exam 1 Leseverstehen, Sprachbausteine, Hörverstehen and Schriftlicher Ausdruck are free. No app needed.",
+      ctaTextTelc: "Five parts with the official timings: Leseverstehen, Sprachbausteine, Hörverstehen, Schriftlicher Ausdruck and Mündlicher Ausdruck. The reading, grammar and listening tasks are scored at once; the letter and the oral exam are scored automatically against the official telc criteria, with feedback. The oral exam is a simulation of the pair exam, with a simulated examiner and exam partner.",
       priceTitle: "Web plans",
       week: "Week", month: "Month", perWeek: "per week", perMonth: "per month",
       limitWeek: "Sprechen exam simulation: 2 times per day; Schreiben scoring for all exams", limitMonth: "Sprechen exam simulation: 3 times per day; Schreiben scoring for all exams",
@@ -559,6 +562,60 @@ export const en: Dict = {
       faq: [
         { q: "Can I take the Goethe B2 modules separately?", a: "Yes. The exam is modular: you can take all four modules on one day or one at a time, and each module you pass is certified on its own." },
         { q: "Who asks for a B2 certificate?", a: "Many universities, employers and professional bodies, for example for nursing and other recognised professions. Check with the institution which certificates and modules it accepts." },
+      ],
+    },
+    'telc-b2': {
+      title: "telc B2 Exam: Structure, Scoring & Online Mock Test 2026",
+      description: "telc Deutsch B2 explained: a 140-minute written exam and a 15-minute oral exam after 20 minutes of preparation. Pass with 135 of 225 written and 45 of 75 oral points. Practise online.",
+      h1: "telc B2 exam: structure, scoring and online practice",
+      lede: "telc Deutsch B2 shows that you can follow complex texts and conversations, write clear letters and take part in discussions with confidence. Practise every part in your browser, including a simulated oral exam with a partner.",
+      purpose: "B2 is asked for by many employers, by professional associations and for some vocational and university programmes, for example for nursing and other recognised professions. The written and oral exams are passed separately.",
+      modules: {
+        lesen: {
+          summary: "Three reading tasks with 20 questions, in one 90-minute block with the Sprachbausteine.",
+          teile: [
+            "Globalverstehen: match five texts to the right headline, out of ten.",
+            "Detailverstehen: read two articles and answer five questions (a, b or c).",
+            "Selektives Verstehen: find the right ad for each of ten situations, out of twelve ads; for some situations no ad fits (x).",
+          ],
+        },
+        sprachbausteine: {
+          summary: "Grammar and vocabulary in context: two texts with ten gaps each.",
+          teile: [
+            "A letter with ten gaps. For each gap you choose a, b or c.",
+            "A text with ten gaps, filled from a box of fifteen words; each word fits only once.",
+          ],
+        },
+        hoeren: {
+          summary: "News, a longer conversation and short messages: 20 richtig/falsch statements. Each text is played once.",
+          teile: [
+            "Globalverstehen: radio news with five statements.",
+            "Detailverstehen: a conversation or interview with ten statements.",
+            "Selektives Verstehen: five short texts such as phone messages or announcements.",
+          ],
+        },
+        schreiben: {
+          summary: "One semi-formal letter of at least 150 words in 30 minutes: choose task A or B (for example a request for information or a complaint) and cover the guiding points.",
+        },
+        sprechen: {
+          summary: "A pair exam after 20 minutes of preparation. In the web exam it is simulated: the examiner and your exam partner are simulated, with synthetic voices.",
+          teile: [
+            "Über Erfahrungen sprechen: tell your partner about your own experience with a topic you choose, answer questions, then listen to your partner’s story and ask questions yourself.",
+            "Diskussion: discuss a topic from a short newspaper text, give your opinion and react to your partner’s arguments.",
+            "Gemeinsam etwas planen: plan something together, make suggestions, react to objections and agree on a plan.",
+          ],
+        },
+      },
+      scoring: "Written and oral exams are scored separately: you need 135 of 225 written points (Leseverstehen 75, Sprachbausteine 30, Hörverstehen 75, Schriftlicher Ausdruck 45) and 45 of 75 oral points; each of the three oral parts is worth 25. The grade comes from the total of 300: sehr gut from 270, gut from 240, befriedigend from 210, ausreichend from 180.",
+      tips: [
+        { t: "Split the 90 minutes", d: "Leseverstehen and Sprachbausteine share one time block. Keep about 20 minutes for the Sprachbausteine so the ads task does not get rushed." },
+        { t: "Listen once, read first", d: "Every text is played only once. Use the reading time to read the statements and underline the key words." },
+        { t: "Choose the letter you can write best", d: "Read both tasks before you start. Cover the guiding points the task asks for, with a subject line, greeting, clear paragraphs and a closing." },
+        { t: "Interact in the oral exam", d: "All three oral parts count the same. Ask your partner questions, react to what they say and make concrete suggestions when you plan together." },
+      ],
+      faq: [
+        { q: "Can I retake only the part I failed?", a: "Yes. If you pass the written or the oral exam, you can usually retake the other one on its own within a deadline. Your test centre can tell you the exact conditions." },
+        { q: "Is telc B2 accepted for work in Germany?", a: "Many employers and professional bodies accept telc Deutsch B2, and for some recognised professions (for example in nursing) a B2 certificate is required. Check with the institution which certificates it accepts." },
       ],
     },
     'goethe-c1': {
