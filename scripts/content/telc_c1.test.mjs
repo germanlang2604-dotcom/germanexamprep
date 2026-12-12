@@ -172,7 +172,8 @@ test('weights: Lesen 48, Sprachbausteine 22, Hören 48', () => {
 
 test('ageGroup: words as they are, years to a group', () => {
   assert.equal(ageGroup('älter'), 'älter');
-  assert.equal(ageGroup('34'), 'mittel');
+  assert.equal(ageGroup('34'), 'jung');
+  assert.equal(ageGroup('35'), 'mittel');
   assert.equal(ageGroup(24), 'jung');
   assert.equal(ageGroup(61), 'älter');
   assert.equal(ageGroup('alt'), null);
@@ -264,7 +265,7 @@ test('Sprechen: presentation, summary, quote discussion; age in years as a voice
   assert.equal(r.content.parts[0].topics.map((t) => t.key).join(), 'A1,A2');
   assert.equal(r.content.parts[0].partner.topic.key, 'B1');
   assert.equal(r.content.pruefer.voice, 'marin');
-  assert.equal(r.solutions.partner.age, 'mittel');
+  assert.equal(r.solutions.partner.age, 'jung');
   assert.equal(r.meta.is_free, false);
   assert.doesNotMatch(JSON.stringify(r.content), /Wort10 |answerSnippets|partnerMaterial/);
   const bad = c1Sprechen();
@@ -280,4 +281,27 @@ test('clone keeps fixtures independent', () => {
   const b = clone(a);
   b.teil1.title = 'x';
   assert.notEqual(a.teil1.title, 'x');
+});
+
+test('format notes: an "x" item may name its paragraph with the misleading place as evidence; any infoType word', () => {
+  const s = c1Lesen();
+  Object.assign(s.teil3.items[2], { paragraph: 3, evidence: 'Absatz 3 sagt Beleg 3.', lure: undefined });
+  assert.deepEqual(conv(s, 'lesen').errors, []);
+  s.teil3.items[2].evidence = 'nicht da';
+  assert.match(conv(s, 'lesen').errors.join('\n'), /item 15: evidence not found word for word in paragraph 3/);
+  const h = c1Hoeren();
+  h.teil3.items[0].infoType = 'mondphase';
+  assert.deepEqual(conv(h, 'hoeren').errors, []);
+});
+
+test('Sprechen: the candidate may have sheet B or C; questions to the candidate on that sheet', () => {
+  const s = c1Sprechen();
+  s.candidateSheet = 'C';
+  s.teil1A.followUpQuestionsToCandidate = { C1: ['q1?', 'q2?', 'q3?'], C2: ['q1?', 'q2?', 'q3?'] };
+  s.interlocutor.start = 'Guten Tag. Ich heiße Muster und leite heute Ihre Prüfung.';
+  const r = conv(s, 'sprechen');
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.content.parts[0].topics.map((t) => t.key).join(), 'C1,C2');
+  s.teil1A.partner.sheet = 'C';
+  assert.match(conv(s, 'sprechen').errors.join('\n'), /not the candidate's sheet/);
 });

@@ -27,7 +27,7 @@ import { TELC_C1_MAX, TELC_C1_PASS, ageGroup } from './telc_c1_common.mjs';
 export const TELC_C1_SPRECHEN_PREP_SEC = 20 * 60;
 export const TELC_C1_SPRECHEN_TIMING = { prepMinutes: 20, teil1A: 3, teil1B: 2, teil2: 6, totalMinutes: 16 };
 export const TELC_C1_SPRECHEN_RULES = {
-  sheets: ['A', 'B', 'C'], topicsPerSheet: 2, presentationWords: [360, 400], mainPoints: [3, 5], answerSnippets: [6, 8],
+  sheets: ['A', 'B', 'C'], topicsPerSheet: 2, presentationWords: [360, 400], mainPoints: [3, 8], answerSnippets: [6, 8],
   followUps: 3, quotes: ['Z1', 'Z2', 'Z3'], args: 3, counterArgs: 2, examples: 2,
   t1: { talkSec: 180, summarySec: 120 },
   t2: { turnSec: 60, minTurns: 4, maxTurns: 8, maxSec: 360 },
@@ -116,7 +116,7 @@ export function validateTelcC1Sprechen(src, { content, solutions }) {
   if (!String(src.interlocutorName ?? '').trim()) fail('interlocutorName missing');
   if (!['f', 'm'].includes(src.interlocutorGender)) fail('interlocutorGender must be f or m');
   if (ageGroup(src.interlocutorAge) == null) fail('interlocutorAge must be jung, mittel, älter or a number of years');
-  if (src.candidateSheet !== 'A') fail(`candidateSheet must be "A", got "${src.candidateSheet}"`);
+  if (!r.sheets.includes(src.candidateSheet)) fail(`candidateSheet must be A, B or C, got "${src.candidateSheet}"`);
 
   // Teil 1A: sheets A–C with two topics each; the partner presents a topic of another sheet.
   for (const f of ['title', 'rubric']) if (!String(t1a[f] ?? '').trim()) fail(`Teil 1A: ${f} missing`);
@@ -133,7 +133,7 @@ export function validateTelcC1Sprechen(src, { content, solutions }) {
   if (!p.name?.trim()) fail('Teil 1A: partner name missing');
   if (!['f', 'm'].includes(p.gender)) fail('Teil 1A: partner gender must be f or m');
   if (ageGroup(p.age) == null) fail(`Teil 1A: partner age must be jung, mittel, älter or a number of years, got "${p.age}"`);
-  if (!['B', 'C'].includes(p.sheet)) fail(`Teil 1A: partner sheet must be B or C (not the candidate's sheet), got "${p.sheet}"`);
+  if (!r.sheets.includes(p.sheet) || p.sheet === src.candidateSheet) fail(`Teil 1A: partner sheet must be A, B or C and not the candidate's sheet (${src.candidateSheet}), got "${p.sheet}"`);
   else if (!(t1a.sheets?.[p.sheet] ?? []).some((t) => t.key === p.topicKey)) fail(`Teil 1A: partner topicKey "${p.topicKey}" is not a topic of sheet ${p.sheet}`);
   const pw = words(p.presentation);
   if (pw < r.presentationWords[0] || pw > r.presentationWords[1]) fail(`Teil 1A: partner presentation should have ${r.presentationWords[0]}–${r.presentationWords[1]} words, has ${pw}`);
@@ -142,7 +142,7 @@ export function validateTelcC1Sprechen(src, { content, solutions }) {
   const as = (p.answerSnippets ?? []).length;
   if (as < r.answerSnippets[0] || as > r.answerSnippets[1]) fail(`Teil 1A: ${r.answerSnippets[0]}–${r.answerSnippets[1]} answerSnippets needed, got ${as}`);
   for (const [i, a] of (p.answerSnippets ?? []).entries()) if (!a?.topic?.trim() || !a?.answer?.trim()) fail(`Teil 1A: answerSnippet ${i + 1} needs topic and answer`);
-  for (const t of t1a.sheets?.A ?? []) {
+  for (const t of t1a.sheets?.[src.candidateSheet] ?? []) {
     const q = t1a.followUpQuestionsToCandidate?.[t.key] ?? [];
     if (q.length < r.followUps) fail(`Teil 1A: at least ${r.followUps} followUpQuestionsToCandidate for ${t.key}, got ${q.length}`);
   }
@@ -175,7 +175,7 @@ export function validateTelcC1Sprechen(src, { content, solutions }) {
   }
   if (src.interlocutor?.end && src.interlocutor.end !== END_LINE) fail(`interlocutor.end must be "${END_LINE}"`);
   const surname = String(src.interlocutorName ?? '').replace(/^(Frau|Herr)\s+/, '').trim();
-  if (surname && src.interlocutor?.start && !src.interlocutor.start.includes(`Mein Name ist ${surname}.`)) fail(`interlocutor.start: the examiner introduces themselves as "Mein Name ist ${surname}."`);
+  if (surname && src.interlocutor?.start && !src.interlocutor.start.includes(surname)) fail(`interlocutor.start: the examiner introduces themselves by name (${surname})`);
   for (const key of ['t1B_partner', 't1A_partner', 't1B_candidate', 't2']) {
     if (p.name && src.interlocutor?.[key] && !src.interlocutor[key].includes(p.name)) fail(`interlocutor.${key}: the partner (${p.name}) should be named`);
   }

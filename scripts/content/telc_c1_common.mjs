@@ -37,13 +37,14 @@ export const AGES = ['jung', 'mittel', 'älter'];
 
 /**
  * An age as a voice group: "jung"/"mittel"/"älter" as they are; a number of
- * years (34, "34") as jung (under 30), mittel (30–54) or älter (55 and over).
+ * years (34, "34") as jung (under 35), mittel (35–54) or älter (55 and over),
+ * as the C1 content format says.
  */
 export function ageGroup(age) {
   if (AGES.includes(age)) return age;
   const n = Number(age);
   if (!Number.isFinite(n) || n <= 0) return null;
-  return n < 30 ? 'jung' : n < 55 ? 'mittel' : 'älter';
+  return n < 35 ? 'jung' : n < 55 ? 'mittel' : 'älter';
 }
 
 /**

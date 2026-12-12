@@ -161,10 +161,17 @@ export function validateTelcC1Lesen(src, { content, solutions }) {
     if (!i.statement?.trim()) fail(`Teil 3 item ${i.id}: statement missing`);
     if (!JUDGE_KEYS.includes(i.answer)) { fail(`Teil 3 item ${i.id}: answer "${i.answer}" must be +, - or x`); continue; }
     if (i.answer === 'x') {
-      if (i.evidence) fail(`Teil 3 item ${i.id}: an "x" answer has no evidence (put the misleading place in lure)`);
-      if (i.paragraph != null) fail(`Teil 3 item ${i.id}: an "x" answer has paragraph null`);
-      if (!i.lure) fail(`Teil 3 item ${i.id}: an "x" answer needs a lure`);
-      else if (!has(whole, i.lure)) fail(`Teil 3 item ${i.id}: lure not found word for word in the text`);
+      // Two forms (format note): paragraph null, evidence "" and the misleading place in "lure";
+      // or the paragraph of the misleading place with it as "evidence". Explanation only, never scored.
+      if (i.paragraph == null) {
+        if (i.evidence) fail(`Teil 3 item ${i.id}: an "x" answer without paragraph has no evidence (put the misleading place in lure)`);
+        if (!i.lure) fail(`Teil 3 item ${i.id}: an "x" answer needs a lure (or a paragraph with the misleading place as evidence)`);
+        else if (!has(whole, i.lure)) fail(`Teil 3 item ${i.id}: lure not found word for word in the text`);
+      } else {
+        if (textOf(i.paragraph) == null) fail(`Teil 3 item ${i.id}: paragraph ${i.paragraph} does not exist`);
+        if (!i.evidence) fail(`Teil 3 item ${i.id}: an "x" answer with a paragraph needs the misleading place as evidence`);
+        else if (!has(textOf(i.paragraph), i.evidence)) fail(`Teil 3 item ${i.id}: evidence not found word for word in paragraph ${i.paragraph}`);
+      }
       continue;
     }
     if (textOf(i.paragraph) == null) fail(`Teil 3 item ${i.id}: paragraph ${i.paragraph} does not exist`);
