@@ -14,7 +14,7 @@
 // No example is shown. Source and output never go into the repository.
 import { MEDIA_BASE, gapParagraphs, FORBIDDEN_CONTENT_KEYS } from './lesen.mjs';
 import { keyed, words, letters, findForbidden, itemsOf, checkRange, checkMarkers, hasExample } from './telc_b2_common.mjs';
-import { TELC_C1_BLOCK, TELC_C1_MAX, c1WeightsOf, checkSpread, keysOf } from './telc_c1_common.mjs';
+import { TELC_C1_BLOCK, TELC_C1_MAX, TELC_C1_SOURCE_PAUSE, c1WeightsOf, checkSpread, keysOf } from './telc_c1_common.mjs';
 
 export const TELC_C1_LESEN_PARTS = [
   { teil: 1, kind: 'gap_sentences', items: [1, 6] },
@@ -88,7 +88,7 @@ export function validateTelcC1Lesen(src, { content, solutions }) {
   if (src.teil4) fail('telc C1 Leseverstehen has three Teile (the heading 24 is teil3.macro): teil4 is not expected');
   const tm = src.timing;
   if (!tm || Number(tm.blockMinutes) !== TELC_C1_BLOCK.minutes || JSON.stringify(tm.block) !== JSON.stringify(TELC_C1_BLOCK.modules)
-    || Number(tm.pauseAfterMinutes) !== TELC_C1_BLOCK.pauseAfterMinutes) {
+    || Number(tm.pauseAfterMinutes) !== TELC_C1_SOURCE_PAUSE) {
     fail('timing must be {blockMinutes: 90, block: [lesen, sprachbausteine], pauseAfterMinutes: 20}');
   }
   const i1 = itemsOf(t1), i2 = itemsOf(t2), i3 = itemsOf(t3);

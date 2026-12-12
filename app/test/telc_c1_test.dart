@@ -11,7 +11,7 @@ import 'sprechen_flow_test.dart' show FakePorts, autoUser;
 
 Map<String, dynamic> c1Lesen() => {
       'type': 'lesen', 'provider': 'telc', 'level': 'c1', 'module': 'lesen', 'durationMinutes': 90,
-      'block': {'minutes': 90, 'modules': ['lesen', 'sprachbausteine'], 'pauseAfterMinutes': 20},
+      'block': {'minutes': 90, 'modules': ['lesen', 'sprachbausteine']},
       'parts': [
         {
           'teil': 1, 'kind': 'gap_sentences', 'rubric': 'Welche Sätze gehören in die Lücken?', 'lead': 'Sie lesen:', 'title': 'Titel',
@@ -53,11 +53,10 @@ Map<String, dynamic> c1Sprachbausteine() => {
     };
 
 void main() {
-  test('Lesen + Sprachbausteine block: four tabs, 46 items, the pause after it', () {
+  test('Lesen + Sprachbausteine block: four tabs, 46 items, 90 minutes (no pause after it)', () {
     final c = LesenContent.block(c1Lesen(), c1Sprachbausteine());
     expect(c.parts.map((p) => p.label), ['Leseverstehen Teil 1', 'Leseverstehen Teil 2', 'Leseverstehen Teil 3', 'Sprachbausteine']);
     expect(c.itemCount, 46);
-    expect(c.pauseAfterMinutes, 20);
     expect(c.durationMinutes, 90);
     expect(c.parts[0], isA<GapPart>());
     final t2 = c.parts[1] as PersonsPart;

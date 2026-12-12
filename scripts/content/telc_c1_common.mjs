@@ -14,7 +14,10 @@
 import { range } from './telc_b2_common.mjs';
 
 /** Lesen and Sprachbausteine are one 90-minute block; a 20-minute pause follows. */
-export const TELC_C1_BLOCK = { minutes: 90, modules: ['lesen', 'sprachbausteine'], pauseAfterMinutes: 20 };
+export const TELC_C1_BLOCK = { minutes: 90, modules: ['lesen', 'sprachbausteine'] };
+// The source format still names the 20-minute pause after the block; the web
+// exam has none (a module that ends leads straight to the next one).
+export const TELC_C1_SOURCE_PAUSE = 20;
 
 export const TELC_C1_WEIGHTS = {
   lesen: [{ items: [1, 6], points: 2 }, { items: [7, 12], points: 2 }, { items: [13, 23], points: 2 }, { items: [24, 24], points: 2 }],

@@ -46,21 +46,8 @@ GoRouter buildRouter(AuthController auth) => GoRouter(
         GoRoute(path: Routes.pricing, builder: (c, s) => const PricingPage()),
         GoRoute(path: Routes.telc, builder: (c, s) => const LevelsPage(format: 'telc')),
         GoRoute(path: Routes.goethe, builder: (c, s) => const LevelsPage(format: 'goethe')),
-        for (final l in const ['b2', 'c1'])
-          GoRoute(path: '/goethe/$l', builder: (c, s) => ExamListPage(provider: 'goethe', level: l)),
-        // telc B2/C1: "coming soon" for everyone; testers (web_testers) see the
-        // exam list before launch (tester preview: the modules are not published).
-        for (final (p, l) in const [('telc', 'b2'), ('telc', 'c1')])
-          GoRoute(
-            path: '/$p/$l',
-            // Rebuilt when the access check answers: opened directly (or
-            // reloaded), the page is built before the tester flag is known.
-            builder: (c, s) => ListenableBuilder(
-              listenable: auth,
-              builder: (c, _) =>
-                  auth.isTester ? ExamListPage(provider: p, level: l) : ComingSoonLevelPage(provider: p, level: l),
-            ),
-          ),
+        for (final (p, l) in const [('goethe', 'b2'), ('goethe', 'c1'), ('telc', 'b2'), ('telc', 'c1')])
+          GoRoute(path: '/$p/$l', builder: (c, s) => ExamListPage(provider: p, level: l)),
         // Separate routes (not nested): a nested page would also build the
         // exam page underneath it.
         GoRoute(
