@@ -561,27 +561,50 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
             ],
           ]),
         );
+    // telc C1: the situation's task and the two quotes (first ideas).
+    Widget quotes(SchreibenTask t) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(t.task, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: GoetheColors.ink, height: 1.45)),
+          const SizedBox(height: 8),
+          for (final q in t.quotes)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6, left: 8),
+              child: Text(q, style: const TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: GoetheColors.inkSoft, height: 1.5)),
+            ),
+          const SizedBox(height: 8),
+        ]);
+    String name(SchreibenTask t) => t.isThema ? 'Thema ${t.key}' : 'Aufgabe ${t.key}';
     if (chosen == null) {
+      final pick = c.tasks.any((t) => t.isThema) ? 'Wählen Sie Thema 1 oder Thema 2.' : 'Wählen Sie Aufgabe A oder Aufgabe B.';
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        GoetheSectionHeader(title: 'Schriftlicher Ausdruck', subtitle: c.general.isEmpty ? 'Wählen Sie Aufgabe A oder Aufgabe B.' : c.general),
+        GoetheSectionHeader(title: 'Schriftlicher Ausdruck', subtitle: c.general.isEmpty ? pick : c.general),
         for (final t in c.tasks) ...[
-          Text('Aufgabe ${t.key} — ${t.type}',
+          Text('${name(t)} — ${t.type}',
               style: const TextStyle(fontFamily: serif, fontSize: 16, fontWeight: FontWeight.bold, color: GoetheColors.accent)),
           const SizedBox(height: 6),
           Text(t.intro, style: const TextStyle(fontSize: 14, color: GoetheColors.ink, height: 1.45)),
           const SizedBox(height: 8),
-          ad(t),
+          if (t.isThema) quotes(t) else ad(t),
           Align(
             alignment: Alignment.centerLeft,
             child: ElevatedButton(
               key: ValueKey('choose-${t.key}'),
               onPressed: () => s.choose(t.key),
               style: ElevatedButton.styleFrom(backgroundColor: GoetheColors.ink, foregroundColor: Colors.white),
-              child: Text('AUFGABE ${t.key} WÄHLEN'),
+              child: Text('${name(t).toUpperCase()} WÄHLEN'),
             ),
           ),
           const SizedBox(height: 22),
         ],
+      ]);
+    }
+    if (chosen.isThema) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        GoetheSectionHeader(title: '${name(chosen)} — ${chosen.type}', subtitle: chosen.intro),
+        quotes(chosen),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: Text('Zeit: ${c.durationMinutes} Minuten · Ziel: ${p.targetLabel}', style: const TextStyle(fontSize: 12.5, color: GoetheColors.inkFaint)),
+        ),
       ]);
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

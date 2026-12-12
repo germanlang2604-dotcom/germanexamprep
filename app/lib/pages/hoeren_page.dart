@@ -547,12 +547,77 @@ class _HoerenScreenState extends State<_HoerenScreen> {
         title: 'Hören Teil ${p.teil}',
         subtitle: '${p.instructions}\nAufgaben ${p.range}',
       ),
+      if (p.readingNote.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Text(p.readingNote, style: const TextStyle(fontSize: 13, color: GoetheColors.inkSoft, fontStyle: FontStyle.italic)),
+        ),
       _AudioCard(flow: flow, part: p),
       if (p.speakers.isNotEmpty) ...[
         const SizedBox(height: 4),
         for (final sp in p.speakers) _SpeakerCard(speaker: sp),
       ],
+      // telc C1 Teil 1: the statements a–j.
+      if (p.statements.isNotEmpty)
+        GoetheInfoCard(
+          title: 'Aussagen',
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final st in p.statements)
+                Opacity(
+                  opacity: _usedBy(p, st.key) == null ? 1 : .45,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: 24,
+                          child: Text(st.key.toUpperCase(),
+                              style: const TextStyle(fontWeight: FontWeight.bold, color: GoetheColors.accent, fontSize: 13.5)),
+                        ),
+                        Expanded(child: Text(st.text, style: GoetheInfoCard.textStyle)),
+                        if (_usedBy(p, st.key) != null)
+                          Text('  → ${_usedBy(p, st.key)}',
+                              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: GoetheColors.inkSoft)),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      // telc C1 Teil 3: the hand-out slides; a gap shows the note written for it.
+      for (final (i, sl) in p.slides.indexed)
+        GoetheInfoCard(
+          title: 'Folie ${i + 1}${sl.title.isEmpty ? '' : '  ·  ${sl.title}'}',
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final l in sl.lines)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: l.gap == null
+                      ? Text(l.text ?? '', style: GoetheInfoCard.textStyle)
+                      : Text('(${l.gap})  ${s.answers[l.gap!]?.trim().isNotEmpty == true ? s.answers[l.gap!] : '…………………'}',
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: s.answers[l.gap!] == null ? GoetheColors.accent : GoetheColors.accentDark,
+                              fontSize: 14)),
+                ),
+            ],
+          ),
+        ),
     ];
+  }
+
+  /// telc C1 Teil 1: the item that already uses statement [key] (each statement once), except [except].
+  String? _usedBy(HoerenPart p, String key, {String? except}) {
+    for (final id in p.itemIds) {
+      if (id != except && s.answers[id] == key) return id;
+    }
+    return null;
   }
 
   List<Widget> _tasks() {
@@ -565,6 +630,23 @@ class _HoerenScreenState extends State<_HoerenScreen> {
             value: selected,
             semanticsPrefix: 'Aufgabe ${i.id}',
             onChanged: (v) => _answer(i.id, v),
+          ),
+        'match' => GoetheZuordnungDropdown(
+            currentValue: selected,
+            options: [for (final st in p.statements) st.key],
+            labels: {for (final st in p.statements) st.key: st.text},
+            usedBy: {
+              for (final st in p.statements)
+                if (_usedBy(p, st.key, except: i.id) != null) st.key: _usedBy(p, st.key, except: i.id)!,
+            },
+            semanticsLabel: '${i.text}, Aufgabe ${i.id}',
+            onChanged: (v) => _answer(i.id, v),
+          ),
+        'notes' => _NoteField(
+            key: ValueKey('note-${i.id}'),
+            id: i.id,
+            initial: selected ?? '',
+            onChanged: (v) => _answer(i.id, v.trim().isEmpty ? null : v),
           ),
         'who' => GoetheSprecherPicker(
             // Text labels (name and role) instead of pictures; the keys a/b/c stay the answers.
@@ -804,6 +886,46 @@ class _SpeakerCard extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      );
+}
+
+
+/// telc C1 Hören Teil 3: a short note for one slide gap (at most 160 characters).
+class _NoteField extends StatefulWidget {
+  const _NoteField({super.key, required this.id, required this.initial, required this.onChanged});
+  final String id;
+  final String initial;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<_NoteField> createState() => _NoteFieldState();
+}
+
+class _NoteFieldState extends State<_NoteField> {
+  late final TextEditingController _c = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TextField(
+        controller: _c,
+        maxLength: 160,
+        minLines: 1,
+        maxLines: 3,
+        onChanged: widget.onChanged,
+        decoration: InputDecoration(
+          hintText: 'Stichworte',
+          isDense: true,
+          filled: true,
+          fillColor: Colors.white.withValues(alpha: 0.7),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+          semanticCounterText: '',
+          labelText: 'Notiz ${widget.id}',
         ),
       );
 }
