@@ -57,7 +57,7 @@ export const tr: Dict = {
     tasks: (n) => `${n} görev`,
     items: (n) => `${n} soru`,
     points: (n) => `${n} puan`,
-    unit: (m) => m.unit === 'parts' ? `${m.count} bölüm` : m.unit === 'tasks' ? `${m.count} görev` : m.unit === 'letter' ? '1 mektup' : '1 görev (A veya B)',
+    unit: (m) => m.unit === 'parts' ? `${m.count} bölüm` : m.unit === 'tasks' ? `${m.count} görev` : m.unit === 'theme' ? "2 konudan 1'i" : m.unit === 'letter' ? '1 mektup' : '1 görev (A veya B)',
     prep: (n) => `+ ${n} dk hazırlık`,
     shared: (n, other) => `${n} dk, ${other} ile ortak`,
     group: 'küçük grup',
@@ -81,6 +81,7 @@ export const tr: Dict = {
       switch (e.id) {
         case 'telc-b1': return '135/225 yazılı · 45/75 sözlü';
         case 'telc-b2': return "135/225 yazılı · 45/75 sözlü";
+        case 'telc-c1': return "99/166 yazılı · 29/48 sözlü · 128/214 toplam";
         case 'goethe-a2': return '60/100 (en az 45 yazılı + 15 sözlü)';
         case 'goethe-b1': return 'her modülde 60/100';
         case 'dtz': return 'Sprechen’de B1 + bir bölüm daha';
@@ -152,11 +153,11 @@ export const tr: Dict = {
     month: 'Aylık Premium', monthPer: 'aylık · istediğiniz zaman iptal', monthList: ['Tüm sınavlar açık', 'Günde 3 kez Sprechen', 'Her ay otomatik yenilenir'], monthBtn: 'Aylığı seç',
     best: 'EN AVANTAJLI',
     fine: 'Fiyatlar bölgeye göre değişir ve uygulamada yerel para biriminizle gösterilir.',
-    scope: "Web planları yalnızca web sınavlarını kapsar (Goethe B2 ve C1; telc B2 ve C1 eklendikçe). Mobil uygulamanın (A1–B1 ve DTZ) App Store / Google Play'de ayrı bir aboneliği vardır; uygulama aboneliği web sınavlarını açmaz.",
+    scope: "Web planları yalnızca web sınavlarını kapsar (Goethe B2 ve C1, telc B2 ve C1). Mobil uygulamanın (A1–B1 ve DTZ) App Store / Google Play'de ayrı bir aboneliği vardır; uygulama aboneliği web sınavlarını açmaz.",
     app: { title: 'Mobil Uygulama', sub: 'Telefonda telc, Goethe ve DTZ, A1–B1; App Store veya Google Play üzerinden satın alınır.' },
     web: {
       title: 'Web Uygulaması',
-      sub: 'Tek bir web aboneliği tüm web sınavlarını açar, telc ve Goethe birlikte: şimdi Goethe B2 ve C1; telc B2 ve telc C1 eklendikçe. Tarayıcıda, uygulama gerekmez.',
+      sub: 'Tek bir web aboneliği tüm web sınavlarını açar, telc ve Goethe birlikte: Goethe B2 ve C1, telc B2 ve C1. Tarayıcıda, uygulama gerekmez.',
       freePer: 'ücretsiz hesapla', freeList: ['Exam 1: Lesen, Hören ve Schreiben', 'Schreiben resmî kriterlere göre otomatik puanlanır (günde 2)', 'Süre sınırı yok'], freeBtn: 'Ücretsiz başla',
       weekPer: 'haftalık · istediğiniz zaman iptal', weekList: ['Tüm web sınavları, telc ve Goethe', 'Sprechen sınav simülasyonu günde 2 kez', 'Tüm sınavlarda Schreiben puanlaması'],
       monthPer: 'aylık · istediğiniz zaman iptal', monthList: ['Tüm web sınavları, telc ve Goethe', 'Sprechen sınav simülasyonu günde 3 kez', 'Tüm sınavlarda Schreiben puanlaması'],
@@ -222,13 +223,14 @@ export const tr: Dict = {
       ctaText: "Resmî sürelerle dört modül. Lesen ve Hören hemen puanlanır; Schreiben ve Sprechen resmî kriterlere göre otomatik puanlanır ve geri bildirim verilir. Sprechen, simüle edilmiş bir sınav görevlisi ve sınav partneriyle ikili sınavın simülasyonudur.",
       startNoteTelc: "Ücretsiz hesap. Exam 1 Leseverstehen, Sprachbausteine, Hörverstehen ve Schriftlicher Ausdruck ücretsiz. Uygulama gerekmez.",
       ctaTextTelc: "Resmî sürelerle beş bölüm: Leseverstehen, Sprachbausteine, Hörverstehen, Schriftlicher Ausdruck ve Mündlicher Ausdruck. Okuma, dilbilgisi ve dinleme görevleri hemen puanlanır; mektup ve sözlü sınav resmî telc kriterlerine göre otomatik puanlanır ve geri bildirim verilir. Sözlü sınav, simüle edilmiş bir sınav görevlisi ve sınav partneriyle ikili sınavın simülasyonudur.",
+      ctaTextTelcC1: "Resmî sürelerle beş bölüm: Leseverstehen, Sprachbausteine, Hörverstehen, Schriftlicher Ausdruck ve Mündlicher Ausdruck. Okuma, dilbilgisi ve dinleme görevleri hemen puanlanır; metin ve sözlü sınav resmî telc kriterlerine göre otomatik puanlanır ve geri bildirim verilir. Sözlü sınav, simüle edilmiş bir sınav görevlisi ve sınav partneriyle ikili sınavın simülasyonudur.",
       priceTitle: "Web planları",
       week: "Hafta", month: "Ay", perWeek: "haftalık", perMonth: "aylık",
       limitWeek: "Sprechen sınav simülasyonu: günde 2 kez; tüm sınavlarda Schreiben puanlaması", limitMonth: "Sprechen sınav simülasyonu: günde 3 kez; tüm sınavlarda Schreiben puanlaması",
-      includes: ["Tüm web sınavları, telc ve Goethe: şimdi Goethe B2 ve C1; eklendikçe telc B2 ve telc C1", "Schreiben ve Sprechen için resmî kriterlere göre otomatik puanlama ve geri bildirim", "İstediğiniz zaman iptal"],
+      includes: ["Tüm web sınavları, telc ve Goethe: Goethe B2 ve C1, telc B2 ve C1", "Schreiben ve Sprechen için resmî kriterlere göre otomatik puanlama ve geri bildirim", "İstediğiniz zaman iptal"],
       free: "Hesapla ücretsiz: Exam 1 Lesen, Hören ve Schreiben (otomatik puanlamayla, günde 2 Schreiben değerlendirmesi).",
       details: "Fiyatlar, yenileme ve iptal",
-      faqApp: { q: "Uygulama aboneliğim web'de geçerli mi?", a: "Hayır. Web uygulaması ve mobil uygulama, ayrı abonelikleri olan ayrı ürünlerdir. App Store veya Google Play'den alınan abonelik uygulamadaki sınavları (A1–B1 ve DTZ) açar, web sınavlarını açmaz; web aboneliği web sınavlarını (Goethe B2 ve C1; telc B2 ve C1 eklendikçe) açar, uygulamayı açmaz." },
+      faqApp: { q: "Uygulama aboneliğim web'de geçerli mi?", a: "Hayır. Web uygulaması ve mobil uygulama, ayrı abonelikleri olan ayrı ürünlerdir. App Store veya Google Play'den alınan abonelik uygulamadaki sınavları (A1–B1 ve DTZ) açar, web sınavlarını açmaz; web aboneliği web sınavlarını (Goethe B2 ve C1, telc B2 ve C1) açar, uygulamayı açmaz." },
       faq: (e) => ({ q: `${e.short} için online çalışabilir miyim?`, a: `Evet. ${e.short} tarayıcıda germanexamprep.org/app/ adresinde çalışır, uygulama gerekmez. Ücretsiz bir hesapla Exam 1 Lesen, Hören ve Schreiben’i (otomatik puanlamayla, günde 2 Schreiben değerlendirmesi) çözebilirsiniz. Web aboneliği (haftalık 25 $ veya aylık 40 $, istediğiniz zaman iptal) Sprechen sınav simülasyonu dahil tüm web sınavlarını, telc ve Goethe, açar.` }),
     },
   },
@@ -615,6 +617,59 @@ export const tr: Dict = {
       faq: [
         { q: "Yalnızca kaldığım bölümü tekrar edebilir miyim?", a: "Evet. Yazılı veya sözlü sınavı geçerseniz diğerini genellikle belirli bir süre içinde tek başına tekrarlayabilirsiniz. Kesin koşulları sınav merkeziniz söyler." },
         { q: "telc B2 Almanya'da iş için geçerli mi?", a: "Birçok işveren ve meslek kuruluşu telc Deutsch B2'yi kabul eder; bazı tanınan mesleklerde (örneğin hemşirelikte) B2 sertifikası şarttır. Hangi sertifikaları kabul ettiğini ilgili kuruma sorun." },
+      ],
+    },
+    'telc-c1': {
+      title: "telc C1 Sınavı: Yapı, Puanlama ve Online Deneme Sınavı 2026",
+      description: "telc Deutsch C1 anlatımı: 200 dakikalık yazılı sınav ve 20 dakika hazırlıktan sonra yaklaşık 16 dakikalık sözlü sınav. Yazılıda 166'da 99, sözlüde 48'de 29 ve toplamda 214'te 128 puanla geçilir. Online pratik yapın.",
+      h1: "telc C1 sınavı: yapı, puanlama ve online pratik",
+      lede: "telc Deutsch C1, zorlu metinleri ve konferansları anlayabildiğinizi, iyi gerekçelendirilmiş bir metin yazabildiğinizi ve karmaşık konuları sunup özetleyebildiğinizi ve tartışabildiğinizi gösterir. Her bölümü tarayıcınızda çalışın; simüle edilmiş bir partnerle sözlü sınav da dahil.",
+      purpose: "C1'i birçok üniversite Almanca eğitim veren programlar için, işverenler de yüksek dil becerisi gerektiren işler için ister. Yazılı ve sözlü sınavın ikisinin de geçilmesi gerekir.",
+      modules: {
+        lesen: {
+          summary: "24 görevli üç okuma bölümü, Sprachbausteine ile birlikte tek bir 90 dakikalık blokta. Web sınavında dinleme bölümü ara vermeden hemen başlar.",
+          teile: [
+            "Textrekonstruktion: uzun bir metinden altı cümle çıkarılmıştır; her boşluğa sekiz cümle arasından doğru olanı yerleştirirsiniz.",
+            "Selektives Verstehen: altı ifadeyi ilgili oldukları kısa metinlerle eşleştirirsiniz.",
+            "Detailverstehen: uzun bir metin okur ve on bir ifade için metnin aynısını mı (+), tersini mi (−) söylediğine yoksa bu konuda bir şey söylemediğine mi (x) karar verirsiniz; sonunda metnin tamamı için en uygun başlığı seçersiniz.",
+          ],
+        },
+        sprachbausteine: {
+          summary: "Bağlam içinde dilbilgisi ve kelime bilgisi: 22 boşluklu bir metin.",
+          teile: [
+            "22 boşluklu bir metin. Her boşluk için dört kelime (a, b, c veya d) arasından doğru olanı seçersiniz.",
+          ],
+        },
+        hoeren: {
+          summary: "Kısa ifadeler, bir röportaj ve bir konferans: yaklaşık 40 dakikada 28 görev; bunların arasında kendi cümlelerinizle yazdığınız notlar da var.",
+          teile: [
+            "Globalverstehen: sekiz kısa konuşma; her konuşmacıyı on özet arasından doğru olanla eşleştirirsiniz.",
+            "Detailverstehen: on sorulu (a, b veya c) bir röportaj ya da radyo programı.",
+            "Selektives Verstehen: bir konferans; on notu kendi kelimelerinizle tamamlarsınız.",
+          ],
+        },
+        schreiben: {
+          summary: "70 dakikada yaklaşık 350 kelimelik tartışmacı bir metin: iki konudan birini seçer (örneğin okur mektubu veya görüş yazısı), argümanları tartar ve kendi görüşünüzü gerekçelendirirsiniz.",
+        },
+        sprechen: {
+          summary: "20 dakika hazırlıktan sonra yaklaşık 16 dakikalık ikili sınav. Web sınavında simüle edilir: sınav görevlisi ve sınav partneriniz sentetik seslerle simüle edilir.",
+          teile: [
+            "Präsentation: iki konudan biri hakkında kısa bir sunum yaparsınız; partneriniz sunumu özetler ve size sorular sorar.",
+            "Zusammenfassung: partnerinizin sunumunu dinler, ana noktaları özetler ve bir soru sorarsınız.",
+            "Diskussion: partnerinizle iddialı bir ifadeyi tartışır, görüşünüzü gerekçe ve örneklerle açıklar ve onun argümanlarına yanıt verirsiniz.",
+          ],
+        },
+      },
+      scoring: "Yazılı ve sözlü sınav ayrı puanlanır: yazılıda 166 puanın 99'una (Leseverstehen 48, Sprachbausteine 22, Hörverstehen 48, Schriftlicher Ausdruck 48), sözlüde 48 puanın 29'una (Teil 1A, 1B ve 2'nin içeriği ile dört dil ölçütü) ihtiyacınız vardır. Bu toplamda en az 214'te 128 eder. Not toplam puandan çıkar: sehr gut 193'ten, gut 172'den, befriedigend 151'den, ausreichend 128'den itibaren.",
+      tips: [
+        { t: "Uzun metne zaman ayırın", d: "Leseverstehen ve Sprachbausteine 90 dakikayı paylaşır. Uzun metni ve on iki görevi olan Teil 3 en çok zamanı alır; Sprachbausteine'nin 22 boşluğu için yaklaşık 15 dakika ayırın." },
+        { t: "Cümle değil anahtar kelime", d: "Hörverstehen Teil 3'te bir konferansla ilgili notları tamamlarsınız. Kendi kelimelerinizle kısa anahtar kelimeler yeterlidir; önemli olan içeriğin doğru olmasıdır." },
+        { t: "Argümanınızı planlayın", d: "En çok söyleyecek şeyiniz olan konuyu seçin. Önce lehte ve aleyhte argümanları toplayın, sonra metni düzenleyin: giriş, örnekli argümanlar, kendi görüşünüz. Yaklaşık 350 kelime hedefleyin." },
+        { t: "Önce özetleyin, sonra sorun", d: "Teil 1B'de partnerinizin sunumunu nasıl özetlediğiniz puanlanır. Dinlerken ana noktaları not edin, kendi kelimelerinizle aktarın ve gerçek bir soru sorun." },
+      ],
+      faq: [
+        { q: "telc C1 Almanya'da üniversite okumak için yeterli mi?", a: "Duruma göre değişir: birçok üniversite telc Deutsch C1 Hochschule'yi (üniversiteye kabul için ayrı bir sınav) ya da eşdeğer bir sertifikayı ister. Hangi sertifikaları kabul ettiğini üniversiteye sorun." },
+        { q: "Yalnızca kaldığım bölümü tekrar edebilir miyim?", a: "Evet. Yazılı veya sözlü sınavı geçerseniz diğerini genellikle belirli bir süre içinde tek başına tekrarlayabilirsiniz. Kesin koşulları sınav merkeziniz söyler." },
       ],
     },
     'goethe-c1': {

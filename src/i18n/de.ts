@@ -58,7 +58,7 @@ export const de: Dict = {
     tasks: (n) => pl(n, 'Aufgabe', 'Aufgaben'),
     items: (n) => pl(n, 'Aufgabe', 'Aufgaben'),
     points: (n) => pl(n, 'Punkt', 'Punkte'),
-    unit: (m) => m.unit === 'parts' ? pl(m.count, 'Teil', 'Teile') : m.unit === 'tasks' ? pl(m.count, 'Aufgabe', 'Aufgaben') : m.unit === 'letter' ? '1 Brief' : '1 Aufgabe, A oder B',
+    unit: (m) => m.unit === 'parts' ? pl(m.count, 'Teil', 'Teile') : m.unit === 'tasks' ? pl(m.count, 'Aufgabe', 'Aufgaben') : m.unit === 'theme' ? "1 von 2 Themen" : m.unit === 'letter' ? '1 Brief' : '1 Aufgabe, A oder B',
     prep: (n) => `+ ${n} Min. Vorbereitung`,
     shared: (n, other) => `${n} Min. inkl. ${other}`,
     group: 'Kleingruppe',
@@ -82,6 +82,7 @@ export const de: Dict = {
       switch (e.id) {
         case 'telc-b1': return '135/225 schriftlich · 45/75 mündlich';
         case 'telc-b2': return "135/225 schriftlich · 45/75 mündlich";
+        case 'telc-c1': return "99/166 schriftlich · 29/48 mündlich · 128/214 gesamt";
         case 'goethe-a2': return '60/100, davon 45 schriftlich + 15 mündlich';
         case 'goethe-b1': return '60/100 in jedem Modul';
         case 'dtz': return 'B1 im Sprechen + ein weiterer Teil';
@@ -153,11 +154,11 @@ export const de: Dict = {
     month: 'Monatsabo Premium', monthPer: 'pro Monat · jederzeit kündbar', monthList: ['Alle Prüfungen freigeschaltet', 'Sprechen 3× pro Tag', 'Verlängert sich monatlich'], monthBtn: 'Monat freischalten',
     best: 'BESTER WERT',
     fine: 'Die Preise variieren je nach Region und werden in der App in Ihrer Währung angezeigt.',
-    scope: "Web-Abos gelten nur für die Web-Prüfungen (Goethe B2 und C1; telc B2 und C1, sobald verfügbar). Die mobile App (A1–B1 und DTZ) hat ein eigenes Abo im App Store / bei Google Play, und ein App-Abo schaltet die Web-Prüfungen nicht frei.",
+    scope: "Web-Abos gelten nur für die Web-Prüfungen (Goethe B2 und C1, telc B2 und C1). Die mobile App (A1–B1 und DTZ) hat ein eigenes Abo im App Store / bei Google Play, und ein App-Abo schaltet die Web-Prüfungen nicht frei.",
     app: { title: 'Mobile App', sub: 'telc, Goethe und DTZ von A1 bis B1 auf dem Handy, gekauft im App Store oder bei Google Play.' },
     web: {
       title: 'Web-App',
-      sub: 'Ein Web-Abo öffnet alle Web-Prüfungen, telc und Goethe zusammen: jetzt Goethe B2 und C1; telc B2 und telc C1, sobald sie hinzukommen. Im Browser, ohne App.',
+      sub: 'Ein Web-Abo öffnet alle Web-Prüfungen, telc und Goethe zusammen: Goethe B2 und C1, telc B2 und C1. Im Browser, ohne App.',
       freePer: 'mit kostenlosem Konto', freeList: ['Exam 1: Lesen, Hören und Schreiben', 'Schreiben mit automatischer Bewertung nach den offiziellen Kriterien (2 pro Tag)', 'Ohne Zeitlimit'], freeBtn: 'Kostenlos starten',
       weekPer: 'pro Woche · jederzeit kündbar', weekList: ['Alle Web-Prüfungen, telc und Goethe', 'Simulation der Sprechen-Prüfung 2× pro Tag', 'Schreiben-Bewertung für alle Prüfungen'],
       monthPer: 'pro Monat · jederzeit kündbar', monthList: ['Alle Web-Prüfungen, telc und Goethe', 'Simulation der Sprechen-Prüfung 3× pro Tag', 'Schreiben-Bewertung für alle Prüfungen'],
@@ -223,13 +224,14 @@ export const de: Dict = {
       ctaText: "Vier Module mit den offiziellen Zeiten. Lesen und Hören werden sofort ausgewertet; Schreiben und Sprechen werden automatisch nach den offiziellen Kriterien bewertet, mit Rückmeldung. Sprechen ist eine Simulation der Paarprüfung mit simulierter Prüferin und Prüfungspartnerin.",
       startNoteTelc: "Kostenloses Konto. Exam 1 Leseverstehen, Sprachbausteine, Hörverstehen und Schriftlicher Ausdruck sind gratis. Keine App nötig.",
       ctaTextTelc: "Fünf Teile mit den offiziellen Zeiten: Leseverstehen, Sprachbausteine, Hörverstehen, Schriftlicher Ausdruck und Mündlicher Ausdruck. Lesen, Sprachbausteine und Hören werden sofort ausgewertet; Brief und mündliche Prüfung werden automatisch nach den offiziellen telc-Kriterien bewertet, mit Rückmeldung. Die mündliche Prüfung ist eine Simulation der Paarprüfung mit simulierter Prüferin und Prüfungspartner.",
+      ctaTextTelcC1: "Fünf Teile mit den offiziellen Zeiten: Leseverstehen, Sprachbausteine, Hörverstehen, Schriftlicher Ausdruck und Mündlicher Ausdruck. Lesen, Sprachbausteine und Hören werden sofort ausgewertet; Text und mündliche Prüfung werden automatisch nach den offiziellen telc-Kriterien bewertet, mit Rückmeldung. Die mündliche Prüfung ist eine Simulation der Paarprüfung mit simulierter Prüferin und Prüfungspartner.",
       priceTitle: "Web-Tarife",
       week: "Woche", month: "Monat", perWeek: "pro Woche", perMonth: "pro Monat",
       limitWeek: "Simulation der Sprechen-Prüfung: 2-mal pro Tag; Schreiben-Bewertung für alle Prüfungen", limitMonth: "Simulation der Sprechen-Prüfung: 3-mal pro Tag; Schreiben-Bewertung für alle Prüfungen",
-      includes: ["Alle Web-Prüfungen, telc und Goethe: jetzt Goethe B2 und C1; telc B2 und telc C1, sobald sie hinzukommen", "Automatische Bewertung von Schreiben und Sprechen nach den offiziellen Kriterien, mit Rückmeldung", "Jederzeit kündbar"],
+      includes: ["Alle Web-Prüfungen, telc und Goethe: Goethe B2 und C1, telc B2 und C1", "Automatische Bewertung von Schreiben und Sprechen nach den offiziellen Kriterien, mit Rückmeldung", "Jederzeit kündbar"],
       free: "Kostenlos mit Konto: Exam 1 Lesen, Hören und Schreiben (mit automatischer Bewertung, 2 Schreiben-Bewertungen pro Tag).",
       details: "Preise, Verlängerung und Kündigung",
-      faqApp: { q: "Gilt mein App-Abo auch im Web?", a: "Nein. Web-App und mobile App sind getrennte Produkte mit getrennten Abos. Ein Abo aus dem App Store oder von Google Play schaltet die Prüfungen in der App frei (A1–B1 und DTZ), nicht die Web-Prüfungen; ein Web-Abo schaltet die Web-Prüfungen frei (Goethe B2 und C1; telc B2 und C1, sobald verfügbar), nicht die App." },
+      faqApp: { q: "Gilt mein App-Abo auch im Web?", a: "Nein. Web-App und mobile App sind getrennte Produkte mit getrennten Abos. Ein Abo aus dem App Store oder von Google Play schaltet die Prüfungen in der App frei (A1–B1 und DTZ), nicht die Web-Prüfungen; ein Web-Abo schaltet die Web-Prüfungen frei (Goethe B2 und C1, telc B2 und C1), nicht die App." },
       faq: (e) => ({ q: `Kann ich ${e.short} online üben?`, a: `Ja. ${e.short} läuft im Browser unter germanexamprep.org/app/, eine App brauchen Sie nicht. Mit einem kostenlosen Konto können Sie Exam 1 Lesen, Hören und Schreiben (mit automatischer Bewertung, 2 Schreiben-Bewertungen pro Tag) machen. Ein Web-Abo (25 $ pro Woche oder 40 $ pro Monat, jederzeit kündbar) schaltet alle Web-Prüfungen frei, telc und Goethe, auch die Simulation der Sprechen-Prüfung.` }),
     },
   },
@@ -616,6 +618,59 @@ export const de: Dict = {
       faq: [
         { q: "Kann ich nur den nicht bestandenen Teil wiederholen?", a: "Ja. Wenn Sie die schriftliche oder die mündliche Prüfung bestehen, können Sie die andere in der Regel innerhalb einer Frist allein wiederholen. Die genauen Bedingungen nennt Ihr Prüfungszentrum." },
         { q: "Wird telc B2 für die Arbeit in Deutschland anerkannt?", a: "Viele Arbeitgeber und Berufsverbände akzeptieren telc Deutsch B2; für manche anerkannte Berufe (zum Beispiel in der Pflege) wird ein B2-Zertifikat verlangt. Fragen Sie bei der Stelle nach, welche Zertifikate sie anerkennt." },
+      ],
+    },
+    'telc-c1': {
+      title: "telc C1 Prüfung: Aufbau, Bewertung & Online-Modelltest 2026",
+      description: "telc Deutsch C1 erklärt: 200 Minuten schriftliche Prüfung und etwa 16 Minuten mündliche Prüfung nach 20 Minuten Vorbereitung. Bestanden ab 99 von 166 (schriftlich), 29 von 48 (mündlich) und 128 von 214 insgesamt. Online üben.",
+      h1: "telc C1 Prüfung: Aufbau, Bewertung und Online-Training",
+      lede: "telc Deutsch C1 zeigt, dass Sie anspruchsvolle Texte und Vorträge verstehen, einen gut begründeten Text schreiben und komplexe Themen präsentieren, zusammenfassen und diskutieren können. Üben Sie jeden Teil im Browser, auch die mündliche Prüfung mit einem simulierten Partner.",
+      purpose: "C1 verlangen viele Hochschulen für deutschsprachige Studiengänge und Arbeitgeber für Stellen mit hohen sprachlichen Anforderungen. Schriftliche und mündliche Prüfung müssen beide bestanden werden.",
+      modules: {
+        lesen: {
+          summary: "Drei Leseteile mit 24 Aufgaben, in einem 90-Minuten-Block zusammen mit den Sprachbausteinen. In der Web-Prüfung folgt das Hörverstehen direkt, ohne Pause.",
+          teile: [
+            "Textrekonstruktion: In einem längeren Text fehlen sechs Sätze; Sie setzen für jede Lücke den passenden Satz ein, aus acht.",
+            "Selektives Verstehen: Sie ordnen sechs Aussagen den kurzen Texten zu, auf die sie sich beziehen.",
+            "Detailverstehen: Sie lesen einen langen Text und entscheiden bei elf Aussagen, ob der Text dasselbe sagt (+), das Gegenteil (−) oder nichts dazu (x); zum Schluss wählen Sie die beste Überschrift für den ganzen Text.",
+          ],
+        },
+        sprachbausteine: {
+          summary: "Grammatik und Wortschatz im Kontext: ein Text mit 22 Lücken.",
+          teile: [
+            "Ein Text mit 22 Lücken. Für jede Lücke wählen Sie das passende Wort aus vier (a, b, c oder d).",
+          ],
+        },
+        hoeren: {
+          summary: "Kurze Aussagen, ein Interview und ein Vortrag: 28 Aufgaben in etwa 40 Minuten, darunter Notizen, die Sie mit eigenen Worten schreiben.",
+          teile: [
+            "Globalverstehen: acht kurze Aussagen; Sie ordnen jeder Person die passende Zusammenfassung zu, aus zehn.",
+            "Detailverstehen: ein Interview oder eine Radiosendung mit zehn Fragen (a, b oder c).",
+            "Selektives Verstehen: ein Vortrag; Sie ergänzen zehn Notizen mit eigenen Worten.",
+          ],
+        },
+        schreiben: {
+          summary: "Ein argumentativer Text mit etwa 350 Wörtern in 70 Minuten: Sie wählen eines von zwei Themen (zum Beispiel Leserbeitrag oder Stellungnahme), wägen Argumente ab und begründen Ihren eigenen Standpunkt.",
+        },
+        sprechen: {
+          summary: "Paarprüfung von etwa 16 Minuten nach 20 Minuten Vorbereitung. In der Web-Prüfung wird sie simuliert: Prüferin und Prüfungspartner sind simuliert, mit synthetischen Stimmen.",
+          teile: [
+            "Präsentation: Sie halten einen kurzen Vortrag zu einem von zwei Themen; Ihr Partner fasst ihn zusammen und stellt Ihnen Fragen.",
+            "Zusammenfassung: Sie hören den Vortrag Ihres Partners, fassen die Hauptpunkte zusammen und stellen eine Frage.",
+            "Diskussion: Sie diskutieren mit Ihrem Partner über eine zugespitzte Aussage, begründen Ihre Meinung mit Beispielen und gehen auf seine Argumente ein.",
+          ],
+        },
+      },
+      scoring: "Schriftliche und mündliche Prüfung werden getrennt bewertet: Sie brauchen 99 von 166 Punkten schriftlich (Leseverstehen 48, Sprachbausteine 22, Hörverstehen 48, Schriftlicher Ausdruck 48) und 29 von 48 Punkten mündlich (Inhalt von Teil 1A, 1B und 2 sowie vier sprachliche Kriterien). Zusammen sind das mindestens 128 von 214. Die Note ergibt sich aus der Summe: sehr gut ab 193, gut ab 172, befriedigend ab 151, ausreichend ab 128.",
+      tips: [
+        { t: "Zeit für den langen Text einplanen", d: "Leseverstehen und Sprachbausteine teilen sich 90 Minuten. Teil 3 mit dem langen Text und zwölf Aufgaben braucht am meisten Zeit; planen Sie etwa 15 Minuten für die 22 Lücken der Sprachbausteine ein." },
+        { t: "Stichpunkte statt Sätze", d: "Im Hörverstehen Teil 3 ergänzen Sie Notizen zu einem Vortrag. Kurze Stichpunkte in eigenen Worten genügen; entscheidend ist, dass der Inhalt stimmt." },
+        { t: "Die Argumentation planen", d: "Wählen Sie das Thema, zu dem Ihnen am meisten einfällt. Sammeln Sie zuerst Argumente dafür und dagegen und gliedern Sie dann: Einleitung, Argumente mit Beispielen, eigener Standpunkt. Ziel sind etwa 350 Wörter." },
+        { t: "Erst zusammenfassen, dann fragen", d: "In Teil 1B wird bewertet, wie Sie den Vortrag Ihres Partners zusammenfassen. Notieren Sie beim Zuhören die Hauptpunkte, geben Sie sie mit eigenen Worten wieder und stellen Sie eine echte Frage." },
+      ],
+      faq: [
+        { q: "Reicht telc C1 für ein Studium in Deutschland?", a: "Das ist unterschiedlich: Viele Hochschulen verlangen telc Deutsch C1 Hochschule (eine eigene Prüfung für den Hochschulzugang) oder ein gleichwertiges Zertifikat. Fragen Sie bei der Hochschule nach, welche Zertifikate sie anerkennt." },
+        { q: "Kann ich nur den nicht bestandenen Teil wiederholen?", a: "Ja. Wenn Sie die schriftliche oder die mündliche Prüfung bestehen, können Sie die andere in der Regel innerhalb einer Frist allein wiederholen. Die genauen Bedingungen nennt Ihr Prüfungszentrum." },
       ],
     },
     'goethe-c1': {

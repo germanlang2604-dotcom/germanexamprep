@@ -58,7 +58,7 @@ export const en: Dict = {
     tasks: (n) => pl(n, 'task', 'tasks'),
     items: (n) => pl(n, 'question', 'questions'),
     points: (n) => pl(n, 'point', 'points'),
-    unit: (m) => m.unit === 'parts' ? pl(m.count, 'part', 'parts') : m.unit === 'tasks' ? pl(m.count, 'task', 'tasks') : m.unit === 'letter' ? '1 letter' : '1 task, A or B',
+    unit: (m) => m.unit === 'parts' ? pl(m.count, 'part', 'parts') : m.unit === 'tasks' ? pl(m.count, 'task', 'tasks') : m.unit === 'theme' ? "1 of 2 topics" : m.unit === 'letter' ? '1 letter' : '1 task, A or B',
     prep: (n) => `+ ${n} min preparation`,
     shared: (n, other) => `${n} min, shared with ${other}`,
     group: 'small group',
@@ -82,6 +82,7 @@ export const en: Dict = {
       switch (e.id) {
         case 'telc-b1': return '135/225 written · 45/75 oral';
         case 'telc-b2': return "135/225 written · 45/75 oral";
+        case 'telc-c1': return "99/166 written · 29/48 oral · 128/214 total";
         case 'goethe-a2': return '60/100, with 45 written + 15 oral';
         case 'goethe-b1': return '60/100 in each module';
         case 'dtz': return 'B1 in Sprechen + one more part';
@@ -153,11 +154,11 @@ export const en: Dict = {
     month: 'Monthly Premium', monthPer: 'per month · cancel anytime', monthList: ['All exams unlocked', 'Speaking 3× per day', 'Auto-renews monthly'], monthBtn: 'Go monthly',
     best: 'BEST VALUE',
     fine: 'Prices vary by region and are shown in your local currency in the app.',
-    scope: "Web plans cover the web exams only (Goethe B2 and C1; telc B2 and C1 as they are added). The mobile app (A1–B1 and DTZ) has its own subscription in the App Store / Google Play, and an app subscription does not unlock the web exams.",
+    scope: "Web plans cover the web exams only (Goethe B2 and C1, telc B2 and C1). The mobile app (A1–B1 and DTZ) has its own subscription in the App Store / Google Play, and an app subscription does not unlock the web exams.",
     app: { title: 'Mobile App', sub: 'telc, Goethe and DTZ from A1 to B1 on your phone, bought in the App Store or on Google Play.' },
     web: {
       title: 'Web App',
-      sub: 'One web subscription opens every web exam, telc and Goethe together: Goethe B2 and C1 now; telc B2 and telc C1 as they are added. In your browser, no app needed.',
+      sub: 'One web subscription opens every web exam, telc and Goethe together: Goethe B2 and C1, telc B2 and C1. In your browser, no app needed.',
       freePer: 'with a free account', freeList: ['Exam 1: Lesen, Hören and Schreiben', 'Schreiben with automatic scoring against the official criteria (2 per day)', 'No time limit'], freeBtn: 'Start free',
       weekPer: 'per week · cancel anytime', weekList: ['All web exams, telc and Goethe', 'Sprechen exam simulation 2× per day', 'Schreiben scoring for all exams'],
       monthPer: 'per month · cancel anytime', monthList: ['All web exams, telc and Goethe', 'Sprechen exam simulation 3× per day', 'Schreiben scoring for all exams'],
@@ -223,13 +224,14 @@ export const en: Dict = {
       ctaText: "Four modules with the official timings. Lesen and Hören are scored at once; Schreiben and Sprechen are scored automatically against the official criteria, with feedback. Sprechen is a simulation of the pair exam, with a simulated examiner and exam partner.",
       startNoteTelc: "Free account. Exam 1 Leseverstehen, Sprachbausteine, Hörverstehen and Schriftlicher Ausdruck are free. No app needed.",
       ctaTextTelc: "Five parts with the official timings: Leseverstehen, Sprachbausteine, Hörverstehen, Schriftlicher Ausdruck and Mündlicher Ausdruck. The reading, grammar and listening tasks are scored at once; the letter and the oral exam are scored automatically against the official telc criteria, with feedback. The oral exam is a simulation of the pair exam, with a simulated examiner and exam partner.",
+      ctaTextTelcC1: "Five parts with the official timings: Leseverstehen, Sprachbausteine, Hörverstehen, Schriftlicher Ausdruck and Mündlicher Ausdruck. The reading, grammar and listening tasks are scored at once; the text and the oral exam are scored automatically against the official telc criteria, with feedback. The oral exam is a simulation of the pair exam, with a simulated examiner and exam partner.",
       priceTitle: "Web plans",
       week: "Week", month: "Month", perWeek: "per week", perMonth: "per month",
       limitWeek: "Sprechen exam simulation: 2 times per day; Schreiben scoring for all exams", limitMonth: "Sprechen exam simulation: 3 times per day; Schreiben scoring for all exams",
-      includes: ["All web exams, telc and Goethe: Goethe B2 and C1 now; telc B2 and telc C1 as they are added", "Automatic scoring of Schreiben and Sprechen against the official criteria, with feedback", "Cancel anytime"],
+      includes: ["All web exams, telc and Goethe: Goethe B2 and C1, telc B2 and C1", "Automatic scoring of Schreiben and Sprechen against the official criteria, with feedback", "Cancel anytime"],
       free: "Free with an account: Exam 1 Lesen, Hören and Schreiben (with automatic scoring, 2 Schreiben evaluations per day).",
       details: "Prices, renewal and cancellation",
-      faqApp: { q: "Does my app subscription work on the web?", a: "No. The web app and the mobile app are separate products with separate subscriptions. A subscription from the App Store or Google Play unlocks the exams in the app (A1–B1 and DTZ), not the web exams; a web subscription unlocks the web exams (Goethe B2 and C1; telc B2 and C1 as they are added), not the app." },
+      faqApp: { q: "Does my app subscription work on the web?", a: "No. The web app and the mobile app are separate products with separate subscriptions. A subscription from the App Store or Google Play unlocks the exams in the app (A1–B1 and DTZ), not the web exams; a web subscription unlocks the web exams (Goethe B2 and C1, telc B2 and C1), not the app." },
       faq: (e) => ({ q: `Can I practise ${e.short} online?`, a: `Yes. ${e.short} runs in your browser at germanexamprep.org/app/, so you need no app. With a free account you can take Exam 1 Lesen, Hören and Schreiben (with automatic scoring, 2 Schreiben evaluations per day). A web subscription ($25 per week or $40 per month, cancel anytime) unlocks every web exam, telc and Goethe, including the Sprechen exam simulation.` }),
     },
   },
@@ -616,6 +618,59 @@ export const en: Dict = {
       faq: [
         { q: "Can I retake only the part I failed?", a: "Yes. If you pass the written or the oral exam, you can usually retake the other one on its own within a deadline. Your test centre can tell you the exact conditions." },
         { q: "Is telc B2 accepted for work in Germany?", a: "Many employers and professional bodies accept telc Deutsch B2, and for some recognised professions (for example in nursing) a B2 certificate is required. Check with the institution which certificates it accepts." },
+      ],
+    },
+    'telc-c1': {
+      title: "telc C1 Exam: Structure, Scoring & Online Mock Test 2026",
+      description: "telc Deutsch C1 explained: a 200-minute written exam and a 16-minute oral exam after 20 minutes of preparation. Pass with 99 of 166 written, 29 of 48 oral and 128 of 214 points in total. Practise online.",
+      h1: "telc C1 exam: structure, scoring and online practice",
+      lede: "telc Deutsch C1 shows that you can understand demanding texts and lectures, write a well-argued text, and present, summarise and discuss complex topics. Practise every part in your browser, including a simulated oral exam with a partner.",
+      purpose: "C1 is asked for by many universities for degree programmes taught in German and by employers for jobs with high language demands. You must pass both the written and the oral exam.",
+      modules: {
+        lesen: {
+          summary: "Three reading parts with 24 tasks, in one 90-minute block with the Sprachbausteine. In the web exam the listening part follows straight away, without a break.",
+          teile: [
+            "Textrekonstruktion: six sentences are missing from a longer text; choose the right one for each gap, out of eight.",
+            "Selektives Verstehen: match six statements to the short texts they refer to.",
+            "Detailverstehen: read a long text and decide for eleven statements whether the text says the same (+), the opposite (−) or nothing about it (x); then choose the best heading for the whole text.",
+          ],
+        },
+        sprachbausteine: {
+          summary: "Grammar and vocabulary in context: one text with 22 gaps.",
+          teile: [
+            "A text with 22 gaps. For each gap you choose the right word out of four (a, b, c or d).",
+          ],
+        },
+        hoeren: {
+          summary: "Short statements, an interview and a lecture: 28 tasks in about 40 minutes, including notes you write in your own words.",
+          teile: [
+            "Globalverstehen: eight short statements; match each speaker to the right summary, out of ten.",
+            "Detailverstehen: an interview or radio programme with ten questions (a, b or c).",
+            "Selektives Verstehen: a lecture; complete ten notes in your own words.",
+          ],
+        },
+        schreiben: {
+          summary: "One argumentative text of about 350 words in 70 minutes: choose one of two topics (for example a reader’s contribution or a statement), weigh up the arguments and give your own position.",
+        },
+        sprechen: {
+          summary: "A pair exam of about 16 minutes after 20 minutes of preparation. In the web exam it is simulated: the examiner and your exam partner are simulated, with synthetic voices.",
+          teile: [
+            "Präsentation: you give a short talk on one of two topics; your partner sums it up and asks you questions.",
+            "Zusammenfassung: you listen to your partner’s talk, sum up the main points and ask a question.",
+            "Diskussion: you discuss a pointed statement with your partner, give reasons and examples and react to their arguments.",
+          ],
+        },
+      },
+      scoring: "Written and oral exams are scored separately: you need 99 of 166 written points (Leseverstehen 48, Sprachbausteine 22, Hörverstehen 48, Schriftlicher Ausdruck 48) and 29 of 48 oral points (the content of Teil 1A, 1B and 2 plus four language criteria). Together that is at least 128 of 214. The grade comes from the total: sehr gut from 193, gut from 172, befriedigend from 151, ausreichend from 128.",
+      tips: [
+        { t: "Keep time for the long text", d: "Leseverstehen and Sprachbausteine share 90 minutes. Teil 3 with its long text and twelve tasks takes the longest; keep about 15 minutes for the 22 Sprachbausteine gaps." },
+        { t: "Key words, not sentences", d: "In Hörverstehen Teil 3 you complete notes about a lecture. Short key words in your own words are enough; what counts is that the content is right." },
+        { t: "Plan your argument", d: "Choose the topic you have most to say about. Collect arguments for and against first, then structure your text: introduction, arguments with examples, your own position. Aim for about 350 words." },
+        { t: "Summarise, then ask", d: "In Teil 1B you are scored on how you sum up your partner’s talk. Note the main points while you listen, put them in your own words and ask one real question." },
+      ],
+      faq: [
+        { q: "Is telc C1 enough to study in Germany?", a: "It depends: many universities ask for telc Deutsch C1 Hochschule (a separate exam for university admission) or an equivalent certificate. Check with the admissions office which certificates it accepts." },
+        { q: "Can I retake only the part I failed?", a: "Yes. If you pass the written or the oral exam, you can usually retake the other one on its own within a deadline. Your test centre can tell you the exact conditions." },
       ],
     },
     'goethe-c1': {

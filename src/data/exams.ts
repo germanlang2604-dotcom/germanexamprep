@@ -1,6 +1,6 @@
 // Exam facts, language-independent. Checked against the published formats of
 // telc, the Goethe-Institut and g.a.s.t./BAMF (DTZ) in September 2026
-// (Goethe B2 and C1, telc B2: December 2026; Goethe C1 in the format valid since 2024).
+// (Goethe B2 and C1, telc B2 and C1: December 2026; Goethe C1 in the format valid since 2024).
 // Everything a page says about minutes, parts and points comes from here.
 
 import type { ExamId } from './site';
@@ -10,7 +10,7 @@ export type Family = 'telc' | 'dtz' | 'goethe';
 export type ModuleKey = 'hoeren' | 'lesen' | 'sprachbausteine' | 'schreiben' | 'sprechen';
 
 /** How a module's sections are counted: Teile, Aufgaben, one letter, or one task out of two. */
-export type Unit = 'parts' | 'tasks' | 'letter' | 'choice';
+export type Unit = 'parts' | 'tasks' | 'letter' | 'choice' | 'theme';
 
 export interface Module {
   key: ModuleKey;
@@ -25,6 +25,8 @@ export interface Module {
   approx?: boolean;
   /** Lesen and Schreiben (telc A2) or Leseverstehen and Sprachbausteine (telc B1) share one time block. */
   sharedWith?: ModuleKey;
+  /** Part labels when they are not Teil 1, 2, 3 (telc C1 Sprechen: 1A, 1B, 2). */
+  labels?: string[];
   points?: number;
   /** Rated as a level instead of points (DTZ Sprechen). */
   level?: 'B1';
@@ -169,6 +171,28 @@ export const EXAMS: Record<ExamId, Exam> = {
       ruleDe: 'Bestanden ab 135 von 225 (schriftlich) und 45 von 75 (mündlich)',
     },
   },
+  'telc-c1': {
+    id: 'telc-c1', family: 'telc', level: 'C1', web: true,
+    name: 'telc Deutsch C1', short: 'telc C1',
+    modules: [
+      { key: 'lesen', de: 'Leseverstehen', count: 3, unit: 'parts', items: 24, minutes: 90, sharedWith: 'sprachbausteine', points: 48 },
+      { key: 'sprachbausteine', de: 'Sprachbausteine', count: 1, unit: 'parts', items: 22, minutes: 90, sharedWith: 'lesen', points: 22 },
+      { key: 'hoeren', de: 'Hörverstehen', count: 3, unit: 'parts', items: 28, minutes: 40, approx: true, points: 48 },
+      { key: 'schreiben', de: 'Schriftlicher Ausdruck', count: 1, unit: 'theme', minutes: 70, points: 48 },
+      { key: 'sprechen', de: 'Mündlicher Ausdruck', count: 3, unit: 'parts', labels: ['Teil 1A', 'Teil 1B', 'Teil 2'], minutes: 16, approx: true, oral: true, prep: 20, format: 'pair', points: 48 },
+    ],
+    written: 200, oral: 16,
+    scoring: {
+      kind: 'parts',
+      rows: [
+        { label: 'written', de: 'Schriftlich', max: 166, pass: 99, sub: [['Leseverstehen', 48], ['Sprachbausteine', 22], ['Hörverstehen', 48], ['Schriftlicher Ausdruck', 48]] },
+        { label: 'oral', de: 'Mündlich', max: 48, pass: 29, sub: [['Teil 1A', 6], ['Teil 1B', 4], ['Teil 2', 6], ['Sprache (4 Kriterien)', 32]] },
+        { label: 'total', de: 'Gesamt', max: 214, pass: 128 },
+      ],
+      chips: [{ t: 'writtenOral', w: 166, o: 48 }, { t: 'sixtyEach' }],
+      ruleDe: 'Bestanden ab 99 von 166 (schriftlich), 29 von 48 (mündlich) und 128 von 214',
+    },
+  },
   dtz: {
     id: 'dtz', family: 'dtz', level: 'A2–B1',
     name: 'Deutsch-Test für Zuwanderer (DTZ)', short: 'DTZ',
@@ -294,15 +318,13 @@ export const EXAMS: Record<ExamId, Exam> = {
 };
 
 /** Levels in the web app without a guide page here yet: the card opens the web app. */
-export const WEB_ONLY_LEVELS: Partial<Record<Family, { level: 'B2' | 'C1'; name: string }[]>> = {
-  telc: [{ level: 'C1', name: 'telc Deutsch C1' }],
-};
+export const WEB_ONLY_LEVELS: Partial<Record<Family, { level: 'B2' | 'C1'; name: string }[]>> = {};
 /** Levels shown with a "NEW" label (telc B2 and C1, launched December 2026). */
 export const NEW_LEVELS: Partial<Record<Family, string[]>> = { telc: ['B2', 'C1'] };
 export const isNewLevel = (f: Family, level: string) => (NEW_LEVELS[f] ?? []).includes(level);
 
 export const FAMILIES: Record<Family, { name: string; levels: ExamId[] }> = {
-  telc: { name: 'telc', levels: ['telc-a1', 'telc-a2', 'telc-b1', 'telc-b2'] },
+  telc: { name: 'telc', levels: ['telc-a1', 'telc-a2', 'telc-b1', 'telc-b2', 'telc-c1'] },
   dtz: { name: 'DTZ', levels: ['dtz'] },
   goethe: { name: 'Goethe', levels: ['goethe-a1', 'goethe-a2', 'goethe-b1', 'goethe-b2', 'goethe-c1'] },
 };
