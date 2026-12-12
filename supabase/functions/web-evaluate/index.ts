@@ -18,6 +18,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { evaluateSchreiben, MODEL } from './grader.js';
 import { AUDIO_MODEL, evaluateSprechen } from './sprechen_grader.js';
 import { evaluateTelcSchreiben } from './telc_schreiben.js';
+import { evaluateTelcC1Schreiben } from './telc_c1_schreiben.js';
 import { evaluateTelcSprechen } from './telc_sprechen.js';
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
@@ -134,8 +135,9 @@ Deno.serve(async (req) => {
   if (body.calibrate) {
     try {
       // deno-lint-ignore no-explicit-any
-      const r = (body.calibrate.content as any)?.provider === 'telc'
-        ? await evaluateTelcSchreiben({ ...body.calibrate, callModel })
+      const c = body.calibrate.content as any;
+      const r = c?.provider === 'telc'
+        ? await (c?.level === 'c1' ? evaluateTelcC1Schreiben : evaluateTelcSchreiben)({ ...body.calibrate, callModel })
         : await evaluateSchreiben({ ...body.calibrate, callModel });
       return reply(200, { ...r, usage: usageSummary(r.log) });
     } catch (e) {
@@ -175,9 +177,10 @@ Deno.serve(async (req) => {
 
   const run = async () => {
     try {
-      // telc: one text on the task the candidate chose (answers.task "A"/"B").
+      // telc: one text on the task the candidate chose (answers.task: B2 "A"/"B", C1 "1"/"2").
+      const telcEval = mod.content?.level === 'c1' ? evaluateTelcC1Schreiben : evaluateTelcSchreiben;
       const r = mod.content?.provider === 'telc'
-        ? await evaluateTelcSchreiben({ content: mod.content, solutions: sol.solutions, texts: attempt.texts ?? {}, choice: attempt.answers?.task, callModel })
+        ? await telcEval({ content: mod.content, solutions: sol.solutions, texts: attempt.texts ?? {}, choice: attempt.answers?.task, callModel })
         : await evaluateSchreiben({ content: mod.content, solutions: sol.solutions, texts: attempt.texts ?? {}, callModel });
       await admin.from('web_attempts').update({
         status: 'scored', score: r.score, raw_score: r.criteria.evaluations.reduce((s: number, x: number) => s + x, 0) / r.criteria.evaluations.length,
