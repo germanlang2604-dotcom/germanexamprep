@@ -343,6 +343,7 @@ class SprechenFlow extends ChangeNotifier {
 
   /// Runs the exam from the first unfinished stage to the end.
   Future<void> run() async {
+    if (content.telc) return _runTelc();
     try {
       final p = content.partner;
       // Teil 1 (with the introduction); after a reload in Teil 2 it is over.
@@ -369,12 +370,108 @@ class SprechenFlow extends ChangeNotifier {
     }
   }
 
+  // ------------------------------------------------------------ telc B2
+  // Kennenlernen → Teil 1 Über Erfahrungen sprechen (A tells, P asks two
+  // questions; P tells its own story, A asks two questions) → Teil 2
+  // Diskussion (P starts) → Teil 3 Gemeinsam etwas planen (A starts) → end.
+  // Sections: 1 Kennenlernen + Teil 1, 2 Diskussion, 3 Planen.
+
+  Future<void> _runTelc() async {
+    try {
+      final steps = <int, Future<void> Function()>{1: _telcTeil1, 2: _telcTeil2, 3: _telcTeil3};
+      for (final n in [1, 2, 3]) {
+        section = n;
+        _notify();
+        if (_skipTo > n || _telcDone(n)) continue;
+        try {
+          await steps[n]!();
+        } on _Skip {
+          _afterSkip();
+        }
+      }
+      if (_skipTo < 4) await _lines(['end']);
+      await _submit();
+    } on _Stopped {
+      // disposed
+    }
+  }
+
+  /// After a reload: a section whose next section has begun is over.
+  bool _telcDone(int n) => switch (n) {
+        1 => _has('d_p1') || _has('d_a1'),
+        2 => _has('pl_a1'),
+        _ => false,
+      };
+
+  Future<void> _telcTeil1() async {
+    final p = content.partner;
+    if (!_has('k_a')) {
+      await _lines(['start']);
+      await _userTurn('k_a', 60);
+    }
+    if (!_has('k_a2')) {
+      await _ai('k_p', 'P');
+      await _userTurn('k_a2', 45);
+    }
+    if (!_has('e_a_talk')) {
+      await _lines(['t1A']);
+      await _userTurn('e_a_talk', content.talkSec + 30);
+    }
+    if (!_has('e_a_ans1')) {
+      if (!_has('e_p_q1')) await _lines(['t1Questions']);
+      await _ai('e_p_q1', 'P');
+      await _userTurn('e_a_ans1', content.questionSec);
+    }
+    if (!_has('e_a_ans2')) {
+      await _ai('e_p_q2', 'P');
+      await _userTurn('e_a_ans2', content.questionSec);
+    }
+    if (!_has('e_a_q1')) {
+      await _lines(['t1B']);
+      await _say(Utterance.asset(p.presentationAudio, 'Erfahrungen: ${p.topic.title}'), listening: true);
+      await _lines(['t1AQuestions']);
+      await _userTurn('e_a_q1', 45);
+    }
+    if (!_has('e_a_q2')) {
+      await _ai('e_p_ans1', 'P');
+      await _userTurn('e_a_q2', 45);
+    }
+    if (!_has('e_p_ans2')) await _ai('e_p_ans2', 'P');
+  }
+
+  Future<void> _telcTeil2() async {
+    if (!_has('d_a1')) {
+      if (!_has('d_p1')) await _lines(['t2']);
+      await _ai('d_p1', 'P');
+      await _userTurn('d_a1', content.turnSec);
+    }
+    for (var n = 2; n <= 4; n++) {
+      if (_has('d_a$n')) continue;
+      await _ai('d_p$n', 'P');
+      await _userTurn('d_a$n', content.turnSec);
+    }
+    if (!_has('d_p5')) await _ai('d_p5', 'P');
+  }
+
+  Future<void> _telcTeil3() async {
+    if (!_has('pl_a1')) {
+      await _lines(['t3']);
+      await _userTurn('pl_a1', content.turnSec);
+    }
+    for (var n = 2; n <= 4; n++) {
+      if (_has('pl_a$n')) continue;
+      await _ai('pl_p${n - 1}', 'P');
+      await _userTurn('pl_a$n', content.turnSec);
+    }
+    if (!_has('pl_p4')) await _ai('pl_p4', 'P');
+  }
+
   void _afterSkip() {
     _cut = Completer<void>();
     speaker = null;
     subtitle = null;
     stage = null;
-    log.add('skip to ${_skipTo == 2 ? 'Teil 2' : 'end'}');
+    log.add('skip to ${content.telc ? (_skipTo <= 3 ? 'Teil $_skipTo' : 'end') : _skipTo == 2 ? 'Teil 2' : 'end'}');
   }
 
   /// For tests: "skip to Teil 2", "skip to end".
@@ -606,10 +703,10 @@ class SprechenFlow extends ChangeNotifier {
 
   Future<void> _snippets(String stageId, Recording rec) async {
     try {
-      if (stageId == 't1_vortrag') {
+      if (stageId == 't1_vortrag' || stageId == 'e_a_talk') {
         await ports.snippet('Vortrag Anfang', 0, 20);
         if (rec.sec > 45) await ports.snippet('Vortrag Mitte', rec.sec / 2 - 10, 20);
-      } else if (stageId.startsWith('t2_a') && rec.sec > _bestT2Snippet && _bestT2Snippet < 20) {
+      } else if ((stageId.startsWith('t2_a') || stageId.startsWith('d_a')) && rec.sec > _bestT2Snippet && _bestT2Snippet < 20) {
         _bestT2Snippet = rec.sec;
         await ports.snippet('Diskussion', 0, 20);
       }

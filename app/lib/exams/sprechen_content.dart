@@ -6,9 +6,10 @@
 class SprechenTopic {
   SprechenTopic(Map j)
       : key = j['key'] as String,
-        title = j['title'] as String? ?? '',
+        // telc: "text" and "cues" instead of "title" and "bullets".
+        title = (j['title'] ?? j['text']) as String? ?? '',
         input = j['input'] as String? ?? '',
-        bullets = [for (final b in (j['bullets'] as List? ?? const [])) b as String];
+        bullets = [for (final b in ((j['bullets'] ?? j['cues']) as List? ?? const [])) b as String];
   final String key;
   final String title;
 
@@ -24,7 +25,7 @@ class SprechenPartner {
         female = j['female'] != false,
         intro = j['intro'] as String? ?? '',
         introAudio = j['introAudio'] as String? ?? 'sprechen_partner_intro.m4a',
-        presentationAudio = j['presentationAudio'] as String? ?? 'sprechen_teil1_partner.m4a',
+        presentationAudio = (j['presentationAudio'] ?? j['talkAudio']) as String? ?? 'sprechen_teil1_partner.m4a',
         topic = SprechenTopic({'key': 'partner', ...(j['topic'] as Map? ?? const {})});
   final String name;
   final String voice;
@@ -52,7 +53,13 @@ class PrueferLine {
 }
 
 class SprechenContent {
-  SprechenContent(Map<String, dynamic> j)
+  SprechenContent(Map<String, dynamic> j) : this._(j, j['provider'] == 'telc');
+
+  // telc: parts are Kennenlernen (0), Teil 1 (1), Diskussion (2), Planen (3);
+  // Goethe: Teil 1 (0), Teil 2 (1).
+  SprechenContent._(Map<String, dynamic> j, bool telc) : this.__(j, telc, telc ? 1 : 0, telc ? 2 : 1);
+
+  SprechenContent.__(Map<String, dynamic> j, this.telc, int t1, int t2)
       : prepSec = (j['prepSec'] as num?)?.toInt() ?? 900,
         mediaBase = j['mediaBase'] as String? ?? '',
         mediaPath = j['mediaPath'] as String? ?? '',
@@ -61,23 +68,39 @@ class SprechenContent {
           for (final e in ((j['pruefer'] as Map?)?['lines'] as Map? ?? const {}).entries)
             e.key as String: PrueferLine(e.key as String, e.value as Map),
         },
-        topics = [for (final t in (_part(j, 0)['topics'] as List? ?? const [])) SprechenTopic(t as Map)],
-        partner = SprechenPartner(_part(j, 0)['partner'] as Map? ?? const {}),
-        talkSec = (_part(j, 0)['talkSec'] as num?)?.toInt() ?? 240,
-        questionSec = (_part(j, 0)['questionSec'] as num?)?.toInt() ?? 60,
-        question = _part(j, 1)['question'] as String? ?? '',
-        stichpunkte = [for (final s in (_part(j, 1)['stichpunkte'] as List? ?? const [])) s as String],
-        questionAudio = _part(j, 1)['questionAudio'] as String? ?? 'sprechen_teil2_frage.m4a',
-        turnSec = (_part(j, 1)['turnSec'] as num?)?.toInt() ?? 60,
-        closeSec = (_part(j, 1)['closeSec'] as num?)?.toInt() ?? 45,
-        minTurns = (_part(j, 1)['minTurns'] as num?)?.toInt() ?? 4,
-        maxTurns = (_part(j, 1)['maxTurns'] as num?)?.toInt() ?? 6,
-        maxSec = (_part(j, 1)['maxSec'] as num?)?.toInt() ?? 255,
-        teil2Situation = _part(j, 1)['situation'] as String? ?? '',
-        teil2Input = {
-          for (final e in ((_part(j, 1)['input'] as Map?) ?? const {}).entries) '${e.key}': '${e.value ?? ''}',
-        },
-        agree = _part(j, 1)['agree'] == true;
+        topics = [for (final t in (_part(j, t1)['topics'] as List? ?? const [])) SprechenTopic(t as Map)],
+        partner = SprechenPartner(_part(j, t1)['partner'] as Map? ?? const {}),
+        talkSec = (_part(j, t1)['talkSec'] as num?)?.toInt() ?? 240,
+        questionSec = (_part(j, t1)['questionSec'] as num?)?.toInt() ?? 60,
+        question = (telc ? _part(j, t2)['headline'] : _part(j, t2)['question']) as String? ?? '',
+        stichpunkte = [for (final s in (_part(j, t2)['stichpunkte'] as List? ?? const [])) s as String],
+        questionAudio = _part(j, t2)['questionAudio'] as String? ?? 'sprechen_teil2_frage.m4a',
+        turnSec = (_part(j, t2)['turnSec'] as num?)?.toInt() ?? 60,
+        closeSec = (_part(j, t2)['closeSec'] as num?)?.toInt() ?? 45,
+        minTurns = (_part(j, t2)['minTurns'] as num?)?.toInt() ?? 4,
+        maxTurns = (_part(j, t2)['maxTurns'] as num?)?.toInt() ?? 6,
+        maxSec = (_part(j, t2)['maxSec'] as num?)?.toInt() ?? 255,
+        teil2Situation = (_part(j, t2)['situation'] ?? (telc ? _part(j, t2)['rubric'] : null)) as String? ?? '',
+        teil2Input = telc
+            ? {
+                'headline': '${_part(j, t2)['headline'] ?? ''}',
+                'subheadline': '${_part(j, t2)['subheadline'] ?? ''}',
+                'text': '${_part(j, t2)['text'] ?? ''}',
+              }
+            : {for (final e in ((_part(j, t2)['input'] as Map?) ?? const {}).entries) '${e.key}': '${e.value ?? ''}'},
+        agree = _part(j, t2)['agree'] == true,
+        kennenlernen = telc ? _part(j, 0)['rubric'] as String? ?? '' : '',
+        teil1Rubric = telc ? _part(j, 1)['rubric'] as String? ?? '' : '',
+        planningTitle = telc ? _part(j, 3)['title'] as String? ?? '' : '',
+        planningTask = telc ? _part(j, 3)['task'] as String? ?? '' : '';
+
+  /// telc Deutsch B2: Kennenlernen, Teil 1 Über Erfahrungen sprechen, Teil 2
+  /// Diskussion (the partner starts), Teil 3 Gemeinsam etwas planen.
+  final bool telc;
+  final String kennenlernen;
+  final String teil1Rubric;
+  final String planningTitle;
+  final String planningTask;
 
   static Map _part(Map j, int i) {
     final parts = j['parts'] as List? ?? const [];
