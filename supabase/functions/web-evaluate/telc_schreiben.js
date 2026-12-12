@@ -133,6 +133,9 @@ const str = (v) => typeof v === 'string' && v.trim().length > 0;
 export function validateTelcGrader(json, ownAllowed = false) {
   const errs = [];
   if (!json || typeof json !== 'object') return ['not an object'];
+  // No own aspect in the text: the model often leaves the key out (seen live
+  // with every text that keeps to the four Leitpunkte). That is "fehlt".
+  if (ownAllowed && json.eigenerAspekt == null) json.eigenerAspekt = { bewertung: 'fehlt', zitat: '' };
   if (ownAllowed) {
     const o = json.eigenerAspekt;
     if (!o || !Object.prototype.hasOwnProperty.call(POINT_VALUE, o.bewertung) || typeof o.zitat !== 'string') errs.push('eigenerAspekt needs bewertung and zitat');
@@ -170,7 +173,7 @@ III "III" Formale Richtigkeit: Wortschatz, Grammatik, Rechtschreibung und Zeiche
 
 Weitere Angaben:
 - "leitpunkte": für JEDEN der vier Leitpunkte "angemessen", "teilweise" oder "fehlt", geprüft gegen die angegebene Erwartung; "zitat" = kurze wörtliche Stelle aus dem Text (leer, wenn der Punkt fehlt).
-- "eigenerAspekt": nur wenn die Aufgabe "einen weiteren Aspekt Ihrer Wahl" erlaubt: ein zusätzlicher, zur Situation passender Inhalt, der keiner der vier Leitpunkte ist – "angemessen", "teilweise" oder "fehlt", mit "zitat" (leer, wenn es keinen gibt). Sonst lässt du "eigenerAspekt" weg.
+- "eigenerAspekt": nur wenn die Aufgabe "einen weiteren Aspekt Ihrer Wahl" erlaubt: ein zusätzlicher, zur Situation passender Inhalt, der keiner der vier Leitpunkte ist – "angemessen", "teilweise" oder "fehlt", mit "zitat" (leer, wenn es keinen gibt). Ist er erlaubt, gibst du "eigenerAspekt" immer an, auch wenn es keinen gibt: {"bewertung": "fehlt", "zitat": ""}. Sonst lässt du "eigenerAspekt" weg.
 - "situierungVerfehlt": true, wenn der Text die Situation verfehlt (siehe die Beispiele unter "Situierung verfehlt", z. B. falscher Adressat, andere Textsorte, Rolle nicht eingehalten), sonst false.
 - "themaVerfehlt": true, wenn der Text das Thema insgesamt verfehlt, sonst false.
 - "sprache": "deutsch", "überwiegend nicht deutsch" oder "unsinnig".
