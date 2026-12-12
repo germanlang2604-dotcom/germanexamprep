@@ -98,7 +98,8 @@ Deno.serve(async (req) => {
   const { data: hasAccess } = await admin.rpc('web_has_access', {
     p_user_id: user.id, p_provider: mod?.provider, p_level: mod?.level,
   });
-  if (!mod || !mod.published || gate?.allowed !== true || !(mod.is_free || hasAccess === true)) {
+  // Not published yet: testers only (tester preview).
+  if (!mod || !(mod.published || gate?.tester === true) || gate?.allowed !== true || !(mod.is_free || hasAccess === true)) {
     return reply(403, { error: 'no_access' }, cors);
   }
   if (mod.module === 'schreiben') return submitSchreiben(admin, user.id, attempt, mod, body, cors, Boolean(retrying));
