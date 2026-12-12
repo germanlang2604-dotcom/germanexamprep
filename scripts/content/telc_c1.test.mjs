@@ -305,3 +305,11 @@ test('Sprechen: the candidate may have sheet B or C; questions to the candidate 
   s.teil1A.partner.sheet = 'C';
   assert.match(conv(s, 'sprechen').errors.join('\n'), /not the candidate's sheet/);
 });
+
+test('Lesen Teil 1: a distractor may tempt into more than one gap', () => {
+  const s = c1Lesen();
+  s.teil1.distractors.e.lureGap = '1 (ve 2)';
+  assert.deepEqual(conv(s, 'lesen').errors, []);
+  s.teil1.distractors.e.lureGap = '9';
+  assert.match(conv(s, 'lesen').errors.join('\n'), /lureGap "9" is not a gap/);
+});
