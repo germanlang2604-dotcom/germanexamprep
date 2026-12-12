@@ -20,6 +20,12 @@ export type ExamId = (typeof EXAM_IDS)[number];
 /** Exams taken in the browser (germanexamprep.org/app/), not in the mobile app. */
 export const WEB_EXAMS: readonly ExamId[] = ['telc-b2', 'telc-c1', 'goethe-b2', 'goethe-c1'];
 export const isWeb = (id: ExamId) => WEB_EXAMS.includes(id);
+/**
+ * Cloudflare Web Analytics (cookieless). The site is not proxied through
+ * Cloudflare, so the beacon is loaded by /analytics.js on the site and in the
+ * web app. The token is public (it is in every page); empty = no beacon.
+ */
+export const CF_ANALYTICS_TOKEN = '';
 /** The web app (sign-in and sign-up). */
 export const WEB_APP = 'https://germanexamprep.org/app/';
 /** Web subscription prices in US dollars (Creem; Paddle can be switched back on). */

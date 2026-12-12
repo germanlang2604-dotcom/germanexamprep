@@ -42,7 +42,10 @@ Deno.serve(async (req) => {
 
   const { data: cfg } = await admin.from('web_config').select('value').eq('key', 'payment_provider').maybeSingle();
   const provider = cfg?.value === 'paddle' ? 'paddle' : 'creem';
-  if (provider === 'paddle') return reply(200, { provider }, cors);
+  // Funnel measurement (web_events, no personal data): never blocks the checkout.
+  const tracked = () => admin.from('web_events').insert({ event: 'checkout_start', user_id: user.id, props: { provider, plan } })
+    .then(() => {}, () => {});
+  if (provider === 'paddle') { await tracked(); return reply(200, { provider }, cors); }
 
   const key = Deno.env.get('CREEM_API_KEY');
   const productId = Deno.env.get(plan === 'monthly' ? 'CREEM_PRODUCT_MONTHLY' : 'CREEM_PRODUCT_WEEKLY');
@@ -59,5 +62,6 @@ Deno.serve(async (req) => {
   if (!r.ok || typeof url !== 'string' || !url.startsWith('https://')) {
     return reply(502, { error: 'checkout_failed', status: r.status }, cors);
   }
+  await tracked();
   return reply(200, { provider, url }, cors);
 });

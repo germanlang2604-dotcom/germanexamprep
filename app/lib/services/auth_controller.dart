@@ -8,6 +8,7 @@ import '../exams/exam_repository.dart';
 import '../exams/exam_run.dart';
 import '../web/browser.dart';
 import 'auth_errors.dart';
+import 'track.dart' as funnel;
 
 /// Whether the signed-in user may use the panel (the app's launch gate).
 enum AccessStatus { unknown, loading, allowed, comingSoon, error }
@@ -25,7 +26,11 @@ class AuthController extends ChangeNotifier {
       onError: (_) {},
     );
     if (isSignedIn && isEmailConfirmed) unawaited(refreshAccess());
+    funnel.trackAppOpen(_client);
   }
+
+  /// Funnel measurement (see services/track.dart); never blocks.
+  void track(String event, [Map<String, Object> props = const {}]) => funnel.track(_client, event, props);
 
   final SupabaseClient _client;
 
@@ -126,6 +131,7 @@ class AuthController extends ChangeNotifier {
       throw const AuthException(alreadyRegistered, code: 'user_already_exists');
     }
     pendingEmail = email;
+    track('signup');
     if (res.session != null && isEmailConfirmed) return SignUpOutcome.signedIn;
     return SignUpOutcome.verifyEmail;
   }

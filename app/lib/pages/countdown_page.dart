@@ -16,6 +16,7 @@ import 'hoeren_page.dart';
 import '../mobile/layout.dart';
 import '../router.dart';
 import '../theme.dart' show serif;
+import '../services/track.dart' show currentAppPath;
 import '../widgets/app_scope.dart';
 import '../widgets/gate.dart';
 
@@ -71,6 +72,7 @@ class _CountdownState extends State<_Countdown> {
       setState(() => _state = s);
       if (s is ModuleLocked && auth.run != null && widget.ref.module != 'lesen') {
         // The free version (Lesen, Hören and Schreiben) is over.
+        auth.track('paywall_view', {'path': currentAppPath(), 'source': 'free_end'});
         setState(() => _freeEnd = true);
         return;
       }
