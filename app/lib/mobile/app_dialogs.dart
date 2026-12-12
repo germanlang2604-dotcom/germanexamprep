@@ -6,6 +6,8 @@ import 'checkout.dart';
 import '../theme.dart' show serif;
 import '../web/browser.dart';
 import 'goethe_widgets.dart';
+import '../services/track.dart' show currentAppPath;
+import '../widgets/app_scope.dart';
 
 /// "In our mobile app": A1–B1 and DTZ live in the mobile app. Same dialog
 /// style as the mobile app's AlertDialogs (paper, serif title).
@@ -97,7 +99,9 @@ class _StoreButton extends StatelessWidget {
 /// Web access (one product, all telc and Goethe B2/C1 exams). Payments come
 /// in phase 7; until then the sheet only explains. Layout of the mobile
 /// paywall sheet (rounded top, handle, gradient plan tiles).
-Future<void> showWebAccessSheet(BuildContext context) => showModalBottomSheet<void>(
+Future<void> showWebAccessSheet(BuildContext context) {
+  AppScope.read(context).track('paywall_view', {'path': currentAppPath()});
+  return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -105,6 +109,7 @@ Future<void> showWebAccessSheet(BuildContext context) => showModalBottomSheet<vo
       constraints: const BoxConstraints(maxWidth: 560),
       builder: (ctx) => const WebAccessPanel(sheet: true),
     );
+}
 
 class WebAccessPanel extends StatelessWidget {
   const WebAccessPanel({super.key, this.sheet = false, this.lead});

@@ -111,7 +111,7 @@ const en: Record<LegalId, LegalDoc> = {
     blocks: [
       { h: 'Controller', p: [`${OPERATOR}, trading as ${TRADING}, ${ADDRESS_LINE}. Email: ${mail}.`] },
       { h: 'Website', p: [
-        'The website is hosted on GitHub Pages (GitHub, Inc.), which processes your IP address and technical request data to deliver the pages. Fonts are loaded from Google Fonts (Google). We use no analytics or advertising cookies.',
+        'The website is hosted on GitHub Pages (GitHub, Inc.), which processes your IP address and technical request data to deliver the pages. Fonts are loaded from Google Fonts (Google). We use no analytics or advertising cookies. To count visits we use Cloudflare Web Analytics, which sets no cookies, does not track you across sites and gives us only aggregated figures (pages, referring sites, countries, devices).',
       ] },
       { h: 'Web exams: what we store', ul: [
         'Account: your email address and a securely hashed password.',
@@ -119,6 +119,7 @@ const en: Record<LegalId, LegalDoc> = {
         'Schreiben: the texts you write, with their evaluation.',
         'Sprechen: the written transcript of what you said, the partner’s and examiner’s turns, and the evaluation.',
         'Usage counters for the daily limits, and your subscription status (from Creem).',
+        'Usage steps to improve the service (for example: an exam was started, a plan page was shown, a checkout was opened), linked to your account id only, without your email address or IP address.',
       ] },
       { h: 'Your texts and transcripts are private', p: [
         'Your written texts and Sprechen transcripts are stored in your account and shown only to you. We do not publish or sell them and do not use them to train AI models. We look at them only when needed to help you, to fix errors or when the law requires it.',
@@ -136,7 +137,7 @@ const en: Record<LegalId, LegalDoc> = {
         'We process your data to provide the service you signed up for (Art. 6(1)(b) GDPR), to keep it secure and prevent abuse (Art. 6(1)(f) GDPR) and to meet legal obligations such as tax records kept by Creem (Art. 6(1)(c) GDPR). Some providers are outside the EU (USA); transfers rely on the EU–US Data Privacy Framework or standard contractual clauses.',
       ] },
       { h: 'How long we keep data', p: [
-        'We keep your account data, attempts, texts and transcripts until you delete your account. When the account is deleted, all of them are deleted with it. Creem keeps payment records as required by tax law.',
+        'We keep your account data, attempts, texts and transcripts until you delete your account. When the account is deleted, all of them are deleted with it; the usage steps stay only as anonymous counts, no longer linked to you. Creem keeps payment records as required by tax law.',
       ] },
       { h: 'Your rights', p: [
         `You can ask for access, correction, deletion, restriction, data portability and object to processing. To delete your account or use your rights, write to ${mail}. You can also complain to a data protection authority.`,
@@ -278,7 +279,7 @@ const de: Record<LegalId, LegalDoc> = {
     blocks: [
       { h: 'Verantwortlicher', p: [`${OPERATOR} (${TRADING}), ${ADDRESS_LINE}. E-Mail: ${mail}.`] },
       { h: 'Website', p: [
-        'Die Website wird bei GitHub Pages (GitHub, Inc.) gehostet; dabei werden Ihre IP-Adresse und technische Anfragedaten verarbeitet, um die Seiten auszuliefern. Schriften werden von Google Fonts (Google) geladen. Wir verwenden keine Analyse- oder Werbe-Cookies.',
+        'Die Website wird bei GitHub Pages (GitHub, Inc.) gehostet; dabei werden Ihre IP-Adresse und technische Anfragedaten verarbeitet, um die Seiten auszuliefern. Schriften werden von Google Fonts (Google) geladen. Wir verwenden keine Analyse- oder Werbe-Cookies. Um Besuche zu zählen, nutzen wir Cloudflare Web Analytics; es setzt keine Cookies, verfolgt Sie nicht über andere Websites und liefert uns nur zusammengefasste Zahlen (Seiten, verweisende Websites, Länder, Geräte).',
       ] },
       { h: 'Web-Prüfungen: was wir speichern', ul: [
         'Konto: Ihre E-Mail-Adresse und ein sicher gehashtes Passwort.',
@@ -286,6 +287,7 @@ const de: Record<LegalId, LegalDoc> = {
         'Schreiben: Ihre Texte mit ihrer Bewertung.',
         'Sprechen: das schriftliche Transkript Ihrer Beiträge, die Beiträge von Partnerin und Prüferin und die Bewertung.',
         'Nutzungszähler für die Tageslimits und Ihren Abo-Status (von Creem).',
+        'Nutzungsschritte zur Verbesserung des Dienstes (zum Beispiel: Prüfung gestartet, Tarifseite angezeigt, Checkout geöffnet), nur mit Ihrer Konto-ID verknüpft, ohne E-Mail-Adresse oder IP-Adresse.',
       ] },
       { h: 'Ihre Texte und Transkripte sind privat', p: [
         'Ihre Texte und Sprechen-Transkripte werden in Ihrem Konto gespeichert und nur Ihnen angezeigt. Wir veröffentlichen oder verkaufen sie nicht und nutzen sie nicht zum Training von KI-Modellen. Wir sehen sie nur ein, wenn es nötig ist, um Ihnen zu helfen, Fehler zu beheben, oder wenn das Gesetz es verlangt.',
@@ -303,7 +305,7 @@ const de: Record<LegalId, LegalDoc> = {
         'Wir verarbeiten Ihre Daten, um den von Ihnen gewählten Dienst zu erbringen (Art. 6 Abs. 1 lit. b DSGVO), um ihn sicher zu halten und Missbrauch zu verhindern (Art. 6 Abs. 1 lit. f DSGVO) und um gesetzliche Pflichten zu erfüllen, etwa steuerliche Aufzeichnungen bei Creem (Art. 6 Abs. 1 lit. c DSGVO). Einige Anbieter sitzen außerhalb der EU (USA); Übermittlungen stützen sich auf das EU-US Data Privacy Framework oder Standardvertragsklauseln.',
       ] },
       { h: 'Speicherdauer', p: [
-        'Wir speichern Kontodaten, Versuche, Texte und Transkripte, bis Sie Ihr Konto löschen. Mit dem Konto werden alle diese Daten gelöscht. Creem bewahrt Zahlungsbelege nach steuerrechtlichen Vorgaben auf.',
+        'Wir speichern Kontodaten, Versuche, Texte und Transkripte, bis Sie Ihr Konto löschen. Mit dem Konto werden alle diese Daten gelöscht; die Nutzungsschritte bleiben nur als anonyme Zählwerte, nicht mehr mit Ihnen verknüpft. Creem bewahrt Zahlungsbelege nach steuerrechtlichen Vorgaben auf.',
       ] },
       { h: 'Ihre Rechte', p: [
         `Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Um Ihr Konto zu löschen oder Ihre Rechte auszuüben, schreiben Sie an ${mail}. Sie können sich außerdem bei einer Datenschutzaufsichtsbehörde beschweren.`,
