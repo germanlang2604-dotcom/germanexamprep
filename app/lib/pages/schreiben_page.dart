@@ -554,9 +554,9 @@ class _SchreibenScreenState extends State<_SchreibenScreen> {
             if (t.adSlogan.isNotEmpty) Text(t.adSlogan, style: const TextStyle(fontSize: 13.5, fontStyle: FontStyle.italic, color: GoetheColors.inkSoft)),
             const SizedBox(height: 6),
             Text(t.adBody, style: const TextStyle(fontSize: 14, color: GoetheColors.ink, height: 1.45)),
-            if (t.adPrice.isNotEmpty || t.adEmail.isNotEmpty) ...[
+            if (t.adPrice.isNotEmpty || t.adEmail.isNotEmpty || t.adWeb.isNotEmpty) ...[
               const SizedBox(height: 6),
-              Text([t.adPrice, t.adEmail].where((x) => x.isNotEmpty).join(' · '),
+              Text([t.adPrice, t.adEmail, t.adWeb].where((x) => x.isNotEmpty).join(' · '),
                   style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: GoetheColors.inkSoft)),
             ],
           ]),

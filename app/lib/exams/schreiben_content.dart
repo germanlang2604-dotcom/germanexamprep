@@ -64,6 +64,7 @@ class SchreibenTask {
         adBody = (j['ad'] as Map?)?['body'] as String? ?? '',
         adPrice = (j['ad'] as Map?)?['price'] as String? ?? '',
         adEmail = (j['ad'] as Map?)?['email'] as String? ?? '',
+        adWeb = (j['ad'] as Map?)?['web'] as String? ?? '',
         task = j['task'] as String? ?? '',
         pointsRule = j['pointsRule'] as String? ?? '',
         points = [for (final p in (j['points'] as List? ?? const [])) p as String],
@@ -76,6 +77,9 @@ class SchreibenTask {
   final String adBody;
   final String adPrice;
   final String adEmail;
+
+  /// The ad's contact line: an e-mail or a web address.
+  final String adWeb;
   final String task;
   final String pointsRule;
   final List<String> points;
