@@ -190,11 +190,17 @@ export const de: Dict = {
     glanceNote: 'Je nach Prüfungszentrum findet die mündliche Prüfung am selben Tag wie die schriftliche statt oder an einem anderen Tag.',
     prepLabel: 'Vorbereitung',
     whoTitle: 'Für wen ist diese Prüfung?',
-    modulesTitle: 'Teil für Teil',
+    modulesTitle: (e) => (e.id === 'dtz' ? 'Aufbau des DTZ, Teil für Teil' : `Aufbau der ${e.short} Prüfung, Teil für Teil`),
     modulesLead: 'Was jedes Modul von Ihnen verlangt, in der Reihenfolge der Prüfung.',
-    scoringTitle: 'So wird bewertet',
-    tipsTitle: 'So bereiten Sie sich vor',
-    faqTitle: 'Fragen und Antworten',
+    scoringTitle: (e) => (e.id === 'dtz' ? 'So wird der DTZ bewertet' : `So wird die ${e.short} Prüfung bewertet`),
+    tipsTitle: (e) => (e.id === 'dtz' ? 'So bereiten Sie sich auf den DTZ vor' : `So bereiten Sie sich auf die ${e.short} Prüfung vor`),
+    faqTitle: (e) => `${e.short} Prüfung: Fragen und Antworten`,
+    guideLabel: (e) => `${e.short} Prüfung`,
+    sample: {
+      title: (e) => `${e.short} Beispielaufgaben`,
+      lead: 'Zwei kurze Aufgaben im Format der Prüfung, von uns erstellt (keine Originalaufgaben).',
+      answer: 'Lösung anzeigen',
+    },
     ctaTitle: (e) => (e.id === 'dtz' ? 'Den kompletten DTZ üben' : `Die komplette ${e.short} Prüfung üben`),
     ctaText: 'Übungsprüfungen mit Zeitlimit und allen Teilen, auch einer simulierten Sprechen-Prüfung, bewertet wie das Zertifikat. Prüfung 1 ist kostenlos, ohne Konto.',
     relatedTitle: 'Weitere Prüfungen',
@@ -238,8 +244,8 @@ export const de: Dict = {
 
   exams: {
     'telc-a1': {
-      title: 'telc A1 Prüfung (Start Deutsch 1): Aufbau, Bewertung & Tipps 2026',
-      description: 'Die telc A1 Prüfung erklärt: 65 Minuten schriftlich, 15 Minuten Sprechen in der Kleingruppe, bestanden ab 36 von 60 Punkten. Mit Tipps und Übungsprüfungen.',
+      title: "telc A1 Prüfung 2026: Aufbau, Punkte & Modelltest",
+      description: "telc A1 Prüfung (Start Deutsch 1): 65 Min. schriftlich, 15 Min. Sprechen, bestanden ab 36 von 60 Punkten. Kostenloser Modelltest in der App.",
       h1: 'telc A1 Prüfung: Aufbau, Bewertung und Vorbereitung',
       lede: 'Start Deutsch 1 / telc Deutsch A1 prüft, ob Sie einfache Alltagssituationen auf Deutsch bewältigen: sich vorstellen, kurze Durchsagen verstehen und ein Formular ausfüllen.',
       purpose: 'Die meisten legen A1 für den Ehegatten- oder Familiennachzug ab, denn die deutschen Botschaften verlangen dafür in der Regel einfache Deutschkenntnisse. telc und das Goethe-Institut nutzen für Start Deutsch 1 dieselben Aufgaben und dieselbe Bewertung, die Vorbereitung ist also identisch.',
@@ -249,11 +255,13 @@ export const de: Dict = {
       faq: [
         { q: 'Ist telc A1 dasselbe wie Goethe A1?', a: 'Beide sind Start Deutsch 1 mit denselben Aufgaben und derselben Bewertung. telc gibt das Ergebnis in 60 Punkten an, das Goethe-Institut rechnet es auf 100 um. Die Bestehensgrenze liegt in beiden Fällen bei 60 %.' },
         { q: 'Brauche ich A1 für den Ehegattennachzug?', a: 'In den meisten Fällen ja. Für den Ehegatten- oder Familiennachzug verlangen die deutschen Botschaften in der Regel ein A1-Zertifikat wie Start Deutsch 1. Die genauen Regeln für Ihr Land erfahren Sie bei der Botschaft.' },
+        { q: "Wie oft kann ich die telc A1 Prüfung wiederholen?", a: "So oft Sie möchten. Es gibt keine Begrenzung; Sie melden sich bei einem telc-Prüfungszentrum einfach erneut an und zahlen die Prüfungsgebühr noch einmal." },
+        { q: "Wie lange ist das telc A1 Zertifikat gültig?", a: "telc-Zertifikate haben kein Ablaufdatum. Manche Stellen verlangen aber ein Zertifikat, das nicht älter als ein bestimmtes Datum ist. Fragen Sie im Zweifel dort nach." },
       ],
     },
     'telc-a2': {
-      title: 'telc A2 Prüfung (Start Deutsch 2): Aufbau, Bewertung & Tipps 2026',
-      description: 'Die telc A2 Prüfung erklärt: 70 Minuten Hören, Lesen und Schreiben, 15 Minuten Sprechen mit Partner, bestanden ab 36 von 60 Punkten.',
+      title: "telc A2 Prüfung 2026: Aufbau, Punkte & Modelltest",
+      description: "telc Deutsch A2 (Start Deutsch 2): Hören, Lesen, Schreiben in 70 Min., Sprechen 15 Min., bestanden ab 36 von 60. Kostenloser Modelltest in der App.",
       h1: 'telc A2 Prüfung: Aufbau, Bewertung und Vorbereitung',
       lede: 'Start Deutsch 2 / telc Deutsch A2 zeigt, dass Sie Routinesituationen auf Deutsch meistern: Termine, Einkäufe und kurze Nachrichten von der Arbeit, der Schule oder der Arztpraxis.',
       purpose: 'Viele legen A2 als Etappe zwischen A1 und B1 ab. Manche Arbeitgeber und Ausbildungsprogramme verlangen es, und es ist ein guter Test, bevor Sie sich für B1 anmelden.',
@@ -293,11 +301,13 @@ export const de: Dict = {
       faq: [
         { q: 'Gibt es vor dem Sprechen Vorbereitungszeit?', a: 'In der Regel nicht. Die mündliche Prüfung folgt meist direkt auf die schriftliche, üben Sie also, ohne Notizen zu antworten.' },
         { q: 'Was ist der Unterschied zwischen telc A2 und Goethe A2?', a: 'Beide prüfen das Niveau A2, aber mit unterschiedlichen Aufgaben und Bewertungen. telc A2 wird mit 60 Punkten und einer Bestehensgrenze für die Gesamtpunktzahl bewertet. Goethe A2 vergibt 25 Punkte pro Fertigkeit und verlangt Mindestpunktzahlen im schriftlichen und im mündlichen Teil.' },
+        { q: "Wie oft kann ich die telc A2 Prüfung wiederholen?", a: "Ohne Begrenzung. Sie melden sich bei einem telc-Prüfungszentrum erneut an und zahlen die Prüfungsgebühr noch einmal." },
+        { q: "Wie lange ist das telc A2 Zertifikat gültig?", a: "telc-Zertifikate haben kein Ablaufdatum. Manche Behörden oder Arbeitgeber verlangen aber ein aktuelles Zertifikat. Fragen Sie im Zweifel dort nach." },
       ],
     },
     'telc-b1': {
-      title: 'telc B1 Prüfung (Zertifikat Deutsch): Aufbau, Bewertung & Tipps 2026',
-      description: 'Die telc B1 Prüfung erklärt: 150 Minuten schriftlich, 15 Minuten mündlich nach 20 Minuten Vorbereitung. Bestanden ab 135 von 225 und 45 von 75 Punkten.',
+      title: "telc B1 Prüfung 2026: Aufbau, Punkte & Modelltest",
+      description: "telc B1 Prüfung (Zertifikat Deutsch): 150 Min. schriftlich, 15 Min. mündlich, bestanden ab 135/225 und 45/75. Kostenloser Modelltest in der App.",
       h1: 'telc B1 Prüfung: Aufbau, Bewertung und Vorbereitung',
       lede: 'Das Zertifikat Deutsch / telc Deutsch B1 zeigt, dass Sie die meisten Alltagssituationen selbstständig auf Deutsch bewältigen: im Beruf, bei Behörden und im Gespräch.',
       purpose: 'B1 ist das Sprachniveau für die Einbürgerung und in den meisten Fällen für die Niederlassungserlaubnis. Auch viele Arbeitgeber verlangen es.',
@@ -347,11 +357,13 @@ export const de: Dict = {
       faq: [
         { q: 'Kann ich nur den nicht bestandenen Teil wiederholen?', a: 'Ja. Wenn Sie den schriftlichen oder den mündlichen Teil bestanden haben, können Sie den anderen einzeln wiederholen, in der Regel einmal und innerhalb einer Frist. Die genauen Bedingungen nennt Ihnen Ihr Prüfungszentrum.' },
         { q: 'Wird telc B1 für die Einbürgerung anerkannt?', a: 'Ja. Das telc-B1-Zertifikat wird als Sprachnachweis für die Einbürgerung anerkannt, ebenso das Goethe-Zertifikat B1 (alle vier Module) und ein DTZ-Ergebnis auf B1.' },
+        { q: "Wie lange ist das telc B1 Zertifikat gültig?", a: "telc-Zertifikate haben kein Ablaufdatum. Manche Stellen verlangen aber ein Zertifikat, das nicht älter als ein bestimmtes Datum ist. Fragen Sie im Zweifel dort nach." },
+        { q: "Reicht telc B1 für die Einbürgerung?", a: "Für die Einbürgerung wird in der Regel Deutsch auf Niveau B1 verlangt, und telc Deutsch B1 ist dafür ein üblicher Nachweis. Welche Zertifikate genau anerkannt werden, sagt Ihnen Ihre Einbürgerungsbehörde." },
       ],
     },
     dtz: {
-      title: 'DTZ Prüfung (Deutsch-Test für Zuwanderer): Aufbau & Bewertung 2026',
-      description: 'Der DTZ erklärt: 100 Minuten schriftlich, etwa 16 Minuten Sprechen. Ein Test, Ergebnis A2 oder B1. So funktioniert die Bewertung und das brauchen Sie für B1.',
+      title: "DTZ Prüfung 2026: Aufbau, Bewertung & Modelltest",
+      description: "DTZ (Deutsch-Test für Zuwanderer): Hören, Lesen, Schreiben, Sprechen, Ergebnis A2 oder B1. Aufbau, Punkte und kostenloser Modelltest in der App.",
       h1: 'DTZ Prüfung: Aufbau, Bewertung und der Weg zu B1',
       lede: 'Der Deutsch-Test für Zuwanderer ist die Abschlussprüfung des Integrationskurses. Sie legen eine Prüfung ab, und das Ergebnis zeigt, ob Sie A2 oder B1 erreicht haben.',
       purpose: 'Ein DTZ-Ergebnis auf B1 gilt als Sprachnachweis für die Einbürgerung und die Niederlassungserlaubnis. Der Test wurde im Auftrag des Bundesamts für Migration und Flüchtlinge (BAMF) entwickelt.',
@@ -397,11 +409,13 @@ export const de: Dict = {
       faq: [
         { q: 'Welches DTZ-Ergebnis brauche ich für die Einbürgerung?', a: 'Für die Einbürgerung brauchen Sie B1. Im DTZ heißt das: B1 im Sprechen und B1 in Hören + Lesen oder im Schreiben.' },
         { q: 'Ist der DTZ leichter als telc B1?', a: 'Nicht leichter, sondern anders. Der DTZ prüft A2 und B1 in einem Test und stuft Sie ein, während telc B1 eine reine B1-Prüfung ist, die man besteht oder nicht.' },
+        { q: "Brauche ich den DTZ für die Niederlassungserlaubnis?", a: "Für die Niederlassungserlaubnis wird in der Regel Deutsch auf Niveau B1 verlangt. Der DTZ mit dem Ergebnis B1 ist dafür ein üblicher Nachweis. Die genauen Anforderungen nennt Ihnen Ihre Ausländerbehörde." },
+        { q: "Wird jeder Hörtext im DTZ zweimal abgespielt?", a: "Nein. Im DTZ hören Sie jeden Text nur einmal. Lesen Sie deshalb vor jedem Text die Aufgaben und üben Sie mit Aufnahmen, die Sie nur einmal hören." },
       ],
     },
     'goethe-a1': {
-      title: 'Goethe A1 Prüfung (Start Deutsch 1): Aufbau, Bewertung & Tipps 2026',
-      description: 'Goethe-Zertifikat A1: Start Deutsch 1 erklärt. Hören, Lesen und Schreiben dauern etwa 65 Minuten, Sprechen etwa 15. Bestanden ab 60 von 100 Punkten.',
+      title: "Goethe A1 Prüfung 2026: Aufbau, Punkte & Modelltest",
+      description: "Goethe A1 Prüfung (Start Deutsch 1): ca. 65 Min. schriftlich, 15 Min. Sprechen, bestanden ab 60 von 100. Kostenloser Modelltest in der App.",
       h1: 'Goethe A1 Prüfung: Aufbau, Bewertung und Vorbereitung',
       lede: 'Das Goethe-Zertifikat A1: Start Deutsch 1 prüft, ob Sie einfache Alltagssituationen auf Deutsch bewältigen, von der Vorstellung bis zum Verstehen kurzer Durchsagen.',
       purpose: 'Es gehört zu den Zertifikaten, die deutsche Botschaften als Nachweis einfacher Deutschkenntnisse für den Ehegatten- oder Familiennachzug anerkennen. Die Aufgaben sind dieselben wie bei Start Deutsch 1 von telc.',
@@ -414,8 +428,8 @@ export const de: Dict = {
       ],
     },
     'goethe-a2': {
-      title: 'Goethe A2 Prüfung: Aufbau, Bewertung & Tipps 2026',
-      description: 'Goethe-Zertifikat A2 erklärt: Lesen, Hören und Schreiben in etwa 90 Minuten, Sprechen in etwa 15. Bestanden ab 60 von 100 Punkten, davon 45 schriftlich und 15 mündlich.',
+      title: "Goethe A2 Prüfung 2026: Aufbau, Punkte & Modelltest",
+      description: "Goethe-Zertifikat A2: Lesen, Hören, Schreiben in ca. 90 Min., Sprechen 15 Min., bestanden ab 60 von 100. Kostenloser Modelltest in der App.",
       h1: 'Goethe A2 Prüfung: Aufbau, Bewertung und Vorbereitung',
       lede: 'Das Goethe-Zertifikat A2 prüft, ob Sie vertraute Routinesituationen auf Deutsch bewältigen, vom Lesen einer Informationstafel bis zur Terminabsprache.',
       purpose: 'A2 ist eine häufige Etappe zwischen A1 und B1. Manche Arbeitgeber und Ausbildungsprogramme verlangen es, und Goethe-Zertifikate sind weltweit bekannt.',
@@ -459,8 +473,8 @@ export const de: Dict = {
       ],
     },
     'goethe-b1': {
-      title: 'Goethe B1 Prüfung: Aufbau, Bewertung & Tipps 2026',
-      description: 'Goethe-Zertifikat B1 erklärt: vier Module, getrennt bewertet, jeweils bestanden ab 60 von 100 Punkten. Lesen 65 Min., Hören 40, Schreiben 60, Sprechen 15.',
+      title: "Goethe B1 Prüfung 2026: Module, Punkte & Modelltest",
+      description: "Goethe B1 Prüfung: vier Module, je bestanden ab 60 von 100. Lesen 65, Hören 40, Schreiben 60, Sprechen 15 Min. Kostenloser Modelltest in der App.",
       h1: 'Goethe B1 Prüfung: Aufbau, Bewertung und Vorbereitung',
       lede: 'Das Goethe-Zertifikat B1 zeigt, dass Sie Deutsch selbstständig verwenden: den Hauptpunkten einer Diskussion folgen, eine E-Mail mit Ihrer Meinung schreiben und eine kurze Präsentation halten.',
       purpose: 'B1 ist das Sprachniveau für die Einbürgerung und in den meisten Fällen für die Niederlassungserlaubnis. Das Goethe-Zertifikat B1 ist modular: Sie können die vier Module zusammen oder einzeln ablegen.',
@@ -511,6 +525,8 @@ export const de: Dict = {
       faq: [
         { q: 'Kann ich die Goethe-B1-Module einzeln ablegen?', a: 'Ja. Die Prüfung ist modular: Sie können alle vier Module an einem Tag oder einzeln ablegen, und jedes bestandene Modul wird für sich bescheinigt.' },
         { q: 'Brauche ich für die Einbürgerung alle vier Module?', a: 'Ja. Für Einbürgerung und Niederlassungserlaubnis erwarten die Behörden B1 in allen vier Fertigkeiten, Sie brauchen also jedes Modul bestanden.' },
+        { q: "Wie lange ist das Goethe-Zertifikat B1 gültig?", a: "Goethe-Zertifikate haben kein Ablaufdatum. Manche Stellen verlangen aber ein Zertifikat, das nicht älter als ein bestimmtes Datum ist. Fragen Sie im Zweifel dort nach." },
+        { q: "Wo kann ich die Goethe B1 Prüfung ablegen?", a: "An Goethe-Instituten und bei Prüfungspartnern des Goethe-Instituts in Deutschland und weltweit. Termine und Gebühren legt das jeweilige Prüfungszentrum fest." },
       ],
     },
     'goethe-b2': {
