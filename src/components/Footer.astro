@@ -16,7 +16,7 @@ const legal = (id: Parameters<typeof legalPath>[1]) => legalPath(legalLang, id);
       <nav aria-labelledby="f-exams">
         <h2 id="f-exams">{d.footer.exams}</h2>
         <ul>
-          {EXAM_IDS.map((id) => <li><a href={examPath(lang, id)}>{EXAMS[id].short}</a></li>)}
+          {EXAM_IDS.map((id) => <li><a href={examPath(lang, id)}>{d.exam.guideLabel(EXAMS[id])}</a></li>)}
         </ul>
       </nav>
       <nav aria-labelledby="f-langs">

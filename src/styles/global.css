@@ -588,3 +588,15 @@ mark.ph { background: #F3D9A4; color: var(--ink); border-radius: 4px; padding: 0
 .legal-page .price-seg .plan.best .btn { color: var(--ink); }
 .legal-page .price-seg a.btn { text-decoration: none; }
 .legal-page .price-segs { width: min(1120px, calc(100vw - 40px)); margin-inline: calc((100% - min(1120px, calc(100vw - 40px))) / 2); }
+
+/* Sample tasks on the exam guides */
+.samples { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; margin-top: 28px; }
+.sample { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; }
+.sample h3 { font-size: 19px; margin-bottom: 8px; }
+.sample .task { color: var(--ink-2); margin-bottom: 12px; }
+.sample blockquote { margin: 0 0 12px; padding: 12px 16px; border-inline-start: 3px solid var(--line); background: rgba(236, 230, 219, .45); border-radius: 6px; }
+.sample blockquote p { margin: 0 0 4px; }
+.sample .opts { list-style: none; padding: 0; margin: 0 0 12px; }
+.sample .opts li { padding: 3px 0; }
+.sample details summary { cursor: pointer; font-weight: 700; }
+.sample details p { margin-top: 8px; color: var(--ink-2); }

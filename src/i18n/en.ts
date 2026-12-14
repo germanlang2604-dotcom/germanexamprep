@@ -190,11 +190,17 @@ export const en: Dict = {
     glanceNote: 'Depending on the test centre, the oral exam takes place on the same day as the written exam or on a different day.',
     prepLabel: 'Preparation',
     whoTitle: 'Who takes this exam?',
-    modulesTitle: 'Part by part',
+    modulesTitle: (e) => `${e.short} exam structure, part by part`,
     modulesLead: 'What each module asks you to do, in the order you take them.',
-    scoringTitle: 'How it is scored',
-    tipsTitle: 'How to prepare',
-    faqTitle: 'Questions and answers',
+    scoringTitle: (e) => `How the ${e.short} exam is scored`,
+    tipsTitle: (e) => `How to prepare for the ${e.short} exam`,
+    faqTitle: (e) => `${e.short} exam: questions and answers`,
+    guideLabel: (e) => `${e.short} exam`,
+    sample: {
+      title: (e) => `${e.short} sample tasks`,
+      lead: 'Two short tasks in the format of the exam, written by us (not official exam material). The task texts are German, as in the real exam.',
+      answer: 'Show the answer',
+    },
     ctaTitle: (e) => `Practise the full ${e.short} exam`,
     ctaText: 'Timed mock exams with every part, including a simulated Sprechen exam, scored like the certificate. Exam 1 is free, no account needed.',
     relatedTitle: 'Other exams',
@@ -238,8 +244,8 @@ export const en: Dict = {
 
   exams: {
     'telc-a1': {
-      title: 'telc A1 Exam (Start Deutsch 1): Structure, Scoring & Tips 2026',
-      description: 'The telc A1 exam explained: a 65-minute written part, a 15-minute speaking test in a small group, and a pass mark of 36 out of 60 points.',
+      title: "telc A1 Exam 2026: Structure, Scoring & Free Mock Test",
+      description: "telc A1 (Start Deutsch 1) explained: 65 min written, 15 min speaking, pass with 36 of 60 points. Practise with a free mock exam in our app.",
       h1: 'telc A1 exam: structure, scoring and preparation',
       lede: 'Start Deutsch 1 / telc Deutsch A1 checks that you can handle simple everyday situations in German: introducing yourself, understanding short announcements and filling in a form.',
       purpose: 'Most people take A1 for a spouse or family reunion visa, where German embassies usually ask for proof of basic German. telc and the Goethe-Institut use the same Start Deutsch 1 tasks and marking, so the preparation is identical.',
@@ -249,11 +255,13 @@ export const en: Dict = {
       faq: [
         { q: 'Is telc A1 the same as Goethe A1?', a: 'Both are Start Deutsch 1 and use the same tasks and marking. telc reports your result out of 60 points and the Goethe-Institut converts it to 100, but the pass mark is 60 % in both.' },
         { q: 'Do I need A1 for a spouse visa?', a: 'In most cases, yes. For a spouse or family reunion visa, German embassies usually ask for an A1 certificate such as Start Deutsch 1. Check the exact rules for your country with the embassy.' },
+        { q: "How often can I retake the telc A1 exam?", a: "As often as you like. There is no limit; you register again at a telc test centre and pay the exam fee again." },
+        { q: "How long is the telc A1 certificate valid?", a: "telc certificates do not expire. Some institutions, however, ask for a certificate issued after a certain date, so check with them if in doubt." },
       ],
     },
     'telc-a2': {
-      title: 'telc A2 Exam (Start Deutsch 2): Structure, Scoring & Tips 2026',
-      description: 'The telc A2 exam explained: 70 minutes of Hören, Lesen and Schreiben, a 15-minute speaking test with a partner, and a pass mark of 36 out of 60 points.',
+      title: "telc A2 Exam 2026: Structure, Scoring & Free Mock Test",
+      description: "telc A2 (Start Deutsch 2): Hören, Lesen and Schreiben in 70 min, speaking 15 min, pass with 36 of 60 points. Free mock exam in our app.",
       h1: 'telc A2 exam: structure, scoring and preparation',
       lede: 'Start Deutsch 2 / telc Deutsch A2 shows that you can manage routine situations in German: appointments, shopping, and short messages from work, school or the doctor’s office.',
       purpose: 'Many learners take A2 as a milestone between A1 and B1. Some employers and training programmes ask for it, and it is a good check before you register for B1.',
@@ -293,11 +301,13 @@ export const en: Dict = {
       faq: [
         { q: 'Is there preparation time before the speaking test?', a: 'Usually not. The speaking test normally follows the written exam directly, so practise answering without notes.' },
         { q: 'What is the difference between telc A2 and Goethe A2?', a: 'Both test level A2 but use different tasks and scoring. telc A2 is scored out of 60 with one pass mark for the total. Goethe A2 gives 25 points per skill and asks for minimum scores in both the written and the oral part.' },
+        { q: "How often can I retake the telc A2 exam?", a: "There is no limit. You register again at a telc test centre and pay the exam fee again." },
+        { q: "How long is the telc A2 certificate valid?", a: "telc certificates do not expire. Some authorities or employers ask for a recent certificate, so check with them if in doubt." },
       ],
     },
     'telc-b1': {
-      title: 'telc B1 Exam (Zertifikat Deutsch): Structure, Scoring & Tips 2026',
-      description: 'The telc B1 exam explained: a 150-minute written exam and a 15-minute oral exam after 20 minutes of preparation. Pass with 135 of 225 written and 45 of 75 oral points.',
+      title: "telc B1 Exam 2026: Structure, Scoring & Free Mock Test",
+      description: "telc B1 (Zertifikat Deutsch): 150 min written, 15 min oral. Pass with 135 of 225 written and 45 of 75 oral points. Free mock exam in our app.",
       h1: 'telc B1 exam: structure, scoring and preparation',
       lede: 'Zertifikat Deutsch / telc Deutsch B1 shows that you can deal with most everyday situations in German on your own: at work, at the authorities and in conversation.',
       purpose: 'B1 is the level required for German citizenship and, in most cases, for a permanent residence permit (Niederlassungserlaubnis). Many employers ask for it too.',
@@ -347,11 +357,13 @@ export const en: Dict = {
       faq: [
         { q: 'Can I retake only the part I failed?', a: 'Yes. If you pass the written or the oral part, you can retake the other one on its own, usually once and within a deadline. Your test centre can tell you the exact conditions.' },
         { q: 'Is telc B1 accepted for German citizenship?', a: 'Yes. The telc B1 certificate is accepted as proof of German for naturalisation, as are the Goethe-Zertifikat B1 (all four modules) and a DTZ result at B1.' },
+        { q: "How long is the telc B1 certificate valid?", a: "telc certificates do not expire. Some institutions, however, ask for a certificate issued after a certain date, so check with them if in doubt." },
+        { q: "Is telc B1 enough for German citizenship?", a: "Naturalisation usually requires German at level B1, and telc Deutsch B1 is a common way to prove it. Your naturalisation authority can tell you which certificates it accepts." },
       ],
     },
     dtz: {
-      title: 'DTZ Exam (Deutsch-Test für Zuwanderer): Structure & Scoring 2026',
-      description: 'The DTZ explained: a 100-minute written exam and about 16 minutes of speaking. One test, result A2 or B1. How the scoring works and what you need for B1.',
+      title: "DTZ Exam 2026: Structure, Scoring & Free Mock Test",
+      description: "Deutsch-Test für Zuwanderer (DTZ) explained: four parts, result A2 or B1, and B1 needs Sprechen at B1. Practise with a free DTZ mock exam in our app.",
       h1: 'DTZ exam: structure, scoring and how to reach B1',
       lede: 'The Deutsch-Test für Zuwanderer is the final German test of the integration course. You take one exam, and the result shows whether you reached A2 or B1.',
       purpose: 'A DTZ result at B1 counts as proof of German for naturalisation and for a permanent residence permit. The test was developed on behalf of the Federal Office for Migration and Refugees (BAMF).',
@@ -397,11 +409,13 @@ export const en: Dict = {
       faq: [
         { q: 'Which DTZ result do I need for citizenship?', a: 'For naturalisation you need B1. In the DTZ that means B1 in Sprechen plus B1 in Hören + Lesen or in Schreiben.' },
         { q: 'Is the DTZ easier than telc B1?', a: 'Not easier, just different. The DTZ covers A2 and B1 in one test and places you at a level, while telc B1 is a pass-or-fail exam at B1 only.' },
+        { q: "Do I need the DTZ for a settlement permit?", a: "A settlement permit (Niederlassungserlaubnis) usually requires German at level B1, and a DTZ result of B1 is a common way to prove it. Your immigration office can tell you the exact requirements." },
+        { q: "Is each listening text played twice in the DTZ?", a: "No. In the DTZ you hear each text only once, so read the tasks before each text and practise with recordings you play only once." },
       ],
     },
     'goethe-a1': {
-      title: 'Goethe A1 Exam (Start Deutsch 1): Structure, Scoring & Tips 2026',
-      description: 'Goethe-Zertifikat A1: Start Deutsch 1 explained. Hören, Lesen and Schreiben take about 65 minutes, Sprechen about 15. You pass with 60 of 100 points.',
+      title: "Goethe A1 Exam 2026: Structure, Scoring & Free Mock Test",
+      description: "Goethe-Zertifikat A1 (Start Deutsch 1): about 65 min written, 15 min speaking, pass with 60 of 100 points. Free mock exam in our app.",
       h1: 'Goethe A1 exam: structure, scoring and preparation',
       lede: 'The Goethe-Zertifikat A1: Start Deutsch 1 checks that you can handle simple everyday situations in German, from introducing yourself to understanding short announcements.',
       purpose: 'It is one of the certificates German embassies accept as proof of basic German for a spouse or family reunion visa. The tasks are the same as in telc’s Start Deutsch 1.',
@@ -414,8 +428,8 @@ export const en: Dict = {
       ],
     },
     'goethe-a2': {
-      title: 'Goethe A2 Exam: Structure, Scoring & Tips 2026',
-      description: 'Goethe-Zertifikat A2 explained: Lesen, Hören and Schreiben in about 90 minutes, Sprechen in about 15. Pass with 60 of 100 points, including 45 written and 15 oral.',
+      title: "Goethe A2 Exam 2026: Structure, Scoring & Free Mock Test",
+      description: "Goethe-Zertifikat A2: Lesen, Hören and Schreiben in about 90 min, Sprechen 15 min. Pass with 60 of 100 points. Free mock exam in our app.",
       h1: 'Goethe A2 exam: structure, scoring and preparation',
       lede: 'The Goethe-Zertifikat A2 tests whether you can handle familiar, routine situations in German, from reading a notice board to arranging an appointment.',
       purpose: 'A2 is a common milestone between A1 and B1. Some employers and training programmes ask for it, and Goethe certificates are known worldwide.',
@@ -459,8 +473,8 @@ export const en: Dict = {
       ],
     },
     'goethe-b1': {
-      title: 'Goethe B1 Exam: Structure, Scoring & Tips 2026',
-      description: 'Goethe-Zertifikat B1 explained: four modules scored separately, each passed from 60 of 100 points. Lesen 65 min, Hören 40, Schreiben 60, Sprechen 15.',
+      title: "Goethe B1 Exam 2026: Modules, Scoring & Free Mock Test",
+      description: "Goethe-Zertifikat B1: four modules, each passed from 60 of 100 points. Lesen 65, Hören 40, Schreiben 60, Sprechen 15 min. Free mock exam in our app.",
       h1: 'Goethe B1 exam: structure, scoring and preparation',
       lede: 'The Goethe-Zertifikat B1 shows that you can use German independently: follow the main points of a discussion, write an email with your opinion and give a short presentation.',
       purpose: 'B1 is the level required for German citizenship and, in most cases, for permanent residence. The Goethe B1 is modular, so you can take the four modules together or one at a time.',
@@ -511,6 +525,8 @@ export const en: Dict = {
       faq: [
         { q: 'Can I take the Goethe B1 modules separately?', a: 'Yes. The exam is modular: you can take all four modules on one day or one at a time, and each module you pass is certified on its own.' },
         { q: 'Do I need all four modules for citizenship?', a: 'Yes. For naturalisation or permanent residence the authorities expect B1 in all four skills, so you need a pass in every module.' },
+        { q: "How long is the Goethe-Zertifikat B1 valid?", a: "Goethe certificates do not expire. Some institutions, however, ask for a certificate issued after a certain date, so check with them if in doubt." },
+        { q: "Where can I take the Goethe B1 exam?", a: "At Goethe-Instituts and Goethe exam partners in Germany and worldwide. Each test centre sets its own dates and fees." },
       ],
     },
     'goethe-b2': {

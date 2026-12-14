@@ -101,11 +101,15 @@ export interface Dict {
     glanceNote: string;
     prepLabel: string;
     whoTitle: string;
-    modulesTitle: string;
+    modulesTitle(e: Exam): string;
     modulesLead: string;
-    scoringTitle: string;
-    tipsTitle: string;
-    faqTitle: string;
+    scoringTitle(e: Exam): string;
+    tipsTitle(e: Exam): string;
+    faqTitle(e: Exam): string;
+    /** Link text for an exam guide, e.g. "telc B1 Prüfung". */
+    guideLabel(e: Exam): string;
+    /** Sample tasks (German and English pages only; see data/samples.ts). */
+    sample?: { title(e: Exam): string; lead: string; answer: string };
     ctaTitle(e: Exam): string;
     ctaText: string;
     relatedTitle: string;

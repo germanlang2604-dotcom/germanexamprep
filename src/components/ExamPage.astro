@@ -8,6 +8,7 @@ import { EXAMS, relatedExams, timeline, type Module } from '../data/exams';
 import { SITE, WEB_PRICES, WEB_APP, examPath, homePath, legalPath, type ExamId, type Lang } from '../data/site';
 import { alternates, dict } from '../i18n';
 import { moduleTime } from '../lib/render';
+import { SAMPLES } from '../data/samples';
 
 interface Props { lang: Lang; id: ExamId }
 const { lang, id } = Astro.props;
@@ -30,6 +31,7 @@ const webFaq = d.exam.web.faq(e);
 const faqs = [d.exam.faqDuration(e, d), d.exam.faqPass(e, c), ...c.faq,
   web ? { q: webFaq.q, a: telcParts(webFaq.a) } : d.exam.faqApp(e), d.exam.web.faqApp];
 const pricingHref = legalPath(lang === 'de' ? 'de' : 'en', 'pricing');
+const samples = lang === 'de' || lang === 'en' ? SAMPLES[id]?.[lang] : undefined;
 
 function stats(m: Module): { text: string; pts?: boolean }[] {
   const out: { text: string; pts?: boolean }[] = [];
@@ -139,7 +141,7 @@ const jsonLd = [
 
   <section class="x-sec">
     <div class="wrap">
-      <h2>{d.exam.modulesTitle}</h2>
+      <h2>{d.exam.modulesTitle(e)}</h2>
       <p class="lead">{d.exam.modulesLead}</p>
       <div class="mods">
         {e.modules.map((m) => {
@@ -166,10 +168,30 @@ const jsonLd = [
     </div>
   </section>
 
+  {samples && d.exam.sample && (
+    <section class="x-sec" id="sample">
+      <div class="wrap">
+        <h2>{d.exam.sample.title(e)}</h2>
+        <p class="lead">{d.exam.sample.lead}</p>
+        <div class="samples">
+          {samples.map((s) => (
+            <article class="sample">
+              <h3 lang="de">{s.part}</h3>
+              <p class="task">{s.task}</p>
+              <blockquote lang="de">{s.text.split('\n').map((l) => <p>{l}</p>)}</blockquote>
+              {s.options && <ul class="opts" lang="de">{s.options.map((o) => <li>{o}</li>)}</ul>}
+              <details><summary>{d.exam.sample!.answer}</summary><p>{s.answer}</p></details>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
   <section class="x-sec x-score">
     <div class="wrap x-2col">
       <div>
-        <h2>{d.exam.scoringTitle}</h2>
+        <h2>{d.exam.scoringTitle(e)}</h2>
         <p class="rule-note">{c.scoring}</p>
         {e.id === 'dtz' && <div class="dtz-scale"><DtzScale lang={lang} /></div>}
       </div>
@@ -209,7 +231,7 @@ const jsonLd = [
 
   <section class="x-sec">
     <div class="wrap">
-      <h2>{d.exam.tipsTitle}</h2>
+      <h2>{d.exam.tipsTitle(e)}</h2>
       <ul class="tips">
         {c.tips.map((tp) => <li><h3>{tp.t}</h3><p>{tp.d}</p></li>)}
       </ul>
@@ -218,7 +240,7 @@ const jsonLd = [
 
   <section class="x-sec">
     <div class="wrap">
-      <h2>{d.exam.faqTitle}</h2>
+      <h2>{d.exam.faqTitle(e)}</h2>
       <div class="faq">
         {faqs.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}
       </div>
@@ -240,7 +262,7 @@ const jsonLd = [
       <h2>{d.exam.relatedTitle}</h2>
       <ul class="related">
         {relatedExams(e).map((r) => (
-          <li><a class={`g-${r.family}`} href={examPath(lang, r.id)}><b dir="ltr">{r.short}</b><span aria-hidden="true">→</span></a></li>
+          <li><a class={`g-${r.family}`} href={examPath(lang, r.id)}><b>{d.exam.guideLabel(r)}</b><span aria-hidden="true">→</span></a></li>
         ))}
       </ul>
       <p class="checked">{d.exam.checked}</p>
