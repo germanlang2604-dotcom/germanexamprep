@@ -605,3 +605,6 @@ mark.ph { background: #F3D9A4; color: var(--ink); border-radius: 4px; padding: 0
 .sample .opts li { padding: 3px 0; }
 .sample details summary { cursor: pointer; font-weight: 700; }
 .sample details p { margin-top: 8px; color: var(--ink-2); }
+
+.sale-pill { display: inline-block; margin-inline-start: 6px; font: 700 10.5px/1 var(--sans); background: #C0392B; color: #fff; border-radius: 99px; padding: 4px 7px; vertical-align: 2px; white-space: nowrap; }
+.hero-web .sale-badge { margin: 10px 0 4px; }
