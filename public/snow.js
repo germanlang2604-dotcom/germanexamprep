@@ -16,12 +16,15 @@
     var ctx = c.getContext('2d');
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var W = 0, H = 0, flakes = [];
+    // Creem-like mix: dots and six-armed asterisks in a few soft colors that
+    // show on the light page and on dark cards.
+    var COLORS = ['216,130,70', '150,128,205', '127,151,181', '192,57,43', '205,205,215'];
 
     function size() {
       W = window.innerWidth; H = window.innerHeight;
       c.width = W * dpr; c.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var n = W < 700 ? 22 : 45;
+      var n = W < 700 ? 20 : 40;
       while (flakes.length < n) flakes.push(make(true));
       flakes.length = n;
     }
@@ -29,10 +32,14 @@
       return {
         x: Math.random() * W,
         y: anywhere ? Math.random() * H : -10,
-        r: 1 + Math.random() * 2.6,
-        vy: 0.35 + Math.random() * 0.8,
+        star: Math.random() < 0.4,
+        r: 1.2 + Math.random() * 2.4,
+        vy: 0.3 + Math.random() * 0.7,
         sway: Math.random() * Math.PI * 2,
-        a: 0.35 + Math.random() * 0.45,
+        rot: Math.random() * Math.PI,
+        spin: (Math.random() - 0.5) * 0.02,
+        col: COLORS[(Math.random() * COLORS.length) | 0],
+        a: 0.45 + Math.random() * 0.4,
       };
     }
     size();
@@ -50,10 +57,24 @@
         f.y += f.vy * dt;
         f.x += Math.sin(f.sway) * 0.35 * dt;
         if (f.y > H + 10) flakes[i] = f = make(false);
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(170,190,215,' + f.a + ')';
-        ctx.fill();
+        var col = 'rgba(' + f.col + ',' + f.a + ')';
+        if (f.star) {
+          f.rot += f.spin * dt;
+          var len = f.r * 2.4;
+          ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+          ctx.beginPath();
+          for (var k = 0; k < 3; k++) {
+            var ang = f.rot + k * Math.PI / 3;
+            var dx = Math.cos(ang) * len, dy = Math.sin(ang) * len;
+            ctx.moveTo(f.x - dx, f.y - dy); ctx.lineTo(f.x + dx, f.y + dy);
+          }
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+        }
       }
       if (!document.hidden) requestAnimationFrame(frame);
     }
