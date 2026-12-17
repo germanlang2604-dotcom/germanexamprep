@@ -5,7 +5,7 @@ import ScoreTable from './ScoreTable.astro';
 import StoreButtons from './StoreButtons.astro';
 import DtzScale from './DtzScale.astro';
 import { EXAMS, relatedExams, timeline, type Module } from '../data/exams';
-import { SITE, WEB_PRICES, WEB_APP, examPath, homePath, legalPath, type ExamId, type Lang } from '../data/site';
+import { SITE, WEB_PRICES, WEB_PRICES_REGULAR, SALE, SALE_TEXT, WEB_APP, examPath, homePath, legalPath, type ExamId, type Lang } from '../data/site';
 import { alternates, dict } from '../i18n';
 import { moduleTime } from '../lib/render';
 import { SAMPLES } from '../data/samples';
@@ -203,6 +203,7 @@ const jsonLd = [
     <section class="x-sec web-plans" id="web-plans">
       <div class="wrap">
         <h2>{d.exam.web.priceTitle}</h2>
+        {SALE && <p class="sale-badge">❄ {SALE_TEXT[lang].badge}</p>}
         <div class="plans">
           <div class="plan free">
             <h3>{d.pricing.free}</h3>
@@ -212,17 +213,18 @@ const jsonLd = [
           </div>
           <div class="plan">
             <h3>{d.exam.web.week}</h3>
-            <div class="price" dir="ltr">${WEB_PRICES.week}</div>
+            <div class="price" dir="ltr">{SALE && <s class="was">${WEB_PRICES_REGULAR.week}</s>}${WEB_PRICES.week}{SALE && <span class="off">-{SALE.off.week}%</span>}</div>
             <div class="per">{d.exam.web.perWeek}</div>
             <ul><li>{d.exam.web.limitWeek}</li>{d.exam.web.includes.map((x) => <li>{x}</li>)}</ul>
           </div>
           <div class="plan best">
             <h3>{d.exam.web.month}</h3>
-            <div class="price" dir="ltr">${WEB_PRICES.month}</div>
+            <div class="price" dir="ltr">{SALE && <s class="was">${WEB_PRICES_REGULAR.month}</s>}${WEB_PRICES.month}{SALE && <span class="off">-{SALE.off.month}%</span>}</div>
             <div class="per">{d.exam.web.perMonth}</div>
             <ul><li>{d.exam.web.limitMonth}</li>{d.exam.web.includes.map((x) => <li>{x}</li>)}</ul>
           </div>
         </div>
+        {SALE && <p class="sale-note">{SALE_TEXT[lang].note}</p>}
         <p class="scope-note">{d.pricing.scope}</p>
         <p class="fine"><a href={pricingHref}>{d.exam.web.details} ›</a></p>
       </div>

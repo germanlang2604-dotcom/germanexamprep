@@ -56,6 +56,7 @@ const fonts = [
     <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?${fonts}&display=swap`} />
     {jsonLd.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
     <script is:inline defer src="/analytics.js"></script>
+    <script is:inline defer src="/snow.js"></script>
   </head>
   <body>
     <Nav lang={lang} alternates={alternates} cta={navCta} />

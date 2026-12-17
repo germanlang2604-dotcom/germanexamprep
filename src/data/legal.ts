@@ -1,13 +1,14 @@
 // Pricing, terms, privacy, refund and imprint pages for the web exams, in
 // English and German. Inline markup: [text](url) is a link; {{Label}} would
 // mark a placeholder (shown highlighted) and must not be used on live pages.
-import { CONTACT_EMAIL, PRIVACY_URL, WEB_PRICES, legalPath, type LegalId } from './site';
+import { CONTACT_EMAIL, PRIVACY_URL, WEB_PRICES, WEB_PRICES_REGULAR, SALE, legalPath, type LegalId } from './site';
 
 export interface LegalBlock { h?: string; p?: string[]; ul?: string[] }
 export interface LegalPlan { name: string; price: string; per: string; note: string; features: string[]; excluded?: string[]; featured?: boolean }
 export interface LegalDoc { title: string; description: string; h1: string; updated: string; intro?: string; plans?: LegalPlan[]; blocks: LegalBlock[] }
 
 const W = WEB_PRICES;
+const R = WEB_PRICES_REGULAR;
 // Daily Sprechen limits per plan, as in the mobile app (weekly 2, monthly 3):
 // one speaking exam is counted when it is started. Schreiben has no daily
 // limit (only a length cap per text).
@@ -32,8 +33,8 @@ const en: Record<LegalId, LegalDoc> = {
     blocks: [
       { h: 'Web App plans', ul: [
         'Free: create an account and take Exam 1 Lesen, Hören and Schreiben (with automatic scoring, 2 Schreiben evaluations per day). Sprechen needs a plan.',
-        `Weekly Pass: $${W.week} per week. Renews every 7 days until you cancel.`,
-        `Monthly Premium: $${W.month} per month. Renews every month until you cancel.`,
+        `Weekly Pass: $${W.week} per week${SALE ? ` (year-end price for subscriptions started by December 31, 2026, instead of $${R.week}; it stays the same on every renewal)` : ''}. Renews every 7 days until you cancel.`,
+        `Monthly Premium: $${W.month} per month${SALE ? ` (year-end price for subscriptions started by December 31, 2026, instead of $${R.month}; it stays the same on every renewal)` : ''}. Renews every month until you cancel.`,
       ] },
       { h: 'What the web subscription includes', ul: [
         'All web exams, telc and Goethe: Goethe B2 and C1, telc B2 and C1, at no extra cost.',
@@ -200,8 +201,8 @@ const de: Record<LegalId, LegalDoc> = {
     blocks: [
       { h: 'Tarife der Web-App', ul: [
         'Kostenlos: Konto anlegen und Exam 1 Lesen, Hören und Schreiben (mit automatischer Bewertung, 2 Schreiben-Bewertungen pro Tag) machen. Für Sprechen braucht es einen Tarif.',
-        `Weekly Pass: ${W.week} $ pro Woche. Verlängert sich alle 7 Tage, bis Sie kündigen.`,
-        `Monthly Premium: ${W.month} $ pro Monat. Verlängert sich monatlich, bis Sie kündigen.`,
+        `Weekly Pass: ${W.week} $ pro Woche${SALE ? ` (Jahresend-Preis für Abos, die bis 31. Dezember 2026 abgeschlossen werden, statt ${R.week} $; er bleibt bei jeder Verlängerung gleich)` : ''}. Verlängert sich alle 7 Tage, bis Sie kündigen.`,
+        `Monthly Premium: ${W.month} $ pro Monat${SALE ? ` (Jahresend-Preis für Abos, die bis 31. Dezember 2026 abgeschlossen werden, statt ${R.month} $; er bleibt bei jeder Verlängerung gleich)` : ''}. Verlängert sich monatlich, bis Sie kündigen.`,
       ] },
       { h: 'Was das Web-Abo enthält', ul: [
         'Alle Web-Prüfungen, telc und Goethe: Goethe B2 und C1, telc B2 und C1, ohne Aufpreis.',
