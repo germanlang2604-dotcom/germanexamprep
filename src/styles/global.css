@@ -326,6 +326,11 @@ a.lvl:hover { background: rgba(255, 255, 255, .2); }
 .plan h3 { font-size: 22px; }
 .plan .price { font: 800 44px/1 var(--serif); font-variant-numeric: tabular-nums; }
 .plan .per { color: var(--muted); font-size: 14px; margin-top: -6px; }
+.plan .price .was { font-size: .5em; color: var(--muted); margin-right: 8px; font-weight: 700; vertical-align: middle; }
+.plan .price .off { display: inline-block; font: 700 13px/1 var(--sans, system-ui); background: #C0392B; color: #fff; border-radius: 99px; padding: 5px 8px; margin-left: 8px; vertical-align: middle; }
+.plan.best .price .was { color: #BDB19C; }
+.sale-badge, .price-seg .seg-head .sale-badge, .x-sec .sale-badge { display: inline-block; background: #C0392B; color: #fff !important; font-weight: 700; border-radius: 99px; padding: 6px 14px; margin: 10px 0 0; }
+.sale-note { color: var(--ink-2); font-size: 14px; margin: 14px 0 0; }
 .plan ul { list-style: none; padding: 0; margin: 4px 0 8px; display: grid; gap: 8px; font-size: 15px; }
 .plan li { display: flex; gap: 10px; }
 .plan li::before { content: "✓"; color: var(--pass); font-weight: 700; }

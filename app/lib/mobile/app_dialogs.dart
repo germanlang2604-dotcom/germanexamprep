@@ -125,7 +125,7 @@ class WebAccessPanel extends StatelessWidget {
     // daily limit.
     // As in the mobile paywall a tap on a plan starts the purchase (Paddle
     // overlay checkout; access opens through the server's webhook).
-    Widget plan(String title, String price, String per, String note, {required bool monthly}) => Container(
+    Widget plan(String title, String price, String per, String note, {required bool monthly, String? was, String? off}) => Container(
           margin: const EdgeInsets.only(bottom: 12),
           decoration: BoxDecoration(
             gradient: const LinearGradient(colors: GoetheColors.gradient),
@@ -147,10 +147,28 @@ class WebAccessPanel extends StatelessWidget {
                           child: Text(title,
                               style: const TextStyle(fontFamily: serif, fontSize: 19, fontWeight: FontWeight.w900, color: Colors.white)),
                         ),
+                        if (was != null) ...[
+                          Text(was,
+                              style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white.withValues(alpha: .7),
+                                  decoration: TextDecoration.lineThrough,
+                                  decorationColor: Colors.white.withValues(alpha: .7))),
+                          const SizedBox(width: 6),
+                        ],
                         Text(price, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
                         Text(per, style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: .85))),
                       ],
                     ),
+                    if (off != null) ...[
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(color: GoetheColors.red, borderRadius: BorderRadius.circular(99)),
+                        child: Text(off, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Colors.white)),
+                      ),
+                    ],
                     const SizedBox(height: 6),
                     Text(note, style: TextStyle(fontSize: 12.5, height: 1.4, color: Colors.white.withValues(alpha: .85))),
                     const SizedBox(height: 10),
@@ -197,13 +215,23 @@ class WebAccessPanel extends StatelessWidget {
           const SizedBox(height: 6),
           const Text('Get full access to all current and upcoming web exams.',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: GoetheColors.inkSoft, height: 1.45)),
-          const SizedBox(height: 20),
-          plan('Weekly Pass', '\$25', ' / week',
-              'Auto-renews weekly. Cancel anytime. Speaking section available 2 times per day. Schreiben scoring for all exams against the official criteria.',
-              monthly: false),
-          plan('Monthly Premium', '\$40', ' / month',
-              'Auto-renews at \$40. Cancel anytime. Speaking section available 3 times per day. Schreiben scoring for all exams against the official criteria.',
-              monthly: true),
+          // Year-end sale until Dec 31, 2026 (Creem prices \$10 / \$15; Creem
+          // keeps the price a subscription started with). After the sale:
+          // back to \$25 / \$40 and remove was/off and the sale line.
+          const SizedBox(height: 14),
+          const Text('❄ Year-end sale until December 31',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: GoetheColors.red)),
+          const SizedBox(height: 12),
+          plan('Weekly Pass', '\$10', ' / week',
+              'Auto-renews weekly at \$10. Cancel anytime. Speaking section available 2 times per day. Schreiben scoring for all exams against the official criteria.',
+              monthly: false, was: '\$25', off: '-60%'),
+          plan('Monthly Premium', '\$15', ' / month',
+              'Auto-renews monthly at \$15. Cancel anytime. Speaking section available 3 times per day. Schreiben scoring for all exams against the official criteria.',
+              monthly: true, was: '\$40', off: '-62%'),
+          const Text('Sale prices for new subscriptions until December 31. You keep this price every time your plan renews.',
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: GoetheColors.inkSoft, height: 1.45)),
+          const SizedBox(height: 8),
           const Text('Free preview: Exam 1 Lesen, Hören and Schreiben (with automatic scoring, 2 Schreiben evaluations per day).',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: GoetheColors.inkSoft, height: 1.45)),
           const SizedBox(height: 8),
