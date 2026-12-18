@@ -101,7 +101,7 @@ export const en: Dict = {
   },
   levels: { B2: 'Upper intermediate', C1: 'Advanced', integration: 'Integration course' },
 
-  nav: { webApp: 'Web App', how: 'How it works', exams: 'Exams', pricing: 'Pricing', download: 'Download', language: 'Language', home: 'Home', skip: 'Skip to content' },
+  nav: { webApp: 'Web App', how: 'How it works', exams: 'Exams', pricing: 'Pricing', download: 'Download', language: 'Language', home: 'Home', skip: 'Skip to content', menu: 'Menu', close: 'Close', terms: 'Prices, renewal and cancellation' },
   store: { play: 'Google Play', apple: 'App Store', playLong: 'Get it on Google Play', appleLong: 'Download on the App Store' },
 
   hero: {

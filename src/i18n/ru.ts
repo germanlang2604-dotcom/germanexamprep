@@ -106,7 +106,7 @@ export const ru: Dict = {
   },
   levels: { B2: 'Выше среднего', C1: 'Продвинутый', integration: 'Интеграционный курс' },
 
-  nav: { webApp: 'Веб-приложение', how: 'Как это работает', exams: 'Экзамены', pricing: 'Цены', download: 'Скачать', language: 'Язык', home: 'Главная', skip: 'Перейти к содержанию' },
+  nav: { webApp: 'Веб-приложение', how: 'Как это работает', exams: 'Экзамены', pricing: 'Цены', download: 'Скачать', language: 'Язык', home: 'Главная', skip: 'Перейти к содержанию', menu: 'Меню', close: 'Закрыть', terms: 'Цены, продление и отмена' },
   store: { play: 'Google Play', apple: 'App Store', playLong: 'Скачать в Google Play', appleLong: 'Загрузить в App Store' },
 
   hero: {

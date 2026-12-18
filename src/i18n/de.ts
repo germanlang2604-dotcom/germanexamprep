@@ -101,7 +101,7 @@ export const de: Dict = {
   },
   levels: { B2: 'Mittelstufe', C1: 'Fortgeschritten', integration: 'Integrationskurs' },
 
-  nav: { webApp: 'Web-App', how: 'So funktioniert’s', exams: 'Prüfungen', pricing: 'Preise', download: 'App laden', language: 'Sprache', home: 'Start', skip: 'Zum Inhalt springen' },
+  nav: { webApp: 'Web-App', how: 'So funktioniert’s', exams: 'Prüfungen', pricing: 'Preise', download: 'App laden', language: 'Sprache', home: 'Start', skip: 'Zum Inhalt springen', menu: 'Menü', close: 'Schließen', terms: 'Preise, Verlängerung und Kündigung' },
   store: { play: 'Google Play', apple: 'App Store', playLong: 'Jetzt bei Google Play', appleLong: 'Laden im App Store' },
 
   hero: {

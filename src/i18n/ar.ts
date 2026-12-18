@@ -106,7 +106,7 @@ export const ar: Dict = {
   },
   levels: { B2: 'فوق المتوسط', C1: 'متقدم', integration: 'دورة الاندماج' },
 
-  nav: { webApp: 'تطبيق الويب', how: 'كيف يعمل', exams: 'الامتحانات', pricing: 'الأسعار', download: 'تنزيل', language: 'اللغة', home: 'الرئيسية', skip: 'انتقل إلى المحتوى' },
+  nav: { webApp: 'تطبيق الويب', how: 'كيف يعمل', exams: 'الامتحانات', pricing: 'الأسعار', download: 'تنزيل', language: 'اللغة', home: 'الرئيسية', skip: 'انتقل إلى المحتوى', menu: 'القائمة', close: 'إغلاق', terms: 'الأسعار والتجديد والإلغاء' },
   store: { play: 'Google Play', apple: 'App Store', playLong: 'حمّله من Google Play', appleLong: 'نزّله من App Store' },
 
   hero: {

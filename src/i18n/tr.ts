@@ -100,7 +100,7 @@ export const tr: Dict = {
   },
   levels: { B2: 'Orta üstü', C1: 'İleri', integration: 'Uyum kursu' },
 
-  nav: { webApp: 'Web Uygulaması', how: 'Nasıl çalışır', exams: 'Sınavlar', pricing: 'Fiyatlar', download: 'İndir', language: 'Dil', home: 'Ana sayfa', skip: 'İçeriğe geç' },
+  nav: { webApp: 'Web Uygulaması', how: 'Nasıl çalışır', exams: 'Sınavlar', pricing: 'Fiyatlar', download: 'İndir', language: 'Dil', home: 'Ana sayfa', skip: 'İçeriğe geç', menu: 'Menü', close: 'Kapat', terms: 'Fiyatlar, yenileme ve iptal' },
   store: { play: 'Google Play', apple: 'App Store', playLong: 'Google Play’den indirin', appleLong: 'App Store’dan indirin' },
 
   hero: {

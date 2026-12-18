@@ -1,15 +1,25 @@
 ---
-import { LANG_META, SALE, WEB_APP, homePath, type Lang } from '../data/site';
+import { LANG_META, SALE, WEB_APP, EXAM_IDS, LEGAL_LANGS, examPath, homePath, legalPath, isWeb, type ExamId, type Lang } from '../data/site';
 import { ACTIVE_LANGS, dict } from '../i18n';
 
 interface Props { lang: Lang; alternates: Partial<Record<Lang, string>>; cta?: { href: string; label: string } }
 const { lang, alternates, cta } = Astro.props;
 const d = dict(lang);
 const home = homePath(lang);
+const examLabel = (id: ExamId) => id === 'dtz' ? 'DTZ' : id.replace(/^(telc|goethe)-(\w+)$/, (_, b, l) => `${b === 'telc' ? 'telc' : 'Goethe'} ${l.toUpperCase()}`);
+const groups: { name: string; ids: ExamId[] }[] = [
+  { name: 'telc', ids: EXAM_IDS.filter((i) => i.startsWith('telc-')) },
+  { name: 'Goethe', ids: EXAM_IDS.filter((i) => i.startsWith('goethe-')) },
+  { name: 'DTZ', ids: ['dtz'] },
+];
+const legalLang = (LEGAL_LANGS as readonly string[]).includes(lang) ? lang : 'en';
 ---
 <a class="skip" href="#main">{d.nav.skip}</a>
 <header class="nav">
   <div class="wrap">
+    <button class="menu-btn" type="button" aria-label={d.nav.menu} aria-expanded="false" aria-controls="site-menu">
+      <span></span><span></span><span></span>
+    </button>
     <a class="brand" href={home} dir="ltr">German Exam <b>Simulator</b></a>
     <nav class="nav-links" aria-label="Main">
       <a class="nav-web" href={WEB_APP}>{d.nav.webApp}{SALE && <span class="sale-pill" dir="ltr">❄ -{SALE.off.week}%</span>}</a>
@@ -34,3 +44,51 @@ const home = homePath(lang);
     </nav>
   </div>
 </header>
+<div class="menu-backdrop" hidden></div>
+<nav class="menu-drawer" id="site-menu" aria-label={d.nav.menu} hidden>
+  <div class="menu-head">
+    <a class="brand" href={home} dir="ltr">German Exam <b>Simulator</b></a>
+    <button class="menu-close" type="button" aria-label={d.nav.close}>×</button>
+  </div>
+  <ul class="menu-main">
+    <li><a href={home}>{d.nav.home}</a></li>
+    <li><a class="nav-web" href={WEB_APP}>{d.nav.webApp}{SALE && <span class="sale-pill" dir="ltr">❄ -{SALE.off.week}%</span>}</a></li>
+    <li><a href={`${home}#pricing`}>{d.nav.pricing}</a></li>
+    <li><a href={`${home}#how`}>{d.nav.how}</a></li>
+    <li><a href={`${home}#download`}>{d.nav.download}</a></li>
+  </ul>
+  <div class="menu-sec">{d.nav.exams}</div>
+  {groups.map((g) => (
+    <div class="menu-group">
+      <span class="menu-gname">{g.name}</span>
+      <div class="menu-chips">
+        {g.ids.map((id) => <a href={examPath(lang, id)} class={isWeb(id) ? 'web' : undefined} dir="ltr">{examLabel(id)}</a>)}
+      </div>
+    </div>
+  ))}
+  {ACTIVE_LANGS.filter((l) => alternates[l]).length > 1 && (<>
+    <div class="menu-sec">{d.nav.language}</div>
+    <div class="menu-chips menu-langs">
+      {ACTIVE_LANGS.filter((l) => alternates[l]).map((l) => (
+        <a href={alternates[l]} lang={l} hreflang={l} aria-current={l === lang ? 'page' : undefined}>{LANG_META[l].name}</a>
+      ))}
+    </div>
+  </>)}
+  <a class="menu-legal" href={legalPath(legalLang as Lang, 'pricing')}>{d.nav.terms} ›</a>
+</nav>
+<script is:inline>
+(function () {
+  var btn = document.querySelector('.menu-btn'), dr = document.getElementById('site-menu'), bd = document.querySelector('.menu-backdrop');
+  if (!btn || !dr || !bd) return;
+  function set(open) {
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { dr.hidden = false; bd.hidden = false; requestAnimationFrame(function () { document.documentElement.classList.add('menu-open'); }); dr.querySelector('.menu-close').focus(); }
+    else { document.documentElement.classList.remove('menu-open'); setTimeout(function () { if (btn.getAttribute('aria-expanded') === 'false') { dr.hidden = true; bd.hidden = true; } }, 250); }
+  }
+  btn.addEventListener('click', function () { set(btn.getAttribute('aria-expanded') !== 'true'); });
+  dr.querySelector('.menu-close').addEventListener('click', function () { set(false); btn.focus(); });
+  bd.addEventListener('click', function () { set(false); });
+  dr.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) set(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus(); } });
+})();
+</script>
