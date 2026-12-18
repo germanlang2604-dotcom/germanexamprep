@@ -107,9 +107,9 @@ export const de: Dict = {
   hero: {
     eyebrow: 'telc · Goethe · DTZ | A1 – C1',
     web: { badge: 'Neu · Web-App', text: 'Komplette Simulationen von Deutschprüfungen laufen jetzt im Browser, ohne App.', cta: 'Web-App öffnen', guide: 'Deutschprüfungen im Browser' },
-    h1a: 'Die ganze Prüfung,',
-    h1em: 'bevor sie zählt.',
-    lede: 'Komplette Übungsprüfungen nach telc-, Goethe- und DTZ-Standard. Lesen, Hören, Schreiben und eine simulierte mündliche Prüfung im offiziellen Format, mit Zeitlimit und bewertet wie beim echten Zertifikat.',
+    h1a: 'Wissen, wo Sie stehen,',
+    h1em: 'bevor es ernst wird.',
+    lede: 'Komplette Modelltests für telc, Goethe und DTZ von A1 bis C1. Lesen, Hören, Schreiben und Sprechen mit der echten Zeit, und am Ende zeigt die Punktzahl, woran Sie noch arbeiten sollten.',
     rating: '5,0 im App Store und bei Google Play',
     free: 'Prüfung 1 ist kostenlos',
   },

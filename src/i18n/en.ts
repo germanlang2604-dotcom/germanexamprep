@@ -107,9 +107,9 @@ export const en: Dict = {
   hero: {
     eyebrow: 'telc · Goethe · DTZ | A1 – C1',
     web: { badge: 'New · Web App', text: 'Full German exam simulations now run in your browser, no app needed.', cta: 'Open the Web App', guide: 'German exams in your browser' },
-    h1a: 'Sit the exam before the',
-    h1em: 'real exam.',
-    lede: 'Full mock exams compatible with telc, Goethe and DTZ standards. Lesen, Hören, Schreiben and a simulated spoken exam in the official format, timed and scored the way the real certificate is.',
+    h1a: 'Know your score',
+    h1em: 'before exam day.',
+    lede: 'Full telc, Goethe and DTZ mock exams from A1 to C1. You do Lesen, Hören, Schreiben and Sprechen with the real time limits, and the score at the end shows what still needs work.',
     rating: '5.0 on the App Store and Google Play',
     free: 'Exam 1 is free',
   },

@@ -106,9 +106,9 @@ export const tr: Dict = {
   hero: {
     eyebrow: 'telc · Goethe · DTZ | A1 – C1',
     web: { badge: 'Yeni · Web Uygulaması', text: 'Tam Almanca sınav simülasyonları artık tarayıcıda, uygulama gerekmez.', cta: 'Web Uygulamasını Aç', guide: 'Tarayıcıda Almanca sınavları' },
-    h1a: 'Asıl sınavdan önce',
-    h1em: 'sınava girin.',
-    lede: 'telc, Goethe ve DTZ standartlarına uygun tam deneme sınavları. Lesen, Hören, Schreiben ve resmî formatta simüle edilmiş sözlü sınav; süresi ve puanlaması gerçek sertifikadaki gibi.',
+    h1a: 'Sınav gününden önce',
+    h1em: 'puanınızı görün.',
+    lede: 'A1’den C1’e telc, Goethe ve DTZ deneme sınavları. Lesen, Hören, Schreiben ve Sprechen bölümlerini gerçek sürelerle çözün. Sonunda aldığınız puan, neye daha çok çalışmanız gerektiğini gösterir.',
     rating: 'App Store ve Google Play’de 5,0',
     free: 'Sınav 1 ücretsiz',
   },
