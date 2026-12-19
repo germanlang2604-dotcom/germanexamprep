@@ -34,13 +34,10 @@ const jsonLd = [
     publisher: { '@type': 'Organization', name: 'German Exam Simulator', url: SITE },
   },
 ];
-const groups = [
-  { key: 'formal', label: c.labels.formal, list: g.phrases.formal },
-  { key: 'informal', label: c.labels.informal, list: g.phrases.informal },
-];
+const groups = g.phrases.map((p) => ({ key: p.register, label: c.labels[p.register], list: p.groups }));
 ---
 <Base lang={lang} title={c.title} description={c.description} path={path} alternates={alternates({ kind: 'writing', id })} ogType="article" jsonLd={jsonLd}>
-  <section class="x-hero ruled fam-dtz w-hero">
+  <section class={`x-hero ruled fam-${e.family} w-hero`}>
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb">
         <ol>

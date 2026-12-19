@@ -656,7 +656,7 @@ mark.ph { background: #F3D9A4; color: var(--ink); border-radius: 4px; padding: 0
 .w-steps b { font: 700 16px/1.3 var(--sans); }
 .w-steps span { color: var(--ink-2); font-size: 16px; line-height: 1.5; }
 @media (max-width: 640px) { .w-steps li { grid-template-columns: 28px 1fr; } .w-steps span { grid-column: 2; } }
-.w-phr { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 24px; }
+.w-phr { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; margin-top: 24px; align-items: start; }
 @media (max-width: 800px) { .w-phr { grid-template-columns: 1fr; } }
 .w-phr-col { background: var(--white); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; }
 .w-phr-col h3 { font-size: 20px; margin-bottom: 6px; text-transform: capitalize; }
@@ -685,3 +685,4 @@ mark.ph { background: #F3D9A4; color: var(--ink); border-radius: 4px; padding: 0
 .w-cta-link a { color: inherit; font-weight: 600; }
 .w-more { margin-top: 22px; font: 600 17px/1.3 var(--sans); }
 .w-more a { color: var(--red); }
+.w-reg.semiformal { background: #E4ECF6; color: #1F4E8C; }
