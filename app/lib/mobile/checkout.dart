@@ -1,6 +1,7 @@
 // Buying and managing the web subscription. The payment provider is chosen
 // on the server (web_config 'payment_provider'):
-// - Creem: web-checkout creates a Creem checkout with the user's id in its
+// - Creem: web-checkout creates a Creem checkout (in euros for visitors in
+//   Europe, see web/currency.dart) with the user's id in its
 //   metadata; the browser goes to Creem's checkout page and comes back to
 //   /app/pricing?checkout=done, which waits for the plan;
 // - Paddle: web-checkout answers 'paddle' and the plan cards open Paddle's
@@ -17,6 +18,7 @@ import 'package:web/web.dart' as web;
 
 import '../exams/exam_repository.dart' show SubmitException;
 import '../theme.dart' show serif;
+import '../web/currency.dart';
 import '../web/paddle.dart';
 import '../widgets/app_scope.dart';
 import 'goethe_widgets.dart';
@@ -30,7 +32,7 @@ Future<void> startCheckout(BuildContext context, {required bool monthly}) async 
   if (user == null) return;
   Map<String, dynamic> r;
   try {
-    r = await auth.exams.invoke('web-checkout', {'plan': monthly ? 'monthly' : 'weekly'});
+    r = await auth.exams.invoke('web-checkout', {'plan': monthly ? 'monthly' : 'weekly', 'currency': euroPrices ? 'eur' : 'usd'});
   } on SubmitException catch (e) {
     if (!context.mounted) return;
     _snack(

@@ -44,7 +44,7 @@ const en: Record<LegalId, LegalDoc> = {
       ] },
       { h: 'Payment, taxes and renewal', p: [
         'Payments are handled by Creem (Armitage Labs OÜ, Estonia), our reseller and Merchant of Record. Creem charges your card or other payment method, collects any VAT or sales tax and issues the invoice; “CREEM.IO* STORE” may appear on your statement.',
-        'Prices are in US dollars. Depending on where you live, Creem adds VAT or sales tax at checkout.',
+        'Prices are in US dollars; visitors in Europe pay the same amounts in euros. Depending on where you live, Creem adds VAT or sales tax at checkout.',
         'A subscription renews automatically at the end of each period until you cancel it.',
       ] },
       { h: 'Cancel anytime', p: [
@@ -212,7 +212,7 @@ const de: Record<LegalId, LegalDoc> = {
       ] },
       { h: 'Zahlung, Steuern und Verlängerung', p: [
         'Die Zahlung übernimmt Creem (Armitage Labs OÜ, Estland) als unser Wiederverkäufer und Merchant of Record. Creem belastet Ihre Karte oder andere Zahlungsart, führt gegebenenfalls Mehrwert- oder Umsatzsteuer ab und stellt die Rechnung aus; auf Ihrem Kontoauszug kann „CREEM.IO* STORE“ erscheinen.',
-        'Die Preise sind in US-Dollar. Je nach Wohnort schlägt Creem an der Kasse Mehrwertsteuer oder Umsatzsteuer auf.',
+        'Die Preise sind in US-Dollar; in Europa zahlen Sie dieselben Beträge in Euro. Je nach Wohnort schlägt Creem an der Kasse Mehrwertsteuer oder Umsatzsteuer auf.',
         'Ein Abo verlängert sich am Ende jedes Zeitraums automatisch, bis Sie es kündigen.',
       ] },
       { h: 'Jederzeit kündbar', p: [

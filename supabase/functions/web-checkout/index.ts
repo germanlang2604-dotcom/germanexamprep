@@ -9,9 +9,11 @@
 // Access is opened only by the provider's webhook. 409 already_subscribed
 // when the user has a plan already (manage it in the portal instead).
 // Secrets (Creem): CREEM_API_KEY, CREEM_ENV ('test' or 'live'),
-// CREEM_PRODUCT_WEEKLY, CREEM_PRODUCT_MONTHLY.
+// CREEM_PRODUCT_WEEKLY, CREEM_PRODUCT_MONTHLY (US dollars) and, optionally,
+// CREEM_PRODUCT_WEEKLY_EUR, CREEM_PRODUCT_MONTHLY_EUR (euros: the app sends
+// currency 'eur' for visitors in Europe).
 import { adminClient, corsHeaders, reply } from '../_shared/web.ts';
-import { apiBase, checkoutBody } from '../_shared/creem.js';
+import { apiBase, checkoutBody, productFor } from '../_shared/creem.js';
 
 Deno.serve(async (req) => {
   const origin = req.headers.get('origin');
@@ -34,6 +36,7 @@ Deno.serve(async (req) => {
   }
   const plan = body.plan === 'monthly' ? 'monthly' : body.plan === 'weekly' ? 'weekly' : null;
   if (!plan) return reply(400, { error: 'plan_required' }, cors);
+  const currency = body.currency === 'eur' ? 'eur' : 'usd';
 
   const { data: gate } = await admin.rpc('web_access_for', { p_user_id: user.id });
   if (gate?.allowed !== true) return reply(403, { error: 'not_allowed' }, cors);
@@ -43,12 +46,12 @@ Deno.serve(async (req) => {
   const { data: cfg } = await admin.from('web_config').select('value').eq('key', 'payment_provider').maybeSingle();
   const provider = cfg?.value === 'paddle' ? 'paddle' : 'creem';
   // Funnel measurement (web_events, no personal data): never blocks the checkout.
-  const tracked = () => admin.from('web_events').insert({ event: 'checkout_start', user_id: user.id, props: { provider, plan } })
+  const tracked = () => admin.from('web_events').insert({ event: 'checkout_start', user_id: user.id, props: { provider, plan, currency } })
     .then(() => {}, () => {});
   if (provider === 'paddle') { await tracked(); return reply(200, { provider }, cors); }
 
   const key = Deno.env.get('CREEM_API_KEY');
-  const productId = Deno.env.get(plan === 'monthly' ? 'CREEM_PRODUCT_MONTHLY' : 'CREEM_PRODUCT_WEEKLY');
+  const productId = productFor(plan, currency, (k: string) => Deno.env.get(k));
   if (!key || !productId) return reply(503, { error: 'checkout_not_configured' }, cors);
   const r = await fetch(`${apiBase(Deno.env.get('CREEM_ENV'))}/v1/checkouts`, {
     method: 'POST',

@@ -5,6 +5,7 @@ import '../exams/exam_repository.dart' show SubmitException;
 import 'checkout.dart';
 import '../theme.dart' show serif;
 import '../web/browser.dart';
+import '../web/currency.dart';
 import 'goethe_widgets.dart';
 import '../services/track.dart' show currentAppPath;
 import '../widgets/app_scope.dart';
@@ -217,18 +218,19 @@ class WebAccessPanel extends StatelessWidget {
               textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: GoetheColors.inkSoft, height: 1.45)),
           // Year-end sale until Dec 31, 2026 (Creem prices \$10 / \$15; Creem
           // keeps the price a subscription started with). After the sale:
-          // back to \$25 / \$40 and remove was/off and the sale line.
+          // back to 25 / 40 and remove was/off and the sale line. Prices are in euros
+          // for visitors in Europe (web/currency.dart), else in US dollars.
           const SizedBox(height: 14),
           const Text('❄ Year-end sale until December 31',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: GoetheColors.red)),
           const SizedBox(height: 12),
-          plan('Weekly Pass', '\$10', ' / week',
-              'Auto-renews weekly at \$10. Cancel anytime. Speaking section available 2 times per day. Schreiben scoring for all exams against the official criteria.',
-              monthly: false, was: '\$25', off: '-60%'),
-          plan('Monthly Premium', '\$15', ' / month',
-              'Auto-renews monthly at \$15. Cancel anytime. Speaking section available 3 times per day. Schreiben scoring for all exams against the official criteria.',
-              monthly: true, was: '\$40', off: '-62%'),
+          plan('Weekly Pass', money(10), ' / week',
+              'Auto-renews weekly at ${money(10)}. Cancel anytime. Speaking section available 2 times per day. Schreiben scoring for all exams against the official criteria.',
+              monthly: false, was: money(25), off: '-60%'),
+          plan('Monthly Premium', money(15), ' / month',
+              'Auto-renews monthly at ${money(15)}. Cancel anytime. Speaking section available 3 times per day. Schreiben scoring for all exams against the official criteria.',
+              monthly: true, was: money(40), off: '-62%'),
           const Text('Sale prices for new subscriptions until December 31. You keep this price every time your plan renews.',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: GoetheColors.inkSoft, height: 1.45)),
           const SizedBox(height: 8),
