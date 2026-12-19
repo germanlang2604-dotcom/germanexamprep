@@ -1,0 +1,142 @@
+---
+// A Schreiben guide (German and English): how the task works, structure,
+// phrases, model letters and common mistakes, then a link to the exam page.
+import Base from '../layouts/Base.astro';
+import StoreButtons from './StoreButtons.astro';
+import { SITE, examPath, homePath } from '../data/site';
+import { WRITING, writingPath, wordCount, type WritingId } from '../data/writing';
+import { EXAMS } from '../data/exams';
+import { alternates, dict } from '../i18n';
+
+interface Props { lang: 'de' | 'en'; id: WritingId }
+const { lang, id } = Astro.props;
+const g = WRITING[id];
+const c = g.copy[lang];
+const d = dict(lang);
+const e = EXAMS[g.exam];
+const path = writingPath(lang, id);
+const home = homePath(lang);
+const examHref = examPath(lang, g.exam);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: d.nav.home, item: SITE + home },
+      { '@type': 'ListItem', position: 2, name: e.short, item: SITE + examHref },
+      { '@type': 'ListItem', position: 3, name: c.h1, item: SITE + path },
+    ],
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'Article', headline: c.h1, description: c.description,
+    inLanguage: lang, dateModified: '2026-12-19', mainEntityOfPage: SITE + path,
+    author: { '@type': 'Organization', name: 'German Exam Simulator', url: SITE },
+    publisher: { '@type': 'Organization', name: 'German Exam Simulator', url: SITE },
+  },
+];
+const groups = [
+  { key: 'formal', label: c.labels.formal, list: g.phrases.formal },
+  { key: 'informal', label: c.labels.informal, list: g.phrases.informal },
+];
+---
+<Base lang={lang} title={c.title} description={c.description} path={path} alternates={alternates({ kind: 'writing', id })} ogType="article" jsonLd={jsonLd}>
+  <section class="x-hero ruled fam-dtz w-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href={home}>{d.nav.home}</a></li>
+          <li><a href={examHref}><bdi>{e.short}</bdi></a></li>
+          <li aria-current="page">Schreiben</li>
+        </ol>
+      </nav>
+      <h1>{c.h1}</h1>
+      <p class="lede">{c.lede}</p>
+      <ol class="w-toc">
+        <li><a href="#how">{c.how.title}</a></li>
+        <li><a href="#structure">{c.structure.title}</a></li>
+        <li><a href="#phrases">{c.phrasesTitle}</a></li>
+        <li><a href="#examples">{c.examplesTitle}</a></li>
+        <li><a href="#mistakes">{c.mistakes.title}</a></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="x-sec" id="how">
+    <div class="wrap w-narrow">
+      <h2>{c.how.title}</h2>
+      {c.how.paras.map((p) => <p class="w-p">{p}</p>)}
+    </div>
+  </section>
+
+  <section class="x-sec" id="structure">
+    <div class="wrap w-narrow">
+      <h2>{c.structure.title}</h2>
+      <ol class="w-steps">
+        {c.structure.steps.map(([t, x]) => <li><b>{t}</b><span>{x}</span></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="x-sec" id="phrases">
+    <div class="wrap">
+      <h2>{c.phrasesTitle}</h2>
+      <div class="w-phr">
+        {groups.map((grp) => (
+          <div class={`w-phr-col ${grp.key}`}>
+            <h3>{grp.label}</h3>
+            {grp.list.map((pg) => (
+              <div class="w-phr-g">
+                <span>{pg.title}</span>
+                <ul lang="de">{pg.items.map((it) => <li>{it}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="x-sec" id="examples">
+    <div class="wrap">
+      <h2>{c.examplesTitle}</h2>
+      <p class="lead">{c.examplesLead}</p>
+      <div class="w-letters">
+        {g.letters.map((l, i) => (
+          <article class="w-letter">
+            <h3><span class="w-n">{i + 1}</span><span lang="de">{l.topic}</span><span class={`w-reg ${l.register}`}>{c.labels[l.register]}</span></h3>
+            <div class="w-task">
+              <b>{c.labels.situation}</b>
+              <p lang="de">{l.situation}</p>
+              <p class="w-pts-h">{c.labels.points}</p>
+              <ul lang="de">{l.points.map((p) => <li>{p}</li>)}</ul>
+            </div>
+            <details>
+              <summary>{c.labels.letter} <small>({wordCount(l.letter)} {c.labels.words})</small></summary>
+              <div class="w-text" lang="de">{l.letter.split('\n\n').map((para) => <p>{para.split('\n').map((ln, j) => j ? <><br />{ln}</> : ln)}</p>)}</div>
+            </details>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="x-sec" id="mistakes">
+    <div class="wrap">
+      <h2>{c.mistakes.title}</h2>
+      <ul class="tips">
+        {c.mistakes.items.map(([t, x]) => <li><h3>{t}</h3><p>{x}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="x-cta" id="download">
+    <div class="wrap">
+      <div>
+        <h2>{c.cta.title}</h2>
+        <p>{c.cta.text}</p>
+        <p class="w-cta-link"><a href={examHref}>{c.cta.button} ›</a></p>
+      </div>
+      <StoreButtons lang={lang} long />
+    </div>
+  </section>
+</Base>

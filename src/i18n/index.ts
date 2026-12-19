@@ -18,9 +18,9 @@ export function dict(lang: Lang): Dict {
   return d;
 }
 
-/** Languages a page exists in: every language, except legal pages (English and German). */
+/** Languages a page exists in: every language, except legal and writing pages (English and German). */
 export function pageLangs(page: PageRef): Lang[] {
-  return page.kind === 'legal' ? ACTIVE_LANGS.filter((l) => (LEGAL_LANGS as readonly Lang[]).includes(l)) : ACTIVE_LANGS;
+  return page.kind === 'legal' || page.kind === 'writing' ? ACTIVE_LANGS.filter((l) => (LEGAL_LANGS as readonly Lang[]).includes(l)) : ACTIVE_LANGS;
 }
 
 export function alternates(page: PageRef): Partial<Record<Lang, string>> {

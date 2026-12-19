@@ -9,6 +9,7 @@ import { SITE, WEB_PRICES, WEB_PRICES_REGULAR, SALE, SALE_TEXT, WEB_APP, examPat
 import { alternates, dict } from '../i18n';
 import { moduleTime } from '../lib/render';
 import { SAMPLES } from '../data/samples';
+import { WRITING, WRITING_IDS, writingPath } from '../data/writing';
 
 interface Props { lang: Lang; id: ExamId }
 const { lang, id } = Astro.props;
@@ -32,6 +33,8 @@ const faqs = [d.exam.faqDuration(e, d), d.exam.faqPass(e, c), ...c.faq,
   web ? { q: webFaq.q, a: telcParts(webFaq.a) } : d.exam.faqApp(e), d.exam.web.faqApp];
 const pricingHref = legalPath(lang === 'de' ? 'de' : 'en', 'pricing');
 const samples = lang === 'de' || lang === 'en' ? SAMPLES[id]?.[lang] : undefined;
+const writingId = (lang === 'de' || lang === 'en') ? WRITING_IDS.find((w) => WRITING[w].exam === id) : undefined;
+const writingLink = writingId ? { href: writingPath(lang as 'de' | 'en', writingId), label: WRITING[writingId].copy[lang as 'de' | 'en'].h1 } : undefined;
 
 function stats(m: Module): { text: string; pts?: boolean }[] {
   const out: { text: string; pts?: boolean }[] = [];
@@ -184,6 +187,7 @@ const jsonLd = [
             </article>
           ))}
         </div>
+        {writingLink && <p class="w-more"><a href={writingLink.href}>{writingLink.label} ›</a></p>}
       </div>
     </section>
   )}

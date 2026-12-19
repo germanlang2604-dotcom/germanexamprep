@@ -1,0 +1,286 @@
+// Schreiben guides: model letters for the writing part, with phrases and the
+// common mistakes. Our own examples in the format of the task, not official
+// exam material. Letters are German (as in the exam); explanations follow the
+// page language (German and English pages).
+import type { ExamId } from './site';
+
+export const WRITING_IDS = ['dtz'] as const;
+export type WritingId = (typeof WRITING_IDS)[number];
+
+export interface Letter {
+  /** Short topic, e.g. "Heizung kaputt" (German). */
+  topic: string;
+  /** Formal (Sie) or informal (du). */
+  register: 'formal' | 'informal';
+  /** The situation, in German, as in the exam. */
+  situation: string;
+  /** The four points to cover (German). */
+  points: string[];
+  /** The model letter (German). */
+  letter: string;
+}
+
+export interface PhraseGroup { title: string; items: string[] }
+
+export interface WritingCopy {
+  slug: string;
+  title: string;
+  description: string;
+  h1: string;
+  lede: string;
+  /** How the task works: short paragraphs. */
+  how: { title: string; paras: string[] };
+  structure: { title: string; steps: [string, string][] };
+  phrasesTitle: string;
+  examplesTitle: string;
+  examplesLead: string;
+  labels: { formal: string; informal: string; situation: string; points: string; letter: string; words: string };
+  mistakes: { title: string; items: [string, string][] };
+  cta: { title: string; text: string; button: string };
+}
+
+export interface WritingGuide {
+  exam: ExamId;
+  letters: Letter[];
+  phrases: { formal: PhraseGroup[]; informal: PhraseGroup[] };
+  copy: { de: WritingCopy; en: WritingCopy };
+}
+
+const DTZ_LETTERS: Letter[] = [
+  {
+    topic: 'Heizung kaputt',
+    register: 'formal',
+    situation: 'In Ihrer Wohnung funktioniert die Heizung seit drei Tagen nicht. Schreiben Sie an Ihre Hausverwaltung.',
+    points: ['Was ist das Problem?', 'Seit wann?', 'Was soll die Hausverwaltung tun?', 'Wann sind Sie zu Hause?'],
+    letter: `Betreff: Heizung in der Wohnung Lindenstraße 12, 2. Stock
+
+Sehr geehrte Damen und Herren,
+
+ich wohne in der Lindenstraße 12 im zweiten Stock und muss Ihnen leider ein Problem melden. Seit Montag funktioniert die Heizung in meiner Wohnung nicht mehr. Alle Heizkörper bleiben kalt, und in der Nacht sind es nur noch 15 Grad im Schlafzimmer. Das ist besonders für meine kleine Tochter schwierig.
+
+Ich bitte Sie, so schnell wie möglich einen Techniker zu schicken. Ich bin von Montag bis Freitag ab 15 Uhr zu Hause, am Samstag den ganzen Tag. Sie können mich auch unter 0176 1234567 anrufen, dann können wir einen Termin vereinbaren.
+
+Vielen Dank im Voraus für Ihre Hilfe.
+
+Mit freundlichen Grüßen
+Maria Sanchez`,
+  },
+  {
+    topic: 'Arzttermin absagen',
+    register: 'formal',
+    situation: 'Sie haben am Donnerstag einen Termin bei Ihrer Hausärztin, Dr. Wagner. Sie können nicht kommen. Schreiben Sie an die Praxis.',
+    points: ['Termin absagen', 'Grund nennen', 'Um einen neuen Termin bitten', 'Wann haben Sie Zeit?'],
+    letter: `Betreff: Absage meines Termins am Donnerstag, 14. März
+
+Sehr geehrte Frau Dr. Wagner,
+sehr geehrtes Praxisteam,
+
+ich habe am Donnerstag, den 14. März, um 10:30 Uhr einen Termin bei Ihnen. Leider kann ich nicht kommen, weil ich an diesem Tag eine Prüfung in meinem Deutschkurs habe. Den Prüfungstermin habe ich erst gestern bekommen.
+
+Deshalb möchte ich den Termin absagen und Sie um einen neuen Termin bitten. In der nächsten Woche habe ich am Montag und am Mittwoch Zeit, am besten am Vormittag. Wenn das nicht geht, kann ich auch an einem Nachmittag nach 16 Uhr kommen.
+
+Bitte entschuldigen Sie die kurzfristige Absage. Über eine kurze Antwort per E-Mail oder Telefon würde ich mich freuen.
+
+Mit freundlichen Grüßen
+Ahmet Yilmaz`,
+  },
+  {
+    topic: 'Einladung absagen',
+    register: 'informal',
+    situation: 'Ihre Freundin Julia hat Sie zu ihrer Geburtstagsfeier am Samstag eingeladen. Sie können nicht kommen. Schreiben Sie Julia.',
+    points: ['Danken Sie für die Einladung', 'Warum können Sie nicht kommen?', 'Machen Sie einen Vorschlag für ein Treffen', 'Geschenk'],
+    letter: `Liebe Julia,
+
+vielen Dank für deine Einladung zu deiner Geburtstagsfeier am Samstag! Ich habe mich sehr darüber gefreut.
+
+Leider kann ich nicht kommen. Meine Eltern besuchen mich an diesem Wochenende aus der Türkei, und sie fliegen schon am Sonntagmorgen zurück. Ich habe sie seit einem Jahr nicht gesehen, deshalb möchte ich die Zeit mit ihnen verbringen.
+
+Hast du vielleicht nächste Woche Zeit? Wir könnten am Mittwochabend zusammen essen gehen, ich lade dich ein! Dann kann ich dir auch dein Geschenk geben. Ich verrate noch nicht, was es ist, aber ich glaube, es wird dir gefallen.
+
+Ich wünsche dir eine tolle Feier und viel Spaß mit deinen Gästen!
+
+Liebe Grüße
+Elif`,
+  },
+  {
+    topic: 'Kind ist krank',
+    register: 'formal',
+    situation: 'Ihr Sohn Leon geht in die Klasse 2b. Er ist krank und kann nicht in die Schule kommen. Schreiben Sie an die Klassenlehrerin, Frau Becker.',
+    points: ['Warum schreiben Sie?', 'Wie lange fehlt Leon?', 'Hausaufgaben', 'Elternabend am Freitag'],
+    letter: `Betreff: Krankmeldung Leon Petrenko, Klasse 2b
+
+Sehr geehrte Frau Becker,
+
+leider ist mein Sohn Leon krank. Er hat seit gestern Abend Fieber und Halsschmerzen. Heute Morgen waren wir beim Kinderarzt, und Leon soll bis Mittwoch zu Hause bleiben. Er kommt also am Donnerstag wieder in die Schule. Die Bescheinigung vom Arzt bringe ich dann mit.
+
+Könnten Sie mir bitte sagen, welche Hausaufgaben Leon in dieser Zeit machen soll? Vielleicht kann seine Freundin Mia die Arbeitsblätter mitbringen, sie wohnt in unserer Straße.
+
+Außerdem möchte ich Ihnen sagen, dass ich am Freitag gern zum Elternabend komme. Ich arbeite bis 18 Uhr und komme deshalb vielleicht zehn Minuten später. Ich hoffe, das ist in Ordnung.
+
+Vielen Dank für Ihr Verständnis.
+
+Mit freundlichen Grüßen
+Olena Petrenko`,
+  },
+  {
+    topic: 'Kurs wechseln',
+    register: 'formal',
+    situation: 'Sie besuchen einen Deutschkurs am Vormittag. Sie haben eine neue Arbeit und können nicht mehr am Vormittag kommen. Schreiben Sie an die Sprachschule.',
+    points: ['Warum schreiben Sie?', 'Was hat sich geändert?', 'Welchen Kurs möchten Sie jetzt besuchen?', 'Fragen Sie nach den Kosten'],
+    letter: `Betreff: Wechsel in einen Abendkurs
+
+Sehr geehrte Damen und Herren,
+
+ich besuche zurzeit den Deutschkurs B1 am Vormittag bei Herrn Schulz. Ich möchte Sie fragen, ob ich in einen anderen Kurs wechseln kann.
+
+Ich habe nämlich eine neue Arbeitsstelle in einem Supermarkt gefunden und arbeite ab dem 1. April von 8 bis 16 Uhr. Deshalb kann ich nicht mehr am Vormittag in den Kurs kommen. Der Kurs gefällt mir sehr gut, und ich möchte auf jeden Fall weiterlernen.
+
+Gibt es bei Ihnen einen B1-Kurs am Abend oder am Samstag? Am liebsten würde ich zweimal pro Woche ab 18 Uhr kommen. Außerdem möchte ich wissen, ob der Wechsel etwas kostet oder ob ich den gleichen Preis bezahle.
+
+Ich freue mich auf Ihre Antwort.
+
+Mit freundlichen Grüßen
+Samir Haddad`,
+  },
+  {
+    topic: 'Schicht tauschen',
+    register: 'informal',
+    situation: 'Sie arbeiten in einem Restaurant. Am Samstag haben Sie Spätschicht, aber Sie haben einen wichtigen Termin. Schreiben Sie Ihrer Kollegin Anna.',
+    points: ['Warum schreiben Sie?', 'Was ist Ihr Termin?', 'Welche Schicht können Sie für Anna übernehmen?', 'Bitten Sie um schnelle Antwort'],
+    letter: `Hallo Anna,
+
+ich habe eine große Bitte an dich. Ich habe am Samstag Spätschicht von 16 bis 23 Uhr, aber an diesem Tag ist die Hochzeit von meinem Bruder. Das habe ich leider erst gestern erfahren, weil er den Termin geändert hat.
+
+Könntest du am Samstag vielleicht für mich arbeiten? Ich weiß, dass du am Sonntag die Frühschicht hast. Die kann ich gern für dich übernehmen, dann hast du am Sonntag frei. Oder wenn dir ein anderer Tag lieber ist, sag es mir einfach.
+
+Der Chef ist einverstanden, wenn wir das unter uns klären. Kannst du mir bitte bis Mittwoch Bescheid geben? Dann sage ich es ihm.
+
+Vielen Dank schon mal, du hilfst mir wirklich sehr!
+
+Viele Grüße
+Dragan`,
+  },
+];
+
+const DTZ_PHRASES: WritingGuide['phrases'] = {
+  formal: [
+    { title: 'Anrede', items: ['Sehr geehrte Damen und Herren,', 'Sehr geehrte Frau Becker,', 'Sehr geehrter Herr Schulz,'] },
+    { title: 'Einleitung', items: ['ich schreibe Ihnen, weil …', 'ich möchte Ihnen mitteilen, dass …', 'leider muss ich Ihnen ein Problem melden.'] },
+    { title: 'Bitte und Frage', items: ['Könnten Sie mir bitte sagen, …?', 'Ich bitte Sie, …', 'Ich möchte gern wissen, ob …', 'Wäre es möglich, dass …?'] },
+    { title: 'Entschuldigung und Grund', items: ['Leider kann ich nicht kommen, weil …', 'Bitte entschuldigen Sie, dass …', 'Der Grund dafür ist, dass …'] },
+    { title: 'Schluss', items: ['Vielen Dank im Voraus.', 'Ich freue mich auf Ihre Antwort.', 'Vielen Dank für Ihr Verständnis.'] },
+    { title: 'Gruß', items: ['Mit freundlichen Grüßen'] },
+  ],
+  informal: [
+    { title: 'Anrede', items: ['Liebe Julia,', 'Lieber Tom,', 'Hallo Anna,'] },
+    { title: 'Einleitung', items: ['vielen Dank für deine Nachricht!', 'wie geht es dir?', 'ich habe eine Bitte an dich.'] },
+    { title: 'Vorschlag', items: ['Hast du vielleicht … Zeit?', 'Wir könnten …', 'Wie wäre es mit …?'] },
+    { title: 'Schluss', items: ['Schreib mir bitte bald zurück.', 'Ich freue mich auf dich!', 'Bis bald!'] },
+    { title: 'Gruß', items: ['Liebe Grüße', 'Viele Grüße'] },
+  ],
+};
+
+export const WRITING: Record<WritingId, WritingGuide> = {
+  dtz: {
+    exam: 'dtz',
+    letters: DTZ_LETTERS,
+    phrases: DTZ_PHRASES,
+    copy: {
+      de: {
+        slug: 'dtz-brief-schreiben',
+        title: 'DTZ Brief schreiben: 6 Musterbriefe mit Redemitteln (A2/B1)',
+        description: 'DTZ Schreiben: So funktioniert die Aufgabe, so ist ein Brief aufgebaut. 6 Musterbriefe zu typischen Themen, Redemittel für formelle und informelle Briefe und die häufigsten Fehler.',
+        h1: 'DTZ Brief schreiben: 6 Musterbriefe',
+        lede: 'Im DTZ schreiben Sie einen Brief oder eine E-Mail zu einer Alltagssituation. Hier sehen Sie, wie die Aufgabe funktioniert, wie ein guter Brief aufgebaut ist, und sechs Musterbriefe zu Themen, die oft vorkommen.',
+        how: {
+          title: 'So funktioniert die Aufgabe',
+          paras: [
+            'Sie bekommen zwei Aufgaben und wählen eine davon. Für den Brief haben Sie 30 Minuten. In der Aufgabe steht eine Situation, zum Beispiel ein Problem in der Wohnung oder eine Einladung, und vier Punkte, zu denen Sie etwas schreiben sollen.',
+            'Bewertet wird, ob Sie alle vier Punkte bearbeiten, ob der Brief zur Situation passt (Anrede, Gruß, Sie oder du) und wie korrekt Ihr Deutsch ist. Die Prüfer entscheiden, ob Ihr Brief eher A2 oder B1 entspricht. Für B1 schreiben Sie am besten 80 Wörter oder mehr und verbinden Ihre Sätze mit weil, dass oder wenn. Die Musterbriefe unten haben etwa 110 bis 130 Wörter, das schaffen Sie in 30 Minuten gut.',
+            'Die Reihenfolge der Punkte können Sie selbst wählen. Wichtig ist nur, dass Sie zu jedem Punkt mindestens einen oder zwei Sätze schreiben.',
+          ],
+        },
+        structure: {
+          title: 'So bauen Sie den Brief auf',
+          steps: [
+            ['Betreff', 'Nur bei formellen Briefen und E-Mails: worum es geht, in wenigen Wörtern.'],
+            ['Anrede', 'Formell mit „Sehr geehrte …“, informell mit „Liebe …“ oder „Hallo …“. Danach ein Komma, und der Text beginnt klein.'],
+            ['Einleitung', 'Ein Satz, warum Sie schreiben.'],
+            ['Die vier Punkte', 'Zu jedem Punkt ein bis drei Sätze. Am besten ein Absatz pro Punkt oder pro zwei Punkte.'],
+            ['Schluss', 'Ein Dank, eine Bitte um Antwort oder ein guter Wunsch.'],
+            ['Gruß und Name', 'Formell „Mit freundlichen Grüßen“, informell „Liebe Grüße“ oder „Viele Grüße“, dann Ihr Name.'],
+          ],
+        },
+        phrasesTitle: 'Redemittel für den Brief',
+        examplesTitle: '6 Musterbriefe',
+        examplesLead: 'Jeder Brief bearbeitet alle vier Punkte und entspricht dem Niveau B1. Lesen Sie zuerst die Aufgabe und überlegen Sie, was Sie selbst schreiben würden.',
+        labels: { formal: 'formell', informal: 'informell', situation: 'Aufgabe', points: 'Schreiben Sie etwas zu diesen Punkten:', letter: 'Musterbrief', words: 'Wörter' },
+        mistakes: {
+          title: 'Die häufigsten Fehler',
+          items: [
+            ['Ein Punkt fehlt', 'Das kostet am meisten. Haken Sie die vier Punkte vor dem Abgeben einzeln ab.'],
+            ['Sie und du gemischt', 'Wer „Sehr geehrte Frau Becker“ schreibt, bleibt beim Sie, auch bei Ihnen, Ihr und Ihre (groß).'],
+            ['Falscher Gruß', '„Liebe Grüße“ an die Hausverwaltung oder „Mit freundlichen Grüßen“ an eine Freundin passt nicht.'],
+            ['Nur kurze Hauptsätze', 'Für B1 brauchen Sie auch Nebensätze: weil, dass, wenn, ob. Achten Sie darauf, dass das Verb dann am Ende steht.'],
+            ['Text auswendig gelernt', 'Ein auswendig gelernter Brief passt selten genau zur Aufgabe. Lernen Sie lieber die Redemittel und üben Sie mit vielen Situationen.'],
+          ],
+        },
+        cta: {
+          title: 'Den ganzen DTZ unter Prüfungsbedingungen üben',
+          text: 'In der App machen Sie den kompletten DTZ: Hören, Lesen, Schreiben und Sprechen, mit Zeitlimit. Ihr Brief wird nach den Kriterien der Prüfung bewertet, und Sie sehen, ob er eher A2 oder B1 ist. Prüfung 1 ist kostenlos.',
+          button: 'DTZ-Prüfungsseite',
+        },
+      },
+      en: {
+        slug: 'dtz-letter-writing',
+        title: 'DTZ letter writing: 6 model letters with useful phrases (A2/B1)',
+        description: 'DTZ Schreiben explained: how the task works and how to structure your letter. 6 model letters on common topics, phrases for formal and informal letters, and the most common mistakes.',
+        h1: 'DTZ letter writing: 6 model letters',
+        lede: 'In the DTZ you write a letter or email about an everyday situation. This page shows how the task works, how a good letter is built, and six model letters on topics that come up often.',
+        how: {
+          title: 'How the task works',
+          paras: [
+            'You get two tasks and choose one. You have 30 minutes for the letter. The task describes a situation, for example a problem in your flat or an invitation, and gives four points you have to write about.',
+            'Examiners check whether you cover all four points, whether the letter fits the situation (greeting, sign-off, Sie or du) and how accurate your German is. They decide whether your letter is closer to A2 or B1. For B1, aim for 80 words or more and link your sentences with weil, dass or wenn. The model letters below have about 110 to 130 words, which is doable in 30 minutes.',
+            'You can cover the points in any order. What matters is that each point gets at least one or two sentences.',
+          ],
+        },
+        structure: {
+          title: 'How to structure the letter',
+          steps: [
+            ['Betreff (subject)', 'Formal letters and emails only: what it is about, in a few words.'],
+            ['Greeting', 'Formal: „Sehr geehrte …“. Informal: „Liebe …“ or „Hallo …“. Put a comma after it and start the next line with a lowercase letter.'],
+            ['Opening', 'One sentence on why you are writing.'],
+            ['The four points', 'One to three sentences for each point, ideally one paragraph per point or per two points.'],
+            ['Closing', 'A thank you, a request for a reply or a good wish.'],
+            ['Sign-off and name', 'Formal: „Mit freundlichen Grüßen“. Informal: „Liebe Grüße“ or „Viele Grüße“. Then your name.'],
+          ],
+        },
+        phrasesTitle: 'Useful phrases (Redemittel)',
+        examplesTitle: '6 model letters',
+        examplesLead: 'Each letter covers all four points at B1 level. Read the task first and think about what you would write before you open the model letter.',
+        labels: { formal: 'formal', informal: 'informal', situation: 'Task', points: 'Write about these points:', letter: 'Model letter', words: 'words' },
+        mistakes: {
+          title: 'The most common mistakes',
+          items: [
+            ['A point is missing', 'This costs the most. Tick off the four points one by one before you hand in.'],
+            ['Mixing Sie and du', 'If you start with „Sehr geehrte Frau Becker“, stay with Sie, including Ihnen, Ihr and Ihre with a capital I.'],
+            ['Wrong sign-off', '„Liebe Grüße“ to the property management or „Mit freundlichen Grüßen“ to a friend does not fit.'],
+            ['Only short main clauses', 'For B1 you also need subordinate clauses: weil, dass, wenn, ob. Remember that the verb goes to the end.'],
+            ['A memorised letter', 'A letter learned by heart rarely fits the task exactly. Learn the phrases instead and practise with many situations.'],
+          ],
+        },
+        cta: {
+          title: 'Practise the whole DTZ under exam conditions',
+          text: 'The app has the complete DTZ: Hören, Lesen, Schreiben and Sprechen, timed. Your letter is scored on the exam criteria, and you see whether it is closer to A2 or B1. Exam 1 is free.',
+          button: 'DTZ exam guide',
+        },
+      },
+    },
+  },
+};
+
+export const writingPath = (lang: 'de' | 'en', id: WritingId) =>
+  lang === 'de' ? `/de/${WRITING[id].copy.de.slug}/` : `/${WRITING[id].copy.en.slug}/`;
+
+export const wordCount = (s: string) => s.split(/\s+/).filter((w) => /[A-Za-zÄÖÜäöüß0-9]/.test(w)).length;
