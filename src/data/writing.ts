@@ -4,14 +4,14 @@
 // page language (German and English pages).
 import type { ExamId } from './site';
 
-export const WRITING_IDS = ['dtz'] as const;
+export const WRITING_IDS = ['dtz', 'telc-b1'] as const;
 export type WritingId = (typeof WRITING_IDS)[number];
 
 export interface Letter {
   /** Short topic, e.g. "Heizung kaputt" (German). */
   topic: string;
-  /** Formal (Sie) or informal (du). */
-  register: 'formal' | 'informal';
+  /** Formal (Sie, unknown reader), semi-formal (Sie, known person) or informal (du). */
+  register: Register;
   /** The situation, in German, as in the exam. */
   situation: string;
   /** The four points to cover (German). */
@@ -19,6 +19,8 @@ export interface Letter {
   /** The model letter (German). */
   letter: string;
 }
+
+export type Register = 'formal' | 'semiformal' | 'informal';
 
 export interface PhraseGroup { title: string; items: string[] }
 
@@ -34,7 +36,7 @@ export interface WritingCopy {
   phrasesTitle: string;
   examplesTitle: string;
   examplesLead: string;
-  labels: { formal: string; informal: string; situation: string; points: string; letter: string; words: string };
+  labels: Record<Register, string> & { situation: string; points: string; letter: string; words: string };
   mistakes: { title: string; items: [string, string][] };
   cta: { title: string; text: string; button: string };
 }
@@ -42,7 +44,8 @@ export interface WritingCopy {
 export interface WritingGuide {
   exam: ExamId;
   letters: Letter[];
-  phrases: { formal: PhraseGroup[]; informal: PhraseGroup[] };
+  /** Phrase columns, one per register used in the exam. */
+  phrases: { register: Register; groups: PhraseGroup[] }[];
   copy: { de: WritingCopy; en: WritingCopy };
 }
 
@@ -162,25 +165,291 @@ Dragan`,
   },
 ];
 
-const DTZ_PHRASES: WritingGuide['phrases'] = {
-  formal: [
+const DTZ_PHRASES: WritingGuide['phrases'] = [
+  { register: 'formal', groups: [
     { title: 'Anrede', items: ['Sehr geehrte Damen und Herren,', 'Sehr geehrte Frau Becker,', 'Sehr geehrter Herr Schulz,'] },
     { title: 'Einleitung', items: ['ich schreibe Ihnen, weil …', 'ich möchte Ihnen mitteilen, dass …', 'leider muss ich Ihnen ein Problem melden.'] },
     { title: 'Bitte und Frage', items: ['Könnten Sie mir bitte sagen, …?', 'Ich bitte Sie, …', 'Ich möchte gern wissen, ob …', 'Wäre es möglich, dass …?'] },
     { title: 'Entschuldigung und Grund', items: ['Leider kann ich nicht kommen, weil …', 'Bitte entschuldigen Sie, dass …', 'Der Grund dafür ist, dass …'] },
     { title: 'Schluss', items: ['Vielen Dank im Voraus.', 'Ich freue mich auf Ihre Antwort.', 'Vielen Dank für Ihr Verständnis.'] },
     { title: 'Gruß', items: ['Mit freundlichen Grüßen'] },
-  ],
-  informal: [
+  ] },
+  { register: 'informal', groups: [
     { title: 'Anrede', items: ['Liebe Julia,', 'Lieber Tom,', 'Hallo Anna,'] },
     { title: 'Einleitung', items: ['vielen Dank für deine Nachricht!', 'wie geht es dir?', 'ich habe eine Bitte an dich.'] },
     { title: 'Vorschlag', items: ['Hast du vielleicht … Zeit?', 'Wir könnten …', 'Wie wäre es mit …?'] },
     { title: 'Schluss', items: ['Schreib mir bitte bald zurück.', 'Ich freue mich auf dich!', 'Bis bald!'] },
     { title: 'Gruß', items: ['Liebe Grüße', 'Viele Grüße'] },
-  ],
+  ] },
+];
+
+const TELC_B1_LETTERS: Letter[] = [
+  {
+    topic: 'Die neue Wohnung',
+    register: 'informal',
+    situation: 'Ihr Freund Jonas hat Ihnen geschrieben. Er möchte wissen, wie es Ihnen in Ihrer neuen Wohnung geht. Antworten Sie ihm.',
+    points: ['Wie ist die Wohnung?', 'Die Nachbarn', 'Was gefällt Ihnen nicht so gut?', 'Laden Sie Jonas ein'],
+    letter: `Hamburg, 12. März
+
+Lieber Jonas,
+
+vielen Dank für deinen Brief! Entschuldige, dass ich erst jetzt antworte, aber der Umzug hat mehr Zeit gekostet, als ich gedacht habe.
+
+Die neue Wohnung ist wirklich schön. Sie hat zwei Zimmer, eine kleine Küche und einen Balkon. Morgens scheint dort die Sonne, und ich trinke meinen Kaffee draußen. Zur Arbeit brauche ich jetzt nur noch fünfzehn Minuten mit dem Fahrrad.
+
+Die Nachbarn habe ich schon kennengelernt. Neben mir wohnt ein älteres Ehepaar, das sehr nett ist. Frau Krüger hat mir am ersten Tag sogar einen Kuchen gebracht.
+
+Nur eine Sache stört mich: Die Straße ist ziemlich laut, besonders am Wochenende. Deshalb schlafe ich jetzt mit Ohrstöpseln.
+
+Hast du nicht Lust, mich bald zu besuchen? Am ersten Aprilwochenende habe ich frei. Dann können wir zusammen am Hafen spazieren gehen und ich koche für dich.
+
+Schreib mir bald!
+
+Viele Grüße
+Selin`,
+  },
+  {
+    topic: 'Anfrage an die Volkshochschule',
+    register: 'formal',
+    situation: 'Sie haben im Programm der Volkshochschule einen Kochkurs gefunden. Sie möchten mehr darüber wissen. Schreiben Sie an die Volkshochschule.',
+    points: ['Warum interessieren Sie sich für den Kurs?', 'Termine und Uhrzeit', 'Kosten', 'Was muss man mitbringen?'],
+    letter: `Berlin, 4. Oktober
+
+Kochkurs „Schnelle Küche für jeden Tag“
+
+Sehr geehrte Damen und Herren,
+
+in Ihrem Herbstprogramm habe ich den Kochkurs „Schnelle Küche für jeden Tag“ gefunden. Ich interessiere mich sehr dafür, weil ich nach der Arbeit oft wenig Zeit habe und trotzdem gesund essen möchte. Bisher koche ich meistens nur Nudeln oder Reis.
+
+Leider stehen im Programm keine genauen Termine. Könnten Sie mir bitte mitteilen, an welchen Tagen und um wie viel Uhr der Kurs stattfindet? Ich arbeite bis 17 Uhr, deshalb wäre ein Abendkurs für mich ideal.
+
+Außerdem möchte ich wissen, wie viel der Kurs kostet und ob die Lebensmittel im Preis enthalten sind.
+
+Zum Schluss noch eine Frage: Muss ich etwas mitbringen, zum Beispiel eine Schürze oder Behälter für das Essen?
+
+Vielen Dank im Voraus für Ihre Antwort.
+
+Mit freundlichen Grüßen
+Daniel Costa`,
+  },
+  {
+    topic: 'Tipps für eine Freundin',
+    register: 'informal',
+    situation: 'Ihre Freundin Lena aus Österreich möchte für ein Jahr in Ihrer Stadt arbeiten. Sie bittet Sie um Tipps. Schreiben Sie ihr.',
+    points: ['Wie findet man eine Wohnung?', 'Was kann man in der Freizeit machen?', 'Was ist anders als in Österreich?', 'Bieten Sie Ihre Hilfe an'],
+    letter: `Köln, 20. Mai
+
+Liebe Lena,
+
+ich habe mich riesig über deine Nachricht gefreut! Es ist toll, dass du ein Jahr nach Köln kommst.
+
+Eine Wohnung zu finden ist hier leider nicht leicht. Am besten suchst du zuerst ein Zimmer in einer WG, das geht schneller und ist billiger. Schau auch in Gruppen im Internet, dort werden oft Zimmer angeboten.
+
+In der Freizeit kann man in Köln viel unternehmen. Im Sommer sitzen alle am Rhein, und es gibt viele kleine Konzerte. Wenn du Sport magst, kannst du im Stadtwald joggen.
+
+Was dich vielleicht überrascht: Die Leute hier sind sehr offen und sprechen dich schnell an, auch in der Kneipe. Und der Karneval im Februar ist wirklich verrückt, das musst du erleben.
+
+Wenn du Hilfe brauchst, sag einfach Bescheid. Du kannst in den ersten Tagen gern bei mir wohnen, bis du etwas gefunden hast.
+
+Ich freue mich auf dich!
+
+Liebe Grüße
+Amir`,
+  },
+  {
+    topic: 'Urlaub am Meer',
+    register: 'informal',
+    situation: 'Sie waren im Urlaub. Ihre Freundin Clara möchte wissen, wie es war. Schreiben Sie ihr einen Brief.',
+    points: ['Wo waren Sie und mit wem?', 'Was haben Sie erlebt?', 'Was war nicht so schön?', 'Pläne für den nächsten Urlaub'],
+    letter: `Leipzig, 2. September
+
+Liebe Clara,
+
+danke für deine Postkarte! Jetzt bin ich auch wieder zu Hause und erzähle dir endlich von meinem Urlaub.
+
+Ich war zwei Wochen mit meiner Schwester in Kroatien, in einem kleinen Ort am Meer. Wir hatten ein Zimmer direkt über einem Restaurant und konnten vom Balkon aufs Wasser schauen.
+
+Fast jeden Tag waren wir schwimmen. Einmal haben wir eine Bootstour zu einer Insel gemacht, und dort haben wir Delfine gesehen. Das war das Schönste im ganzen Urlaub.
+
+Leider hat meine Schwester in der zweiten Woche eine Erkältung bekommen und musste drei Tage im Bett bleiben. In dieser Zeit war ich oft allein unterwegs, das war ein bisschen langweilig.
+
+Nächstes Jahr möchte ich gern in die Berge fahren, vielleicht nach Österreich. Hast du Lust mitzukommen? Wir könnten wandern und abends in einer Hütte essen.
+
+Schreib mir, wie dein Sommer war!
+
+Viele Grüße
+Marta`,
+  },
+  {
+    topic: 'Dank an die ehemalige Chefin',
+    register: 'semiformal',
+    situation: 'Sie haben ein Praktikum in einer Firma gemacht. Ihre Chefin, Frau Neumann, hat Ihnen sehr geholfen. Schreiben Sie ihr.',
+    points: ['Bedanken Sie sich', 'Was machen Sie jetzt?', 'Bitten Sie um ein Zeugnis', 'Grüße an die Kollegen'],
+    letter: `Stuttgart, 15. Januar
+
+Liebe Frau Neumann,
+
+ich möchte mich noch einmal herzlich bei Ihnen für die schöne Zeit in Ihrem Team bedanken. Während meines Praktikums habe ich sehr viel gelernt, und Sie hatten immer Zeit für meine Fragen.
+
+Seit Anfang Januar mache ich jetzt eine Ausbildung zur Kauffrau für Büromanagement. Viele Aufgaben kenne ich schon aus dem Praktikum, zum Beispiel die Arbeit mit Rechnungen. Das hilft mir sehr.
+
+Ich habe noch eine Bitte: Könnten Sie mir ein Praktikumszeugnis schicken? Ich brauche es für meine Unterlagen bei der Berufsschule. Wenn es Ihnen lieber ist, kann ich es auch persönlich abholen.
+
+Bitte grüßen Sie auch Herrn Albers und die anderen Kolleginnen und Kollegen von mir. Ich denke gern an unsere gemeinsamen Mittagspausen.
+
+Mit herzlichen Grüßen
+Ana Popescu`,
+  },
+  {
+    topic: 'Zimmer in einer WG',
+    register: 'formal',
+    situation: 'Sie haben eine Anzeige gelesen: In einer Wohngemeinschaft ist ab nächstem Monat ein Zimmer frei. Sie interessieren sich dafür. Schreiben Sie an die WG.',
+    points: ['Stellen Sie sich vor', 'Warum suchen Sie ein Zimmer?', 'Fragen zu Miete und Nebenkosten', 'Wann können Sie das Zimmer ansehen?'],
+    letter: `Freiburg, 8. Juli
+
+Ihre Anzeige: Zimmer in der Wiesenstraße
+
+Liebe Mitbewohnerinnen und Mitbewohner,
+
+ich habe Ihre Anzeige gelesen und interessiere mich sehr für das Zimmer. Mein Name ist Tomás, ich bin 26 Jahre alt und komme aus Spanien. Seit einem Jahr arbeite ich als Krankenpfleger in der Uniklinik.
+
+Zurzeit wohne ich in einem kleinen Apartment am Stadtrand. Dort ist es mir zu einsam, und der Weg zur Arbeit dauert fast eine Stunde. Deshalb möchte ich gern in eine WG ziehen, die näher an der Klinik liegt.
+
+In der Anzeige steht eine Miete von 450 Euro. Sind die Nebenkosten und das Internet schon dabei? Und muss man eine Kaution bezahlen?
+
+Ich würde das Zimmer gern ansehen und Sie kennenlernen. Ich arbeite im Schichtdienst, aber nächste Woche habe ich am Dienstag und am Donnerstag frei.
+
+Ich freue mich auf Ihre Antwort.
+
+Viele Grüße
+Tomás Ruiz`,
+  },
+];
+
+const TELC_B1_PHRASES: WritingGuide['phrases'] = [
+  { register: 'informal', groups: [
+    { title: 'Anrede', items: ['Liebe Clara,', 'Lieber Jonas,'] },
+    { title: 'Einleitung', items: ['vielen Dank für deinen Brief!', 'entschuldige, dass ich erst jetzt antworte.', 'ich habe mich sehr über deine Nachricht gefreut.'] },
+    { title: 'Erzählen', items: ['Stell dir vor, …', 'Am schönsten war …', 'Leider …'] },
+    { title: 'Vorschlag und Einladung', items: ['Hast du Lust, …?', 'Wie wäre es, wenn wir …?', 'Komm doch mal vorbei!'] },
+    { title: 'Schluss', items: ['Schreib mir bald!', 'Ich freue mich auf deine Antwort.'] },
+    { title: 'Gruß', items: ['Viele Grüße', 'Liebe Grüße'] },
+  ] },
+  { register: 'semiformal', groups: [
+    { title: 'Anrede', items: ['Liebe Frau Neumann,', 'Lieber Herr Albers,'] },
+    { title: 'Dank', items: ['ich möchte mich herzlich bei Ihnen für … bedanken.', 'Vielen Dank noch einmal für Ihre Hilfe.'] },
+    { title: 'Bitte', items: ['Ich habe noch eine Bitte: …', 'Könnten Sie mir bitte …?'] },
+    { title: 'Gruß', items: ['Mit herzlichen Grüßen', 'Viele Grüße'] },
+  ] },
+  { register: 'formal', groups: [
+    { title: 'Anrede', items: ['Sehr geehrte Damen und Herren,', 'Sehr geehrte Frau Weber,'] },
+    { title: 'Grund', items: ['in Ihrer Anzeige habe ich gelesen, dass …', 'ich interessiere mich für …, weil …'] },
+    { title: 'Fragen', items: ['Könnten Sie mir bitte mitteilen, …?', 'Außerdem möchte ich wissen, ob …', 'Ist es möglich, …?'] },
+    { title: 'Schluss', items: ['Vielen Dank im Voraus für Ihre Antwort.', 'Ich freue mich auf Ihre Antwort.'] },
+    { title: 'Gruß', items: ['Mit freundlichen Grüßen'] },
+  ] },
+];
+
+const TELC_B1: WritingGuide = {
+  exam: 'telc-b1',
+  letters: TELC_B1_LETTERS,
+  phrases: TELC_B1_PHRASES,
+  copy: {
+    de: {
+      slug: 'telc-b1-brief-schreiben',
+      title: 'telc B1 Schreiben: 6 Musterbriefe mit Redemitteln',
+      description: 'telc B1 Schriftlicher Ausdruck: So funktioniert der Brief, so wird er bewertet. 6 Musterbriefe (persönlich und halbformell), Redemittel und die häufigsten Fehler.',
+      h1: 'telc B1 Schreiben: 6 Musterbriefe',
+      lede: 'Im Schriftlichen Ausdruck der telc B1 Prüfung schreiben Sie einen Brief: an einen Freund, an eine bekannte Person oder an eine Firma. Hier sehen Sie, worauf die Prüfer achten, und sechs Briefe zu Themen, die oft drankommen.',
+      how: {
+        title: 'So funktioniert die Aufgabe',
+        paras: [
+          'Sie haben 30 Minuten. Meistens lesen Sie zuerst einen kurzen Brief oder eine Anzeige und antworten darauf. In der Aufgabe stehen vier Leitpunkte. Zu jedem schreiben Sie etwas, die Reihenfolge wählen Sie selbst.',
+          'Für den Brief gibt es 45 der 225 Punkte im schriftlichen Teil. Die Prüfer schauen auf drei Dinge: ob Sie alle Leitpunkte behandeln, ob der Brief gut aufgebaut ist und zum Empfänger passt, und wie korrekt Ihr Deutsch ist.',
+          'Eine feste Wortzahl steht nicht in der Aufgabe. Wer zu jedem Leitpunkt zwei oder drei Sätze schreibt, kommt meistens auf 120 bis 160 Wörter. Das reicht.',
+        ],
+      },
+      structure: {
+        title: 'So bauen Sie den Brief auf',
+        steps: [
+          ['Ort und Datum', 'Oben rechts, zum Beispiel „Hamburg, 12. März“.'],
+          ['Betreff', 'Nur bei Briefen an Firmen oder Ämter. Ohne das Wort „Betreff“, einfach das Thema.'],
+          ['Anrede', 'Freunde: „Liebe Clara,“. Bekannte Person mit Sie: „Liebe Frau Neumann,“. Firma: „Sehr geehrte Damen und Herren,“.'],
+          ['Einleitung', 'Ein oder zwei Sätze: Danke für den Brief, warum Sie schreiben.'],
+          ['Die vier Leitpunkte', 'Am besten ein Absatz pro Punkt. Verbinden Sie die Absätze mit Wörtern wie außerdem, leider, deshalb.'],
+          ['Schluss und Gruß', 'Eine Bitte um Antwort oder ein Wunsch, dann der passende Gruß und Ihr Name.'],
+        ],
+      },
+      phrasesTitle: 'Redemittel für den Brief',
+      examplesTitle: '6 Musterbriefe',
+      examplesLead: 'Alle Briefe behandeln die vier Leitpunkte und haben das Niveau, das für eine gute Note reicht. Versuchen Sie zuerst selbst, einen Brief zur Aufgabe zu schreiben, und vergleichen Sie dann.',
+      labels: { formal: 'formell', semiformal: 'halbformell', informal: 'persönlich', situation: 'Aufgabe', points: 'Leitpunkte:', letter: 'Musterbrief', words: 'Wörter' },
+      mistakes: {
+        title: 'Die häufigsten Fehler',
+        items: [
+          ['Leitpunkt nur erwähnt', 'Ein halber Satz pro Punkt reicht nicht. Schreiben Sie zu jedem Punkt etwas Konkretes, zum Beispiel einen Grund oder ein Beispiel.'],
+          ['Halbformell falsch angefangen', 'An die ehemalige Chefin schreibt man nicht „Hallo“ und nicht „Sehr geehrte Damen und Herren“, sondern „Liebe Frau Neumann“ und bleibt beim Sie.'],
+          ['Immer derselbe Satzanfang', '„Ich … Ich … Ich …“ wirkt schwach. Fangen Sie auch mit Zeit oder Ort an: „Am Wochenende …“, „In der neuen Wohnung …“.'],
+          ['Keine Verbindungen', 'Weil, dass, wenn, deshalb und trotzdem zeigen B1. Aber Vorsicht: Nach weil, dass und wenn steht das Verb am Ende.'],
+          ['Keine Zeit zum Lesen', 'Planen Sie fünf Minuten am Ende ein und lesen Sie nur Verben und Endungen noch einmal. Dort stecken die meisten Fehler.'],
+        ],
+      },
+      cta: {
+        title: 'Die ganze telc B1 Prüfung üben',
+        text: 'In der App machen Sie die komplette telc B1 Prüfung mit Zeitlimit: Leseverstehen, Sprachbausteine, Hörverstehen, Schriftlicher Ausdruck und die mündliche Prüfung. Ihr Brief wird nach den drei Kriterien bewertet. Prüfung 1 ist kostenlos.',
+        button: 'telc B1 Prüfungsseite',
+      },
+    },
+    en: {
+      slug: 'telc-b1-letter-writing',
+      title: 'telc B1 writing: 6 model letters with useful phrases',
+      description: 'telc B1 Schriftlicher Ausdruck explained: how the letter works and how it is scored. 6 model letters (personal and semi-formal), useful phrases and the most common mistakes.',
+      h1: 'telc B1 writing: 6 model letters',
+      lede: 'In the writing part of the telc B1 exam you write one letter: to a friend, to someone you know or to a company. This page shows what the examiners look for, plus six letters on topics that come up often.',
+      how: {
+        title: 'How the task works',
+        paras: [
+          'You have 30 minutes. Usually you first read a short letter or an advert and reply to it. The task gives four Leitpunkte (points to cover). You write something about each one, in any order you like.',
+          'The letter is worth 45 of the 225 points in the written exam. Examiners look at three things: whether you cover all the points, whether the letter is well organised and suits the reader, and how accurate your German is.',
+          'The task does not set a word count. If you write two or three sentences for each point, you usually end up with 120 to 160 words. That is enough.',
+        ],
+      },
+      structure: {
+        title: 'How to structure the letter',
+        steps: [
+          ['Place and date', 'Top right, for example „Hamburg, 12. März“.'],
+          ['Subject line', 'Only in letters to companies or offices. Leave out the word „Betreff“, just name the topic.'],
+          ['Greeting', 'Friends: „Liebe Clara,“. Someone you call Sie: „Liebe Frau Neumann,“. A company: „Sehr geehrte Damen und Herren,“.'],
+          ['Opening', 'One or two sentences: thanks for the letter, why you are writing.'],
+          ['The four points', 'Ideally one paragraph per point. Link them with words like außerdem, leider, deshalb.'],
+          ['Closing and sign-off', 'A request for a reply or a good wish, then the right sign-off and your name.'],
+        ],
+      },
+      phrasesTitle: 'Useful phrases (Redemittel)',
+      examplesTitle: '6 model letters',
+      examplesLead: 'Every letter covers the four points at a level that gets a good mark. Try writing your own letter for the task first, then compare.',
+      labels: { formal: 'formal', semiformal: 'semi-formal', informal: 'personal', situation: 'Task', points: 'Points to cover:', letter: 'Model letter', words: 'words' },
+      mistakes: {
+        title: 'The most common mistakes',
+        items: [
+          ['A point only mentioned', 'Half a sentence per point is not enough. Give each point something concrete, such as a reason or an example.'],
+          ['Wrong start to a semi-formal letter', 'To a former boss you do not write „Hallo“ or „Sehr geehrte Damen und Herren“, but „Liebe Frau Neumann“, and you stay with Sie.'],
+          ['Every sentence starts with ich', '„Ich … Ich … Ich …“ reads weak. Start with time or place too: „Am Wochenende …“, „In der neuen Wohnung …“.'],
+          ['No linking words', 'Weil, dass, wenn, deshalb and trotzdem show B1. Remember that after weil, dass and wenn the verb goes to the end.'],
+          ['No time to check', 'Keep five minutes at the end and reread only the verbs and endings. That is where most mistakes are.'],
+        ],
+      },
+      cta: {
+        title: 'Practise the whole telc B1 exam',
+        text: 'The app has the complete telc B1 exam, timed: Leseverstehen, Sprachbausteine, Hörverstehen, Schriftlicher Ausdruck and the oral exam. Your letter is scored on the three criteria. Exam 1 is free.',
+        button: 'telc B1 exam guide',
+      },
+    },
+  },
 };
 
 export const WRITING: Record<WritingId, WritingGuide> = {
+  'telc-b1': TELC_B1,
   dtz: {
     exam: 'dtz',
     letters: DTZ_LETTERS,
@@ -214,7 +483,7 @@ export const WRITING: Record<WritingId, WritingGuide> = {
         phrasesTitle: 'Redemittel für den Brief',
         examplesTitle: '6 Musterbriefe',
         examplesLead: 'Jeder Brief bearbeitet alle vier Punkte und entspricht dem Niveau B1. Lesen Sie zuerst die Aufgabe und überlegen Sie, was Sie selbst schreiben würden.',
-        labels: { formal: 'formell', informal: 'informell', situation: 'Aufgabe', points: 'Schreiben Sie etwas zu diesen Punkten:', letter: 'Musterbrief', words: 'Wörter' },
+        labels: { formal: 'formell', semiformal: 'halbformell', informal: 'informell', situation: 'Aufgabe', points: 'Schreiben Sie etwas zu diesen Punkten:', letter: 'Musterbrief', words: 'Wörter' },
         mistakes: {
           title: 'Die häufigsten Fehler',
           items: [
@@ -259,7 +528,7 @@ export const WRITING: Record<WritingId, WritingGuide> = {
         phrasesTitle: 'Useful phrases (Redemittel)',
         examplesTitle: '6 model letters',
         examplesLead: 'Each letter covers all four points at B1 level. Read the task first and think about what you would write before you open the model letter.',
-        labels: { formal: 'formal', informal: 'informal', situation: 'Task', points: 'Write about these points:', letter: 'Model letter', words: 'words' },
+        labels: { formal: 'formal', semiformal: 'semi-formal', informal: 'informal', situation: 'Task', points: 'Write about these points:', letter: 'Model letter', words: 'words' },
         mistakes: {
           title: 'The most common mistakes',
           items: [
