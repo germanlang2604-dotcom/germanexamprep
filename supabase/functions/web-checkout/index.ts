@@ -1,6 +1,6 @@
 // "Subscribe": starts the checkout of a web plan for the signed-in user with
 // the payment provider chosen in web_config 'payment_provider'.
-// POST { plan: 'weekly' | 'monthly' }
+// POST { plan: 'weekly' | 'monthly', currency?: 'usd' | 'eur' }
 // - creem: creates a Creem checkout (the user's id in its metadata, the
 //   user's email prefilled, back to /app/pricing?checkout=done) and answers
 //   { provider: 'creem', url }; the app opens the url.
@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
   const user = userData?.user;
   if (!user) return reply(401, { error: 'not_signed_in' }, cors);
 
-  let body: { plan?: unknown } = {};
+  let body: { plan?: unknown; currency?: unknown } = {};
   try {
     body = await req.json();
   } catch {
