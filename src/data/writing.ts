@@ -4,7 +4,7 @@
 // page language (German and English pages).
 import type { ExamId } from './site';
 
-export const WRITING_IDS = ['dtz', 'telc-b1'] as const;
+export const WRITING_IDS = ['dtz', 'telc-b1', 'telc-a2'] as const;
 export type WritingId = (typeof WRITING_IDS)[number];
 
 export interface Letter {
@@ -448,8 +448,193 @@ const TELC_B1: WritingGuide = {
   },
 };
 
+const TELC_A2_LETTERS: Letter[] = [
+  {
+    topic: 'Einladung zum Geburtstag',
+    register: 'informal',
+    situation: 'Ihr Kollege Paul feiert am Samstag seinen 30. Geburtstag und hat Sie eingeladen. Antworten Sie ihm.',
+    points: ['Danke für die Einladung', 'Wann kommen Sie?', 'Was bringen Sie mit?', 'Wie kommt man zu Paul?'],
+    letter: `Lieber Paul,
+
+danke für deine Einladung! Ich komme gern zu deiner Party. Ich arbeite am Samstag bis 18 Uhr, deshalb bin ich erst um 19 Uhr bei dir. Ich bringe einen Nudelsalat mit. Ist das okay?
+
+Bis Samstag!
+Viele Grüße
+Mehmet`,
+  },
+  {
+    topic: 'Kino absagen',
+    register: 'informal',
+    situation: 'Sie wollten am Freitag mit Ihrer Freundin Anna ins Kino gehen. Sie können nicht. Schreiben Sie Anna.',
+    points: ['Warum schreiben Sie?', 'Warum können Sie nicht?', 'Neuer Termin', 'Welcher Film?'],
+    letter: `Liebe Anna,
+
+es tut mir leid, aber ich kann am Freitag nicht ins Kino gehen. Meine Mutter kommt zu Besuch und ich muss sie vom Bahnhof abholen. Hast du nächsten Dienstag Zeit? Dann können wir den Film zusammen sehen.
+
+Liebe Grüße
+Nadia`,
+  },
+  {
+    topic: 'Paket bei der Nachbarin',
+    register: 'semiformal',
+    situation: 'Sie bekommen morgen ein Paket, aber Sie sind nicht zu Hause. Schreiben Sie Ihrer Nachbarin, Frau Schmidt.',
+    points: ['Ihre Bitte', 'Warum sind Sie nicht zu Hause?', 'Wann holen Sie das Paket ab?', 'Dank'],
+    letter: `Liebe Frau Schmidt,
+
+morgen kommt ein Paket für mich, aber ich bin den ganzen Tag bei der Arbeit. Können Sie das Paket bitte für mich annehmen? Ich hole es am Abend um 19 Uhr bei Ihnen ab. Vielen Dank!
+
+Viele Grüße
+Ivan Petrov`,
+  },
+  {
+    topic: 'Hilfe beim Umzug',
+    register: 'informal',
+    situation: 'Ihr Freund Tim zieht am Wochenende um und fragt, ob Sie helfen können. Antworten Sie ihm.',
+    points: ['Können Sie helfen?', 'Wann haben Sie Zeit?', 'Was können Sie machen?', 'Essen nach dem Umzug'],
+    letter: `Hallo Tim,
+
+klar helfe ich dir beim Umzug! Am Samstag habe ich den ganzen Tag Zeit. Ich kann um 9 Uhr bei dir sein. Ich habe ein Auto, also kann ich die Kisten fahren. Und danach bestellen wir zusammen Pizza, oder?
+
+Bis Samstag!
+Luca`,
+  },
+  {
+    topic: 'Krank im Deutschkurs',
+    register: 'semiformal',
+    situation: 'Sie sind krank und können morgen nicht in den Deutschkurs kommen. Schreiben Sie Ihrem Kursleiter, Herrn Braun.',
+    points: ['Warum schreiben Sie?', 'Wie lange sind Sie krank?', 'Hausaufgaben', 'Test nächste Woche'],
+    letter: `Lieber Herr Braun,
+
+leider bin ich krank und kann morgen und übermorgen nicht in den Kurs kommen. Ich habe Fieber und muss zu Hause bleiben. Können Sie mir bitte die Hausaufgaben schicken? Dann kann ich zu Hause lernen.
+
+Viele Grüße
+Fatma Yildiz`,
+  },
+  {
+    topic: 'Grüße aus dem Urlaub',
+    register: 'informal',
+    situation: 'Sie sind im Urlaub. Schreiben Sie Ihrer Freundin Sophie eine Karte.',
+    points: ['Wo sind Sie?', 'Wie ist das Wetter?', 'Was machen Sie jeden Tag?', 'Wann kommen Sie zurück?'],
+    letter: `Liebe Sophie,
+
+viele Grüße aus Italien! Ich bin mit meiner Familie am Gardasee. Das Wetter ist super, jeden Tag 30 Grad. Morgens gehen wir schwimmen und abends essen wir Pizza oder Eis. Am Sonntag fahren wir wieder nach Hause.
+
+Bis bald!
+Deine Olga`,
+  },
+];
+
+const TELC_A2_PHRASES: WritingGuide['phrases'] = [
+  { register: 'informal', groups: [
+    { title: 'Anrede', items: ['Liebe Anna,', 'Lieber Paul,', 'Hallo Tim,'] },
+    { title: 'Danke', items: ['danke für deine Einladung!', 'vielen Dank für deine Nachricht!'] },
+    { title: 'Zusage und Absage', items: ['Ich komme gern.', 'Es tut mir leid, aber ich kann nicht.', 'Leider habe ich keine Zeit.'] },
+    { title: 'Vorschlag', items: ['Hast du am … Zeit?', 'Wir können … zusammen …'] },
+    { title: 'Gruß', items: ['Viele Grüße', 'Liebe Grüße', 'Bis bald!'] },
+  ] },
+  { register: 'semiformal', groups: [
+    { title: 'Anrede', items: ['Liebe Frau Schmidt,', 'Lieber Herr Braun,'] },
+    { title: 'Bitte', items: ['Können Sie bitte …?', 'Könnten Sie mir bitte …?'] },
+    { title: 'Grund', items: ['Leider bin ich krank.', 'Ich bin nicht zu Hause, weil …'] },
+    { title: 'Gruß', items: ['Viele Grüße', 'Vielen Dank und viele Grüße'] },
+  ] },
+];
+
+const TELC_A2: WritingGuide = {
+  exam: 'telc-a2',
+  letters: TELC_A2_LETTERS,
+  phrases: TELC_A2_PHRASES,
+  copy: {
+    de: {
+      slug: 'telc-a2-schreiben',
+      title: 'telc A2 Schreiben: Formular und 6 Beispielbriefe',
+      description: 'telc A2 (Start Deutsch 2) Schreiben: So funktionieren Formular und kurzer Brief, so wird bewertet. 6 Beispielbriefe mit etwa 40 Wörtern, Redemittel und typische Fehler.',
+      h1: 'telc A2 Schreiben: Formular und 6 Beispielbriefe',
+      lede: 'Der Teil Schreiben in der telc A2 Prüfung (Start Deutsch 2) ist kurz, aber hier verschenken viele Punkte. Auf dieser Seite sehen Sie, wie beide Teile funktionieren, und sechs kurze Briefe, so wie sie in der Prüfung gut ankommen.',
+      how: {
+        title: 'So funktioniert der Teil Schreiben',
+        paras: [
+          'Lesen und Schreiben machen Sie zusammen in 50 Minuten. Für das Schreiben gibt es 15 von 60 Punkten. Wörterbücher sind nicht erlaubt.',
+          'In Teil 1 füllen Sie ein Formular aus. Sie lesen einen kurzen Text über eine Person und tragen fünf fehlende Angaben ein, zum Beispiel Wohnort, Geburtsdatum oder Familienstand. Jede richtige Angabe bringt einen Punkt.',
+          'In Teil 2 schreiben Sie einen kurzen Brief oder eine Nachricht, etwa 40 Wörter. In der Aufgabe stehen vier Punkte, und Sie wählen drei davon aus. Zu jedem Punkt schreiben Sie ein oder zwei Sätze. Für jeden Punkt gibt es bis zu drei Punkte, dazu einen Punkt für eine passende Anrede und einen Gruß.',
+        ],
+      },
+      structure: {
+        title: 'So bauen Sie den Brief auf',
+        steps: [
+          ['Anrede', 'Freunde: „Liebe Anna,“ oder „Hallo Tim,“. Eine bekannte Person mit Sie: „Liebe Frau Schmidt,“.'],
+          ['Drei Punkte', 'Wählen Sie die drei Punkte, zu denen Ihnen am schnellsten etwas einfällt. Ein oder zwei Sätze pro Punkt.'],
+          ['Gruß und Name', '„Viele Grüße“ oder „Liebe Grüße“ und Ihr Vorname. Diesen Punkt bekommen Sie fast geschenkt.'],
+        ],
+      },
+      phrasesTitle: 'Redemittel für kurze Briefe',
+      examplesTitle: '6 Beispielbriefe',
+      examplesLead: 'Jeder Brief behandelt drei der vier Punkte und hat etwa 40 bis 50 Wörter. Mehr müssen Sie nicht schreiben.',
+      labels: { formal: 'formell', semiformal: 'halbformell', informal: 'persönlich', situation: 'Aufgabe', points: 'Wählen Sie drei Punkte aus:', letter: 'Beispielbrief', words: 'Wörter' },
+      mistakes: {
+        title: 'Typische Fehler',
+        items: [
+          ['Nur zwei Punkte', 'Wer einen Punkt vergisst, verliert gleich drei Punkte. Haken Sie die drei gewählten Punkte am Ende ab.'],
+          ['Anrede oder Gruß fehlt', 'Ohne „Liebe …“ und „Viele Grüße“ ist der Punkt für die Form weg, obwohl er so leicht ist.'],
+          ['Zu lang geschrieben', '40 Wörter reichen. Ein langer Brief bringt keine Extrapunkte, aber mehr Fehler und weniger Zeit für das Lesen.'],
+          ['Formular: Wörter abgeschrieben', 'Im Formular steht nur die Information, kein ganzer Satz. Also „verheiratet“, nicht „Er ist verheiratet“.'],
+          ['Du und Sie gemischt', 'An Freunde schreiben Sie du, an Nachbarn, Lehrer oder Chefs Sie. Bleiben Sie im ganzen Brief dabei.'],
+        ],
+      },
+      cta: {
+        title: 'Die ganze telc A2 Prüfung üben',
+        text: 'In der App machen Sie die komplette telc A2 Prüfung mit Zeitlimit: Hören, Lesen, Schreiben und Sprechen. Ihr Brief wird automatisch bewertet. Prüfung 1 ist kostenlos.',
+        button: 'telc A2 Prüfungsseite',
+      },
+    },
+    en: {
+      slug: 'telc-a2-writing',
+      title: 'telc A2 writing: the form and 6 sample letters',
+      description: 'telc A2 (Start Deutsch 2) Schreiben explained: the form, the short letter and how they are scored. 6 sample letters of about 40 words, useful phrases and common mistakes.',
+      h1: 'telc A2 writing: the form and 6 sample letters',
+      lede: 'The writing part of the telc A2 exam (Start Deutsch 2) is short, but many candidates lose easy points here. This page shows how both parts work, with six short letters of the kind that score well.',
+      how: {
+        title: 'How the writing part works',
+        paras: [
+          'Reading and writing share one 50 minute block. Writing is worth 15 of the 60 points. Dictionaries are not allowed.',
+          'In part 1 you fill in a form. You read a short text about a person and add five missing details, such as place of residence, date of birth or marital status. Each correct detail is one point.',
+          'In part 2 you write a short letter or message of about 40 words. The task lists four points and you choose three. Write one or two sentences for each. Each point is worth up to three points, plus one point for a fitting greeting and sign-off.',
+        ],
+      },
+      structure: {
+        title: 'How to structure the letter',
+        steps: [
+          ['Greeting', 'Friends: „Liebe Anna,“ or „Hallo Tim,“. Someone you call Sie: „Liebe Frau Schmidt,“.'],
+          ['Three points', 'Pick the three points you can answer fastest. One or two sentences each.'],
+          ['Sign-off and name', '„Viele Grüße“ or „Liebe Grüße“ and your first name. This point is almost free.'],
+        ],
+      },
+      phrasesTitle: 'Useful phrases for short letters',
+      examplesTitle: '6 sample letters',
+      examplesLead: 'Each letter covers three of the four points in about 40 to 50 words. You do not need to write more.',
+      labels: { formal: 'formal', semiformal: 'semi-formal', informal: 'personal', situation: 'Task', points: 'Choose three points:', letter: 'Sample letter', words: 'words' },
+      mistakes: {
+        title: 'Common mistakes',
+        items: [
+          ['Only two points', 'Forgetting a point costs three points at once. Tick off your three points at the end.'],
+          ['No greeting or sign-off', 'Without „Liebe …“ and „Viele Grüße“ you lose the point for form, although it is so easy.'],
+          ['Writing too much', '40 words are enough. A long letter earns no extra points, only more mistakes and less time for reading.'],
+          ['Form: whole sentences', 'The form only takes the information, not a sentence. So „verheiratet“, not „Er ist verheiratet“.'],
+          ['Mixing du and Sie', 'Use du with friends and Sie with neighbours, teachers or bosses, and keep it the same in the whole letter.'],
+        ],
+      },
+      cta: {
+        title: 'Practise the whole telc A2 exam',
+        text: 'The app has the complete telc A2 exam, timed: Hören, Lesen, Schreiben and Sprechen. Your letter is scored automatically. Exam 1 is free.',
+        button: 'telc A2 exam guide',
+      },
+    },
+  },
+};
+
 export const WRITING: Record<WritingId, WritingGuide> = {
   'telc-b1': TELC_B1,
+  'telc-a2': TELC_A2,
   dtz: {
     exam: 'dtz',
     letters: DTZ_LETTERS,

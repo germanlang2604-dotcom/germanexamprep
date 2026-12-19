@@ -1,0 +1,155 @@
+---
+// A Sprechen guide (German and English): how the oral exam works, each part
+// with examples, phrases, common mistakes, then links to the exam pages.
+import Base from '../layouts/Base.astro';
+import StoreButtons from './StoreButtons.astro';
+import { SITE, examPath, homePath } from '../data/site';
+import { SPEAKING, speakingPath, type SpeakingId } from '../data/speaking';
+import { EXAMS } from '../data/exams';
+import { alternates, dict } from '../i18n';
+
+interface Props { lang: 'de' | 'en'; id: SpeakingId }
+const { lang, id } = Astro.props;
+const g = SPEAKING[id];
+const c = g.copy[lang];
+const d = dict(lang);
+const path = speakingPath(lang, id);
+const home = homePath(lang);
+const exams = g.exams.map((x) => EXAMS[x]);
+const first = exams[0];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: d.nav.home, item: SITE + home },
+      { '@type': 'ListItem', position: 2, name: first.short, item: SITE + examPath(lang, first.id) },
+      { '@type': 'ListItem', position: 3, name: c.h1, item: SITE + path },
+    ],
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'Article', headline: c.h1, description: c.description,
+    inLanguage: lang, dateModified: '2026-12-19', mainEntityOfPage: SITE + path,
+    author: { '@type': 'Organization', name: 'German Exam Simulator', url: SITE },
+    publisher: { '@type': 'Organization', name: 'German Exam Simulator', url: SITE },
+  },
+];
+---
+<Base lang={lang} title={c.title} description={c.description} path={path} alternates={alternates({ kind: 'speaking', id })} ogType="article" jsonLd={jsonLd}>
+  <section class={`x-hero ruled fam-${first.family} w-hero`}>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href={home}>{d.nav.home}</a></li>
+          <li><a href={examPath(lang, first.id)}><bdi>{first.short}</bdi></a></li>
+          <li aria-current="page">Sprechen</li>
+        </ol>
+      </nav>
+      <h1>{c.h1}</h1>
+      <p class="lede">{c.lede}</p>
+      <ol class="w-toc">
+        <li><a href="#how">{c.how.title}</a></li>
+        <li><a href="#teil1">{c.teil1.title}</a></li>
+        <li><a href="#teil2">{c.teil2.title}</a></li>
+        <li><a href="#teil3">{c.teil3.title}</a></li>
+        <li><a href="#phrases">{c.phrasesTitle}</a></li>
+        <li><a href="#mistakes">{c.mistakes.title}</a></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="x-sec" id="how">
+    <div class="wrap w-narrow">
+      <h2>{c.how.title}</h2>
+      {c.how.paras.map((p) => <p class="w-p">{p}</p>)}
+    </div>
+  </section>
+
+  <section class="x-sec" id="teil1">
+    <div class="wrap w-narrow">
+      <h2>{c.teil1.title}</h2>
+      <p class="w-p">{c.teil1.text}</p>
+      <div class="w-task s-keys">
+        <b>{c.teil1.keywordsLabel}</b>
+        <ul lang="de">{g.keywords.map((k) => <li>{k}</li>)}</ul>
+      </div>
+      <h3 class="s-h3">{c.teil1.exampleLabel}</h3>
+      {g.intros.map((t) => <div class="w-text" lang="de"><p>{t}</p></div>)}
+      <p class="w-p">{c.teil1.followTitle}</p>
+      <ul class="s-list">{c.teil1.follow.map((f) => <li>{f}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="x-sec" id="teil2">
+    <div class="wrap">
+      <h2>{c.teil2.title}</h2>
+      <p class="lead">{c.teil2.text}</p>
+      <div class="s-grid">
+        {g.topics.map((t) => (
+          <div class="w-phr-col">
+            <h3>{c.teil2.topicLabel}: <span lang="de">{t.topic}</span></h3>
+            {t.items.map((it) => (
+              <div class="s-qa" lang="de">
+                <span class="s-card">{it.card}</span>
+                <p><b>{c.labels.question}:</b> {it.q}</p>
+                <p><b>{c.labels.answer}:</b> {it.a}</p>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="x-sec" id="teil3">
+    <div class="wrap">
+      <h2>{c.teil3.title}</h2>
+      <p class="lead">{c.teil3.text}</p>
+      <div class="s-asks">
+        {g.asks.map((x) => (
+          <div class="s-qa s-ask" lang="de">
+            <span class="s-card">{x.card}</span>
+            <p><b>{c.labels.ask}:</b> {x.ask}</p>
+            <p><b>{c.labels.reply}:</b> {x.reply}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="x-sec" id="phrases">
+    <div class="wrap">
+      <h2>{c.phrasesTitle}</h2>
+      <div class="w-phr">
+        <div class="w-phr-col">
+          {g.phrases.map((pg) => (
+            <div class="w-phr-g">
+              <span>{pg.title}</span>
+              <ul lang="de">{pg.items.map((it) => <li>{it}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="x-sec" id="mistakes">
+    <div class="wrap">
+      <h2>{c.mistakes.title}</h2>
+      <ul class="tips">
+        {c.mistakes.items.map(([t, x]) => <li><h3>{t}</h3><p>{x}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="x-cta" id="download">
+    <div class="wrap">
+      <div>
+        <h2>{c.cta.title}</h2>
+        <p>{c.cta.text}</p>
+        <p class="w-cta-link">{c.cta.links} {exams.map((e, i) => <>{i ? ' · ' : ''}<a href={examPath(lang, e.id)}>{e.short}</a></>)}</p>
+      </div>
+      <StoreButtons lang={lang} long />
+    </div>
+  </section>
+</Base>

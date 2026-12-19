@@ -10,6 +10,7 @@ import { alternates, dict } from '../i18n';
 import { moduleTime } from '../lib/render';
 import { SAMPLES } from '../data/samples';
 import { WRITING, WRITING_IDS, writingPath } from '../data/writing';
+import { SPEAKING, SPEAKING_IDS, speakingPath } from '../data/speaking';
 
 interface Props { lang: Lang; id: ExamId }
 const { lang, id } = Astro.props;
@@ -34,7 +35,11 @@ const faqs = [d.exam.faqDuration(e, d), d.exam.faqPass(e, c), ...c.faq,
 const pricingHref = legalPath(lang === 'de' ? 'de' : 'en', 'pricing');
 const samples = lang === 'de' || lang === 'en' ? SAMPLES[id]?.[lang] : undefined;
 const writingId = (lang === 'de' || lang === 'en') ? WRITING_IDS.find((w) => WRITING[w].exam === id) : undefined;
-const writingLink = writingId ? { href: writingPath(lang as 'de' | 'en', writingId), label: WRITING[writingId].copy[lang as 'de' | 'en'].h1 } : undefined;
+const speakingId = (lang === 'de' || lang === 'en') ? SPEAKING_IDS.find((s) => SPEAKING[s].exams.includes(id)) : undefined;
+const guideLinks = [
+  ...(writingId ? [{ href: writingPath(lang as 'de' | 'en', writingId), label: WRITING[writingId].copy[lang as 'de' | 'en'].h1 }] : []),
+  ...(speakingId ? [{ href: speakingPath(lang as 'de' | 'en', speakingId), label: SPEAKING[speakingId].copy[lang as 'de' | 'en'].h1 }] : []),
+];
 
 function stats(m: Module): { text: string; pts?: boolean }[] {
   const out: { text: string; pts?: boolean }[] = [];
@@ -187,7 +192,6 @@ const jsonLd = [
             </article>
           ))}
         </div>
-        {writingLink && <p class="w-more"><a href={writingLink.href}>{writingLink.label} ›</a></p>}
       </div>
     </section>
   )}
@@ -241,6 +245,7 @@ const jsonLd = [
       <ul class="tips">
         {c.tips.map((tp) => <li><h3>{tp.t}</h3><p>{tp.d}</p></li>)}
       </ul>
+      {guideLinks.map((l) => <p class="w-more"><a href={l.href}>{l.label} ›</a></p>)}
     </div>
   </section>
 
