@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import {
-  verifySignature, signatureFor, statusFor, intervalFor, subscriptionRow, userIdFrom, subscriptionOf,
+  verifySignature, signatureFor, statusFor, intervalFor, subscriptionRow, userIdFrom, subscriptionOf, productFor,
   checkoutBody, successUrl, apiBase, HANDLED_EVENTS, eventTime,
 } from '../_shared/creem.js';
 
@@ -42,6 +42,11 @@ test('interval: configured product ids first, then the product', () => {
   assert.equal(intervalFor(product('week', 'x')), 'week');
   assert.equal(intervalFor({ billing_period: 'every-month' }), 'month');
   assert.equal(intervalFor({}), null);
+  // A plan with a US dollar and a euro product.
+  const ids = { weekly: ['p_w', 'p_w_eur'], monthly: ['p_m', undefined] };
+  assert.equal(intervalFor('p_w_eur', ids), 'week');
+  assert.equal(intervalFor({ id: 'p_m' }, ids), 'month');
+  assert.equal(intervalFor('other', ids), null);
 });
 
 test('checkout.completed: the user from the metadata, a Creem row with plan and period', () => {
@@ -129,4 +134,12 @@ test('event time: milliseconds or seconds; a missing or implausible time counts 
   const row = subscriptionRow(cancel, paid, { now });
   assert.equal(row?.status, 'canceled');
   assert.equal(row?.current_period_end, '2026-12-10T14:22:16.076Z');
+});
+
+test('productFor: euro product when asked and configured, else US dollars', () => {
+  const env = (k) => ({ CREEM_PRODUCT_WEEKLY: 'w', CREEM_PRODUCT_MONTHLY: 'm', CREEM_PRODUCT_WEEKLY_EUR: 'w_eur' })[k];
+  assert.equal(productFor('weekly', 'eur', env), 'w_eur');
+  assert.equal(productFor('weekly', 'usd', env), 'w');
+  assert.equal(productFor('monthly', 'eur', env), 'm'); // no euro product: dollars
+  assert.equal(productFor('monthly', 'usd', () => undefined), null);
 });

@@ -162,7 +162,7 @@ export const tr: Dict = {
       weekPer: 'haftalık · istediğiniz zaman iptal', weekList: ['Tüm web sınavları, telc ve Goethe', 'Sprechen sınav simülasyonu günde 2 kez', 'Tüm sınavlarda Schreiben puanlaması'],
       monthPer: 'aylık · istediğiniz zaman iptal', monthList: ['Tüm web sınavları, telc ve Goethe', 'Sprechen sınav simülasyonu günde 3 kez', 'Tüm sınavlarda Schreiben puanlaması'],
       openBtn: 'Web Uygulamasını Aç',
-      fine: 'Fiyatlar ABD doları cinsindendir; yaşadığınız yere göre ödemede KDV veya satış vergisi eklenir. Ödeme Creem (Armitage Labs OÜ, Estonya) üzerinden.',
+      fine: 'Fiyatlar ABD doları cinsindendir, Avrupa’da euro (aynı tutarlar); yaşadığınız yere göre ödemede KDV veya satış vergisi eklenir. Ödeme Creem (Armitage Labs OÜ, Estonya) üzerinden.',
       details: 'Fiyatlar, yenileme ve iptal',
     },
   },

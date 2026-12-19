@@ -86,11 +86,15 @@ export function statusFor(s) {
   }
 }
 
-/** 'week' or 'month' from the configured product ids, else from the product. */
+/**
+ * 'week' or 'month' from the configured product ids (one id or a list: the
+ * US dollar and the euro product of a plan), else from the product.
+ */
 export function intervalFor(product, ids = {}) {
   const id = idOf(product);
-  if (id && id === ids.monthly) return 'month';
-  if (id && id === ids.weekly) return 'week';
+  const has = (v) => (Array.isArray(v) ? v : [v]).some((x) => x && x === id);
+  if (id && has(ids.monthly)) return 'month';
+  if (id && has(ids.weekly)) return 'week';
   const i = product?.recurring_interval;
   if (['day', 'week', 'month', 'year'].includes(i)) return i;
   const p = String(product?.billing_period ?? '');
@@ -177,6 +181,16 @@ const RETURN_ORIGINS = ['https://germanexamprep.org'];
 export function successUrl(origin) {
   const o = RETURN_ORIGINS.includes(origin) ? origin : RETURN_ORIGINS[0];
   return `${o}/app/pricing?checkout=done`;
+}
+
+/**
+ * The Creem product for a plan: the euro product when [currency] is 'eur'
+ * and one is configured, else the US dollar product. [env] reads a secret.
+ */
+export function productFor(plan, currency, env) {
+  const base = plan === 'monthly' ? 'CREEM_PRODUCT_MONTHLY' : 'CREEM_PRODUCT_WEEKLY';
+  const eur = currency === 'eur' ? env(`${base}_EUR`) : null;
+  return eur || env(base) || null;
 }
 
 /** Body of POST /v1/checkouts for a plan of the signed-in user. */

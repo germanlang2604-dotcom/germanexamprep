@@ -7,7 +7,8 @@
 // never overwrites a newer state (web_subscriptions.last_event_at). Access
 // and the daily limits follow from web_subscriptions (web_has_access,
 // web_plan_for); the app never grants access itself.
-// Secrets: CREEM_WEBHOOK_SECRET, CREEM_PRODUCT_WEEKLY, CREEM_PRODUCT_MONTHLY.
+// Secrets: CREEM_WEBHOOK_SECRET, CREEM_PRODUCT_WEEKLY, CREEM_PRODUCT_MONTHLY
+// (and the euro products CREEM_PRODUCT_WEEKLY_EUR, CREEM_PRODUCT_MONTHLY_EUR).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { HANDLED_EVENTS, subscriptionOf, subscriptionRow, userIdFrom, verifySignature } from '../_shared/creem.js';
 
@@ -52,7 +53,10 @@ Deno.serve(async (req) => {
     } else {
       const { data: grace } = await admin.from('web_config').select('value').eq('key', 'past_due_grace_days').maybeSingle();
       const row = subscriptionRow(event, existing, {
-        productIds: { weekly: Deno.env.get('CREEM_PRODUCT_WEEKLY'), monthly: Deno.env.get('CREEM_PRODUCT_MONTHLY') },
+        productIds: {
+          weekly: [Deno.env.get('CREEM_PRODUCT_WEEKLY'), Deno.env.get('CREEM_PRODUCT_WEEKLY_EUR')],
+          monthly: [Deno.env.get('CREEM_PRODUCT_MONTHLY'), Deno.env.get('CREEM_PRODUCT_MONTHLY_EUR')],
+        },
         graceDays: Number(grace?.value ?? 7),
       });
       if (row) {
