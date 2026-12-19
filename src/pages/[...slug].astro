@@ -1,11 +1,13 @@
 ---
 // Every page of the site comes from this route: one home page and one page per exam in every
 // language, and the legal pages (pricing, terms, privacy, refund, imprint) and the Schreiben
-// guides (model letters) in English and German.
+// guides (model letters) and Sprechen guides in English and German.
 import HomePage from '../components/HomePage.astro';
 import ExamPage from '../components/ExamPage.astro';
 import LegalPage from '../components/LegalPage.astro';
 import WritingPage from '../components/WritingPage.astro';
+import SpeakingPage from '../components/SpeakingPage.astro';
+import { SPEAKING_IDS, speakingPath, type SpeakingId } from '../data/speaking';
 import { WRITING_IDS, writingPath, type WritingId } from '../data/writing';
 import { EXAM_IDS, LEGAL_IDS, examPath, homePath, legalPath, type ExamId, type Lang, type LegalId } from '../data/site';
 import { ACTIVE_LANGS, pageLangs } from '../i18n';
@@ -18,10 +20,11 @@ export function getStaticPaths() {
     ...LEGAL_IDS.filter((legal) => pageLangs({ kind: 'legal', id: legal }).includes(lang))
       .map((legal) => ({ params: { slug: slug(legalPath(lang, legal)) }, props: { lang, legal } })),
     ...(lang === 'de' || lang === 'en' ? WRITING_IDS.map((writing) => ({ params: { slug: slug(writingPath(lang, writing)) }, props: { lang, writing } })) : []),
+    ...(lang === 'de' || lang === 'en' ? SPEAKING_IDS.map((speaking) => ({ params: { slug: slug(speakingPath(lang, speaking)) }, props: { lang, speaking } })) : []),
   ]);
 }
 
-interface Props { lang: Lang; id?: ExamId; legal?: LegalId; writing?: WritingId }
-const { lang, id, legal, writing } = Astro.props;
+interface Props { lang: Lang; id?: ExamId; legal?: LegalId; writing?: WritingId; speaking?: SpeakingId }
+const { lang, id, legal, writing, speaking } = Astro.props;
 ---
-{writing ? <WritingPage lang={lang as 'de' | 'en'} id={writing} /> : legal ? <LegalPage lang={lang as 'en' | 'de'} id={legal} /> : id ? <ExamPage lang={lang} id={id} /> : <HomePage lang={lang} />}
+{speaking ? <SpeakingPage lang={lang as 'de' | 'en'} id={speaking} /> : writing ? <WritingPage lang={lang as 'de' | 'en'} id={writing} /> : legal ? <LegalPage lang={lang as 'en' | 'de'} id={legal} /> : id ? <ExamPage lang={lang} id={id} /> : <HomePage lang={lang} />}

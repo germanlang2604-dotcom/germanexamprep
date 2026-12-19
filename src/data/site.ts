@@ -1,5 +1,6 @@
 // Languages, URLs and store links. Every page URL on the site is defined here.
 import { writingPath, type WritingId } from './writing';
+import { speakingPath, type SpeakingId } from './speaking';
 
 export const SITE = 'https://germanexamprep.org';
 
@@ -80,11 +81,12 @@ export function examPath(lang: Lang, id: ExamId): string {
   }
 }
 
-export type PageRef = { kind: 'home' } | { kind: 'exam'; id: ExamId } | { kind: 'legal'; id: LegalId } | { kind: 'writing'; id: WritingId };
+export type PageRef = { kind: 'home' } | { kind: 'exam'; id: ExamId } | { kind: 'legal'; id: LegalId } | { kind: 'writing'; id: WritingId } | { kind: 'speaking'; id: SpeakingId };
 
 export function pathFor(lang: Lang, page: PageRef): string {
   if (page.kind === 'legal') return legalPath(lang, page.id);
   if (page.kind === 'writing') return writingPath(lang === 'de' ? 'de' : 'en', page.id);
+  if (page.kind === 'speaking') return speakingPath(lang === 'de' ? 'de' : 'en', page.id);
   return page.kind === 'home' ? homePath(lang) : examPath(lang, page.id);
 }
 
