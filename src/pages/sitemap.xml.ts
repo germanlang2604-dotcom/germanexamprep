@@ -1,12 +1,14 @@
 import type { APIRoute } from 'astro';
 import { SITE, EXAM_IDS, LEGAL_IDS, type PageRef } from '../data/site';
 import { alternates, pageLangs } from '../i18n';
+import { WRITING_IDS } from '../data/writing';
 
 // Site pages only: the web app under /app/ is not listed.
 const pages: PageRef[] = [
   { kind: 'home' },
   ...EXAM_IDS.map((id) => ({ kind: 'exam' as const, id })),
   ...LEGAL_IDS.map((id) => ({ kind: 'legal' as const, id })),
+  ...WRITING_IDS.map((id) => ({ kind: 'writing' as const, id })),
 ];
 // The build date (UTC): the site is rebuilt and deployed on every change.
 const lastmod = new Date().toISOString().slice(0, 10);
