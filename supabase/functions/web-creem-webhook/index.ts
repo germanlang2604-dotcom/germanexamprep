@@ -4,13 +4,20 @@
 // refund.created and dispute.created. The request must carry a valid
 // creem-signature (HMAC-SHA256 of the raw body with CREEM_WEBHOOK_SECRET);
 // every event is handled once (web_webhook_events), and an older event
-// never overwrites a newer state (web_subscriptions.last_event_at). Access
-// and the daily limits follow from web_subscriptions (web_has_access,
-// web_plan_for); the app never grants access itself.
-// Secrets: CREEM_WEBHOOK_SECRET, CREEM_PRODUCT_WEEKLY, CREEM_PRODUCT_MONTHLY
-// (and the euro products CREEM_PRODUCT_WEEKLY_EUR, CREEM_PRODUCT_MONTHLY_EUR).
+// never overwrites a newer state (web_subscriptions.last_event_at).
+// Since December 20, 2026 the web plans are one-time passes: a paid
+// checkout of a pass product adds a row to web_passes (web_add_pass), and a
+// full refund or a dispute of its order ends it. Subscriptions bought before
+// keep being handled. Access and the daily limits follow from
+// web_subscriptions and web_passes (web_has_access, web_plan_for); the app
+// never grants access itself.
+// Secrets: CREEM_WEBHOOK_SECRET, the pass products CREEM_PASS_WEEK,
+// CREEM_PASS_MONTH, CREEM_PASS_WEEK_EUR, CREEM_PASS_MONTH_EUR, and the old
+// subscription products CREEM_PRODUCT_WEEKLY, CREEM_PRODUCT_MONTHLY (+ _EUR).
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { HANDLED_EVENTS, subscriptionOf, subscriptionRow, userIdFrom, verifySignature } from '../_shared/creem.js';
+import {
+  HANDLED_EVENTS, passIds, passOf, revokedOrderOf, subscriptionOf, subscriptionRow, userIdFrom, verifySignature,
+} from '../_shared/creem.js';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -42,8 +49,29 @@ Deno.serve(async (req) => {
   }
 
   let note: string | undefined;
+  const env = (k: string) => Deno.env.get(k);
+  const pass = passOf(event, passIds(env));
+  const revoked = revokedOrderOf(event);
   const sub = HANDLED_EVENTS.has(type) ? subscriptionOf(event) : null;
-  if (sub && typeof sub.id === 'string') {
+  if (pass) {
+    const userId = userIdFrom(event);
+    const { data: u } = userId ? await admin.auth.admin.getUserById(userId) : { data: { user: null } };
+    if (!u?.user) {
+      note = 'no_user';
+    } else {
+      const { error } = await admin.rpc('web_add_pass', {
+        p_user_id: u.user.id, p_order_id: pass.orderId, p_customer_id: pass.customerId ?? null,
+        p_product_id: pass.productId, p_plan: pass.plan, p_days: pass.days,
+      });
+      if (error) return json(500, { error: 'db' }); // Creem retries
+      note = `pass_${pass.plan}`;
+    }
+  } else if (revoked && !sub) {
+    const { data: rows, error } = await admin.from('web_passes').update({ revoked_at: new Date().toISOString() })
+      .eq('creem_order_id', revoked).is('revoked_at', null).select('id');
+    if (error) return json(500, { error: 'db' });
+    note = rows?.length ? 'pass_revoked' : 'no_pass';
+  } else if (sub && typeof sub.id === 'string') {
     const { data: existing } = await admin.from('web_subscriptions').select('*').eq('creem_subscription_id', sub.id).maybeSingle();
     const userId = existing?.user_id ?? userIdFrom(event);
     const { data: u } = userId ? await admin.auth.admin.getUserById(userId) : { data: { user: null } };
@@ -54,8 +82,8 @@ Deno.serve(async (req) => {
       const { data: grace } = await admin.from('web_config').select('value').eq('key', 'past_due_grace_days').maybeSingle();
       const row = subscriptionRow(event, existing, {
         productIds: {
-          weekly: [Deno.env.get('CREEM_PRODUCT_WEEKLY'), Deno.env.get('CREEM_PRODUCT_WEEKLY_EUR')],
-          monthly: [Deno.env.get('CREEM_PRODUCT_MONTHLY'), Deno.env.get('CREEM_PRODUCT_MONTHLY_EUR')],
+          weekly: [env('CREEM_PRODUCT_WEEKLY'), env('CREEM_PRODUCT_WEEKLY_EUR')],
+          monthly: [env('CREEM_PRODUCT_MONTHLY'), env('CREEM_PRODUCT_MONTHLY_EUR')],
         },
         graceDays: Number(grace?.value ?? 7),
       });
@@ -71,6 +99,6 @@ Deno.serve(async (req) => {
   }
   await admin.from('web_webhook_events').insert({ event_id: id, type });
   // One line per event in the function log (no personal data): what was done.
-  console.log(JSON.stringify({ event: id, type, created_at: event.created_at ?? null, subscription: sub?.id ?? null, note: note ?? 'applied' }));
+  console.log(JSON.stringify({ event: id, type, created_at: event.created_at ?? null, subscription: sub?.id ?? null, order: pass?.orderId ?? revoked ?? null, note: note ?? 'applied' }));
   return json(200, { ok: true, ...(note ? { note } : {}) });
 });

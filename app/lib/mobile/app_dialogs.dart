@@ -122,10 +122,11 @@ class WebAccessPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // As in the mobile app's paywall: plan name, price and one line each
-    // (renewal, cancel anytime, speaking section per day); Schreiben has no
-    // daily limit.
-    // As in the mobile paywall a tap on a plan starts the purchase (Paddle
-    // overlay checkout; access opens through the server's webhook).
+    // (how long, no renewal, speaking section per day); Schreiben has no
+    // daily limit. Since December 20, 2026 the web plans are one-time
+    // passes (7 or 30 days, one payment, no renewal).
+    // A tap on a plan starts the purchase (Creem checkout; access opens
+    // through the server's webhook).
     Widget plan(String title, String price, String per, String note, {required bool monthly, String? was, String? off}) => Container(
           margin: const EdgeInsets.only(bottom: 12),
           decoration: BoxDecoration(
@@ -173,8 +174,8 @@ class WebAccessPanel extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(note, style: TextStyle(fontSize: 12.5, height: 1.4, color: Colors.white.withValues(alpha: .85))),
                     const SizedBox(height: 10),
-                    Text('SUBSCRIBE ›',
-                        semanticsLabel: 'Subscribe: $title',
+                    Text('BUY ›',
+                        semanticsLabel: 'Buy: $title',
                         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 1.0, color: Colors.white)),
                   ],
                 ),
@@ -216,29 +217,29 @@ class WebAccessPanel extends StatelessWidget {
           const SizedBox(height: 6),
           const Text('Get full access to all current and upcoming web exams.',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: GoetheColors.inkSoft, height: 1.45)),
-          // Year-end sale until Dec 31, 2026 (Creem prices \$10 / \$15; Creem
-          // keeps the price a subscription started with). After the sale:
-          // back to 25 / 40 and remove was/off and the sale line. Prices are in euros
-          // for visitors in Europe (web/currency.dart), else in US dollars.
+          // Year-end sale until Dec 31, 2026 (Creem prices 10 / 15). After the
+          // sale: back to 25 / 40 and remove was/off and the sale line.
+          // Prices are in euros for visitors in Europe (web/currency.dart),
+          // else in US dollars.
           const SizedBox(height: 14),
           const Text('❄ Year-end sale until December 31',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: GoetheColors.red)),
           const SizedBox(height: 12),
-          plan('Weekly Pass', money(10), ' / week',
-              'Auto-renews weekly at ${money(10)}. Cancel anytime. Speaking section available 2 times per day. Schreiben scoring for all exams against the official criteria.',
+          plan('7-Day Pass', money(10), ' once',
+              '7 days of full access. One payment, no subscription: it does not renew. Speaking section available 2 times per day. Schreiben scoring for all exams against the official criteria.',
               monthly: false, was: money(25), off: '-60%'),
-          plan('Monthly Premium', money(15), ' / month',
-              'Auto-renews monthly at ${money(15)}. Cancel anytime. Speaking section available 3 times per day. Schreiben scoring for all exams against the official criteria.',
+          plan('30-Day Pass', money(15), ' once',
+              '30 days of full access. One payment, no subscription: it does not renew. Speaking section available 3 times per day. Schreiben scoring for all exams against the official criteria.',
               monthly: true, was: money(40), off: '-62%'),
-          const Text('Sale prices for new subscriptions until December 31. You keep this price every time your plan renews.',
+          const Text('Need more time? Buy another pass at any time: it starts when your current one ends.',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: GoetheColors.inkSoft, height: 1.45)),
           const SizedBox(height: 8),
           const Text('Free preview: Exam 1 Lesen, Hören and Schreiben (with automatic scoring, 2 Schreiben evaluations per day).',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: GoetheColors.inkSoft, height: 1.45)),
           const SizedBox(height: 8),
           // Canberk, December 2026: web and app subscriptions are separate products.
-          const Text('Web plans cover the web exams (B2 & C1) only. A mobile app subscription (App Store / Google Play) does not unlock them.',
+          const Text('Web passes cover the web exams (B2 & C1) only. A mobile app subscription (App Store / Google Play) does not unlock them.',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: GoetheColors.ink, fontWeight: FontWeight.w600, height: 1.45)),
         ],
       ),
@@ -255,7 +256,7 @@ Future<void> showSchreibenLimitDialog(BuildContext context, SubmitException e) {
   final text = free
       ? 'Free accounts can have ${e.limit ?? 2} Schreiben texts scored per day, and today\'s are used up. '
           'Your texts are saved and nothing is lost: you can have them scored again $when, '
-          'or right away with a plan (Weekly or Monthly).'
+          'or right away with a 7-day or 30-day pass.'
       : 'Today\'s Schreiben evaluations are used up. Your texts are saved: you can have them scored again $when.';
   return showDialog<void>(
     context: context,

@@ -1,5 +1,6 @@
 // Creem (creem.io, Merchant of Record): webhook signature, the mapping of
-// events to a web_subscriptions row, and the checkout request. Pure
+// events to a web_subscriptions row or a one-time pass (web_passes), and
+// the checkout request. Pure
 // functions (Deno and Node), shared by web-creem-webhook and web-checkout.
 // Docs: https://docs.creem.io/code/webhooks , /api-reference/endpoint/create-checkout
 
@@ -183,14 +184,60 @@ export function successUrl(origin) {
   return `${o}/app/pricing?checkout=done`;
 }
 
+/** Days of access a pass gives, by plan. */
+export const PASS_DAYS = { weekly: 7, monthly: 30 };
+
 /**
- * The Creem product for a plan: the euro product when [currency] is 'eur'
- * and one is configured, else the US dollar product. [env] reads a secret.
+ * The Creem product of the pass for a plan ('weekly': 7 days, 'monthly':
+ * 30 days): the euro product when [currency] is 'eur' and one is
+ * configured, else the US dollar product. [env] reads a secret
+ * (CREEM_PASS_WEEK, CREEM_PASS_MONTH, and the same with _EUR).
  */
 export function productFor(plan, currency, env) {
-  const base = plan === 'monthly' ? 'CREEM_PRODUCT_MONTHLY' : 'CREEM_PRODUCT_WEEKLY';
+  const base = plan === 'monthly' ? 'CREEM_PASS_MONTH' : 'CREEM_PASS_WEEK';
   const eur = currency === 'eur' ? env(`${base}_EUR`) : null;
   return eur || env(base) || null;
+}
+
+/** The pass product ids from the secrets: { weekly: [...], monthly: [...] }. */
+export function passIds(env) {
+  return {
+    weekly: [env('CREEM_PASS_WEEK'), env('CREEM_PASS_WEEK_EUR')].filter(Boolean),
+    monthly: [env('CREEM_PASS_MONTH'), env('CREEM_PASS_MONTH_EUR')].filter(Boolean),
+  };
+}
+
+/**
+ * The pass a checkout.completed event pays for, or null: a paid one-time
+ * order of a configured pass product.
+ * { orderId, customerId, productId, plan, days }
+ */
+export function passOf(event, ids = {}) {
+  if (event?.eventType !== 'checkout.completed') return null;
+  const o = event.object ?? {};
+  if (o.subscription) return null;
+  const order = typeof o.order === 'object' && o.order ? o.order : null;
+  const orderId = idOf(o.order);
+  if (!orderId) return null;
+  if (order?.status && order.status !== 'paid') return null;
+  const productId = idOf(o.product) ?? idOf(order?.product);
+  const plan = (ids.monthly ?? []).includes(productId) ? 'monthly' : (ids.weekly ?? []).includes(productId) ? 'weekly' : null;
+  if (!plan) return null;
+  return { orderId, customerId: idOf(o.customer) ?? idOf(order?.customer), productId, plan, days: PASS_DAYS[plan] };
+}
+
+/**
+ * The order whose pass a refund or dispute ends, or null. A refund ends
+ * the pass only when it is full (the whole amount paid); a dispute always.
+ */
+export function revokedOrderOf(event) {
+  if (!REVOKE_EVENTS.has(event?.eventType)) return null;
+  const o = event.object ?? {};
+  const t = typeof o.transaction === 'object' && o.transaction ? o.transaction : {};
+  const full = event.eventType === 'dispute.created'
+    || o.status === 'succeeded' && (Number(o.refund_amount ?? t.refunded_amount ?? 0) >= Number(t.amount_paid ?? Infinity) || t.status === 'refunded');
+  if (!full) return null;
+  return idOf(o.order) ?? idOf(t.order) ?? idOf(o.checkout?.order) ?? null;
 }
 
 /** Body of POST /v1/checkouts for a plan of the signed-in user. */

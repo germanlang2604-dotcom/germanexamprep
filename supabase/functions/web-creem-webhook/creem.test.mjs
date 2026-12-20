@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import {
-  verifySignature, signatureFor, statusFor, intervalFor, subscriptionRow, userIdFrom, subscriptionOf, productFor,
+  verifySignature, signatureFor, statusFor, intervalFor, subscriptionRow, userIdFrom, subscriptionOf, productFor, passOf, revokedOrderOf, passIds,
   checkoutBody, successUrl, apiBase, HANDLED_EVENTS, eventTime,
 } from '../_shared/creem.js';
 
@@ -136,10 +136,30 @@ test('event time: milliseconds or seconds; a missing or implausible time counts 
   assert.equal(row?.current_period_end, '2026-12-10T14:22:16.076Z');
 });
 
-test('productFor: euro product when asked and configured, else US dollars', () => {
-  const env = (k) => ({ CREEM_PRODUCT_WEEKLY: 'w', CREEM_PRODUCT_MONTHLY: 'm', CREEM_PRODUCT_WEEKLY_EUR: 'w_eur' })[k];
+test('productFor: euro pass when asked and configured, else US dollars', () => {
+  const env = (k) => ({ CREEM_PASS_WEEK: 'w', CREEM_PASS_MONTH: 'm', CREEM_PASS_WEEK_EUR: 'w_eur' })[k];
   assert.equal(productFor('weekly', 'eur', env), 'w_eur');
   assert.equal(productFor('weekly', 'usd', env), 'w');
   assert.equal(productFor('monthly', 'eur', env), 'm'); // no euro product: dollars
   assert.equal(productFor('monthly', 'usd', () => undefined), null);
+  assert.deepEqual(passIds(env), { weekly: ['w', 'w_eur'], monthly: ['m'] });
+});
+
+test('passOf: a paid one-time order of a pass product', () => {
+  const ids = { weekly: ['p_w', 'p_w_eur'], monthly: ['p_m'] };
+  const ev = (o) => ({ id: 'evt', eventType: 'checkout.completed', object: { id: 'ch_1', ...o } });
+  assert.deepEqual(passOf(ev({ order: { id: 'ord_1', status: 'paid', product: 'p_w_eur', customer: 'cus_1' }, product: { id: 'p_w_eur' }, customer: { id: 'cus_1' } }), ids),
+    { orderId: 'ord_1', customerId: 'cus_1', productId: 'p_w_eur', plan: 'weekly', days: 7 });
+  assert.equal(passOf(ev({ order: { id: 'ord_2', status: 'paid' }, product: { id: 'p_m' } }), ids).days, 30);
+  assert.equal(passOf(ev({ order: { id: 'ord_3', status: 'pending' }, product: { id: 'p_m' } }), ids), null);
+  assert.equal(passOf(ev({ order: { id: 'ord_4', status: 'paid' }, product: { id: 'other' } }), ids), null);
+  assert.equal(passOf(ev({ order: { id: 'ord_5' }, product: { id: 'p_m' }, subscription: { id: 'sub_1' } }), ids), null);
+  assert.equal(passOf({ eventType: 'subscription.paid', object: {} }, ids), null);
+});
+
+test('revokedOrderOf: full refunds and disputes end the pass', () => {
+  assert.equal(revokedOrderOf({ eventType: 'refund.created', object: { status: 'succeeded', refund_amount: 1000, order: 'ord_1', transaction: { amount_paid: 1000 } } }), 'ord_1');
+  assert.equal(revokedOrderOf({ eventType: 'refund.created', object: { status: 'succeeded', refund_amount: 500, order: 'ord_1', transaction: { amount_paid: 1000 } } }), null);
+  assert.equal(revokedOrderOf({ eventType: 'dispute.created', object: { order: { id: 'ord_2' } } }), 'ord_2');
+  assert.equal(revokedOrderOf({ eventType: 'checkout.completed', object: {} }), null);
 });

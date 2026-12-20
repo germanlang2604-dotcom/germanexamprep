@@ -14,7 +14,7 @@ const R = WEB_PRICES_REGULAR;
 // limit (only a length cap per text).
 const FAIR = { sprechenWeekly: 2, sprechenMonthly: 3 };
 const mail = `[${CONTACT_EMAIL}](mailto:${CONTACT_EMAIL})`;
-const UPDATED = { en: 'Last updated: 12 December 2026', de: 'Stand: 12. Dezember 2026' };
+const UPDATED = { en: 'Last updated: 20 December 2026', de: 'Stand: 20. Dezember 2026' };
 
 // The operator: a private individual (no company), trading as GermanLang.
 // The product is German Exam Simulator, at germanexamprep.org.
@@ -26,48 +26,50 @@ const ADDRESS_LINE = ADDRESS.join(', ');
 const en: Record<LegalId, LegalDoc> = {
   pricing: {
     title: 'Prices: Mobile App and Web App · German Exam Simulator',
-    description: `Web subscription for the online German exams: $${W.week} per week or $${W.month} per month, cancel anytime. Exam 1 Lesen, Hören and Schreiben free with an account. Mobile app plans in the App Store and on Google Play.`,
+    description: `Web passes for the online German exams: $${W.week} for 7 days or $${W.month} for 30 days, one payment, no subscription. Exam 1 Lesen, Hören and Schreiben free with an account. Mobile app plans in the App Store and on Google Play.`,
     h1: 'Prices',
     updated: UPDATED.en,
-    intro: 'German Exam Simulator comes as a mobile app and as a web app in your browser. Each has its own plans: one web subscription opens every web exam, telc and Goethe together.',
+    intro: 'German Exam Simulator comes as a mobile app and as a web app in your browser. Each has its own plans: on the web, one pass opens every web exam, telc and Goethe together.',
     blocks: [
-      { h: 'Web App plans', ul: [
-        'Free: create an account and take Exam 1 Lesen, Hören and Schreiben (with automatic scoring, 2 Schreiben evaluations per day). Sprechen needs a plan.',
-        `Weekly Pass: $${W.week} per week${SALE ? ` (year-end price for subscriptions started by December 31, 2026, instead of $${R.week}; it stays the same on every renewal)` : ''}. Renews every 7 days until you cancel.`,
-        `Monthly Premium: $${W.month} per month${SALE ? ` (year-end price for subscriptions started by December 31, 2026, instead of $${R.month}; it stays the same on every renewal)` : ''}. Renews every month until you cancel.`,
+      { h: 'Web App passes', ul: [
+        'Free: create an account and take Exam 1 Lesen, Hören and Schreiben (with automatic scoring, 2 Schreiben evaluations per day). Sprechen needs a pass.',
+        `7-Day Pass: $${W.week}${SALE ? ` (year-end price for passes bought by December 31, 2026, instead of $${R.week})` : ''}. Full access for 7 days from the payment.`,
+        `30-Day Pass: $${W.month}${SALE ? ` (year-end price for passes bought by December 31, 2026, instead of $${R.month})` : ''}. Full access for 30 days from the payment.`,
+        'Each pass is a single payment. It is not a subscription and does not renew: when it ends, nothing is charged and the paid exams are locked again until you buy a new pass.',
+        'If you buy a pass while another one is still running, the new pass starts when the current one ends, so no paid day is lost.',
       ] },
-      { h: 'What the web subscription includes', ul: [
+      { h: 'What a web pass includes', ul: [
         'All web exams, telc and Goethe: Goethe B2 and C1, telc B2 and C1, at no extra cost.',
         'All four modules with the official timings: Lesen, Hören, Schreiben and Sprechen.',
         'Automatic scoring of Schreiben and Sprechen against the official exam criteria, with feedback, and a Sprechen exam simulation with a simulated examiner and exam partner (official exam format).',
-        `Daily limits: the speaking exam (Sprechen) can be started ${FAIR.sprechenWeekly} times per day with the Weekly Pass and ${FAIR.sprechenMonthly} times per day with Monthly Premium; the count starts again every day at midnight (UTC+1). Schreiben: automatic scoring for all exams with a plan, 2 Schreiben evaluations per day with a free account; Lesen and Hören have no limit.`,
+        `Daily limits: the speaking exam (Sprechen) can be started ${FAIR.sprechenWeekly} times per day with the 7-Day Pass and ${FAIR.sprechenMonthly} times per day with the 30-Day Pass; the count starts again every day at midnight (UTC+1). Schreiben: automatic scoring for all exams with a pass, 2 Schreiben evaluations per day with a free account; Lesen and Hören have no limit.`,
       ] },
-      { h: 'Payment, taxes and renewal', p: [
+      { h: 'Payment and taxes', p: [
         'Payments are handled by Creem (Armitage Labs OÜ, Estonia), our reseller and Merchant of Record. Creem charges your card or other payment method, collects any VAT or sales tax and issues the invoice; “CREEM.IO* STORE” may appear on your statement.',
-        'Prices are in US dollars; visitors in Europe pay the same amounts in euros. Depending on where you live, Creem adds VAT or sales tax at checkout.',
-        'A subscription renews automatically at the end of each period until you cancel it.',
-      ] },
-      { h: 'Cancel anytime', p: [
-        'You can cancel at any time with “Manage Subscription” in the web app, via the link in your Creem receipt (or at creem.io/my-orders/login) or by writing to us. You keep access until the end of the period you have paid for; there is no further charge.',
+        'Prices are in US dollars; visitors in Europe pay the same amounts in euros. Prices include VAT or sales tax where it applies.',
+        '“My Access” in the web app shows until when your pass runs.',
         `Refunds: see the [refund policy](${legalPath('en', 'refund')}).`,
       ] },
-      { h: 'Web and app subscriptions are separate', p: [
-        'A web subscription (bought through Creem) unlocks the web exams only: Goethe B2 and C1, telc B2 and C1. It does not unlock the mobile app (telc, Goethe and DTZ from A1 to B1).',
+      { h: 'Subscriptions bought before December 20, 2026', p: [
+        'Web subscriptions bought before December 20, 2026 keep running until you cancel them. You can cancel at any time via the link in your Creem receipt (or at creem.io/my-orders/login) or by writing to us; you keep access until the end of the paid period.',
+      ] },
+      { h: 'Web and app purchases are separate', p: [
+        'A web pass (bought through Creem) unlocks the web exams only: Goethe B2 and C1, telc B2 and C1. It does not unlock the mobile app (telc, Goethe and DTZ from A1 to B1).',
         'Subscriptions bought in the mobile app (App Store or Google Play) unlock the exams in the app only, not the web exams. They are sold, managed and refunded by Apple or Google under their own terms.',
       ] },
     ],
   },
   terms: {
     title: 'Terms of Service · German Exam Simulator (web)',
-    description: 'Terms of service for the web exams of German Exam Simulator: account, subscription, payment through Creem, cancellation and automatic scoring.',
+    description: 'Terms of service for the web exams of German Exam Simulator: account, passes, payment through Creem and automatic scoring.',
     h1: 'Terms of service',
     updated: UPDATED.en,
     intro: 'These terms apply to the web exams of German Exam Simulator at germanexamprep.org/app/ (the “service”). The mobile app has its own store terms.',
     blocks: [
       { h: '1. Who we are', p: [`The service German Exam Simulator is provided by ${OPERATOR}, trading as ${TRADING}, ${ADDRESS_LINE} (“we”), a private individual. Contact: ${mail}. Full details: [Imprint](${legalPath('en', 'impressum')}).`] },
       { h: '2. Merchant of Record', p: [
-        'Our order process is conducted by our reseller Creem (Armitage Labs OÜ, Estonia). Creem is the Merchant of Record for all our orders: you buy the subscription from Creem, which charges you, issues the invoice, collects taxes and handles payment questions, chargebacks and the payout of refunds.',
-        'When you buy a subscription you also accept the Creem terms shown at checkout.',
+        'Our order process is conducted by our reseller Creem (Armitage Labs OÜ, Estonia). Creem is the Merchant of Record for all our orders: you buy the pass from Creem, which charges you, issues the invoice, collects taxes and handles payment questions, chargebacks and the payout of refunds.',
+        'When you buy a pass you also accept the Creem terms shown at checkout.',
       ] },
       { h: '3. The service', p: [
         `The service is learning software for German exam preparation: it simulates exams in the format of German language exams, for example the Goethe-Zertifikat B2. Lesen and Hören are scored automatically with the answer key. Schreiben and Sprechen are scored automatically against the published exam criteria, with feedback; this scoring uses AI language models (see the [privacy policy](${legalPath('en', 'privacy')})).`,
@@ -78,19 +80,19 @@ const en: Record<LegalId, LegalDoc> = {
         'You need an account with a valid email address. Keep your password secret; you are responsible for activity in your account. One account is for one person.',
         'You must be at least 16 years old, or have the consent of a parent or guardian.',
       ] },
-      { h: '5. Free preview and subscription', p: [
-        `With a free account you can take the free preview (Exam 1 Lesen, Hören and Schreiben, with automatic scoring of up to 2 Schreiben texts per day). A subscription ($${W.week} per week or $${W.month} per month) unlocks all web exams. It renews automatically until you cancel; you can cancel at any time and keep access until the end of the paid period.`,
-        'The web subscription covers the web exams only. It does not include the mobile app, and a subscription bought in the mobile app (App Store or Google Play) does not unlock the web exams: they are separate products with separate subscriptions.',
+      { h: '5. Free preview and passes', p: [
+        `With a free account you can take the free preview (Exam 1 Lesen, Hören and Schreiben, with automatic scoring of up to 2 Schreiben texts per day). A pass ($${W.week} for 7 days or $${W.month} for 30 days) unlocks all web exams for that time. A pass is a single payment and does not renew; a pass bought while another one runs starts when the current one ends. Subscriptions bought before December 20, 2026 renew until you cancel them and keep access until the end of the paid period.`,
+        'A web pass covers the web exams only. It does not include the mobile app, and a subscription bought in the mobile app (App Store or Google Play) does not unlock the web exams: they are separate products, bought separately.',
       ] },
       { h: '6. Fair use', p: [
-        `The speaking exam can be started a limited number of times per day, as shown on the [prices](${legalPath('en', 'pricing')}) page (currently ${FAIR.sprechenWeekly} times with the Weekly Pass and ${FAIR.sprechenMonthly} with Monthly Premium). Do not share your account, automate the service or try to copy the exam content. To protect the service against abuse, unusually heavy automated use may be slowed down or stopped.`,
+        `The speaking exam can be started a limited number of times per day, as shown on the [prices](${legalPath('en', 'pricing')}) page (currently ${FAIR.sprechenWeekly} times with the 7-Day Pass and ${FAIR.sprechenMonthly} with the 30-Day Pass). Do not share your account, automate the service or try to copy the exam content. To protect the service against abuse, unusually heavy automated use may be slowed down or stopped.`,
         'The exam content (texts, recordings, tasks) is protected by copyright and is for your own practice only.',
       ] },
       { h: '7. Your content', p: [
         `You keep the rights to the texts and recordings you create. You allow us to process them to provide the service (for example to transcribe and evaluate them), as described in the [privacy policy](${legalPath('en', 'privacy')}).`,
       ] },
       { h: '8. Availability and changes', p: [
-        'We work to keep the service available but cannot guarantee uninterrupted access. We may improve or change the exams and features; essential features of a paid period will not be removed.',
+        'We work to keep the service available but cannot guarantee uninterrupted access. We may improve or change the exams and features; essential features of a paid pass will not be removed while it runs.',
       ] },
       { h: '9. Liability', p: [
         'We are liable without limitation for intent and gross negligence and for injury to life, body or health. For slight negligence we are liable only for the breach of essential contractual obligations, limited to the foreseeable, typical damage. Mandatory consumer law remains unaffected.',
@@ -119,7 +121,7 @@ const en: Record<LegalId, LegalDoc> = {
         'Exam attempts: your answers, scores, results and the time of each attempt.',
         'Schreiben: the texts you write, with their evaluation.',
         'Sprechen: the written transcript of what you said, the partner’s and examiner’s turns, and the evaluation.',
-        'Usage counters for the daily limits, and your subscription status (from Creem).',
+        'Usage counters for the daily limits, and your passes or subscription status (from Creem).',
         'Usage steps to improve the service (for example: an exam was started, a plan page was shown, a checkout was opened), linked to your account id only, without your email address or IP address.',
       ] },
       { h: 'Your texts and transcripts are private', p: [
@@ -131,7 +133,7 @@ const en: Record<LegalId, LegalDoc> = {
       { h: 'Service providers', ul: [
         'Supabase (database, login and server functions), hosted in the EU (Stockholm, Sweden).',
         'OpenAI (speech-to-text transcription of spoken answers, the voices of the simulated examiner and exam partner, and the automatic scoring of written and spoken answers). According to OpenAI’s API terms, data sent through the API is not used to train models and may be kept for up to 30 days to detect abuse.',
-        'Creem (Armitage Labs OÜ, Estonia; payments, as Merchant of Record). Creem collects your payment and billing data itself and is responsible for it under its own privacy policy; we receive your email address, subscription status and order details from Creem.',
+        'Creem (Armitage Labs OÜ, Estonia; payments, as Merchant of Record). Creem collects your payment and billing data itself and is responsible for it under its own privacy policy; we receive your email address, pass or subscription status and order details from Creem.',
         'Cloudflare (Turnstile protection against bots at sign-up, and storage of the exam audio files).',
       ] },
       { h: 'Legal basis', p: [
@@ -153,25 +155,25 @@ const en: Record<LegalId, LegalDoc> = {
   },
   refund: {
     title: 'Refund Policy · German Exam Simulator (web)',
-    description: 'Refunds for web subscriptions of German Exam Simulator: full refund on request within 14 days, paid out by Creem, our Merchant of Record.',
+    description: 'Refunds for web passes of German Exam Simulator: full refund on request within 14 days, paid out by Creem, our Merchant of Record.',
     h1: 'Refund policy',
     updated: UPDATED.en,
     blocks: [
       { h: '14-day refund', p: [
-        'If you are not happy with your subscription, you can ask for a full refund within 14 days of the payment. This applies to the first payment and to each renewal.',
+        'If you are not happy with your pass, you can ask for a full refund within 14 days of the payment. For subscriptions bought before December 20, 2026 this applies to the first payment and to each renewal.',
       ] },
       { h: 'How to ask for a refund', p: [
         `Payments are handled by Creem (Armitage Labs OÜ, Estonia), our Merchant of Record, which pays out refunds. Write to us at ${mail} with the email address you used to pay (you find your order in your Creem receipt or at creem.io/my-orders/login). Refunds go back to the original payment method.`,
       ] },
       { h: 'After a refund', p: [
-        'When a payment is refunded, the subscription for that period ends and the paid exams are locked again. Your account, results and the free preview stay available.',
+        'When a payment is refunded, the pass (or the subscription period) it paid for ends at once and the paid exams are locked again. Your account, results and the free preview stay available.',
       ] },
       { h: 'Web and app purchases are separate', p: [
-        `This policy covers web subscriptions bought through Creem. A web subscription unlocks the web exams only (Goethe B2 and C1, telc B2 and C1), not the mobile app; the [prices](${legalPath('en', 'pricing')}) page shows what each plan includes.`,
+        `This policy covers web passes and subscriptions bought through Creem. A web pass unlocks the web exams only (Goethe B2 and C1, telc B2 and C1), not the mobile app; the [prices](${legalPath('en', 'pricing')}) page shows what each pass includes.`,
         'Purchases made in the mobile app (App Store or Google Play) do not unlock the web exams. They are refunded by Apple or Google under their own rules, not by us or Creem.',
       ] },
-      { h: 'Cancelling', p: [
-        `You can cancel at any time without a refund request; you keep access until the end of the paid period. See [prices](${legalPath('en', 'pricing')}).`,
+      { h: 'No renewal', p: [
+        `Passes do not renew, so there is nothing to cancel. Subscriptions bought before December 20, 2026 can be cancelled at any time without a refund request; you keep access until the end of the paid period. See [prices](${legalPath('en', 'pricing')}).`,
         'Your statutory rights as a consumer, including the right of withdrawal, remain unaffected.',
       ] },
     ],
@@ -194,48 +196,50 @@ const en: Record<LegalId, LegalDoc> = {
 const de: Record<LegalId, LegalDoc> = {
   pricing: {
     title: 'Preise: Mobile App und Web-App · German Exam Simulator',
-    description: `Web-Abo für die Online-Deutschprüfungen: ${W.week} $ pro Woche oder ${W.month} $ pro Monat, jederzeit kündbar. Exam 1 Lesen, Hören und Schreiben gratis mit Konto. Tarife der mobilen App im App Store und bei Google Play.`,
+    description: `Web-Pässe für die Online-Deutschprüfungen: ${W.week} $ für 7 Tage oder ${W.month} $ für 30 Tage, einmal zahlen, kein Abo. Exam 1 Lesen, Hören und Schreiben gratis mit Konto. Tarife der mobilen App im App Store und bei Google Play.`,
     h1: 'Preise',
     updated: UPDATED.de,
-    intro: 'German Exam Simulator gibt es als mobile App und als Web-App im Browser, jeweils mit eigenen Tarifen: Ein Web-Abo öffnet alle Web-Prüfungen, telc und Goethe zusammen.',
+    intro: 'German Exam Simulator gibt es als mobile App und als Web-App im Browser, jeweils mit eigenen Tarifen: Im Web öffnet ein Pass alle Web-Prüfungen, telc und Goethe zusammen.',
     blocks: [
-      { h: 'Tarife der Web-App', ul: [
-        'Kostenlos: Konto anlegen und Exam 1 Lesen, Hören und Schreiben (mit automatischer Bewertung, 2 Schreiben-Bewertungen pro Tag) machen. Für Sprechen braucht es einen Tarif.',
-        `Weekly Pass: ${W.week} $ pro Woche${SALE ? ` (Jahresend-Preis für Abos, die bis 31. Dezember 2026 abgeschlossen werden, statt ${R.week} $; er bleibt bei jeder Verlängerung gleich)` : ''}. Verlängert sich alle 7 Tage, bis Sie kündigen.`,
-        `Monthly Premium: ${W.month} $ pro Monat${SALE ? ` (Jahresend-Preis für Abos, die bis 31. Dezember 2026 abgeschlossen werden, statt ${R.month} $; er bleibt bei jeder Verlängerung gleich)` : ''}. Verlängert sich monatlich, bis Sie kündigen.`,
+      { h: 'Pässe der Web-App', ul: [
+        'Kostenlos: Konto anlegen und Exam 1 Lesen, Hören und Schreiben (mit automatischer Bewertung, 2 Schreiben-Bewertungen pro Tag) machen. Für Sprechen braucht es einen Pass.',
+        `7-Tage-Pass: ${W.week} $${SALE ? ` (Jahresend-Preis für Pässe, die bis 31. Dezember 2026 gekauft werden, statt ${R.week} $)` : ''}. Voller Zugang für 7 Tage ab der Zahlung.`,
+        `30-Tage-Pass: ${W.month} $${SALE ? ` (Jahresend-Preis für Pässe, die bis 31. Dezember 2026 gekauft werden, statt ${R.month} $)` : ''}. Voller Zugang für 30 Tage ab der Zahlung.`,
+        'Jeder Pass ist eine einmalige Zahlung. Er ist kein Abo und verlängert sich nicht: Wenn er endet, wird nichts abgebucht, und die bezahlten Prüfungen sind wieder gesperrt, bis Sie einen neuen Pass kaufen.',
+        'Kaufen Sie einen Pass, während noch einer läuft, beginnt der neue, wenn der laufende endet. So geht kein bezahlter Tag verloren.',
       ] },
-      { h: 'Was das Web-Abo enthält', ul: [
+      { h: 'Was ein Web-Pass enthält', ul: [
         'Alle Web-Prüfungen, telc und Goethe: Goethe B2 und C1, telc B2 und C1, ohne Aufpreis.',
         'Alle vier Module mit den offiziellen Zeiten: Lesen, Hören, Schreiben und Sprechen.',
         'Automatische Bewertung von Schreiben und Sprechen nach den offiziellen Prüfungskriterien, mit Rückmeldung, und eine Simulation der Sprechen-Prüfung mit simulierter Prüferin und Prüfungspartnerin (offizielles Prüfungsformat).',
-        `Tageslimits: Die mündliche Prüfung (Sprechen) kann mit dem Weekly Pass ${FAIR.sprechenWeekly}-mal und mit Monthly Premium ${FAIR.sprechenMonthly}-mal pro Tag begonnen werden; die Zählung beginnt jeden Tag um Mitternacht (UTC+1) neu. Schreiben: automatische Bewertung für alle Prüfungen mit einem Tarif, mit einem kostenlosen Konto 2 Schreiben-Bewertungen pro Tag; Lesen und Hören ohne Limit.`,
+        `Tageslimits: Die mündliche Prüfung (Sprechen) kann mit dem 7-Tage-Pass ${FAIR.sprechenWeekly}-mal und mit dem 30-Tage-Pass ${FAIR.sprechenMonthly}-mal pro Tag begonnen werden; die Zählung beginnt jeden Tag um Mitternacht (UTC+1) neu. Schreiben: automatische Bewertung für alle Prüfungen mit einem Pass, mit einem kostenlosen Konto 2 Schreiben-Bewertungen pro Tag; Lesen und Hören ohne Limit.`,
       ] },
-      { h: 'Zahlung, Steuern und Verlängerung', p: [
+      { h: 'Zahlung und Steuern', p: [
         'Die Zahlung übernimmt Creem (Armitage Labs OÜ, Estland) als unser Wiederverkäufer und Merchant of Record. Creem belastet Ihre Karte oder andere Zahlungsart, führt gegebenenfalls Mehrwert- oder Umsatzsteuer ab und stellt die Rechnung aus; auf Ihrem Kontoauszug kann „CREEM.IO* STORE“ erscheinen.',
-        'Die Preise sind in US-Dollar; in Europa zahlen Sie dieselben Beträge in Euro. Je nach Wohnort schlägt Creem an der Kasse Mehrwertsteuer oder Umsatzsteuer auf.',
-        'Ein Abo verlängert sich am Ende jedes Zeitraums automatisch, bis Sie es kündigen.',
-      ] },
-      { h: 'Jederzeit kündbar', p: [
-        'Sie können jederzeit über „Manage Subscription“ in der Web-App, über den Link in Ihrer Creem-Rechnung (oder unter creem.io/my-orders/login) oder per E-Mail an uns kündigen. Der Zugang bleibt bis zum Ende des bezahlten Zeitraums; danach wird nichts mehr abgebucht.',
+        'Die Preise sind in US-Dollar; in Europa zahlen Sie dieselben Beträge in Euro. Die Preise enthalten die Mehrwert- oder Umsatzsteuer, soweit sie anfällt.',
+        'Unter „My Access“ in der Web-App sehen Sie, bis wann Ihr Pass läuft.',
         `Erstattungen: siehe [Erstattungsrichtlinie](${legalPath('de', 'refund')}).`,
       ] },
-      { h: 'Web-Abo und App-Abo sind getrennt', p: [
-        'Ein Web-Abo (gekauft über Creem) schaltet nur die Web-Prüfungen frei: Goethe B2 und C1, telc B2 und C1. Die mobile App (telc, Goethe und DTZ von A1 bis B1) ist darin nicht enthalten.',
+      { h: 'Abos, die vor dem 20. Dezember 2026 abgeschlossen wurden', p: [
+        'Web-Abos, die vor dem 20. Dezember 2026 abgeschlossen wurden, laufen weiter, bis Sie sie kündigen. Sie können jederzeit über den Link in Ihrer Creem-Rechnung (oder unter creem.io/my-orders/login) oder per E-Mail an uns kündigen; der Zugang bleibt bis zum Ende des bezahlten Zeitraums.',
+      ] },
+      { h: 'Web-Käufe und App-Käufe sind getrennt', p: [
+        'Ein Web-Pass (gekauft über Creem) schaltet nur die Web-Prüfungen frei: Goethe B2 und C1, telc B2 und C1. Die mobile App (telc, Goethe und DTZ von A1 bis B1) ist darin nicht enthalten.',
         'Abos aus der mobilen App (App Store oder Google Play) schalten nur die Prüfungen in der App frei, nicht die Web-Prüfungen. Sie werden von Apple oder Google nach deren eigenen Bedingungen verkauft, verwaltet und erstattet.',
       ] },
     ],
   },
   terms: {
     title: 'AGB · German Exam Simulator (Web)',
-    description: 'Allgemeine Geschäftsbedingungen für die Web-Prüfungen von German Exam Simulator: Konto, Abo, Zahlung über Creem, Kündigung und automatische Bewertung.',
+    description: 'Allgemeine Geschäftsbedingungen für die Web-Prüfungen von German Exam Simulator: Konto, Pässe, Zahlung über Creem und automatische Bewertung.',
     h1: 'Allgemeine Geschäftsbedingungen',
     updated: UPDATED.de,
     intro: 'Diese Bedingungen gelten für die Web-Prüfungen von German Exam Simulator unter germanexamprep.org/app/ (der „Dienst“). Für die mobile App gelten die Bedingungen der Stores.',
     blocks: [
       { h: '1. Anbieter', p: [`Anbieter des Dienstes German Exam Simulator ist ${OPERATOR} (${TRADING}), ${ADDRESS_LINE} („wir“), eine Privatperson. Kontakt: ${mail}. Vollständige Angaben: [Impressum](${legalPath('de', 'impressum')}).`] },
       { h: '2. Merchant of Record', p: [
-        'Der Bestellvorgang wird von unserem Wiederverkäufer Creem (Armitage Labs OÜ, Estland) abgewickelt. Creem ist der Merchant of Record für alle unsere Bestellungen: Sie kaufen das Abo bei Creem, das die Zahlung einzieht, die Rechnung ausstellt, Steuern abführt und Fragen zu Zahlungen und Rückbuchungen bearbeitet sowie Erstattungen auszahlt.',
-        'Beim Kauf eines Abos akzeptieren Sie zusätzlich die an der Kasse angezeigten Bedingungen von Creem.',
+        'Der Bestellvorgang wird von unserem Wiederverkäufer Creem (Armitage Labs OÜ, Estland) abgewickelt. Creem ist der Merchant of Record für alle unsere Bestellungen: Sie kaufen den Pass bei Creem, das die Zahlung einzieht, die Rechnung ausstellt, Steuern abführt und Fragen zu Zahlungen und Rückbuchungen bearbeitet sowie Erstattungen auszahlt.',
+        'Beim Kauf eines Passes akzeptieren Sie zusätzlich die an der Kasse angezeigten Bedingungen von Creem.',
       ] },
       { h: '3. Der Dienst', p: [
         `Der Dienst ist eine Lernsoftware zur Vorbereitung auf Deutschprüfungen: Er simuliert Prüfungen im Format von Deutschprüfungen, zum Beispiel des Goethe-Zertifikats B2. Lesen und Hören werden automatisch mit dem Lösungsschlüssel ausgewertet. Schreiben und Sprechen werden automatisch nach den veröffentlichten Prüfungskriterien bewertet, mit Rückmeldung; dafür werden KI-Sprachmodelle eingesetzt (siehe [Datenschutzerklärung](${legalPath('de', 'privacy')})).`,
@@ -246,12 +250,12 @@ const de: Record<LegalId, LegalDoc> = {
         'Sie brauchen ein Konto mit einer gültigen E-Mail-Adresse. Halten Sie Ihr Passwort geheim; Sie sind für die Nutzung Ihres Kontos verantwortlich. Ein Konto ist für eine Person.',
         'Sie müssen mindestens 16 Jahre alt sein oder die Zustimmung eines Erziehungsberechtigten haben.',
       ] },
-      { h: '5. Kostenlose Vorschau und Abo', p: [
-        `Mit einem kostenlosen Konto können Sie die kostenlose Vorschau nutzen (Exam 1 Lesen, Hören und Schreiben, mit automatischer Bewertung von bis zu 2 Schreiben-Texten pro Tag). Ein Abo (${W.week} $ pro Woche oder ${W.month} $ pro Monat) schaltet alle Web-Prüfungen frei. Es verlängert sich automatisch, bis Sie kündigen; Sie können jederzeit kündigen und behalten den Zugang bis zum Ende des bezahlten Zeitraums.`,
-        'Das Web-Abo gilt nur für die Web-Prüfungen. Es umfasst nicht die mobile App, und ein in der mobilen App gekauftes Abo (App Store oder Google Play) schaltet die Web-Prüfungen nicht frei: Beides sind getrennte Produkte mit getrennten Abos.',
+      { h: '5. Kostenlose Vorschau und Pässe', p: [
+        `Mit einem kostenlosen Konto können Sie die kostenlose Vorschau nutzen (Exam 1 Lesen, Hören und Schreiben, mit automatischer Bewertung von bis zu 2 Schreiben-Texten pro Tag). Ein Pass (${W.week} $ für 7 Tage oder ${W.month} $ für 30 Tage) schaltet für diese Zeit alle Web-Prüfungen frei. Ein Pass ist eine einmalige Zahlung und verlängert sich nicht; ein Pass, der gekauft wird, während noch einer läuft, beginnt, wenn der laufende endet. Abos, die vor dem 20. Dezember 2026 abgeschlossen wurden, verlängern sich, bis Sie sie kündigen, und der Zugang bleibt bis zum Ende des bezahlten Zeitraums.`,
+        'Ein Web-Pass gilt nur für die Web-Prüfungen. Er umfasst nicht die mobile App, und ein in der mobilen App gekauftes Abo (App Store oder Google Play) schaltet die Web-Prüfungen nicht frei: Beides sind getrennte Produkte, die getrennt gekauft werden.',
       ] },
       { h: '6. Faire Nutzung', p: [
-        `Die mündliche Prüfung kann pro Tag begrenzt oft begonnen werden, wie auf der Seite [Preise](${legalPath('de', 'pricing')}) angegeben (derzeit ${FAIR.sprechenWeekly}-mal mit dem Weekly Pass und ${FAIR.sprechenMonthly}-mal mit Monthly Premium). Teilen Sie Ihr Konto nicht, automatisieren Sie den Dienst nicht und kopieren Sie keine Prüfungsinhalte. Zum Schutz vor Missbrauch kann ungewöhnlich starke automatisierte Nutzung gebremst oder gestoppt werden.`,
+        `Die mündliche Prüfung kann pro Tag begrenzt oft begonnen werden, wie auf der Seite [Preise](${legalPath('de', 'pricing')}) angegeben (derzeit ${FAIR.sprechenWeekly}-mal mit dem 7-Tage-Pass und ${FAIR.sprechenMonthly}-mal mit dem 30-Tage-Pass). Teilen Sie Ihr Konto nicht, automatisieren Sie den Dienst nicht und kopieren Sie keine Prüfungsinhalte. Zum Schutz vor Missbrauch kann ungewöhnlich starke automatisierte Nutzung gebremst oder gestoppt werden.`,
         'Die Prüfungsinhalte (Texte, Aufnahmen, Aufgaben) sind urheberrechtlich geschützt und nur für Ihre eigene Übung bestimmt.',
       ] },
       { h: '7. Ihre Inhalte', p: [
@@ -287,7 +291,7 @@ const de: Record<LegalId, LegalDoc> = {
         'Prüfungsversuche: Ihre Antworten, Punkte, Ergebnisse und den Zeitpunkt jedes Versuchs.',
         'Schreiben: Ihre Texte mit ihrer Bewertung.',
         'Sprechen: das schriftliche Transkript Ihrer Beiträge, die Beiträge von Partnerin und Prüferin und die Bewertung.',
-        'Nutzungszähler für die Tageslimits und Ihren Abo-Status (von Creem).',
+        'Nutzungszähler für die Tageslimits und Ihre Pässe oder Ihren Abo-Status (von Creem).',
         'Nutzungsschritte zur Verbesserung des Dienstes (zum Beispiel: Prüfung gestartet, Tarifseite angezeigt, Checkout geöffnet), nur mit Ihrer Konto-ID verknüpft, ohne E-Mail-Adresse oder IP-Adresse.',
       ] },
       { h: 'Ihre Texte und Transkripte sind privat', p: [
@@ -299,7 +303,7 @@ const de: Record<LegalId, LegalDoc> = {
       { h: 'Dienstleister', ul: [
         'Supabase (Datenbank, Anmeldung und Serverfunktionen), Hosting in der EU (Stockholm, Schweden).',
         'OpenAI (Transkription der mündlichen Antworten, Stimmen der simulierten Prüferin und Prüfungspartnerin sowie automatische Bewertung der schriftlichen und mündlichen Antworten). Nach den API-Bedingungen von OpenAI werden über die API gesendete Daten nicht zum Training verwendet und können bis zu 30 Tage zur Missbrauchserkennung aufbewahrt werden.',
-        'Creem (Armitage Labs OÜ, Estland; Zahlung als Merchant of Record). Creem erhebt Ihre Zahlungs- und Rechnungsdaten selbst und ist dafür nach seiner eigenen Datenschutzerklärung verantwortlich; wir erhalten von Creem Ihre E-Mail-Adresse, Ihren Abo-Status und Bestelldaten.',
+        'Creem (Armitage Labs OÜ, Estland; Zahlung als Merchant of Record). Creem erhebt Ihre Zahlungs- und Rechnungsdaten selbst und ist dafür nach seiner eigenen Datenschutzerklärung verantwortlich; wir erhalten von Creem Ihre E-Mail-Adresse, Pass- oder Abo-Status und Bestelldaten.',
         'Cloudflare (Turnstile-Schutz vor Bots bei der Registrierung und Speicherung der Audiodateien der Prüfungen).',
       ] },
       { h: 'Rechtsgrundlagen', p: [
@@ -321,25 +325,25 @@ const de: Record<LegalId, LegalDoc> = {
   },
   refund: {
     title: 'Erstattung · German Exam Simulator (Web)',
-    description: 'Erstattungen für Web-Abos von German Exam Simulator: volle Erstattung auf Anfrage innerhalb von 14 Tagen, ausgezahlt von Creem als Merchant of Record.',
+    description: 'Erstattungen für Web-Pässe von German Exam Simulator: volle Erstattung auf Anfrage innerhalb von 14 Tagen, ausgezahlt von Creem als Merchant of Record.',
     h1: 'Erstattungsrichtlinie',
     updated: UPDATED.de,
     blocks: [
       { h: 'Erstattung innerhalb von 14 Tagen', p: [
-        'Wenn Sie mit Ihrem Abo nicht zufrieden sind, können Sie innerhalb von 14 Tagen nach der Zahlung eine volle Erstattung verlangen. Das gilt für die erste Zahlung und für jede Verlängerung.',
+        'Wenn Sie mit Ihrem Pass nicht zufrieden sind, können Sie innerhalb von 14 Tagen nach der Zahlung eine volle Erstattung verlangen. Bei Abos, die vor dem 20. Dezember 2026 abgeschlossen wurden, gilt das für die erste Zahlung und für jede Verlängerung.',
       ] },
       { h: 'So beantragen Sie eine Erstattung', p: [
         `Die Zahlung wickelt Creem (Armitage Labs OÜ, Estland) als unser Merchant of Record ab; Creem zahlt auch die Erstattung aus. Schreiben Sie uns an ${mail} mit der E-Mail-Adresse, mit der Sie bezahlt haben (Ihre Bestellung finden Sie in Ihrer Creem-Rechnung oder unter creem.io/my-orders/login). Die Erstattung geht an die ursprüngliche Zahlungsart zurück.`,
       ] },
       { h: 'Nach einer Erstattung', p: [
-        'Wird eine Zahlung erstattet, endet das Abo für diesen Zeitraum und die bezahlten Prüfungen werden wieder gesperrt. Ihr Konto, Ihre Ergebnisse und die kostenlose Vorschau bleiben erhalten.',
+        'Wird eine Zahlung erstattet, endet der bezahlte Pass (oder der Abo-Zeitraum) sofort, und die bezahlten Prüfungen werden wieder gesperrt. Ihr Konto, Ihre Ergebnisse und die kostenlose Vorschau bleiben erhalten.',
       ] },
       { h: 'Web- und App-Käufe sind getrennt', p: [
-        `Diese Regelung gilt für Web-Abos, die über Creem gekauft wurden. Ein Web-Abo schaltet nur die Web-Prüfungen frei (Goethe B2 und C1, telc B2 und C1), nicht die mobile App; was jeder Tarif enthält, steht auf der Seite [Preise](${legalPath('de', 'pricing')}).`,
+        `Diese Regelung gilt für Web-Pässe und Web-Abos, die über Creem gekauft wurden. Ein Web-Pass schaltet nur die Web-Prüfungen frei (Goethe B2 und C1, telc B2 und C1), nicht die mobile App; was jeder Tarif enthält, steht auf der Seite [Preise](${legalPath('de', 'pricing')}).`,
         'Käufe in der mobilen App (App Store oder Google Play) schalten die Web-Prüfungen nicht frei. Sie werden von Apple oder Google nach deren eigenen Regeln erstattet, nicht von uns oder Creem.',
       ] },
-      { h: 'Kündigen', p: [
-        `Sie können jederzeit ohne Erstattungsantrag kündigen; der Zugang bleibt bis zum Ende des bezahlten Zeitraums. Siehe [Preise](${legalPath('de', 'pricing')}).`,
+      { h: 'Keine Verlängerung', p: [
+        `Pässe verlängern sich nicht, Sie müssen also nichts kündigen. Abos, die vor dem 20. Dezember 2026 abgeschlossen wurden, können Sie jederzeit ohne Erstattungsantrag kündigen; der Zugang bleibt bis zum Ende des bezahlten Zeitraums. Siehe [Preise](${legalPath('de', 'pricing')}).`,
         'Ihre gesetzlichen Rechte als Verbraucher, einschließlich des Widerrufsrechts, bleiben unberührt.',
       ] },
     ],

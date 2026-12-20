@@ -258,7 +258,7 @@ class _CountdownState extends State<_Countdown> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const WebAccessPanel(
-                          lead: 'You have reached the end of the free version. Subscribe to unlock all exams.'),
+                          lead: 'You have reached the end of the free version. Get a pass to unlock all exams.'),
                       const SizedBox(height: 16),
                       button('SHOW MY RESULT', () => context.go(Routes.examResult(widget.ref)), primary: true),
                       const SizedBox(height: 12),
