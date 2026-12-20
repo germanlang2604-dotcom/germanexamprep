@@ -21,7 +21,7 @@ class PremiumFooter extends StatelessWidget {
   /// Modulun vurgu gradyani (telc seviye renkleri, DTZ mavisi, Goethe amberi).
   final List<Color> colors;
 
-  /// Premium kullanicida baslik "Manage Subscription" olur.
+  /// Premium kullanicida baslik "My Access" olur (pass: bitis tarihi).
   final bool isPremium;
 
   final VoidCallback onTap;
@@ -70,7 +70,7 @@ class PremiumFooter extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
           child: Semantics(
             button: true,
-            label: isPremium ? 'Manage Subscription' : 'Go Premium',
+            label: isPremium ? 'My Access' : 'Go Premium',
             excludeSemantics: true,
             onTap: onTap,
             child: GestureDetector(
@@ -121,7 +121,7 @@ class PremiumFooter extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          isPremium ? 'Manage Subscription' : 'Go Premium',
+                          isPremium ? 'My Access' : 'Go Premium',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(

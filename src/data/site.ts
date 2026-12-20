@@ -30,7 +30,7 @@ export const isWeb = (id: ExamId) => WEB_EXAMS.includes(id);
 export const CF_ANALYTICS_TOKEN = '690169ebe7e2456babcd78cc664835e6';
 /** The web app (sign-in and sign-up). */
 export const WEB_APP = 'https://germanexamprep.org/app/';
-/** Web subscription prices in US dollars (Creem; Paddle can be switched back on). */
+/** Web pass prices (7-day pass 'week', 30-day pass 'month'), in US dollars and the same amounts in euros in Europe (Creem). */
 export const WEB_PRICES = { week: 10, month: 15 };
 /**
  * Year-end sale (until Dec 31, 2026): WEB_PRICES are the sale prices set in
@@ -45,12 +45,12 @@ export const SALE: { until: string; off: { week: number; month: number } } | nul
 };
 /** Sale ribbon above the web plans and the note under them, per language. */
 export const SALE_TEXT: Record<Lang, { badge: string; note: string }> = {
-  en: { badge: 'Year-end sale until December 31', note: 'Sale prices for new subscriptions until December 31. You keep this price every time your plan renews.' },
-  de: { badge: 'Jahresend-Angebot bis 31. Dezember', note: 'Angebotspreise für neue Abos bis 31. Dezember. Der Preis bleibt bei jeder Verlängerung gleich.' },
-  tr: { badge: '31 Aralık’a kadar yıl sonu indirimi', note: '31 Aralık’a kadar yeni aboneliklerde indirimli fiyat. Aboneliğiniz yenilendikçe bu fiyat değişmez.' },
-  ar: { badge: 'تخفيضات نهاية العام حتى 31 ديسمبر', note: 'أسعار مخفضة للاشتراكات الجديدة حتى 31 ديسمبر. يبقى السعر نفسه عند كل تجديد.' },
-  uk: { badge: 'Новорічний розпродаж до 31 грудня', note: 'Знижені ціни на нові підписки до 31 грудня. Ціна не змінюється при кожному продовженні.' },
-  ru: { badge: 'Новогодняя скидка до 31 декабря', note: 'Сниженные цены на новые подписки до 31 декабря. Цена сохраняется при каждом продлении.' },
+  en: { badge: 'Year-end sale until December 31', note: 'Sale prices for passes bought by December 31. Passes are one-time payments and do not renew.' },
+  de: { badge: 'Jahresend-Angebot bis 31. Dezember', note: 'Angebotspreise für Pässe, die bis 31. Dezember gekauft werden. Ein Pass ist eine einmalige Zahlung und verlängert sich nicht.' },
+  tr: { badge: '31 Aralık’a kadar yıl sonu indirimi', note: '31 Aralık’a kadar alınan paketlerde indirimli fiyat. Paketler tek ödemedir ve yenilenmez.' },
+  ar: { badge: 'تخفيضات نهاية العام حتى 31 ديسمبر', note: 'أسعار مخفضة للباقات المشتراة حتى 31 ديسمبر. الباقة دفعة واحدة ولا تتجدد.' },
+  uk: { badge: 'Новорічний розпродаж до 31 грудня', note: 'Знижені ціни на пакети, куплені до 31 грудня. Пакет оплачується один раз і не продовжується.' },
+  ru: { badge: 'Новогодняя скидка до 31 декабря', note: 'Сниженные цены на пакеты, купленные до 31 декабря. Пакет оплачивается один раз и не продлевается.' },
 };
 
 /** Legal and pricing pages: English and German only; other languages link to English. */

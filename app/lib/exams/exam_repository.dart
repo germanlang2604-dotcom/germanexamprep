@@ -237,6 +237,18 @@ class ExamRepository {
     return Map<String, dynamic>.from(v as Map);
   }
 
+  /// The user's passes that have not ended yet (web_passes, own rows),
+  /// soonest first: [{plan, starts_at, ends_at}].
+  Future<List<Map<String, dynamic>>> myPasses() async {
+    final rows = await _db
+        .from('web_passes')
+        .select('plan, starts_at, ends_at')
+        .isFilter('revoked_at', null)
+        .gt('ends_at', DateTime.now().toUtc().toIso8601String())
+        .order('ends_at');
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
   Future<void> saveAnswers(String attemptId, Map<String, String> answers) =>
       _db.from('web_attempts').update({'answers': answers}).eq('id', attemptId);
 
