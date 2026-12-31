@@ -31,18 +31,14 @@ export const CF_ANALYTICS_TOKEN = '690169ebe7e2456babcd78cc664835e6';
 /** The web app (sign-in and sign-up). */
 export const WEB_APP = 'https://germanexamprep.org/app/';
 /** Web pass prices (7-day pass 'week', 30-day pass 'month'), in US dollars and the same amounts in euros in Europe (Creem). */
-export const WEB_PRICES = { week: 10, month: 15 };
+export const WEB_PRICES = { week: 25, month: 40 };
 /**
- * Year-end sale (until Dec 31, 2026): WEB_PRICES are the sale prices set in
- * Creem, WEB_PRICES_REGULAR the usual ones shown crossed out. Creem keeps the
- * price a subscription started with, so sale subscribers keep it on renewal.
- * After the sale: set WEB_PRICES back to the regular prices and SALE to null.
+ * Sale switch: during a sale WEB_PRICES are the sale prices set in Creem,
+ * WEB_PRICES_REGULAR the usual ones shown crossed out, and SALE is set.
+ * The year-end sale ended on Dec 31, 2026: SALE is null.
  */
 export const WEB_PRICES_REGULAR = { week: 25, month: 40 };
-export const SALE: { until: string; off: { week: number; month: number } } | null = {
-  until: '2026-12-31',
-  off: { week: 60, month: 62 },
-};
+export const SALE: { until: string; off: { week: number; month: number } } | null = null;
 /** Sale ribbon above the web plans and the note under them, per language. */
 export const SALE_TEXT: Record<Lang, { badge: string; note: string }> = {
   en: { badge: 'Year-end sale until December 31', note: 'Sale prices for passes bought by December 31. Passes are one-time payments and do not renew.' },
