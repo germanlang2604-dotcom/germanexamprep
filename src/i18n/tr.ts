@@ -232,7 +232,7 @@ export const tr: Dict = {
       free: "Hesapla ücretsiz: Exam 1 Lesen, Hören ve Schreiben (otomatik puanlamayla, günde 2 Schreiben değerlendirmesi).",
       details: "Fiyatlar ve şartlar",
       faqApp: { q: "Uygulama aboneliğim web'de geçerli mi?", a: "Hayır. Web uygulaması ve mobil uygulama ayrı ürünlerdir ve ayrı satın alınır. App Store veya Google Play'den alınan abonelik uygulamadaki sınavları (A1–B1 ve DTZ) açar, web sınavlarını açmaz; web paketi web sınavlarını (Goethe B2 ve C1, telc B2 ve C1) açar, uygulamayı açmaz." },
-      faq: (e) => ({ q: `${e.short} için online çalışabilir miyim?`, a: `Evet. ${e.short} tarayıcıda germanexamprep.org/app/ adresinde çalışır, uygulama gerekmez. Ücretsiz bir hesapla Exam 1 Lesen, Hören ve Schreiben’i (otomatik puanlamayla, günde 2 Schreiben değerlendirmesi) çözebilirsiniz. Web paketi (31 Aralık’a kadar 25 $ ve 40 $ yerine 7 gün için 10 $ veya 30 gün için 15 $, tek ödeme, yenilenmez) Sprechen sınav simülasyonu dahil tüm web sınavlarını, telc ve Goethe, açar.` }),
+      faq: (e) => ({ q: `${e.short} için online çalışabilir miyim?`, a: `Evet. ${e.short} tarayıcıda germanexamprep.org/app/ adresinde çalışır, uygulama gerekmez. Ücretsiz bir hesapla Exam 1 Lesen, Hören ve Schreiben’i (otomatik puanlamayla, günde 2 Schreiben değerlendirmesi) çözebilirsiniz. Web paketi (7 gün için 25 $ veya 30 gün için 40 $, tek ödeme, yenilenmez) Sprechen sınav simülasyonu dahil tüm web sınavlarını, telc ve Goethe, açar.` }),
     },
   },
 

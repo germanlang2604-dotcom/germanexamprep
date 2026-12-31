@@ -238,7 +238,7 @@ export const de: Dict = {
       free: "Kostenlos mit Konto: Exam 1 Lesen, Hören und Schreiben (mit automatischer Bewertung, 2 Schreiben-Bewertungen pro Tag).",
       details: "Preise und Bedingungen",
       faqApp: { q: "Gilt mein App-Abo auch im Web?", a: "Nein. Web-App und mobile App sind getrennte Produkte und werden getrennt gekauft. Ein Abo aus dem App Store oder von Google Play schaltet die Prüfungen in der App frei (A1–B1 und DTZ), nicht die Web-Prüfungen; ein Web-Pass schaltet die Web-Prüfungen frei (Goethe B2 und C1, telc B2 und C1), nicht die App." },
-      faq: (e) => ({ q: `Kann ich ${e.short} online üben?`, a: `Ja. ${e.short} läuft im Browser unter germanexamprep.org/app/, eine App brauchen Sie nicht. Mit einem kostenlosen Konto können Sie Exam 1 Lesen, Hören und Schreiben (mit automatischer Bewertung, 2 Schreiben-Bewertungen pro Tag) machen. Ein Web-Pass (bis 31. Dezember 10 $ für 7 Tage oder 15 $ für 30 Tage statt 25 $ und 40 $, einmal zahlen, keine Verlängerung) schaltet alle Web-Prüfungen frei, telc und Goethe, auch die Simulation der Sprechen-Prüfung.` }),
+      faq: (e) => ({ q: `Kann ich ${e.short} online üben?`, a: `Ja. ${e.short} läuft im Browser unter germanexamprep.org/app/, eine App brauchen Sie nicht. Mit einem kostenlosen Konto können Sie Exam 1 Lesen, Hören und Schreiben (mit automatischer Bewertung, 2 Schreiben-Bewertungen pro Tag) machen. Ein Web-Pass (25 $ für 7 Tage oder 40 $ für 30 Tage, einmal zahlen, keine Verlängerung) schaltet alle Web-Prüfungen frei, telc und Goethe, auch die Simulation der Sprechen-Prüfung.` }),
     },
   },
 

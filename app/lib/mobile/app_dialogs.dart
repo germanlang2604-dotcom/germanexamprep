@@ -217,21 +217,15 @@ class WebAccessPanel extends StatelessWidget {
           const SizedBox(height: 6),
           const Text('Get full access to all current and upcoming web exams.',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: GoetheColors.inkSoft, height: 1.45)),
-          // Year-end sale until Dec 31, 2026 (Creem prices 10 / 15). After the
-          // sale: back to 25 / 40 and remove was/off and the sale line.
           // Prices are in euros for visitors in Europe (web/currency.dart),
-          // else in US dollars.
+          // else in US dollars. For a sale: pass was/off to plan() and add a sale line.
           const SizedBox(height: 14),
-          const Text('❄ Year-end sale until December 31',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: GoetheColors.red)),
-          const SizedBox(height: 12),
-          plan('7-Day Pass', money(10), ' once',
+          plan('7-Day Pass', money(25), ' once',
               '7 days of full access. One payment, no subscription: it does not renew. Speaking section available 2 times per day. Schreiben scoring for all exams against the official criteria.',
-              monthly: false, was: money(25), off: '-60%'),
-          plan('30-Day Pass', money(15), ' once',
+              monthly: false),
+          plan('30-Day Pass', money(40), ' once',
               '30 days of full access. One payment, no subscription: it does not renew. Speaking section available 3 times per day. Schreiben scoring for all exams against the official criteria.',
-              monthly: true, was: money(40), off: '-62%'),
+              monthly: true),
           const Text('Need more time? Buy another pass at any time: it starts when your current one ends.',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: GoetheColors.inkSoft, height: 1.45)),
           const SizedBox(height: 8),
